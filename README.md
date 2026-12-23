@@ -8,7 +8,9 @@ Take control of what you see, when you see it and where it appears. Hide unneces
 
 Built with minimalism and OLED protection in mind, Immersive UI brings interface customisation, dynamic visibility and display-conscious design together in one cohesive plugin.
 
-Supports **Resizable Modern** and **Resizable Classic**.
+> **Recommended setup**
+>
+> Immersive UI is designed for **Resizable Modern** and **Resizable Classic**. For keyboard camera control, pair it with RuneLite’s optional [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and enable **Remap Camera**. Use **WASD** or choose your own keys.
 
 [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md)
 

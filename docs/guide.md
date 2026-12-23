@@ -6,6 +6,8 @@ Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current
 
 Immersive UI works in **Resizable Modern** and **Resizable Classic**. Switching to Fixed Classic restores the native interface, clears temporary toggles and releases all four shortcuts. Your profile settings stay saved.
 
+For keyboard camera control, enable RuneLite’s [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and turn on **Remap Camera** in its settings. It uses **WASD** by default. With Key Remapping enabled, press **Enter** before typing in chat.
+
 ## Shortcuts
 
 | Action | Default |
