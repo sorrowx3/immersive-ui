@@ -26,7 +26,7 @@ Built with minimalism and OLED protection in mind, Immersive UI brings interface
 
 [Run the development build locally](#build-and-run), then try this compact layout.
 
-1. Choose a resizable layout in the game settings. In RuneLite, enable **Immersive UI** and open its settings cog.
+1. Choose a resizable layout in the game settings. In RuneLite, open the settings cog beside **Immersive UI**.
 2. Under **Status orbs**, set **Arrangement** to **Row** and **Anchor** to **Side panel**. Open your inventory to see the orbs above it.
 3. Press **Ctrl + Shift + M** to hide the minimap and compass. The orbs stay visible.
 4. Press **Ctrl + Shift + C** to hide chat. New messages stay for seven seconds and fade over three.
