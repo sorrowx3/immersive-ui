@@ -91,6 +91,12 @@ final class MinimalOrbs
         return face == null ? changes.original(orb) : new Rectangle(face.bounds);
     }
 
+    private boolean buttonAllowsStyle(Kind kind, Widget button)
+    {
+        // The game hides Cure and Special Attack independently of their visible orbs.
+        return button != null && (kind == Kind.HP || kind == Kind.SPECIAL || !changes.hidden(button));
+    }
+
     void prepare(ImmersiveUIConfig.Layout layout, int percent)
     {
         if (brightness != percent)
@@ -109,7 +115,7 @@ final class MinimalOrbs
             Widget text = client.getWidget(kind.text);
             Widget indicator = client.getWidget(kind.indicator);
             Widget icon = client.getWidget(kind.icon);
-            if (changes.hidden(frame) || changes.hidden(button) || changes.hidden(text)
+            if (changes.hidden(frame) || !buttonAllowsStyle(kind, button) || changes.hidden(text)
                 || changes.hidden(indicator) || changes.hidden(icon) || text.getText() == null) continue;
 
             // A missing sprite must leave the entire native control untouched.
@@ -126,7 +132,7 @@ final class MinimalOrbs
             changes.place(root, box);
             Rectangle target = new Rectangle(0, 0, size, size);
             changes.place(frame, target);
-            changes.place(button, target);
+            if (!changes.hidden(button)) changes.place(button, target);
             changes.transparent(frame);
             changes.transparent(text);
             // Keep the game indicators, empty masks and regen anchors together.
@@ -295,7 +301,8 @@ final class MinimalOrbs
         // without changing the hidden flag. Never paint the old artwork.
         boolean current()
         {
-            return unchanged(root) && unchanged(frame) && unchanged(button) && unchanged(label)
+            return unchanged(root) && unchanged(frame) && unchanged(label)
+                && client.getWidget(kind.button) == button && buttonAllowsStyle(kind, button)
                 && unchanged(iconWidget) && unchanged(indicator)
                 && iconWidget.getSpriteId() == iconId && indicator.getSpriteId() == fillId
                 && poisonLayer(kind) == extra && (extra == null || extra.getSpriteId() == poisonId);

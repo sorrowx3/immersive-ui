@@ -229,7 +229,7 @@ public interface ImmersiveUIConfig extends Config
 
     @ConfigItem(keyName = "orbStyle", name = "Orb style", section = orbs, position = 0,
         description = "Minimal shows the original icons and values on black orbs with coloured fills. Resizable layouts only.")
-    default OrbStyle orbStyle() { return OrbStyle.MINIMAL; }
+    default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
     @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 1,
         description = "Brightness of the Minimal orb fills. 100% uses the original colours. Icons, numbers and status bars are unaffected.")

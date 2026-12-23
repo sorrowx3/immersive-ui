@@ -92,7 +92,7 @@ public class PluginLifecycleTest
         assertFalse(defaults.includeMinimapButtons());
         assertEquals(Visibility.NATIVE, defaults.logoutX());
         assertEquals(ImmersiveUIConfig.Layout.NATIVE, defaults.layout());
-        assertEquals(ImmersiveUIConfig.OrbStyle.MINIMAL, defaults.orbStyle());
+        assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(72, defaults.orbBrightness());
         assertEquals(ImmersiveUIConfig.OrbValues.ALWAYS, defaults.orbValues());
         assertEquals(3, ImmersiveUIConfig.OrbValues.values().length);

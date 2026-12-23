@@ -195,10 +195,19 @@ public class HudTest
             Orbs.SPECENERGY_INDICATOR, Orbs.SPECENERGY_ICON}
     };
 
+    private void useMinimalOrbs()
+    {
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public OrbStyle orbStyle() { return OrbStyle.MINIMAL; }
+        });
+    }
+
     private void prepareTestOrb(int[] ids)
     {
         hud.reset();
         widgets.clear();
+        useMinimalOrbs();
         SpritePixels graphic = mock(SpritePixels.class);
         BufferedImage sprite = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
         sprite.setRGB(0, 0, 0xffff00ff);
@@ -272,7 +281,7 @@ public class HudTest
     }
 
     @Test
-    public void minimalOrbsRespectHiddenNativePartsDuringLayoutAndDrawing()
+    public void minimalOrbsRespectHiddenArtworkDuringLayoutAndDrawing()
     {
         for (int[] ids : ORB_PARTS)
         {
@@ -280,6 +289,8 @@ public class HudTest
             Widget root = widgets.get(ids[0]);
             for (int id : ids)
             {
+                // These buttons can be hidden independently of the visible orb.
+                if (id == Orbs.HEALTHBUTTON || id == Orbs.SPECBUTTON) continue;
                 hud.update();
                 assertTrue(hud.orbs.minimal.active(ids[0]));
                 assertEquals(0xffff00ff, orbCentre());
@@ -291,6 +302,79 @@ public class HudTest
                 assertEquals(57, root.getWidth());
                 assertTrue(part.isSelfHidden());
                 part.setHidden(false);
+            }
+        }
+    }
+
+    @Test
+    public void allFourOrbsRenderWhenCureAndSpecialAttackAreUnavailable()
+    {
+        SpritePixels graphic = mock(SpritePixels.class);
+        BufferedImage pixel = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        pixel.setRGB(0, 0, Color.WHITE.getRGB());
+        when(graphic.toBufferedImage()).thenReturn(pixel);
+        when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        for (int i = 0; i < ORB_PARTS.length; i++)
+        {
+            int[] ids = ORB_PARTS[i];
+            Widget root = widget(ids[0], null, 0, i * 34, 57, 34);
+            when(root.getBounds()).thenAnswer(inv -> new Rectangle(root.getRelativeX(), root.getRelativeY(),
+                root.getWidth(), root.getHeight()));
+            widget(ids[1], root, 0, 0, 57, 34);
+            widget(ids[2], root, 3, 5, 50, 26);
+            Widget text = widget(ids[3], root, 4, 16, 23, 13);
+            when(text.getText()).thenReturn("100");
+            widget(ids[4], root, 27, 4, 26, 26);
+            widget(ids[5], root, 27, 4, 26, 26);
+        }
+        Widget cure = widgets.get(Orbs.HEALTHBUTTON);
+        Widget special = widgets.get(Orbs.SPECBUTTON);
+        cure.setHidden(true);
+        special.setHidden(true);
+        hud.update();
+        for (int[] ids : ORB_PARTS)
+        {
+            assertFalse(hud.orbs.minimal.active(ids[0]));
+            assertEquals(57, widgets.get(ids[0]).getWidth());
+        }
+
+        useMinimalOrbs();
+        for (int mode : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(mode);
+            hud.update();
+            BufferedImage canvas = new BufferedImage(60, 136, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = canvas.createGraphics();
+            try
+            {
+                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.NEVER);
+                for (int i = 0; i < ORB_PARTS.length; i++)
+                {
+                    assertEquals(34, widgets.get(ORB_PARTS[i][0]).getWidth());
+                    assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, i * 34 + 17));
+                }
+                for (Widget button : new Widget[]{cure, special})
+                {
+                    assertTrue(button.isSelfHidden());
+                    assertEquals(50, button.getWidth());
+                    button.setHidden(false);
+                }
+                hud.update();
+                assertEquals(34, cure.getWidth());
+                assertEquals(34, special.getWidth());
+                cure.setHidden(true);
+                special.setHidden(true);
+                hud.update();
+                assertEquals(50, cure.getWidth());
+                assertEquals(50, special.getWidth());
+                hud.suspend();
+                assertEquals(57, widgets.get(Orbs.ORB_HEALTH).getWidth());
+                assertEquals(57, widgets.get(Orbs.ORB_SPECENERGY).getWidth());
+                assertTrue(cure.isSelfHidden() && special.isSelfHidden());
+            }
+            finally
+            {
+                g.dispose();
             }
         }
     }
@@ -446,6 +530,7 @@ public class HudTest
     @Test
     public void minimalValuesFollowTheHoveredDiscWithoutWaitingForATick()
     {
+        useMinimalOrbs();
         Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34);
         Widget prayer = widget(Orbs.ORB_PRAYER, null, 0, 34, 57, 34);
         for (Widget root : new Widget[]{hp, prayer})
