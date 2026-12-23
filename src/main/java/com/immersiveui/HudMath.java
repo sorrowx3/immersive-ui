@@ -5,7 +5,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import com.immersiveui.ImmersiveUIConfig.Anchor;
 import com.immersiveui.ImmersiveUIConfig.Layout;
 
 final class HudMath
@@ -29,30 +28,9 @@ final class HudMath
         return List.copyOf(result);
     }
 
-    static Point slot(Layout layout, Anchor anchor, int index, int count,
-        int width, int height, int gap, int dx, int dy, int canvasWidth, int canvasHeight)
+    static Point slot(Layout layout, int index, int count, int width, int height, int gap)
     {
         int cols = layout == Layout.COLUMN ? 1 : layout == Layout.TWO_ROWS ? Math.min(count, 2) : count;
-        int rows = (count + cols - 1) / cols;
-        int groupWidth = cols * (width + gap) - gap;
-        int groupHeight = rows * (height + gap) - gap;
-        int x;
-        switch (anchor)
-        {
-            case TOP_RIGHT:
-            case BOTTOM_RIGHT:
-                x = canvasWidth - groupWidth - dx;
-                break;
-            case TOP_CENTER:
-            case BOTTOM_CENTER:
-                x = (canvasWidth - groupWidth) / 2 + dx;
-                break;
-            default:
-                x = dx;
-        }
-        boolean bottom = anchor == Anchor.BOTTOM_RIGHT || anchor == Anchor.BOTTOM_LEFT || anchor == Anchor.BOTTOM_CENTER;
-        int y = bottom ? canvasHeight - groupHeight - dy : dy;
-        return new Point(fit(x, groupWidth, canvasWidth) + index % cols * (width + gap),
-            fit(y, groupHeight, canvasHeight) + index / cols * (height + gap));
+        return new Point(index % cols * (width + gap), index / cols * (height + gap));
     }
 }

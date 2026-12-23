@@ -32,9 +32,9 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Section | What to change |
 | --- | --- |
 | Shortcuts | Four shortcuts and minimap companions |
-| OLED protection | Dimming, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
+| OLED protection | Dimming, orb fill brightness, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
 | Minimap & buttons | Terrain style, brightness, saturation and map, compass and button visibility |
-| Status orbs | Style, fill brightness, values, visibility, order, spacing and position |
+| Status orbs | Style, values, visibility, order, spacing and position |
 | Menu tabs | Group preset, arrangement, idle and combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
 | Chat | Chat box, typing and message sources, then timing, placement and colours |
@@ -59,13 +59,13 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 
 - In either resizable layout, under **OLED protection → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. The fill drains to black from the top. **Fill brightness** ranges from 20% to 100% and starts at 72%. It affects only the coloured background. Fixed Classic always uses the native style.
+- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. The fill drains to black from the top. **OLED protection → Orb fill brightness (%)** defaults to 100%. Lower it to as little as 20% to dim the coloured backgrounds independently of icons, numbers and status bars. Fixed Classic always uses the native style.
 - **Status orbs → Show values** controls the numbers on Minimal orbs. **Always** is the default. **On mouseover** reveals the number only on the orb under the pointer. **Never** hides all four numbers. Icons centre themselves whenever the numbers are hidden.
-- Under **Status orbs**, **Arrangement** defaults to **Native**, keeping the orbs on the minimap. Choose **Row**, **Column** or **Two rows** to detach the orbs. **Alt-drag any status orb** to move the group independently of the minimap. Use your RuneLite overlay drag key in place of Alt if you changed it.
-- Choose **Status orbs → Anchor → Free movement** in either resizable layout to detach the group, even with the **Native** curved arrangement. Alt-drag it into a highlighted RuneLite snap zone to dock it, or release it outside the zones to position it freely. Alt-right-click returns it to the top centre.
+- **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
+- **Anchor → Native** keeps the curve in its original position and centres custom arrangements below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
+- **Anchor → Free Movement** lets you Alt-drag the visible orbs as one group. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
-- With a detached arrangement and a regular anchor, release the group in a highlighted **RuneLite snap zone** to dock it. The group follows the other overlays in that zone. **Alt-right-click** the group to return to the configured anchor.
-- To follow the inventory, set **Anchor** to **Side panel**. The orbs start centred above the panel. Drag them outside the snap zones to adjust their position. They keep that distance from the panel as it moves, even after a restart. Dropping into a snap zone takes priority over the panel. Changing the anchor or either inset clears the anchored drag position. RuneLite stores the free position separately.
+- **Anchor → Side Panel** centres the group above the inventory for any arrangement. Drag outside the snap zones to adjust the offset. Dropping into a snap zone takes priority over the panel. Alt-right-click returns the orbs to the panel. RuneLite saves the Free Movement position separately.
 - For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden slots collapse unless reserved. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
 - Under **OLED protection**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
 
@@ -101,7 +101,7 @@ In **Resizable Classic** or **Resizable Modern**, enable **Status bars → Show 
 | Run energy | Off | Top |
 | Special attack | Off | Bottom |
 
-The bar defaults match the highlights of the 72% orb fills. Hitpoints uses red, prayer uses purple, run energy uses gold and special attack uses cyan. Each bar keeps its own colour when you change orb brightness. Previous default colours update once per profile. Custom colours and opacity are preserved.
+The default bar colours are independent of orb brightness. Hitpoints uses red, prayer uses purple, run energy uses gold and special attack uses cyan. Previous default colours update once per profile. Custom colours and opacity are preserved.
 
 At **Inset** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right fillers between the tab rows. Bars on the same edge divide the available width. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the filler is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
 

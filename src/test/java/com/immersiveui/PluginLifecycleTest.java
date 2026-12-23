@@ -93,7 +93,12 @@ public class PluginLifecycleTest
         assertEquals(Visibility.NATIVE, defaults.logoutX());
         assertEquals(ImmersiveUIConfig.Layout.NATIVE, defaults.layout());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
-        assertEquals(72, defaults.orbBrightness());
+        assertEquals(100, defaults.orbBrightness());
+        assertEquals("oled", groups.get("orbBrightness"));
+        assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
+        assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
+            ImmersiveUIConfig.Anchor.FREE_MOVEMENT, ImmersiveUIConfig.Anchor.SIDE_PANEL},
+            ImmersiveUIConfig.Anchor.values());
         assertEquals(ImmersiveUIConfig.OrbValues.ALWAYS, defaults.orbValues());
         assertEquals(3, ImmersiveUIConfig.OrbValues.values().length);
         assertEquals(2, ImmersiveUIConfig.OrbStyle.values().length);
@@ -117,7 +122,7 @@ public class PluginLifecycleTest
             assertEquals("bars", groups.get(meter + "GlowValue"));
         }
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbBrightness", "orbValues", "layout", "order", "gap",
+        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbValues", "layout", "order", "gap",
             "keepSlots", "anchor", "offsetX", "offsetY"})
             assertEquals("orbs", groups.get(key));
         assertFalse(groups.containsKey("block"));
@@ -274,6 +279,7 @@ public class PluginLifecycleTest
         KeyManager keys = mock(KeyManager.class);
         ConfigManager config = mock(ConfigManager.class);
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
+        when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
         ImmersiveUIConfig.MinimapStyle[] style = {ImmersiveUIConfig.MinimapStyle.NATIVE};
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
@@ -300,6 +306,7 @@ public class PluginLifecycleTest
         bus.register(plugin);
         plugin.startUp();
         verify(config).setConfiguration(ImmersiveUIConfig.GROUP, "frame", ImmersiveUIConfig.FrameStyle.NATIVE);
+        verify(config).setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
         ArgumentCaptor<KeyListener> listener = ArgumentCaptor.forClass(KeyListener.class);
         verify(keys, times(4)).registerKeyListener(listener.capture());
         ArgumentCaptor<Overlay> overlay = ArgumentCaptor.forClass(Overlay.class);

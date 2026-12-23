@@ -217,6 +217,9 @@ public class ImmersiveUIPlugin extends Plugin
         // The old panel-dependent option has no equivalent in the style list.
         if ("WITH_PANEL".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "frame")))
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "frame", ImmersiveUIConfig.FrameStyle.NATIVE);
+        String anchor = settings.getConfiguration(ImmersiveUIConfig.GROUP, "anchor");
+        if (anchor != null && anchor.matches("(TOP|BOTTOM)_(LEFT|CENTER|RIGHT)"))
+            settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
         BarSettings.upgrade(settings);
         TabSettings.upgrade(settings);
     }

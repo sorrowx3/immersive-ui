@@ -22,7 +22,7 @@ final class OrbLayout
     private final WidgetChanges changes;
     private final VerticalTabs tabs;
     final MinimalOrbs minimal;
-    final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true);
+    final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
     private String lastOrder;
     private List<String> order;
     private Widget activeMap;
@@ -114,23 +114,44 @@ final class OrbLayout
         }
     }
 
-    private Point groupOrigin(Rectangle box, int cw, int ch)
+    // Use the live canvas rectangles for the Alt outline. RuneLite can resolve a
+    // new drag or snap position after the game has already drawn these widgets.
+    private Rectangle visibleOrbs()
     {
-        Point p = box.getLocation();
-        if (manual != null)
+        Rectangle visible = null;
+        for (int id : IDS.values())
         {
-            p.setLocation(manual);
+            Widget orb = client.getWidget(id);
+            if (changes.hidden(orb)) continue;
+            Rectangle bounds = orb.getBounds();
+            if (bounds == null || bounds.isEmpty()) continue;
+            if (visible == null) visible = new Rectangle(bounds);
+            else visible.add(bounds);
         }
-        else if (followsPanel())
+        return visible;
+    }
+
+    private Point mapAnchor(List<Widget> path, Rectangle box)
+    {
+        Widget map = path.get(path.size() - 1);
+        Point point = origin(map.getParent());
+        Rectangle bounds = changes.original(map);
+        if (config.layout() != ImmersiveUIConfig.Layout.NATIVE)
         {
-            Point anchor = panelAnchor(box);
-            if (anchor != null)
-            {
-                p.setLocation(anchor);
-                if (panelOffset != null) p.translate(panelOffset.x, panelOffset.y);
-            }
+            point.translate(bounds.x + (bounds.width - box.width) / 2 + config.offsetX(),
+                bounds.y + bounds.height + config.offsetY());
+            return point;
         }
-        return new Point(HudMath.fit(p.x, box.width, cw), HudMath.fit(p.y, box.height, ch));
+
+        // The curved slots are local to the orb root. Use the original ancestor
+        // rectangles so expanding their clipping area never shifts the next frame.
+        for (Widget layer : path)
+        {
+            Rectangle local = changes.original(layer);
+            point.translate(local.x - layer.getScrollX(), local.y - layer.getScrollY());
+        }
+        point.translate(box.x, box.y);
+        return point;
     }
 
     void position(Widget map)
@@ -179,8 +200,7 @@ final class OrbLayout
             }
             else
             {
-                Point p = HudMath.slot(config.layout(), config.anchor(), i, slots.size(),
-                    width, height, config.gap(), config.offsetX(), config.offsetY(), cw, ch);
+                Point p = HudMath.slot(config.layout(), i, slots.size(), width, height, config.gap());
                 cell = new Rectangle(p.x, p.y, width, height);
             }
             targets.add(cell);
@@ -202,16 +222,24 @@ final class OrbLayout
         if (path.get(path.size() - 1) != map) return;
 
         Point start = needed.getLocation();
+        needed.setLocation(mapAnchor(path, needed));
         if (freeMovement())
         {
-            // Free movement keeps its own RuneLite zone or drag location,
-            // independent of the other anchors. Reset starts at top centre.
-            needed.setLocation((cw - needed.width) / 2, 12);
             freeGroup.place(needed, cw, ch);
         }
         else
         {
-            needed.setLocation(groupOrigin(needed, cw, ch));
+            if (followsPanel())
+            {
+                Point panel = panelAnchor(needed);
+                if (manual != null) needed.setLocation(manual);
+                else if (panel != null)
+                {
+                    needed.setLocation(panel);
+                    if (panelOffset != null) needed.translate(panelOffset.x, panelOffset.y);
+                }
+            }
+            needed.setLocation(HudMath.fit(needed.x, needed.width, cw), HudMath.fit(needed.y, needed.height, ch));
             group = needed;
         }
         for (Rectangle cell : targets) cell.translate(needed.x - start.x, needed.y - start.y);

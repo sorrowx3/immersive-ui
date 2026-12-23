@@ -56,7 +56,7 @@ final class OrbGroupOverlay extends Overlay
     public Dimension render(Graphics2D graphics)
     {
         Rectangle group = layout.groupBounds();
-        if (group == null) return null;
+        if (group == null || !layout.followsPanel()) return null;
         Point drag = getPreferredLocation();
         if (reload)
         {
@@ -66,7 +66,7 @@ final class OrbGroupOverlay extends Overlay
             lastDrag = offset == null || drag == null ? null : new Point(drag);
         }
 
-        if (getPreferredPosition() != null || drag == null || !layout.followsPanel())
+        if (getPreferredPosition() != null || drag == null)
         {
             // A snap zone supplies a canvas position even though its free
             // location is null. Follow that position as the zone stacks.
@@ -76,7 +76,7 @@ final class OrbGroupOverlay extends Overlay
                 offset = null;
                 changed = true;
             }
-            if (getPreferredPosition() != null || drag != null)
+            if (getPreferredPosition() != null)
             {
                 layout.setManualLocation(getBounds().getLocation());
             }

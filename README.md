@@ -52,16 +52,16 @@ Change or clear any binding under **Shortcuts**. Logging out clears temporary vi
 
 | Goal | How |
 | --- | --- |
-| Detach the orbs | Choose **Status orbs → Anchor → Free movement**. Alt-drag the group, even with the **Native** curved arrangement. |
+| Detach the orbs | Choose **Status orbs → Anchor → Free Movement** and Alt-drag the group from its current position. **Native** keeps the group with the minimap. |
 | Dock or reset the orbs | Drop them in a highlighted RuneLite snap zone to dock. Alt-right-click to reset. |
-| Follow the inventory | Choose **Row**, **Column** or **Two rows** with the **Side panel** anchor. Drag outside snap zones to adjust the offset. |
+| Follow the inventory | Choose **Side Panel** as the anchor with any arrangement. Drag outside snap zones to adjust the offset. |
 | Move tab groups | Choose **Menu tabs → Arrangement → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
 
 ## Orbs and minimap
 
-**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The original icons stay visible. **Fill brightness** starts at 72%.
+**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The original icons stay visible. **OLED protection → Orb fill brightness (%)** starts at 100% and affects only the coloured fills.
 
 ![Orb value modes with numbers on every orb, only on the hovered prayer orb, or on none](docs/media/orb-values.png)
 

@@ -68,7 +68,7 @@ public interface ImmersiveUIConfig extends Config
     }
 
     enum MouseText { NATIVE, HIDE_LISTED, HIDE_ALL }
-    enum Anchor { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, TOP_CENTER, BOTTOM_CENTER, SIDE_PANEL, FREE_MOVEMENT }
+    enum Anchor { NATIVE, FREE_MOVEMENT, SIDE_PANEL }
     enum Meter { HITPOINTS, PRAYER, RUN, SPECIAL, OFF }
     enum Edge { OFF, LEFT, RIGHT, TOP, BOTTOM }
     enum Dim { OFF, HUD, FULL_CANVAS }
@@ -149,27 +149,32 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 95)
     default int idleShade() { return 55; }
 
-    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = oled, position = 6,
+    @ConfigItem(keyName = "orbBrightness", name = "Orb fill brightness (%)", section = oled, position = 6,
+        description = "Brightness of the Minimal orb fills. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
+    @Range(min = 20, max = 100)
+    default int orbBrightness() { return 100; }
+
+    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = oled, position = 7,
         description = "Resizable layouts only. Native keeps the game artwork. Minimal draws thin black rims. Hidden removes the frame.")
     default FrameStyle frame() { return FrameStyle.NATIVE; }
 
-    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 7,
+    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 8,
         description = "Choose visibility. With panel hides it when the Modern side panel closes.")
     default Visibility xpTracker() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 8,
+    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 9,
         description = "Choose visibility. With panel hides it when the Modern side panel closes.")
     default Visibility grave() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 9,
+    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 10,
         description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes.")
     default Visibility multi() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 10,
+    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 11,
         description = "Filter the native top-left action label. Right-click options stay available.")
     default MouseText mouseText() { return MouseText.HIDE_LISTED; }
 
-    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 11,
+    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 12,
         description = "Comma-separated action names or full actions with targets. Case insensitive.")
     default String actions() { return "Walk here"; }
 
@@ -223,7 +228,7 @@ public interface ImmersiveUIConfig extends Config
         description = "Only affects the logout X beside the minimap in Resizable Modern. With panel hides it when the side panel closes.")
     default Visibility logoutX() { return Visibility.NATIVE; }
 
-    @ConfigSection(name = "Status orbs", description = "Choose a style, brightness and visibility, then arrange the orbs in resizable layouts.",
+    @ConfigSection(name = "Status orbs", description = "Choose a style and visibility, then arrange the orbs in resizable layouts.",
         position = 3, closedByDefault = true)
     String orbs = "orbs";
 
@@ -231,59 +236,54 @@ public interface ImmersiveUIConfig extends Config
         description = "Minimal shows the original icons and values on black orbs with coloured fills. Resizable layouts only.")
     default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
-    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 1,
-        description = "Brightness of the Minimal orb fills. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
-    @Range(min = 20, max = 100)
-    default int orbBrightness() { return 72; }
-
-    @ConfigItem(keyName = "orbValues", name = "Show values", section = orbs, position = 2,
+    @ConfigItem(keyName = "orbValues", name = "Show values", section = orbs, position = 1,
         description = "Minimal orbs only. On mouseover shows the value of the orb under your cursor. Icons are centred when values are hidden.")
     default OrbValues orbValues() { return OrbValues.ALWAYS; }
 
-    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 3,
+    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 2,
         description = "Choose visibility. With panel hides it when the Modern side panel closes.")
     default Visibility hp() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 4,
+    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 3,
         description = "Choose visibility. With panel hides it when the Modern side panel closes.")
     default Visibility prayer() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 5,
+    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 4,
         description = "Choose visibility. With panel hides it when the Modern side panel closes.")
     default Visibility runOrb() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 6,
+    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 5,
         description = "Choose visibility. With panel hides it when the Modern side panel closes.")
     default Visibility spec() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 7,
-        description = "Native keeps the curved layout. Free movement, Row, Column and Two rows detach the orbs when the map allows clicks through its containers.")
+    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 6,
+        description = "Choose the curved game layout, a row, a column or two rows. Anchor controls where the group sits.")
     default Layout layout() { return Layout.NATIVE; }
 
-    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 8,
+    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 7,
         description = "List hp, prayer, run, spec in your chosen order. Missing entries are appended.")
     default String order() { return "hp, prayer, run, spec"; }
 
-    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 9,
+    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 8,
         description = "Extra space between neighbouring orbs.")
     @Range(min = 0, max = 60)
     default int gap() { return 3; }
 
-    @ConfigItem(keyName = "keepSlots", name = "Keep hidden slots", section = orbs, position = 10,
+    @ConfigItem(keyName = "keepSlots", name = "Keep hidden slots", section = orbs, position = 9,
         description = "Reserve a space for each hidden orb.")
     default boolean keepSlots() { return false; }
 
-    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 11,
-        description = "Alt-drag to a RuneLite snap zone or release elsewhere for free placement. Side panel keeps the drag offset. Alt-right-click to reset.")
-    default Anchor anchor() { return Anchor.TOP_CENTER; }
+    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 10,
+        description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory. Alt-right-click resets placement.")
+    default Anchor anchor() { return Anchor.NATIVE; }
 
-    @ConfigItem(keyName = "offsetX", name = "Horizontal inset (px)", section = orbs, position = 12,
-        description = "Distance from the anchor. Positive moves inward, or right at centre.")
+    @ConfigItem(keyName = "offsetX", name = "Horizontal inset (px)", section = orbs, position = 11,
+        description = "Shift a custom arrangement or the side panel group horizontally. Positive moves right.")
     @Range(min = -3000, max = 3000)
     default int offsetX() { return 0; }
 
-    @ConfigItem(keyName = "offsetY", name = "Vertical inset (px)", section = orbs, position = 13,
-        description = "Distance from the screen edge or gap above the side panel.")
+    @ConfigItem(keyName = "offsetY", name = "Vertical inset (px)", section = orbs, position = 12,
+        description = "Gap below the minimap for custom arrangements or above the side panel.")
     @Range(min = 0, max = 2000)
     default int offsetY() { return 12; }
 

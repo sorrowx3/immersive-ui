@@ -500,6 +500,7 @@ public class HudTest
         ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.MINIMAL};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
+            public Anchor anchor() { return Anchor.SIDE_PANEL; }
             public Layout layout() { return Layout.ROW; }
             public OrbStyle orbStyle() { return style[0]; }
             public boolean includeOrbs() { return true; }
@@ -815,6 +816,68 @@ public class HudTest
         assertTrue(hidden(top) && hidden(bottom));
     }
 
+    private void mockRenderedOrbs(Widget... orbs)
+    {
+        for (Widget orb : orbs)
+            when(orb.getBounds()).thenAnswer(i -> new Rectangle(OrbLayout.origin(orb),
+                new java.awt.Dimension(orb.getWidth(), orb.getHeight())));
+    }
+
+    @Test
+    public void freeOrbOutlineMatchesRenderedWidgetsWhileDraggingAndSnapping()
+    {
+        for (boolean modern : new boolean[]{true, false})
+        {
+            widgets.clear();
+            when(client.getTopLevelInterfaceId()).thenReturn(modern
+                ? InterfaceID.TOPLEVEL_PRE_EOC : InterfaceID.TOPLEVEL_OSRS_STRETCH);
+            Widget map = widget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER,
+                null, 689, 0, 211, 207);
+            Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+            Widget hp = widget(Orbs.ORB_HEALTH, base, 8, 37, 36, 36);
+            Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 72, 36, 36);
+            mockRenderedOrbs(hp, prayer);
+            Anchor[] anchor = {Anchor.NATIVE};
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public Anchor anchor() { return anchor[0]; }
+                public Layout layout() { return Layout.ROW; }
+                public int gap() { return 18; }
+            });
+            FreeGroupOverlay handle = new FreeGroupOverlay(new ImmersiveUIPlugin(), "orbs", hud.orbs.freeGroup);
+            hud.update();
+            assertNull(handle.render(null));
+            Rectangle nativeBox = hp.getBounds().union(prayer.getBounds());
+            assertEquals(new Rectangle(749, 219, 90, 36), nativeBox);
+            anchor[0] = Anchor.FREE_MOVEMENT;
+            hud.update();
+            handle.getBounds().setLocation(405, 12);
+            handle.render(null);
+            assertEquals(nativeBox, handle.getBounds());
+            handle.setPreferredLocation(new Point(400, 350));
+            handle.getBounds().setLocation(400, 350);
+            handle.render(null);
+            assertEquals(nativeBox, handle.getBounds());
+            hud.update();
+            assertEquals(new Point(400, 350), OrbLayout.origin(hp));
+            handle.setPreferredLocation(null);
+            handle.setPreferredPosition(OverlayPosition.TOP_LEFT);
+            handle.getBounds().setLocation(12, 65);
+            handle.render(null);
+            assertEquals(hp.getBounds().union(prayer.getBounds()), handle.getBounds());
+            hud.update();
+            assertEquals(new Point(12, 65), OrbLayout.origin(hp));
+            prayer.setHidden(true);
+            hud.update();
+            handle.getBounds().setLocation(12, 65);
+            handle.render(null);
+            assertEquals(hp.getBounds(), handle.getBounds());
+            hp.setHidden(true);
+            assertNull(handle.render(null));
+            hud.reset();
+        }
+    }
+
     @Test
     public void freeOrbsKeepNativeShapeIgnoreAnchorsAndResetSeparately()
     {
@@ -830,6 +893,7 @@ public class HudTest
         Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
         Widget hp = widget(Orbs.ORB_HEALTH, base, 8, 37, 57, 34);
         Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 72, 57, 34);
+        mockRenderedOrbs(hp, prayer);
         FreeGroupOverlay handle = new FreeGroupOverlay(new ImmersiveUIPlugin(), "orbs", hud.orbs.freeGroup);
         assertTrue(handle.isMovable());
         assertTrue(handle.isSnappable());
@@ -837,7 +901,7 @@ public class HudTest
         hud.update();
         assertNull(hud.orbs.groupBounds());
         assertEquals(new java.awt.Dimension(65, 69), handle.render(null));
-        assertEquals(new Point(417, 12), handle.getBounds().getLocation());
+        assertEquals(new Point(689, 47), handle.getBounds().getLocation());
         handle.setPreferredPosition(OverlayPosition.TOP_LEFT);
         handle.revalidate();
         for (int y : new int[]{12, 84})
@@ -873,7 +937,7 @@ public class HudTest
         handle.setPreferredLocation(null);
         handle.render(null);
         hud.update();
-        assertEquals(new Point(391, 12), OrbLayout.origin(hp));
+        assertEquals(new Point(783, 219), OrbLayout.origin(hp));
         hud.reset();
         assertEquals(new Point(697, 47), OrbLayout.origin(hp));
         assertNull(handle.render(null));
@@ -1340,6 +1404,7 @@ public class HudTest
         boolean[] include = {true};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
+            public Anchor anchor() { return Anchor.SIDE_PANEL; }
             public Layout layout() { return Layout.ROW; }
             public boolean includeOrbs() { return include[0]; }
             public Visibility prayer() { return Visibility.HIDDEN; }
@@ -1647,29 +1712,31 @@ public class HudTest
         Widget xp = widget(Orbs.XP_DROPS, base, 12, 5, 35, 35);
         Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
         Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 71, 57, 34);
+        mockRenderedOrbs(hp, prayer);
         when(map.getStaticChildren()).thenReturn(new Widget[]{frame, container});
         when(container.getNestedChildren()).thenReturn(new Widget[]{base});
         when(base.getStaticChildren()).thenReturn(new Widget[]{xp, hp, prayer});
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
+            public Anchor anchor() { return Anchor.FREE_MOVEMENT; }
             public Layout layout() { return Layout.ROW; }
             public String order() { return "prayer, hp"; }
         });
         for (int i = 0; i < 3; i++)
         {
             hud.update();
-            assertEquals(new Point(391, 12), OrbLayout.origin(prayer));
-            assertEquals(new Point(451, 12), OrbLayout.origin(hp));
+            assertEquals(new Point(736, 219), OrbLayout.origin(prayer));
+            assertEquals(new Point(796, 219), OrbLayout.origin(hp));
             assertEquals(new Point(701, 15), OrbLayout.origin(xp));
             assertEquals(new Point(689, 0), OrbLayout.origin(frame));
             assertFalse(hp.getNoClickThrough());
         }
         ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
-        OrbGroupOverlay handle = new OrbGroupOverlay(plugin, hud.orbs, mock(ConfigManager.class));
+        FreeGroupOverlay handle = new FreeGroupOverlay(plugin, "orbs", hud.orbs.freeGroup);
         MapBoundsPass before = new MapBoundsPass(plugin, hud, true);
         MapBoundsPass after = new MapBoundsPass(plugin, hud, false);
         assertEquals(new java.awt.Dimension(117, 34), handle.render(null));
-        assertEquals(new Point(391, 12), handle.getBounds().getLocation());
+        assertEquals(new Point(736, 219), handle.getBounds().getLocation());
         handle.setPreferredLocation(new Point(20, 400));
         handle.getBounds().setLocation(20, 400);
         handle.render(null);
@@ -1691,7 +1758,7 @@ public class HudTest
         handle.setPreferredLocation(null);
         handle.render(null);
         hud.update();
-        assertEquals(new Point(391, 12), OrbLayout.origin(prayer));
+        assertEquals(new Point(647, 279), OrbLayout.origin(prayer));
         assertEquals(new Point(600, 60), OrbLayout.origin(frame));
         hud.reset();
         assertEquals(new Point(600, 107), OrbLayout.origin(hp));
@@ -1860,13 +1927,8 @@ public class HudTest
     public void orderAndBoundsAreDeterministic()
     {
         assertEquals(List.of("spec", "hp", "prayer", "run"), HudMath.order("SPEC, hp, spec, nope"));
-        for (Anchor anchor : Anchor.values())
-        {
-            for (Layout layout : Layout.values())
-            {
-                Point p = HudMath.slot(layout, anchor, 3, 4, 57, 34, 3, 3000, 2000, 765, 503);
-                assertTrue(p.x >= 0 && p.y >= 0 && p.x + 57 <= 765 && p.y + 34 <= 503);
-            }
-        }
+        assertEquals(new Point(180, 0), HudMath.slot(Layout.ROW, 3, 4, 57, 34, 3));
+        assertEquals(new Point(0, 111), HudMath.slot(Layout.COLUMN, 3, 4, 57, 34, 3));
+        assertEquals(new Point(60, 37), HudMath.slot(Layout.TWO_ROWS, 3, 4, 57, 34, 3));
     }
 }

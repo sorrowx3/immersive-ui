@@ -234,7 +234,7 @@ final class GameHud
             for (int id = first; id <= last; id++) hide(id);
         }
         int container = modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER;
-        if (config.layout() != ImmersiveUIConfig.Layout.NATIVE || orbs.freeMovement())
+        if (config.layout() != ImmersiveUIConfig.Layout.NATIVE || orbs.freeMovement() || orbs.followsPanel())
         {
             orbs.position(client.getWidget(container));
         }
