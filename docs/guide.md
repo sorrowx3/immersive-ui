@@ -1,0 +1,157 @@
+# Immersive UI settings guide
+
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+
+Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
+
+Immersive UI works in **Resizable Modern** and **Resizable Classic**. Switching to Fixed Classic restores the native interface, clears temporary toggles and releases all four shortcuts. Your profile settings stay saved.
+
+## Shortcuts
+
+| Action | Default |
+| --- | --- |
+| Toggle the minimap | Ctrl + Shift + M |
+| Toggle the native chat box | Ctrl + Shift + C |
+| Toggle the HUD while keeping the side panel available | Ctrl + Shift + H |
+| Suspend Immersive UI and restore native controls, or resume | Ctrl + Shift + R |
+
+Open **Shortcuts** to change a binding or clear it to disable the shortcut. Under **Toggle minimap**, **Include compass** starts on. **Include status orbs** and **Include minimap buttons** start off. Each switch works independently. The buttons switch covers XP, world map, store, activity adviser, Wiki and the Modern logout X. Showing the map restores individual visibility settings and the orbs' saved position.
+
+**Ctrl + Shift + M** temporarily overrides the normal minimap setting, so it can also reveal a map hidden by **Hidden** or **With panel**. The native frame hides with the map in resizable layouts. In Minimal mode, each rim follows its own control. Fixed Classic keeps its native frame. Changing the minimap binding or normal visibility clears the override.
+
+**Ctrl + Shift + H** hides the minimap, orbs, chat and other HUD controls. The side panel and inventory stay in place. Tabs and attached bars follow their usual visibility settings, and a closed panel stays closed. Game prompts remain available. Press the shortcut again to restore the HUD.
+
+If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle inverts your configured visibility for the session. Logging out resets these temporary switches. Other RuneLite overlays have their own visibility settings.
+
+## Finding settings
+
+RuneLite keeps saved choices across upgrades. New profiles and reset settings use the defaults below.
+
+| Section | What to change |
+| --- | --- |
+| Shortcuts | Four shortcuts and minimap companions |
+| OLED protection | Dimming, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
+| Minimap & buttons | Terrain style, brightness, saturation and map, compass and button visibility |
+| Status orbs | Style, fill brightness, values, visibility, order, spacing and position |
+| Menu tabs | Group preset, arrangement, idle and combat visibility, gap handling and 13 individual buttons |
+| Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
+| Chat | Chat box, typing and message sources, then timing, placement and colours |
+
+## Minimap terrain
+
+Open **Minimap & buttons → Minimap style** in Resizable Modern or Resizable Classic.
+
+| Style | Appearance |
+|---|---|
+| Native (default) | RuneLite handles terrain as usual. |
+| Dark | Dims the ground and adjusts colour intensity. |
+| OLED | Turns most ground black and keeps muted paving, paths and water. It uses colour to estimate those surfaces, so some details may disappear. |
+
+**Terrain brightness** starts at 40%. **Terrain saturation** starts at 65%. Each ranges from 0% to 100%. At 0% saturation, terrain appears in greyscale. In OLED, these sliders affect only the retained detail. Black areas stay black. Try Dark if you need more detail.
+
+The renderer leaves walls, icons, dots and clicks to the game. General OLED dimming still applies separately. Fixed Classic always uses native terrain. Neither style reveals a minimap hidden by the game.
+
+A setting change can briefly reload the scene. Slider changes apply after you stop adjusting them. RuneLite has a single terrain renderer, so **HD Minimap** takes priority while enabled. Disable HD Minimap to use Immersive UI’s styles. Avoid running other terrain replacement plugins at the same time.
+
+## A compact starting layout
+
+- In either resizable layout, under **OLED protection → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
+- Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
+- **Status orbs → Orb style** defaults to **Minimal** in both resizable layouts. The fill uses the current game sprite and drains to black from the top. **Fill brightness** ranges from 20% to 100% and starts at 72%. It affects only the coloured background. **Native** restores the original artwork. Fixed Classic always uses the native style.
+- **Status orbs → Show values** controls the numbers on Minimal orbs. **Always** is the default. **On mouseover** reveals the number only on the orb under the pointer. **Never** hides all four numbers. Icons centre themselves whenever the numbers are hidden.
+- Under **Status orbs**, **Arrangement** defaults to **Native**, keeping the orbs on the minimap. Choose **Row**, **Column** or **Two rows** to detach the orbs. **Alt-drag any status orb** to move the group independently of the minimap. Use your RuneLite overlay drag key in place of Alt if you changed it.
+- Choose **Status orbs → Anchor → Free movement** in either resizable layout to detach the group, even with the **Native** curved arrangement. Alt-drag it into a highlighted RuneLite snap zone to dock it, or release it outside the zones to position it freely. Alt-right-click returns it to the top centre.
+- The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
+- With a detached arrangement and a regular anchor, release the group in a highlighted **RuneLite snap zone** to dock it. The group follows the other overlays in that zone. **Alt-right-click** the group to return to the configured anchor.
+- To follow the inventory, set **Anchor** to **Side panel**. The orbs start centred above the panel. Drag them outside the snap zones to adjust their position. They keep that distance from the panel as it moves, even after a restart. Dropping into a snap zone takes priority over the panel. Changing the anchor or either inset clears the anchored drag position. RuneLite stores the free position separately.
+- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden slots collapse unless reserved. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
+- Under **OLED protection**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
+
+## Menu tabs
+
+In **Menu tabs**, choose a **Preset** from the dropdown. **Native** uses your individual choices. **Hide all tabs**, **Hide combat to spellbook** and **Hide clan to music** also hide the selected group. In Resizable Classic, the logout tab follows the clan group. In Modern, use **Minimap & buttons → Logout X (Modern)** to control the X independently of tab presets and idle hiding.
+
+**Arrangement** starts on **Native**. Choose **Vertical left** or **Vertical right** to stack the buttons along the chosen side of the game view. The right column moves inward to clear the side panel, minimap and nearby orbs. If a single column is too tall or would overlap the open chat box on the left, the two groups sit side by side. Modern keeps its logout X beside the minimap.
+
+**Resizable Classic** keeps the native rows if the outer panel blocks clicks or the inventory cannot block clicks independently. This protects empty slots and gaps from clicks that could move your character. The plugin remembers your preferred arrangement and still applies tab visibility settings. When you drag the Classic panel, the inventory and its side fillers follow the panel together.
+
+Choose **Menu tabs → Arrangement → Free movement** for two movable vertical groups. **Combat to spellbook** and **Clan to music** start side by side at the top left. Alt-drag each group separately. RuneLite saves each position, and Alt-right-click resets just that group.
+
+Both automatic visibility settings start off.
+
+- **Hide when idle** uses **OLED protection → Idle after (s)**, which defaults to 300 seconds. It works with dimming off. Moving the mouse or pressing a key restores the usual tab layout.
+- **Show in combat** temporarily overrides idle hiding and the group preset while the status bar combat tracker detects a target. It respects individual button settings. To show tabs only during combat, select **Hide all tabs** and enable **Show in combat**.
+
+The 13 individual tab settings offer **Native**, **Hidden** and **With panel**. The last option hides that button when the Modern side panel closes. Presets keep your individual settings for later. When upgrading, group hides become presets and existing group **With panel** choices carry over to the individual buttons.
+
+Hidden buttons lose their icons and click targets. A partially hidden row loses its shared background strip. **Close gaps** moves the remaining buttons together within each row or column. Turn it off to leave their positions unchanged.
+
+Hiding a tab keeps its panel available through in-game shortcuts. Set those up first. Press **Ctrl + Shift + R** to restore the native controls if you need a hidden button.
+
+## Status bars
+
+In **Resizable Classic** or **Resizable Modern**, enable **Status bars → Show status bars**. Both layouts use the same settings. Each meter has its own colour and a choice of **Left**, **Right**, **Top**, **Bottom** or **Off**. To frame the panel with four bars, use these settings.
+
+| Meter | Default | Four-bar layout |
+| --- | --- | --- |
+| Hitpoints | Left | Left |
+| Prayer | Right | Right |
+| Run energy | Off | Top |
+| Special attack | Off | Bottom |
+
+The bar defaults match the highlights of the 72% orb fills. Hitpoints uses red, prayer uses purple, run energy uses gold and special attack uses cyan. Each bar keeps its own colour when you change orb brightness. Previous default colours update once per profile. Custom colours and opacity are preserved.
+
+At **Inset** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right fillers between the tab rows. Bars on the same edge divide the available width. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the filler is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
+
+Vertical bars fill upwards and span the full height. Horizontal bars fill from left to right between the vertical bars. Meters on the same edge stack inward in the order above. **Hide full bars** frees the space for the remaining meters.
+
+When upgrading from 1.3, the plugin imports the left and right meters with their colours. If both sides showed the same meter, the left one wins. The previous default glow settings update to the new defaults. Other saved glow values stay in place.
+
+**Hide after combat delay** uses game ticks. The default of **0** keeps the bars visible whenever the panel is open. Set **10** for about six seconds after combat. Positive values hide the bars until you interact with an attackable NPC or a player in a PvP area. The countdown restarts on each combat tick.
+
+### Bar glow
+
+By default, visible bars pulse in their own colour below 10%. Under **Status bars**, scroll to **Enable bar glow** and set a separate rule for hitpoints, prayer, run energy and special attack. Choose above or below a percentage or a fixed number of points, or turn the effect off for an individual meter. At the exact threshold the bar stays steady. For example, **Below points** with a prayer threshold of **15** starts pulsing at 14 prayer.
+
+**Breathing cycle** sets the number of game ticks per pulse, from 1 to 10. The default peaks on every game tick at 35% intensity with a four-pixel halo. Set it to **4 ticks** for a slower pulse. All triggered bars stay in sync and pause at the next tick boundary if the game stalls. Previous default speeds switch to one tick. Custom speeds round to the nearest whole tick on upgrade.
+
+Set **Halo width** to zero to pulse only the fill. The rules follow the meter when you swap sides. A glow never forces a hidden bar to appear.
+
+## Display and input
+
+To keep the in-game side panel, tabs and attached bars bright, untick **Dim side panel** under **OLED protection**. This works in HUD and full-canvas modes, including while idle. The setting starts enabled.
+
+**Dimming** starts at 0% during play. It increases to 55% after 300 seconds without mouse or keyboard activity. In HUD mode, hovering brightens the region under the pointer. Choose full-canvas dimming to include the scene beneath the overlay. HUD tint follows widget bounds, so it can also tint transparent padding. Dimming can reduce exposure to bright static images. It cannot guarantee protection against OLED burn-in.
+
+**Chat** shows fading messages while the chat box is hidden. The defaults are six wrapped lines, seven seconds of visibility and a three-second fade. All four sources are enabled by default (**Game messages**, **Public chat**, **Friends & clan chat** and **Private chat**). The feed can include messages that other filters would hide. Untick **Private chat** before streaming to keep incoming and outgoing private messages out of the feed. The feed stays in memory and clears on logout, suspension, settings changes or shutdown. With **Show typing input** enabled, your draft appears next to a blinking `>` below the feed, even when no messages are visible. It clears when sent or erased. Drafts never enter the message history. Input prompts take priority. Turning off the option lets the plugin reveal the native chat box while you type.
+
+**Mouseover text** filters the native top-left label. The default hides only `Walk here`. Use a comma-separated list such as `Walk here, Examine, Use Bones`. Entries match the action or its full action and target, ignoring case and colour tags. Right-click actions and other plugins' tooltips are unchanged.
+
+## Compatibility
+
+| Feature | Resizable Modern | Resizable Classic |
+| --- | --- | --- |
+| HUD shortcut, dimming, minimap styles, orbs, chat and tab visibility | Yes | Yes |
+| Vertical and movable tabs | Yes | Requires independent inventory click protection |
+| Status bars and glow | Panel edges | Vertical bars fit the side fillers |
+| **With panel** visibility and minimap logout X | Yes | No |
+
+The RuneLite plugin sidebar and unrelated overlays keep their own settings.
+
+## Testing
+
+See [Build and run](../README.md#build-and-run) for the development client.
+
+To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both the build and run tasks. RuneLite updates can change widget IDs. The automated tests use a simulated client and offscreen graphics.
+
+### In-game checks
+
+1. Resize both supported layouts. Check that the logout X setting only affects Modern. Switch to Fixed Classic and verify that the native interface returns and Immersive UI no longer responds to shortcuts.
+2. Try all three frame styles and check that Fixed Classic keeps its original frame. Drag the map and orbs separately and drop the orbs into a snap zone using **Free movement**. Reset the orbs, choose **Side panel**, then move the panel. Check the orb menus, click targets and the space between the orbs and the minimap. Switch weapons and verify that the special attack orb never displays artwork the game has removed.
+3. Switch between both vertical arrangements and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
+4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a glow threshold.
+5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority.
+6. Try each minimap inclusion switch separately. Press **Ctrl + Shift + H** with the panel open, then closed. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Restore the HUD, then suspend the plugin and check the original controls.
+7. Compare Dark and OLED in a town and by water. Adjust both sliders and check map rotation, zoom, dots and clicks. Enter Fixed Classic and check for native terrain. Return to a resizable layout, then select Native or suspend the plugin and verify the original colours return.
+8. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
+9. In Resizable Classic, try both vertical arrangements and free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.

@@ -1,0 +1,333 @@
+package com.immersiveui;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Locale;
+import java.util.Set;
+import net.runelite.api.Client;
+import net.runelite.api.MenuEntry;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.InterfaceID.Chatbox;
+import net.runelite.api.gameval.InterfaceID.Orbs;
+import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
+import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
+import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.util.Text;
+
+final class GameHud
+{
+    private final Client client;
+    private final ImmersiveUIConfig config;
+    final WidgetChanges changes = new WidgetChanges();
+    final MenuTabs menuTabs;
+    final OrbLayout orbs;
+    final CombatTimer combat = new CombatTimer();
+    final BarGlow glow = new BarGlow();
+    private boolean enterToChat;
+    private final Set<String> actions = new HashSet<>();
+    private final Set<Widget> panelPath = Collections.newSetFromMap(new IdentityHashMap<>());
+    private String lastActions;
+    private boolean disabledMouseText;
+    private boolean closed;
+    private boolean chatOverride;
+    // Null follows the profile. A manual choice stays stable across panel changes.
+    private Boolean minimapHidden;
+    private int mode;
+    boolean chatHidden;
+    boolean hidden;
+    boolean modern;
+
+    GameHud(Client client, ImmersiveUIConfig config)
+    {
+        this.client = client;
+        this.config = config;
+        menuTabs = new MenuTabs(client, config, changes);
+        orbs = new OrbLayout(client, config, changes, menuTabs.vertical);
+    }
+
+    void toggleChat()
+    {
+        chatOverride = !chatOverride;
+    }
+
+    void toggleMinimap()
+    {
+        boolean panelClosed = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC
+            && client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL) == -1;
+        boolean normal = config.minimap().hide(panelClosed);
+        boolean current = minimapHidden == null ? normal : minimapHidden;
+        minimapHidden = current == normal ? !current : null;
+    }
+
+    void resetMinimap()
+    {
+        minimapHidden = null;
+    }
+
+    boolean supported()
+    {
+        return MapWidgets.current(client) != null;
+    }
+
+    void toggleHud()
+    {
+        if (supported()) hidden = !hidden;
+    }
+
+    void reset()
+    {
+        suspend();
+        mode = 0;
+        modern = closed = false;
+        chatOverride = false;
+        resetMinimap();
+        enterToChat = false;
+        combat.reset();
+        glow.reset();
+    }
+
+    void suspend()
+    {
+        changes.clearMasks();
+        menuTabs.vertical.clear();
+        orbs.clear();
+        changes.restore();
+        setMouseHidden(false);
+        hidden = chatHidden = false;
+    }
+
+    void update()
+    {
+        MapWidgets mapWidgets = MapWidgets.current(client);
+        if (mapWidgets == null)
+        {
+            reset();
+            return;
+        }
+        changes.clearMasks();
+        menuTabs.vertical.clear();
+        orbs.clear();
+        int top = client.getTopLevelInterfaceId();
+        if (mode != top)
+        {
+            changes.restore();
+            if (mode != 0) hidden = false;
+            mode = top;
+        }
+        modern = mapWidgets == MapWidgets.MODERN;
+        closed = modern && client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL) == -1;
+        setMouseHidden(hidden || filterMouse());
+        changes.begin();
+        try
+        {
+            if (hidden)
+            {
+                hideHudControls();
+                tabs();
+                return;
+            }
+
+            boolean prompt = promptOpen(client);
+            String input = client.getVarcStrValue(VarClientID.CHATINPUT);
+            Widget line = client.getWidget(Chatbox.INPUT);
+            if (locked(line)) enterToChat = true;
+            boolean hideChat = (config.chatMode().hide(closed) ^ chatOverride)
+                && !prompt && (config.fadeChat() && config.showTypingInput() || input == null || input.isEmpty());
+            // Leave the universe and its key listener alive for typing and dialogs.
+            if (hideChat) hide(Chatbox.CONTROLS, Chatbox.CHATAREA);
+            chatHidden = hideChat || client.getVarcIntValue(VarClientID.CHAT_VIEW) == 1337;
+
+            if (config.multi().hide(closed)) hide(modern ? ToplevelPreEoc.MULTIWAY_ICON : ToplevelOsrsStretch.MULTIWAY_ICON);
+            if (config.grave().hide(closed)) hide(modern ? ToplevelPreEoc.GRAVESTONE : ToplevelOsrsStretch.GRAVESTONE);
+            if (config.xpTracker().hide(closed)) hide(InterfaceID.XpDrops.CONTAINER);
+            tabs();
+            boolean hideMap = minimapHidden == null ? config.minimap().hide(closed) : minimapHidden;
+            boolean shortcutHidesMap = Boolean.TRUE.equals(minimapHidden);
+            buttons(shortcutHidesMap);
+            if (config.compass().hide(closed) || shortcutHidesMap && config.includeCompass())
+                hide(mapWidgets.compass, mapWidgets.compassClick);
+            if (hideMap) hide(mapWidgets.minimap);
+            if (hideMap || config.frame() != ImmersiveUIConfig.FrameStyle.NATIVE)
+                hide(mapWidgets.frame);
+            if (config.orbStyle() == ImmersiveUIConfig.OrbStyle.MINIMAL)
+                orbs.minimal.prepare(config.layout(), config.orbBrightness());
+            map(hideMap);
+        }
+        finally
+        {
+            changes.finish();
+            menuTabs.vertical.position();
+            changes.applyMasks();
+        }
+    }
+
+    private static boolean locked(Widget input)
+    {
+        return input != null && input.getText() != null && input.getText().contains("Press Enter to Chat");
+    }
+
+    // A null line hides the prompt. An empty line shows the blinking caret
+    // when the client's own Enter-to-chat mode has just unlocked the input.
+    String typingLine()
+    {
+        if (!chatHidden || !config.fadeChat() || !config.showTypingInput()
+            || client.getFocusedInputFieldWidget() != null || promptOpen(client)
+            || client.getVarcIntValue(VarClientID.WORLDMAP_SEARCHING) == 1
+            || client.getVarcIntValue(VarClientID.DISPLAYNAME_INPUT_LISTENING) == 1) return null;
+        Widget line = client.getWidget(Chatbox.INPUT);
+        if (locked(line)) return null;
+        String draft = client.getVarcStrValue(VarClientID.CHATINPUT);
+        if (draft != null && !draft.isEmpty()) return draft;
+        return enterToChat && line != null ? "" : null;
+    }
+
+    static boolean promptOpen(Client client)
+    {
+        if (client.getVarcIntValue(VarClientID.MESLAYERMODE) != 0) return true;
+        Widget modal = client.getWidget(Chatbox.CHATMODAL);
+        if (modal != null && modal.getNestedChildren().length > 0) return true;
+        Widget display = client.getWidget(Chatbox.CHATDISPLAY);
+        Widget messages = client.getWidget(Chatbox.MES_LAYER_HIDE);
+        return (display != null && display.isSelfHidden() || messages != null && messages.isSelfHidden())
+            && client.getVarcIntValue(VarClientID.CHAT_VIEW) != 1337;
+    }
+
+    boolean idle()
+    {
+        return Math.min(client.getMouseIdleTicks(), client.getKeyboardIdleTicks()) >= 50 * config.idleDelay();
+    }
+
+    private void tabs()
+    {
+        boolean show = config.showTabsCombat() && combat.visible(1);
+        boolean idleHide = !show && config.hideTabsIdle() && idle();
+        menuTabs.update(modern, closed, idleHide, show);
+    }
+
+    private void buttons(boolean shortcutHidesMap)
+    {
+        boolean hideOrbs = shortcutHidesMap && config.includeOrbs();
+        boolean hideButtons = shortcutHidesMap && config.includeMinimapButtons();
+        if (hideOrbs || config.hp().hide(closed)) hide(Orbs.ORB_HEALTH);
+        if (hideOrbs || config.prayer().hide(closed)) hide(Orbs.ORB_PRAYER);
+        if (hideOrbs || config.runOrb().hide(closed)) hide(Orbs.ORB_RUNENERGY);
+        if (hideOrbs || config.spec().hide(closed)) hide(Orbs.ORB_SPECENERGY);
+        if (hideButtons || config.xp().hide(closed)) hide(Orbs.XP_DROPS);
+        if (hideButtons || config.world().hide(closed)) hide(Orbs.ORB_WORLDMAP, Orbs.TOOLTIP, Orbs.WORLDMAP_TOOLTIP);
+        if (hideButtons || config.store().hide(closed)) hide(Orbs.ORB_STORE);
+        if (hideButtons || config.activity().hide(closed)) hide(Orbs.ORB_CONTENTRECOM);
+        if (hideButtons || config.wiki().hide(closed)) hide(Orbs.WIKI, Orbs.WIKI_ICON);
+        // Classic has a regular logout tab, never a minimap X.
+        if (modern && (hideButtons || config.logoutX().hide(closed)))
+            hide(ToplevelPreEoc.STONE10, ToplevelPreEoc.ICON10);
+    }
+
+    private void map(boolean noMap)
+    {
+        if (noMap)
+        {
+            int first = modern ? ToplevelPreEoc.MAP_NOCLICK_0 : ToplevelOsrsStretch.MAP_NOCLICK_0;
+            int last = modern ? ToplevelPreEoc.MAP_NOCLICK_5 : ToplevelOsrsStretch.MAP_NOCLICK_5;
+            for (int id = first; id <= last; id++) hide(id);
+        }
+        int container = modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER;
+        if (config.layout() != ImmersiveUIConfig.Layout.NATIVE || orbs.freeMovement())
+        {
+            orbs.position(client.getWidget(container));
+        }
+    }
+
+    private void hide(int... ids)
+    {
+        for (int id : ids) changes.hide(client.getWidget(id));
+    }
+
+    // Only mask known HUD branches. Unknown roots can contain the viewport,
+    // inventory, interfaces attached to the panel, or an active game dialogue.
+    private void hideHudControls()
+    {
+        // A client layout may put several controls under a shared parent.
+        // Keep that parent in place even if it also contains HUD artwork.
+        if (modern)
+        {
+            keepPanelPath(ToplevelPreEoc.SIDE_CONTAINER);
+            keepPanelPath(ToplevelPreEoc.SIDE_MOVABLE_LAYER);
+            keepPanelPath(ToplevelPreEoc.SIDE_STATIC_LAYER);
+            maskHud(ToplevelPreEoc.MAP_CONTAINER, ToplevelPreEoc.PM_CONTAINER, ToplevelPreEoc.XP_DROPS,
+                ToplevelPreEoc.STONE10, ToplevelPreEoc.ICON10,
+                ToplevelPreEoc.MULTIWAY_ICON, ToplevelPreEoc.GRAVESTONE, ToplevelPreEoc.HPBAR_HUD,
+                ToplevelPreEoc.STAT_BOOSTS_HUD, ToplevelPreEoc.BUFF_BAR, ToplevelPreEoc.PVP_ICONS,
+                ToplevelPreEoc.NOTIFICATIONS, ToplevelPreEoc.OVERLAY_HUD);
+        }
+        else
+        {
+            keepPanelPath(ToplevelOsrsStretch.SIDE_MENU);
+            keepPanelPath(ToplevelOsrsStretch.SIDE_CONTAINER);
+            maskHud(ToplevelOsrsStretch.MAP_CONTAINER, ToplevelOsrsStretch.PM_CONTAINER, ToplevelOsrsStretch.XP_DROPS,
+                ToplevelOsrsStretch.MULTIWAY_ICON, ToplevelOsrsStretch.GRAVESTONE, ToplevelOsrsStretch.HPBAR_HUD,
+                ToplevelOsrsStretch.STAT_BOOSTS_HUD, ToplevelOsrsStretch.BUFF_BAR, ToplevelOsrsStretch.PVP_ICONS,
+                ToplevelOsrsStretch.NOTIFICATIONS, ToplevelOsrsStretch.OVERLAY_HUD);
+        }
+        if (!promptOpen(client))
+            maskHud(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER);
+        panelPath.clear();
+    }
+
+    private void keepPanelPath(int id)
+    {
+        Widget w = client.getWidget(id);
+        while (w != null && panelPath.add(w))
+        {
+            w = w.getParent();
+        }
+    }
+
+    private void maskHud(int... ids)
+    {
+        for (int id : ids)
+        {
+            Widget widget = client.getWidget(id);
+            if (widget != null && !panelPath.contains(widget)) changes.hide(widget);
+        }
+    }
+
+    private boolean filterMouse()
+    {
+        if (config.mouseText() == ImmersiveUIConfig.MouseText.HIDE_ALL) return true;
+        if (config.mouseText() == ImmersiveUIConfig.MouseText.NATIVE || client.isMenuOpen() || client.isWidgetSelected()) return false;
+        String filter = config.actions();
+        if (!filter.equals(lastActions))
+        {
+            lastActions = filter;
+            actions.clear();
+            Arrays.stream(filter.split(",")).map(GameHud::normalize).filter(s -> !s.isEmpty()).forEach(actions::add);
+        }
+        MenuEntry[] entries = client.getMenu().getMenuEntries();
+        if (entries.length == 0) return false;
+        MenuEntry top = entries[entries.length - 1];
+        String option = normalize(top.getOption());
+        return actions.contains(option) || actions.contains(option + " " + normalize(top.getTarget()));
+    }
+
+    private static String normalize(String value)
+    {
+        return value == null ? "" : Text.removeTags(value).replace('\u00a0', ' ').trim().toLowerCase(Locale.ROOT);
+    }
+
+    private void setMouseHidden(boolean hide)
+    {
+        if (hide && client.isMouseoverTextEnabled())
+        {
+            disabledMouseText = true;
+            client.setMouseoverTextEnabled(false);
+        }
+        else if (!hide && disabledMouseText)
+        {
+            disabledMouseText = false;
+            client.setMouseoverTextEnabled(true);
+        }
+    }
+}

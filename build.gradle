@@ -1,0 +1,64 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.immersiveui'
+version = '1.9.1'
+
+repositories {
+    maven {
+        url = 'https://repo.runelite.net'
+        content { includeGroupByRegex 'net\\.runelite.*' }
+    }
+    mavenCentral()
+}
+
+def runeLiteVersion = findProperty('runeLiteVersion') ?: '1.13.10'
+
+dependencies {
+    compileOnly "net.runelite:client:$runeLiteVersion"
+    testImplementation "net.runelite:client:$runeLiteVersion"
+    testRuntimeOnly "net.runelite:jshell:$runeLiteVersion"
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:4.11.0'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 11
+}
+
+tasks.register('run', JavaExec) {
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.immersiveui.ImmersiveUILauncher'
+    jvmArgs '-ea'
+    args '--developer-mode', '--disable-telemetry'
+}
+
+// Plugin Hub's standard build uses the checked-in resources. Keep the
+// packaged copies in sync with the documents displayed on GitHub.
+tasks.named('processResources') {
+    def notices = ['LICENSE', 'THIRD_PARTY_NOTICES.md']
+    inputs.files(notices)
+    doFirst {
+        notices.each { name ->
+            def packaged = file("src/main/resources/META-INF/$name")
+            if (file(name).readLines('UTF-8') != packaged.readLines('UTF-8')) {
+                throw new GradleException("Update the META-INF copy of $name to match the repository root.")
+            }
+        }
+    }
+}
+
+tasks.register('sourceZip', Zip) {
+    archiveClassifier = 'source'
+    from('src') { into 'src' }
+    from('gradle') { into 'gradle' }
+    from('docs') { into 'docs' }
+    from 'icon.png'
+    from 'gradlew.bat', 'build.gradle', 'settings.gradle',
+        'runelite-plugin.properties', 'icon.png', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.gitignore'
+    from('gradlew') { filePermissions { unix('rwxr-xr-x') } }
+}
+
+assemble.dependsOn sourceZip

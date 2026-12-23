@@ -1,0 +1,1787 @@
+package com.immersiveui;
+
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import com.immersiveui.ImmersiveUIConfig.Anchor;
+import com.immersiveui.ImmersiveUIConfig.FrameStyle;
+import com.immersiveui.ImmersiveUIConfig.Layout;
+import com.immersiveui.ImmersiveUIConfig.Visibility;
+import com.immersiveui.ImmersiveUIConfig.TabLayout;
+import com.immersiveui.ImmersiveUIConfig.TabPreset;
+import net.runelite.api.Player;
+import net.runelite.api.Skill;
+import net.runelite.api.SpritePixels;
+import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
+import net.runelite.api.Client;
+import net.runelite.api.Menu;
+import net.runelite.api.MenuEntry;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.InterfaceID.Chatbox;
+import net.runelite.api.gameval.InterfaceID.Orbs;
+import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
+import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.config.ConfigManager;
+import net.runelite.client.ui.overlay.OverlayPosition;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+public class HudTest
+{
+    private Client client;
+    private Menu menu;
+    private final Map<Integer, Widget> widgets = new HashMap<>();
+    private boolean mouse = true;
+    private GameHud hud;
+
+    @Before
+    public void setup()
+    {
+        client = mock(Client.class);
+        menu = mock(Menu.class);
+        when(client.getMenu()).thenReturn(menu);
+        when(menu.getMenuEntries()).thenReturn(new MenuEntry[0]);
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_PRE_EOC);
+        when(client.isResized()).thenReturn(true);
+        when(client.getCanvasWidth()).thenReturn(900);
+        when(client.getCanvasHeight()).thenReturn(600);
+        when(client.getWidget(anyInt())).thenAnswer(i -> widgets.get((int) i.getArgument(0)));
+        when(client.isMouseoverTextEnabled()).thenAnswer(i -> mouse);
+        doAnswer(i -> { mouse = i.getArgument(0); return null; }).when(client).setMouseoverTextEnabled(anyBoolean());
+        hud = new GameHud(client, new ImmersiveUIConfig() {});
+    }
+
+    @SuppressWarnings("deprecation")
+    private Widget widget(int id, Widget parent, int x, int y, int width, int height)
+    {
+        Widget w = mock(Widget.class);
+        widgets.put(id, w);
+        Rectangle r = new Rectangle(x, y, width, height);
+        boolean[] flags = {false, false};
+        when(w.getParent()).thenReturn(parent);
+        when(w.getId()).thenReturn(id);
+        when(w.isSelfHidden()).thenAnswer(i -> flags[0]);
+        when(w.isHidden()).thenAnswer(i -> flags[0] || parent != null && parent.isHidden());
+        when(w.getNoClickThrough()).thenAnswer(i -> flags[1]);
+        when(w.getRelativeX()).thenAnswer(i -> r.x);
+        when(w.getRelativeY()).thenAnswer(i -> r.y);
+        when(w.getWidth()).thenAnswer(i -> r.width);
+        when(w.getHeight()).thenAnswer(i -> r.height);
+        when(w.getStaticChildren()).thenReturn(new Widget[0]);
+        when(w.getDynamicChildren()).thenReturn(new Widget[0]);
+        when(w.getNestedChildren()).thenReturn(new Widget[0]);
+        doAnswer(i -> { flags[0] = i.getArgument(0); return w; }).when(w).setHidden(anyBoolean());
+        doAnswer(i -> { flags[1] = i.getArgument(0); return null; }).when(w).setNoClickThrough(anyBoolean());
+        doAnswer(i -> { r.x = i.getArgument(0); return null; }).when(w).setRelativeX(anyInt());
+        doAnswer(i -> { r.y = i.getArgument(0); return null; }).when(w).setRelativeY(anyInt());
+        doAnswer(i -> { r.width = i.getArgument(0); return null; }).when(w).setWidth(anyInt());
+        doAnswer(i -> { r.height = i.getArgument(0); return null; }).when(w).setHeight(anyInt());
+        return w;
+    }
+
+    // Check actual geometry independently of the plugin's mask bookkeeping.
+    private static boolean hidden(Widget widget)
+    {
+        return widget.isHidden() || OrbLayout.origin(widget).x + widget.getWidth() < 0;
+    }
+
+    @Test
+    public void nativeHideDuringMinimapOverrideSurvivesEveryRelease()
+    {
+        for (int release = 0; release < 4; ++release)
+        {
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public boolean includeOrbs() { return true; }
+            });
+            Widget map = widget(ToplevelPreEoc.MINIMAP, null, 702, 10, 150, 150);
+            Widget spec = widget(Orbs.ORB_SPECENERGY, null, 682, 100, 57, 34);
+            hud.update();
+            hud.toggleMinimap();
+            hud.update();
+            assertTrue(hidden(map) && hidden(spec));
+            assertFalse(map.isSelfHidden() || spec.isSelfHidden());
+            map.setHidden(true);
+            spec.setHidden(true);
+            hud.update();
+            switch (release)
+            {
+                case 0: hud.toggleMinimap(); hud.update(); break;
+                case 1: hud.suspend(); break;
+                case 2: hud.reset(); break;
+                default:
+                    when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+                    hud.update();
+                    when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_PRE_EOC);
+            }
+            assertEquals(702, map.getRelativeX());
+            assertEquals(682, spec.getRelativeX());
+            assertTrue(map.isSelfHidden() && spec.isSelfHidden());
+            verify(map, never()).setHidden(false);
+            verify(spec, never()).setHidden(false);
+        }
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void maskingRespectsFreshCoordinatesFromGameOrNativeDrag()
+    {
+        Widget map = widget(ToplevelPreEoc.MINIMAP, null, 50, 10, 150, 150);
+        hud.update();
+        hud.toggleMinimap();
+        hud.update();
+        map.setRelativeX(72);
+        new MapBoundsPass(new ImmersiveUIPlugin(), hud, false).render(null);
+        assertTrue(hidden(map));
+        hud.toggleMinimap();
+        hud.update();
+        assertEquals(72, map.getRelativeX());
+        hud.toggleMinimap();
+        hud.update();
+        map.setRelativeX(88);
+        hud.suspend();
+        assertEquals(88, map.getRelativeX());
+        verify(map, never()).setHidden(anyBoolean());
+    }
+
+    @Test
+    public void classicBlockingPanelNeverExpandsOrLosesClickProtection()
+    {
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
+        Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
+        Widget stone = widget(ToplevelOsrsStretch.STONE0, top, 0, 0, 33, 36);
+        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
+        when(menu.getStaticChildren()).thenReturn(new Widget[]{top, content});
+        menu.setNoClickThrough(true);
+        for (TabLayout mode : TabLayout.values())
+        {
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public TabLayout tabLayout() { return mode; }
+            });
+            hud.update();
+            hud.update();
+            assertFalse(hud.menuTabs.vertical.active());
+            assertEquals(241, menu.getWidth());
+            assertEquals(335, menu.getHeight());
+            assertEquals(new Point(659, 265), OrbLayout.origin(stone));
+            assertEquals(new Point(684, 302), OrbLayout.origin(content));
+            assertTrue(menu.getNoClickThrough());
+            hud.reset();
+            verify(menu, never()).setNoClickThrough(false);
+        }
+    }
+
+    private static final int[][] ORB_PARTS = {
+        {Orbs.ORB_HEALTH, Orbs.HEALTH_BACKING, Orbs.HEALTHBUTTON, Orbs.HEALTH_TEXT,
+            Orbs.HEALTH_INDICATOR, Orbs.ORB_HEALTH_HEART_ICON},
+        {Orbs.ORB_PRAYER, Orbs.PRAYER_BACKING, Orbs.PRAYERBUTTON, Orbs.PRAYER_TEXT,
+            Orbs.PRAYER_INDICATOR, Orbs.PRAYER_ICON},
+        {Orbs.ORB_RUNENERGY, Orbs.RUNENERGY_BACKING, Orbs.RUNBUTTON, Orbs.RUNENERGY_TEXT,
+            Orbs.RUNENERGY_INDICATOR, Orbs.RUNENERGY_ICON},
+        {Orbs.ORB_SPECENERGY, Orbs.SPECENERGY_BACKING, Orbs.SPECBUTTON, Orbs.SPECENERGY_TEXT,
+            Orbs.SPECENERGY_INDICATOR, Orbs.SPECENERGY_ICON}
+    };
+
+    private void prepareTestOrb(int[] ids)
+    {
+        hud.reset();
+        widgets.clear();
+        SpritePixels graphic = mock(SpritePixels.class);
+        BufferedImage sprite = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        sprite.setRGB(0, 0, 0xffff00ff);
+        when(graphic.toBufferedImage()).thenReturn(sprite);
+        when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        Widget root = widget(ids[0], null, 0, 0, 57, 34);
+        when(root.getBounds()).thenReturn(new Rectangle(0, 0, 34, 34));
+        for (int i = 1; i < ids.length; ++i) widget(ids[i], root, 0, 0, 26, 26);
+        when(widgets.get(ids[3]).getText()).thenReturn("50");
+    }
+
+    @Test
+    public void minimalOrbsRejectMissingOrChangedSpritesBetweenLayoutAndDraw()
+    {
+        for (int[] ids : ORB_PARTS)
+        {
+            prepareTestOrb(ids);
+            for (int id : new int[]{ids[5], ids[4]})
+            {
+                Widget part = widgets.get(id);
+                when(part.getSpriteId()).thenReturn(101);
+                hud.update();
+                assertEquals(0xffff00ff, orbCentre());
+                when(part.getSpriteId()).thenReturn(-1);
+                assertEquals(0, orbCentre());
+                hud.update();
+                assertFalse(hud.orbs.minimal.active(ids[0]));
+                when(part.getSpriteId()).thenReturn(102);
+                hud.update();
+                assertEquals(0xffff00ff, orbCentre());
+                when(part.getSpriteId()).thenReturn(103);
+                assertEquals(0, orbCentre());
+                hud.update();
+                assertEquals(0xffff00ff, orbCentre());
+            }
+        }
+    }
+
+    @Test
+    public void healthOrbRevalidatesOptionalPoisonArtwork()
+    {
+        prepareTestOrb(ORB_PARTS[0]);
+        Widget extra = widget(Orbs.HEALTH_EXTRAPOISONHALF_CONTENTS, widgets.get(Orbs.ORB_HEALTH), 0, 0, 13, 26);
+        hud.update();
+        assertEquals(0xffff00ff, orbCentre());
+        when(extra.getSpriteId()).thenReturn(-1);
+        assertEquals(0, orbCentre());
+        hud.update();
+        assertFalse(hud.orbs.minimal.active(Orbs.ORB_HEALTH));
+        extra.setHidden(true);
+        hud.update();
+        assertEquals(0xffff00ff, orbCentre());
+        extra.setHidden(false);
+        assertEquals(0, orbCentre());
+    }
+
+    @Test
+    public void minimalOrbsRejectReplacedWidgetsEvenWithTheSameSprite()
+    {
+        for (int[] ids : ORB_PARTS)
+        {
+            for (int id : ids)
+            {
+                prepareTestOrb(ids);
+                hud.update();
+                assertEquals(0xffff00ff, orbCentre());
+                widget(id, id == ids[0] ? null : widgets.get(ids[0]), 0, 0, 26, 26);
+                assertEquals(0, orbCentre());
+            }
+        }
+    }
+
+    @Test
+    public void minimalOrbsRespectHiddenNativePartsDuringLayoutAndDrawing()
+    {
+        for (int[] ids : ORB_PARTS)
+        {
+            prepareTestOrb(ids);
+            Widget root = widgets.get(ids[0]);
+            for (int id : ids)
+            {
+                hud.update();
+                assertTrue(hud.orbs.minimal.active(ids[0]));
+                assertEquals(0xffff00ff, orbCentre());
+                Widget part = widgets.get(id);
+                part.setHidden(true);
+                assertEquals(0, orbCentre());
+                hud.update();
+                assertFalse(hud.orbs.minimal.active(ids[0]));
+                assertEquals(57, root.getWidth());
+                assertTrue(part.isSelfHidden());
+                part.setHidden(false);
+            }
+        }
+    }
+
+    private int orbCentre()
+    {
+        BufferedImage canvas = new BufferedImage(34, 34, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = canvas.createGraphics();
+        try
+        {
+            hud.orbs.minimal.draw(graphics, ImmersiveUIConfig.OrbValues.NEVER);
+            return canvas.getRGB(17, 17);
+        }
+        finally
+        {
+            graphics.dispose();
+        }
+    }
+
+    @Test
+    public void minimalOrbsFollowLiveFillsAndRestoreNativeControls()
+    {
+        Widget hp = widget(Orbs.ORB_HEALTH, null, 10, 37, 57, 34);
+        when(hp.getBounds()).thenAnswer(i -> new Rectangle(OrbLayout.origin(hp).x, hp.getRelativeY(),
+            hp.getWidth(), hp.getHeight()));
+        Widget frame = widget(Orbs.HEALTH_BACKING, hp, 0, 0, 57, 34);
+        Widget button = widget(Orbs.HEALTHBUTTON, hp, 3, 5, 50, 26);
+        Widget text = widget(Orbs.HEALTH_TEXT, hp, 4, 16, 23, 13);
+        Widget fill = widget(Orbs.HEALTH_INDICATOR, hp, 27, 4, 26, 26);
+        Widget icon = widget(Orbs.ORB_HEALTH_HEART_ICON, hp, 27, 4, 26, 26);
+        int[] opacity = {10};
+        when(frame.getOpacity()).thenAnswer(i -> opacity[0]);
+        doAnswer(i -> { opacity[0] = i.getArgument(0); return null; }).when(frame).setOpacity(anyInt());
+        when(text.getText()).thenReturn("50");
+        when(fill.getSpriteId()).thenReturn(1060);
+        when(icon.getSpriteId()).thenReturn(1067);
+        when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(100);
+        when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(50);
+        int[] brightness = {72};
+        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.MINIMAL};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public OrbStyle orbStyle() { return style[0]; }
+            public int orbBrightness() { return brightness[0]; }
+        });
+        hud.update();
+        assertEquals(57, hp.getWidth()); // missing artwork
+        assertEquals(10, opacity[0]);
+        SpritePixels graphic = mock(SpritePixels.class);
+        BufferedImage swatch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        swatch.setRGB(0, 0, 0xffc60803);
+        when(graphic.toBufferedImage()).thenReturn(swatch);
+        when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        for (int top : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(top);
+            brightness[0] = 72;
+            for (int i = 0; i < 4; i++) hud.update();
+            assertEquals(new Rectangle(33, 37, 34, 34), hp.getBounds());
+            assertEquals(34, button.getWidth());
+            assertEquals(0, button.getRelativeX());
+            assertEquals(255, opacity[0]);
+            assertFalse(hidden(button));
+            assertEquals(new Point(37, 41), OrbLayout.origin(fill));
+            BufferedImage canvas = new BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = canvas.createGraphics();
+            try
+            {
+                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ALWAYS);
+                assertEquals(Color.BLACK.getRGB(), canvas.getRGB(50, 43));
+                assertEquals(0xff8f0602, canvas.getRGB(50, 55));
+                assertEquals(0xffc60803, canvas.getRGB(50, 49)); // icon retains full colour
+                brightness[0] = 100;
+                hud.update();
+                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ALWAYS);
+                assertEquals(0xffc60803, canvas.getRGB(50, 55));
+            }
+            finally
+            {
+                g.dispose();
+            }
+            when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL);
+            hud.update();
+            assertEquals(new Rectangle(10, 37, 57, 34), hp.getBounds());
+            assertEquals(10, opacity[0]);
+            assertEquals(3, button.getRelativeX());
+            assertEquals(50, button.getWidth());
+            assertFalse(hud.orbs.minimal.active(Orbs.ORB_HEALTH));
+        }
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_PRE_EOC);
+        hud.update();
+        style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
+        hud.update();
+        assertEquals(57, hp.getWidth());
+        assertEquals(10, opacity[0]);
+        style[0] = ImmersiveUIConfig.OrbStyle.MINIMAL;
+        hud.update();
+        hud.suspend();
+        assertEquals(57, hp.getWidth());
+        assertEquals(10, opacity[0]);
+    }
+
+    @Test
+    public void detachedMinimalOrbsUseCompactSlotsAndRecoverAfterToggles()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 8, 37, 57, 34);
+        Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 71, 57, 34);
+        for (Widget parent : new Widget[]{hp, prayer})
+        {
+            boolean first = parent == hp;
+            widget(first ? Orbs.HEALTH_BACKING : Orbs.PRAYER_BACKING, parent, 0, 0, 57, 34);
+            widget(first ? Orbs.HEALTHBUTTON : Orbs.PRAYERBUTTON, parent, 3, 5, 50, 26);
+            widget(first ? Orbs.HEALTH_INDICATOR : Orbs.PRAYER_INDICATOR, parent, 27, 4, 26, 26);
+            widget(first ? Orbs.ORB_HEALTH_HEART_ICON : Orbs.PRAYER_ICON, parent, 27, 4, 26, 26);
+            Widget text = widget(first ? Orbs.HEALTH_TEXT : Orbs.PRAYER_TEXT, parent, 4, 16, 23, 13);
+            when(text.getText()).thenReturn("99");
+        }
+        SpritePixels graphic = mock(SpritePixels.class);
+        when(graphic.toBufferedImage()).thenReturn(new BufferedImage(26, 26, BufferedImage.TYPE_INT_ARGB));
+        when(client.getSprites(any(), eq(0), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.MINIMAL};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+            public OrbStyle orbStyle() { return style[0]; }
+            public boolean includeOrbs() { return true; }
+        });
+        hud.orbs.setManualLocation(new Point(30, 100));
+        for (int i = 0; i < 3; ++i)
+        {
+            hud.update();
+            assertEquals(new Rectangle(30, 100, 75, 36), hud.orbs.groupBounds());
+            assertEquals(new Point(30, 100), OrbLayout.origin(hp));
+            assertEquals(new Point(69, 100), OrbLayout.origin(prayer));
+        }
+        hud.toggleMinimap();
+        hud.update();
+        assertNull(hud.orbs.groupBounds());
+        assertFalse(hud.orbs.minimal.active(Orbs.ORB_PRAYER));
+        hud.toggleMinimap();
+        hud.update();
+        assertEquals(new Rectangle(30, 100, 75, 36), hud.orbs.groupBounds());
+        style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
+        hud.update();
+        assertEquals(new Rectangle(30, 100, 117, 34), hud.orbs.groupBounds());
+        assertEquals(new Point(90, 100), OrbLayout.origin(prayer));
+        hud.suspend();
+        assertEquals(new Point(697, 47), OrbLayout.origin(hp));
+    }
+
+    @Test
+    public void minimalValuesFollowTheHoveredDiscWithoutWaitingForATick()
+    {
+        Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34);
+        Widget prayer = widget(Orbs.ORB_PRAYER, null, 0, 34, 57, 34);
+        for (Widget root : new Widget[]{hp, prayer})
+        {
+            boolean first = root == hp;
+            when(root.getBounds()).thenReturn(new Rectangle(23, first ? 0 : 34, 34, 34));
+            widget(first ? Orbs.HEALTH_BACKING : Orbs.PRAYER_BACKING, root, 0, 0, 57, 34);
+            widget(first ? Orbs.HEALTHBUTTON : Orbs.PRAYERBUTTON, root, 3, 5, 50, 26);
+            widget(first ? Orbs.HEALTH_INDICATOR : Orbs.PRAYER_INDICATOR, root, 27, 4, 26, 26);
+            widget(first ? Orbs.ORB_HEALTH_HEART_ICON : Orbs.PRAYER_ICON, root, 27, 4, 26, 26);
+            Widget text = widget(first ? Orbs.HEALTH_TEXT : Orbs.PRAYER_TEXT, root, 4, 16, 23, 13);
+            when(text.getText()).thenReturn("42");
+        }
+        BufferedImage pixel = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        pixel.setRGB(0, 0, Color.WHITE.getRGB());
+        SpritePixels graphic = mock(SpritePixels.class);
+        when(graphic.toBufferedImage()).thenReturn(pixel);
+        when(client.getSprites(any(), eq(0), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        hud.update();
+        BufferedImage canvas = new BufferedImage(80, 68, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = canvas.createGraphics();
+        try
+        {
+            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(40, 17));
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ALWAYS);
+            int[] shown = canvas.getRGB(23, 0, 34, 34, null, 0, 34);
+            assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, 12));
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.NEVER);
+            int[] hidden = canvas.getRGB(23, 0, 34, 34, null, 0, 34);
+            assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, 17));
+            for (int y = 22; y < 30; y++)
+                for (int x = 33; x < 47; x++) assertEquals(Color.BLACK.getRGB(), canvas.getRGB(x, y));
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ON_MOUSEOVER);
+            assertArrayEquals(shown, canvas.getRGB(23, 0, 34, 34, null, 0, 34));
+            assertArrayEquals(hidden, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
+            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(40, 51));
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ON_MOUSEOVER);
+            assertArrayEquals(hidden, canvas.getRGB(23, 0, 34, 34, null, 0, 34));
+            assertArrayEquals(shown, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
+            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(23, 34));
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ON_MOUSEOVER);
+            assertArrayEquals(hidden, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
+        }
+        finally
+        {
+            g.dispose();
+        }
+    }
+
+    @Test
+    public void minimalFillReservesEmptyAndFullForTrueEndpoints()
+    {
+        assertEquals(0, MinimalOrbs.level(0));
+        assertEquals(1, MinimalOrbs.level(.001));
+        assertEquals(16, MinimalOrbs.level(.5));
+        assertEquals(31, MinimalOrbs.level(.999));
+        assertEquals(32, MinimalOrbs.level(1));
+        assertEquals(32, MinimalOrbs.level(1.25));
+    }
+
+    @Test
+    public void minimapShortcutIncludesCompassButLeavesOrbsAndXpVisibleByDefault()
+    {
+        Widget minimap = widget(ToplevelPreEoc.MINIMAP, null, 0, 0, 150, 150);
+        Widget frame = widget(ToplevelPreEoc.MAP_MINIMAP_GRAPHIC9, null, 0, 0, 170, 170);
+        Widget blocker = widget(ToplevelPreEoc.MAP_NOCLICK_1, null, 0, 0, 15, 15);
+        Widget compass = widget(ToplevelPreEoc.COMPASSCLICK, null, 0, 0, 30, 30);
+        Widget xp = widget(Orbs.XP_DROPS, null, 0, 0, 30, 30);
+        for (int id : OrbLayout.IDS.values()) widget(id, null, 0, 0, 57, 34);
+        hud.toggleMinimap();
+        hud.update();
+        assertTrue(hidden(minimap));
+        assertTrue(hidden(frame));
+        assertTrue(hidden(blocker));
+        assertTrue(hidden(compass));
+        assertFalse(hidden(xp));
+        for (int id : OrbLayout.IDS.values()) assertFalse(hidden(widgets.get(id)));
+        hud.toggleMinimap();
+        hud.update();
+        assertFalse(hidden(minimap));
+        assertFalse(hidden(frame));
+        assertFalse(hidden(compass));
+        assertFalse(hidden(blocker));
+    }
+
+    @Test
+    public void minimapButtonsRestoreTheirOwnVisibilityIndependentlyOfCompassAndOrbs()
+    {
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public boolean includeMinimapButtons() { return true; }
+            public boolean includeCompass() { return false; }
+            public Visibility store() { return Visibility.HIDDEN; }
+            public Visibility logoutX() { return Visibility.WITH_PANEL; }
+        });
+        int[] buttons = {Orbs.XP_DROPS, Orbs.ORB_WORLDMAP, Orbs.TOOLTIP, Orbs.WORLDMAP_TOOLTIP,
+            Orbs.ORB_STORE, Orbs.ORB_CONTENTRECOM, Orbs.WIKI, Orbs.WIKI_ICON,
+            ToplevelPreEoc.STONE10, ToplevelPreEoc.ICON10};
+        for (int id : buttons) widget(id, null, 0, 0, 20, 20);
+        Widget compass = widget(ToplevelPreEoc.COMPASSCLICK, null, 0, 0, 30, 30);
+        Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34);
+        Widget tracker = widget(InterfaceID.XpDrops.CONTAINER, null, 0, 0, 120, 40);
+        hud.toggleMinimap();
+        hud.update();
+        for (int id : buttons) assertTrue(hidden(widgets.get(id)));
+        assertFalse(hidden(compass) || hidden(hp) || hidden(tracker));
+
+        hud.toggleMinimap();
+        hud.update();
+        for (int id : buttons) assertEquals(id == Orbs.ORB_STORE, hidden(widgets.get(id)));
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        hud.update();
+        assertTrue(hidden(widgets.get(ToplevelPreEoc.STONE10)));
+        assertTrue(hidden(widgets.get(ToplevelPreEoc.ICON10)));
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        hud.update();
+        assertFalse(hidden(widgets.get(ToplevelPreEoc.STONE10)));
+        assertFalse(hidden(widgets.get(ToplevelPreEoc.ICON10)));
+    }
+
+    @Test
+    public void modernLogoutControlSurvivesMapToggleAndLeavesClassicTabAlone()
+    {
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Visibility logoutX() { return Visibility.HIDDEN; }
+            public boolean includeMinimapButtons() { return true; }
+        });
+        Widget x = widget(ToplevelPreEoc.STONE10, null, 0, 0, 22, 22);
+        Widget icon = widget(ToplevelPreEoc.ICON10, null, 0, 0, 20, 20);
+        hud.update();
+        assertTrue(hidden(x) && hidden(icon));
+        hud.toggleMinimap();
+        hud.update();
+        hud.toggleMinimap();
+        hud.update();
+        assertTrue(hidden(x) && hidden(icon));
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        Widget tab = widget(ToplevelOsrsStretch.STONE10, null, 90, 0, 30, 30);
+        Widget tabIcon = widget(ToplevelOsrsStretch.ICON10, null, 95, 5, 20, 20);
+        Widget settings = widget(ToplevelOsrsStretch.STONE11, null, 120, 0, 30, 30);
+        hud.update();
+        assertFalse(hidden(x) || hidden(icon) || hidden(tab) || hidden(tabIcon));
+        hud.toggleMinimap();
+        hud.update();
+        assertFalse(hidden(tab) || hidden(tabIcon));
+        assertEquals(90, tab.getRelativeX());
+        assertEquals(95, tabIcon.getRelativeX());
+        assertEquals(120, settings.getRelativeX());
+        hud.toggleMinimap();
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_PRE_EOC);
+        hud.update();
+        assertTrue(hidden(x) && hidden(icon));
+        assertFalse(hidden(tab) || hidden(tabIcon));
+    }
+
+    @Test
+    public void compassShortcutHidesBothPartsAndRestoresVisibilityInAllLayouts()
+    {
+        boolean[] include = {true}, normallyHidden = {false};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public boolean includeCompass() { return include[0]; }
+            public Visibility compass() { return normallyHidden[0] ? Visibility.HIDDEN : Visibility.NATIVE; }
+        });
+        int[][] layouts = {
+            {InterfaceID.TOPLEVEL_PRE_EOC, ToplevelPreEoc.MAP_MINIMAP_GRAPHIC6, ToplevelPreEoc.COMPASSCLICK},
+            {InterfaceID.TOPLEVEL_OSRS_STRETCH, InterfaceID.ToplevelOsrsStretch.MAP_MINIMAP_GRAPHIC6,
+                InterfaceID.ToplevelOsrsStretch.COMPASSCLICK}
+        };
+        Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34);
+        for (int[] layout : layouts)
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(layout[0]);
+            Widget art = widget(layout[1], null, 0, 0, 30, 30);
+            Widget click = widget(layout[2], null, 0, 0, 30, 30);
+            hud.toggleMinimap();
+            hud.update();
+            assertTrue(hidden(art));
+            assertTrue(hidden(click));
+            assertFalse(hidden(hp));
+            include[0] = false;
+            hud.update();
+            assertFalse(hidden(art));
+            assertFalse(hidden(click));
+            include[0] = true;
+            hud.update();
+            hud.toggleMinimap();
+            hud.update();
+            assertFalse(hidden(art));
+            assertFalse(hidden(click));
+            normallyHidden[0] = true;
+            hud.toggleMinimap();
+            hud.update();
+            hud.toggleMinimap();
+            hud.update();
+            assertTrue(hidden(art));
+            assertTrue(hidden(click));
+            normallyHidden[0] = false;
+        }
+    }
+
+    @Test
+    public void frameStyleOnlyChangesArtworkAndRestoresNativeOnReset()
+    {
+        FrameStyle[] style = {FrameStyle.NATIVE};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public FrameStyle frame() { return style[0]; }
+        });
+        for (int top : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(top);
+            MapWidgets ids = MapWidgets.forLayout(top);
+            Widget frame = widget(ids.frame, null, 0, 0, 182, 166);
+            Widget map = widget(ids.minimap, null, 24, 8, 152, 152);
+            Widget compass = widget(ids.compass, null, 5, 5, 35, 35);
+            Widget click = widget(ids.compassClick, null, 3, 3, 36, 36);
+            for (FrameStyle value : new FrameStyle[]{FrameStyle.MINIMAL, FrameStyle.HIDDEN, FrameStyle.NATIVE, FrameStyle.MINIMAL})
+            {
+                style[0] = value;
+                hud.update();
+                assertEquals(value != FrameStyle.NATIVE, hidden(frame));
+                assertFalse(hidden(map) || hidden(compass) || hidden(click));
+            }
+            hud.suspend();
+            assertFalse(hidden(frame));
+        }
+    }
+
+    @Test
+    public void idleUsesBothInputsEvenWithDimmingOffAndCombatOnlyOverridesGroupRules()
+    {
+        TabPreset[] preset = {TabPreset.NATIVE};
+        boolean[] show = {true};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Dim dim() { return Dim.OFF; }
+            public int idleDelay() { return 5; }
+            public boolean hideTabsIdle() { return true; }
+            public boolean showTabsCombat() { return show[0]; }
+            public TabPreset tabPreset() { return preset[0]; }
+            public Visibility prayerTab() { return Visibility.HIDDEN; }
+        });
+        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 0, 0, 231, 36);
+        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 0, 36, 231, 36);
+        Widget prayer = widget(ToplevelPreEoc.STONE5, top, 165, 0, 33, 36);
+        Widget inventory = widget(ToplevelPreEoc.SIDE3, null, 0, 0, 190, 261);
+        when(client.getMouseIdleTicks()).thenReturn(250);
+        when(client.getKeyboardIdleTicks()).thenReturn(249);
+        hud.update();
+        assertFalse(hidden(top) || hidden(bottom));
+        when(client.getKeyboardIdleTicks()).thenReturn(250);
+        hud.update();
+        assertTrue(hidden(top) && hidden(bottom));
+        assertFalse(hidden(inventory));
+        when(client.getMouseIdleTicks()).thenReturn(0);
+        hud.update();
+        assertFalse(hidden(top) || hidden(bottom));
+        when(client.getMouseIdleTicks()).thenReturn(300);
+        Player player = mock(Player.class);
+        when(client.getLocalPlayer()).thenReturn(player);
+        when(player.getInteracting()).thenReturn(mock(Player.class));
+        when(client.getVarbitValue(VarbitID.PVP_AREA_CLIENT)).thenReturn(1);
+        when(client.getTickCount()).thenReturn(5);
+        hud.combat.sample(client);
+        hud.update();
+        assertFalse(hidden(top) || hidden(bottom));
+        assertTrue(hidden(prayer));
+        preset[0] = TabPreset.HIDE_ALL;
+        when(client.getKeyboardIdleTicks()).thenReturn(0);
+        hud.update();
+        assertFalse(hidden(top) || hidden(bottom));
+        show[0] = false;
+        hud.update();
+        assertTrue(hidden(top) && hidden(bottom));
+        show[0] = true;
+        when(player.getInteracting()).thenReturn(null);
+        when(client.getTickCount()).thenReturn(6);
+        hud.combat.sample(client);
+        hud.update();
+        assertTrue(hidden(top) && hidden(bottom));
+    }
+
+    @Test
+    public void freeOrbsKeepNativeShapeIgnoreAnchorsAndResetSeparately()
+    {
+        Layout[] shape = {Layout.NATIVE};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Anchor anchor() { return Anchor.FREE_MOVEMENT; }
+            public Layout layout() { return shape[0]; }
+            public boolean includeOrbs() { return true; }
+            public int offsetX() { return 200; }
+        });
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 8, 37, 57, 34);
+        Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 72, 57, 34);
+        FreeGroupOverlay handle = new FreeGroupOverlay(new ImmersiveUIPlugin(), "orbs", hud.orbs.freeGroup);
+        assertTrue(handle.isMovable());
+        assertTrue(handle.isSnappable());
+        hud.orbs.setManualLocation(new Point(123, 456));
+        hud.update();
+        assertNull(hud.orbs.groupBounds());
+        assertEquals(new java.awt.Dimension(65, 69), handle.render(null));
+        assertEquals(new Point(417, 12), handle.getBounds().getLocation());
+        handle.setPreferredPosition(OverlayPosition.TOP_LEFT);
+        handle.revalidate();
+        for (int y : new int[]{12, 84})
+        {
+            handle.getBounds().setLocation(10, y);
+            handle.render(null);
+            hud.update();
+            assertEquals(new Point(18, y), OrbLayout.origin(hp));
+            assertEquals(new Point(10, y + 35), OrbLayout.origin(prayer));
+        }
+        handle.setPreferredPosition(null);
+        handle.setPreferredLocation(new Point(2, 3));
+        handle.getBounds().setLocation(2, 3);
+        handle.render(null);
+        for (int i = 0; i < 3; i++)
+        {
+            hud.update();
+            assertEquals(new Point(10, 3), OrbLayout.origin(hp));
+            assertEquals(new Point(2, 38), OrbLayout.origin(prayer));
+        }
+        hud.toggleMinimap();
+        hud.update();
+        assertNull(handle.render(null));
+        hud.toggleMinimap();
+        shape[0] = Layout.ROW;
+        hud.update();
+        assertEquals(new Point(2, 3), OrbLayout.origin(hp));
+        assertEquals(new Point(62, 3), OrbLayout.origin(prayer));
+        prayer.setHidden(true);
+        hud.update();
+        assertEquals(new Point(2, 3), OrbLayout.origin(hp));
+        prayer.setHidden(false);
+        handle.setPreferredLocation(null);
+        handle.render(null);
+        hud.update();
+        assertEquals(new Point(391, 12), OrbLayout.origin(hp));
+        hud.reset();
+        assertEquals(new Point(697, 47), OrbLayout.origin(hp));
+        assertNull(handle.render(null));
+    }
+
+    @Test
+    public void freeTabGroupsDragClampHideAndResetIndependently()
+    {
+        TabPreset[] preset = {TabPreset.NATIVE};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabLayout tabLayout() { return TabLayout.FREE_MOVEMENT; }
+            public TabPreset tabPreset() { return preset[0]; }
+        });
+        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 471, 564, 231, 36);
+        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 669, 564, 231, 36);
+        Widget combat = widget(ToplevelPreEoc.STONE0, top, 0, 0, 33, 36);
+        Widget clan = widget(ToplevelPreEoc.STONE7, bottom, 99, 0, 33, 36);
+        Widget icon = widget(ToplevelPreEoc.ICON7, bottom, 101, 3, 28, 30);
+        ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
+        FreeGroupOverlay a = new FreeGroupOverlay(plugin, "combat", hud.menuTabs.vertical.combatTabs);
+        FreeGroupOverlay b = new FreeGroupOverlay(plugin, "social", hud.menuTabs.vertical.socialTabs);
+        hud.update();
+        a.setPreferredLocation(new Point(880, 580));
+        a.getBounds().setLocation(880, 580);
+        b.setPreferredLocation(new Point(20, 40));
+        b.getBounds().setLocation(20, 40);
+        assertFalse(a.isSnappable() || b.isSnappable());
+        assertEquals(new java.awt.Dimension(33, 36), a.render(null));
+        b.render(null);
+        hud.update();
+        assertEquals(new Point(867, 564), OrbLayout.origin(combat));
+        assertEquals(new Point(20, 40), OrbLayout.origin(clan));
+        assertEquals(new Point(22, 43), OrbLayout.origin(icon));
+        preset[0] = TabPreset.HIDE_COMBAT;
+        hud.update();
+        assertNull(a.render(null));
+        assertNotNull(b.render(null));
+        b.setPreferredLocation(null);
+        b.render(null);
+        preset[0] = TabPreset.NATIVE;
+        hud.update();
+        assertEquals(new Point(867, 564), OrbLayout.origin(combat));
+        assertEquals(new Point(33, 0), OrbLayout.origin(clan));
+        hud.suspend();
+        assertEquals(new Point(471, 564), OrbLayout.origin(combat));
+        assertEquals(new Point(768, 564), OrbLayout.origin(clan));
+        assertNull(a.render(null));
+        assertNull(b.render(null));
+    }
+
+    @Test
+    public void verticalModernMovesClickTargetsAndIconsAndRestoresNativeRows()
+    {
+        TabLayout[] layout = {TabLayout.VERTICAL_LEFT};
+        boolean[] compact = {true};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabLayout tabLayout() { return layout[0]; }
+            public Visibility skillsTab() { return Visibility.HIDDEN; }
+            public boolean closeTabGaps() { return compact[0]; }
+        });
+        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 471, 564, 231, 36);
+        Widget buttons = widget(ToplevelPreEoc.SIDE_MOVABLE, top, 0, 0, 231, 36);
+        Widget background = widget(ToplevelPreEoc.SIDE_MOVABLE_BACKGROUND, top, 0, 0, 231, 36);
+        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 669, 564, 231, 36);
+        Widget lower = widget(ToplevelPreEoc.SIDE_STATIC, bottom, 33, 0, 198, 36);
+        Widget logout = widget(ToplevelPreEoc.STONE10, null, 872, 2, 26, 23);
+        for (int i = 0; i < 7; i++)
+        {
+            widget(ToplevelPreEoc.STONE0 + i, buttons, i * 33, 0, 33, 36);
+            widget(ToplevelPreEoc.ICON0 + i, buttons, i * 33 + 3, 2, 27, 30);
+            if (i < 6) widget(ToplevelPreEoc.STONE7 + i, lower, i * 33, 0, 33, 36);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            hud.update();
+            assertTrue(hidden(background));
+            assertTrue(hidden(widgets.get(ToplevelPreEoc.ICON1)));
+            assertEquals(new Point(0, 36), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE2)));
+            assertEquals(new Point(3, 38), OrbLayout.origin(widgets.get(ToplevelPreEoc.ICON2)));
+            assertEquals(new Point(0, 216), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE7)));
+            assertEquals(new Point(0, 396), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE13)));
+            assertEquals(new Point(872, 2), OrbLayout.origin(logout));
+            assertEquals(216, buttons.getHeight());
+            hud.menuTabs.vertical.overlayBounds(true);
+            assertEquals(new Point(471, 564), OrbLayout.origin(top));
+            hud.menuTabs.vertical.overlayBounds(false);
+            assertEquals(new Point(0, 0), OrbLayout.origin(top));
+        }
+        compact[0] = false;
+        layout[0] = TabLayout.VERTICAL_RIGHT;
+        when(client.getCanvasWidth()).thenReturn(800);
+        hud.update();
+        assertEquals(new Point(767, 72), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE2)));
+        widget(ToplevelPreEoc.SIDE_CONTAINER, null, 596, 289, 204, 275);
+        hud.update();
+        assertEquals(new Point(563, 0), OrbLayout.origin(top));
+        hud.menuTabs.vertical.overlayBounds(true);
+        top.setRelativeX(420);
+        hud.menuTabs.vertical.overlayBounds(false);
+        assertEquals(new Point(563, 0), OrbLayout.origin(top));
+        layout[0] = TabLayout.NATIVE;
+        hud.update();
+        assertEquals(new Point(486, 564), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE2)));
+        assertEquals(new Point(702, 564), OrbLayout.origin(lower));
+        assertEquals(36, buttons.getHeight());
+        hud.reset();
+        assertFalse(hidden(background));
+    }
+
+    @Test
+    public void classicFreeTabsAdaptToChangingPanelProtection()
+    {
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabLayout tabLayout() { return TabLayout.FREE_MOVEMENT; }
+        });
+        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
+        Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
+        widget(ToplevelOsrsStretch.STONE0, top, 0, 0, 33, 36);
+        when(menu.getStaticChildren()).thenReturn(new Widget[]{top});
+        hud.update();
+        assertFalse(hud.menuTabs.vertical.active());
+        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
+        when(menu.getStaticChildren()).thenReturn(new Widget[]{top, content});
+        hud.update();
+        assertFalse(hud.menuTabs.vertical.active());
+        verify(content, never()).setNoClickThrough(anyBoolean());
+        content.setNoClickThrough(true);
+        hud.update();
+        assertTrue(hud.menuTabs.vertical.active());
+        menu.setNoClickThrough(true);
+        hud.update();
+        assertFalse(hud.menuTabs.vertical.active());
+        assertEquals(241, menu.getWidth());
+        assertEquals(new Point(684, 302), OrbLayout.origin(content));
+        hud.reset();
+        assertTrue(menu.getNoClickThrough() && content.getNoClickThrough());
+        verify(menu, never()).setNoClickThrough(false);
+        verify(content, never()).setNoClickThrough(false);
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void classicInventoryStaysInPlaceThroughoutOverlayLayoutAndFollowsNativeDrags()
+    {
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        for (TabLayout layout : new TabLayout[]{TabLayout.VERTICAL_LEFT, TabLayout.VERTICAL_RIGHT, TabLayout.FREE_MOVEMENT})
+        {
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public TabLayout tabLayout() { return layout; }
+            });
+            Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
+            Widget row = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
+            Widget tab = widget(ToplevelOsrsStretch.STONE0, row, 0, 0, 33, 36);
+            Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
+            Widget item = widget(12345, content, 10, 7, 28, 28);
+            Widget filler = widget(ToplevelOsrsStretch.SIDE_MENU_GRAPHIC1, menu, 2, 37, 26, 261);
+            content.setNoClickThrough(true);
+            when(menu.getStaticChildren()).thenReturn(new Widget[]{row, content, filler});
+            ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
+            MapBoundsPass before = new MapBoundsPass(plugin, hud, true);
+            MapBoundsPass after = new MapBoundsPass(plugin, hud, false);
+            hud.update();
+            assertTrue(hud.menuTabs.vertical.active());
+            Point tabPosition = OrbLayout.origin(tab);
+            for (int i = 0; i < 3; i++)
+            {
+                assertEquals(new Point(694, 309), OrbLayout.origin(item));
+                before.render(null);
+                assertEquals(new Point(684, 302), OrbLayout.origin(content));
+                assertEquals(new Point(694, 309), OrbLayout.origin(item));
+                assertEquals(new Point(661, 302), OrbLayout.origin(filler));
+                after.render(null);
+                assertEquals(new Point(694, 309), OrbLayout.origin(item));
+                assertEquals(tabPosition, OrbLayout.origin(tab));
+            }
+            before.render(null);
+            menu.setRelativeX(400);
+            menu.setRelativeY(100);
+            assertEquals(new Point(435, 144), OrbLayout.origin(item));
+            after.render(null);
+            assertEquals(new Point(435, 144), OrbLayout.origin(item));
+            assertEquals(tabPosition, OrbLayout.origin(tab));
+            assertEquals(new Rectangle(400, 100, 241, 335), hud.menuTabs.vertical.classicPanel());
+            hud.suspend();
+            assertEquals(new Point(435, 144), OrbLayout.origin(item));
+            assertTrue(content.getNoClickThrough());
+        }
+    }
+
+    @Test
+    public void classicFallsBackIfClickProtectionChangesDuringOverlayLayout()
+    {
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabLayout tabLayout() { return TabLayout.FREE_MOVEMENT; }
+        });
+        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
+        Widget row = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
+        widget(ToplevelOsrsStretch.STONE0, row, 0, 0, 33, 36);
+        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
+        content.setNoClickThrough(true);
+        when(menu.getStaticChildren()).thenReturn(new Widget[]{row, content});
+        hud.update();
+        assertTrue(hud.menuTabs.vertical.active());
+        hud.menuTabs.vertical.overlayBounds(true);
+        menu.setNoClickThrough(true);
+        hud.menuTabs.vertical.overlayBounds(false);
+        assertFalse(hud.menuTabs.vertical.active());
+        assertEquals(241, menu.getWidth());
+        assertEquals(new Point(684, 302), OrbLayout.origin(content));
+        assertTrue(menu.getNoClickThrough());
+        menu.setNoClickThrough(false);
+        hud.update();
+        assertTrue(hud.menuTabs.vertical.active());
+    }
+
+    @Test
+    public void classicVerticalPreservesPanelAndFillerAndWrapsAboveChat()
+    {
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabLayout tabLayout() { return TabLayout.VERTICAL_LEFT; }
+        });
+        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
+        Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
+        Widget bottom = widget(ToplevelOsrsStretch.SIDE_BOTTOM, menu, 0, 298, 241, 37);
+        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
+        Widget filler = widget(ToplevelOsrsStretch.SIDE_MENU_GRAPHIC1, menu, 2, 37, 26, 261);
+        content.setNoClickThrough(true);
+        when(menu.getStaticChildren()).thenReturn(new Widget[]{top, bottom, content, filler});
+        Widget chat = widget(Chatbox.CHATAREA, null, 0, 435, 519, 165);
+        for (int i = 0; i < 7; i++)
+        {
+            widget(ToplevelOsrsStretch.STONE0 + i, top, 33 * i, 0, 33, 36);
+            widget(ToplevelOsrsStretch.STONE7 + i, bottom, 33 * i, 0, 33, 36);
+        }
+        for (int i = 0; i < 2; i++)
+        {
+            hud.update();
+            assertEquals(new Point(0, 0), OrbLayout.origin(top));
+            assertEquals(new Point(33, 0), OrbLayout.origin(bottom));
+            assertEquals(new Point(684, 302), OrbLayout.origin(content));
+            assertTrue(content.getNoClickThrough());
+            verify(menu, never()).setNoClickThrough(anyBoolean());
+            assertEquals(new Point(661, 302), OrbLayout.origin(filler));
+            assertEquals(new Rectangle(659, 265, 241, 335), hud.menuTabs.vertical.classicPanel());
+            hud.menuTabs.vertical.overlayBounds(true);
+            assertEquals(new Point(659, 265), OrbLayout.origin(menu));
+            hud.menuTabs.vertical.overlayBounds(false);
+            assertEquals(new Point(684, 302), OrbLayout.origin(content));
+        }
+        chat.setHidden(true);
+        hud.update();
+        assertEquals(new Point(0, 252), OrbLayout.origin(bottom));
+        hud.suspend();
+        assertEquals(new Point(659, 265), OrbLayout.origin(menu));
+        assertEquals(241, menu.getWidth());
+        assertTrue(content.getNoClickThrough());
+        verify(content, never()).setNoClickThrough(false);
+        assertEquals(new Point(659, 563), OrbLayout.origin(bottom));
+        assertEquals(new Point(684, 302), OrbLayout.origin(content));
+    }
+
+    @Test
+    public void fixedAndUnknownLayoutsRestoreHudAndIgnoreConfiguredChanges()
+    {
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabLayout tabLayout() { return TabLayout.VERTICAL_RIGHT; }
+            public Visibility minimap() { return Visibility.HIDDEN; }
+            public Visibility chatMode() { return Visibility.HIDDEN; }
+            public Visibility hp() { return Visibility.HIDDEN; }
+            public MouseText mouseText() { return MouseText.HIDE_ALL; }
+        });
+        Widget hp = widget(Orbs.ORB_HEALTH, null, 300, 0, 57, 34);
+        Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 120);
+        Widget map = widget(ToplevelPreEoc.MINIMAP, null, 600, 0, 150, 150);
+        Widget stone = widget(InterfaceID.Toplevel.STONE0, null, 516, 167, 33, 36);
+        hud.update();
+        assertTrue(hidden(map) && hidden(chat) && hidden(hp));
+        assertFalse(mouse);
+        for (int top : new int[]{InterfaceID.TOPLEVEL, -1, InterfaceID.TOPLEVEL_PRE_EOC})
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(top);
+            when(client.isResized()).thenReturn(top != InterfaceID.TOPLEVEL_PRE_EOC);
+            hud.toggleHud();
+            hud.update();
+            assertTrue(mouse);
+            assertFalse(hidden(map) || hidden(chat) || hidden(hp) || hud.hidden);
+            assertFalse(hud.menuTabs.vertical.active());
+            assertEquals(516, stone.getRelativeX());
+        }
+        when(client.isResized()).thenReturn(true);
+        hud.update();
+        assertTrue(hidden(map) && hidden(chat) && hidden(hp));
+    }
+
+    @Test
+    public void individualTabsCompactAndRestoreButtonsAndKeepPanelContents()
+    {
+        boolean[] compact = {true};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Visibility inventoryTab() { return Visibility.HIDDEN; }
+            public Visibility settingsTab() { return Visibility.HIDDEN; }
+            public boolean closeTabGaps() { return compact[0]; }
+        });
+        Widget inventory = widget(ToplevelPreEoc.STONE3, null, 90, 0, 30, 32);
+        Widget icon = widget(ToplevelPreEoc.ICON3, null, 95, 5, 20, 20);
+        Widget quests = widget(ToplevelPreEoc.STONE2, null, 60, 0, 30, 32);
+        Widget questIcon = widget(ToplevelPreEoc.ICON2, null, 65, 5, 20, 20);
+        Widget contents = widget(ToplevelPreEoc.SIDE3, null, 0, 0, 190, 260);
+        Widget settings = widget(ToplevelPreEoc.STONE11, null, 90, 0, 30, 32);
+        Widget settingsIcon = widget(ToplevelPreEoc.ICON11, null, 95, 5, 20, 20);
+        Widget logout = widget(ToplevelPreEoc.STONE10, null, 800, 0, 22, 22);
+        Widget music = widget(ToplevelPreEoc.STONE13, null, 150, 0, 30, 32);
+        Widget strip = widget(ToplevelPreEoc.SIDE_MOVABLE_BACKGROUND, null, 0, 0, 210, 32);
+        for (int i = 0; i < 3; i++)
+        {
+            hud.update();
+            assertTrue(hidden(inventory) && hidden(icon) && hidden(strip));
+            assertTrue(hidden(settings) && hidden(settingsIcon));
+            assertFalse(hidden(logout) || hidden(music) || hidden(contents));
+            assertEquals(90, quests.getRelativeX());
+            assertEquals(95, questIcon.getRelativeX());
+        }
+        compact[0] = false;
+        hud.update();
+        assertEquals(60, quests.getRelativeX());
+        assertEquals(65, questIcon.getRelativeX());
+        assertTrue(hidden(icon));
+        hud.suspend();
+        assertFalse(hidden(icon) || hidden(inventory) || hidden(strip) || hidden(settingsIcon));
+    }
+
+    @Test
+    public void tabPresetsPreserveIndividualChoicesWhenPanelReopens()
+    {
+        TabPreset[] preset = {TabPreset.HIDE_ALL};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabPreset tabPreset() { return preset[0]; }
+            public Visibility skillsTab() { return Visibility.WITH_PANEL; }
+            public Visibility prayerTab() { return Visibility.HIDDEN; }
+        });
+        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 0, 0, 210, 32);
+        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 0, 35, 180, 32);
+        Widget skills = widget(ToplevelPreEoc.STONE1, top, 30, 0, 30, 32);
+        Widget prayer = widget(ToplevelPreEoc.STONE5, top, 150, 0, 30, 32);
+        Widget logout = widget(ToplevelPreEoc.ICON10, null, 800, 0, 20, 20);
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        hud.update();
+        assertTrue(hidden(top) && hidden(bottom));
+        assertFalse(hidden(logout));
+        preset[0] = TabPreset.NATIVE;
+        hud.update();
+        assertTrue(hidden(skills));
+        assertFalse(hidden(top) || hidden(bottom) || hidden(logout));
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        hud.update();
+        assertFalse(hidden(top) || hidden(bottom) || hidden(logout));
+        assertTrue(hidden(prayer));
+        assertFalse(hidden(skills));
+        preset[0] = TabPreset.HIDE_COMBAT;
+        hud.update();
+        assertTrue(hidden(top));
+        assertFalse(hidden(bottom) || hidden(logout));
+        preset[0] = TabPreset.HIDE_SOCIAL;
+        hud.update();
+        assertTrue(hidden(bottom));
+        assertFalse(hidden(logout));
+        assertFalse(hidden(top));
+        hud.reset();
+        assertFalse(hidden(bottom) || hidden(logout) || hidden(prayer));
+    }
+
+    @Test
+    public void hidingCombatTrimsOnlyTheSpareSocialTileAndRestoresItOnReset()
+    {
+        TabPreset[] preset = {TabPreset.HIDE_COMBAT};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabPreset tabPreset() { return preset[0]; }
+        });
+        Widget combat = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 471, 564, 231, 36);
+        Widget social = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 669, 564, 231, 36);
+        Widget strip = widget(ToplevelPreEoc.SIDE_STATIC_BACKGROUND, social, 0, 0, 231, 36);
+        Widget buttons = widget(ToplevelPreEoc.SIDE_STATIC, social, 33, 0, 198, 36);
+        Widget first = widget(ToplevelPreEoc.STONE9, buttons, 0, 0, 33, 36);
+        for (int i = 0; i < 3; i++)
+        {
+            hud.update();
+            assertTrue(hidden(combat));
+            assertFalse(hidden(strip) || hidden(first));
+            assertEquals(33, strip.getRelativeX());
+            assertEquals(198, strip.getWidth());
+            assertEquals(36, strip.getHeight());
+            assertEquals(0, first.getRelativeX());
+        }
+        preset[0] = TabPreset.NATIVE;
+        hud.update();
+        assertEquals(0, strip.getRelativeX());
+        assertEquals(231, strip.getWidth());
+        preset[0] = TabPreset.HIDE_COMBAT;
+        hud.update();
+        hud.suspend();
+        assertEquals(0, strip.getRelativeX());
+        assertEquals(231, strip.getWidth());
+        assertFalse(hidden(combat));
+    }
+
+    @Test
+    public void classicGroupAndIndividualRulesUseTheirOwnSlots()
+    {
+        TabPreset[] preset = {TabPreset.HIDE_COMBAT};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public TabPreset tabPreset() { return preset[0]; }
+            public Visibility settingsTab() { return Visibility.HIDDEN; }
+            public Visibility logoutX() { return Visibility.HIDDEN; }
+        });
+        int[][] layouts = {
+            {InterfaceID.TOPLEVEL_OSRS_STRETCH, InterfaceID.ToplevelOsrsStretch.SIDE_TOP,
+                InterfaceID.ToplevelOsrsStretch.STONE10, InterfaceID.ToplevelOsrsStretch.ICON10,
+                InterfaceID.ToplevelOsrsStretch.STONE11, InterfaceID.ToplevelOsrsStretch.SIDE_BOTTOM}
+        };
+        for (int[] layout : layouts)
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(layout[0]);
+            Widget row = widget(layout[1], null, 0, 0, 210, 32);
+            Widget bottom = widget(layout[5], null, 0, 300, 210, 32);
+            Widget logout = widget(layout[2], bottom, 90, 0, 30, 32);
+            Widget icon = widget(layout[3], bottom, 95, 5, 20, 20);
+            Widget settings = widget(layout[4], bottom, 120, 0, 30, 32);
+            preset[0] = TabPreset.HIDE_COMBAT;
+            hud.update();
+            assertTrue(hidden(row) && hidden(settings));
+            assertFalse(hidden(logout) || hidden(icon));
+            preset[0] = TabPreset.HIDE_SOCIAL;
+            hud.update();
+            assertFalse(hidden(row));
+            assertTrue(hidden(bottom) && hidden(logout) && hidden(icon));
+            hud.suspend();
+            assertEquals(120, settings.getRelativeX());
+            assertFalse(hidden(row) || hidden(logout) || hidden(icon));
+        }
+    }
+
+    @Test
+    public void includedOrbsReturnToTheirSavedPositionAndVisibilityImmediately()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+        Widget minimap = widget(ToplevelPreEoc.MINIMAP, map, 0, 0, 150, 150);
+        for (int id : OrbLayout.IDS.values()) widget(id, base, 0, 0, 57, 34);
+        widgets.get(Orbs.ORB_SPECENERGY).setHidden(true);
+        boolean[] include = {true};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+            public boolean includeOrbs() { return include[0]; }
+            public Visibility prayer() { return Visibility.HIDDEN; }
+        });
+        hud.orbs.setManualLocation(new Point(95, 128));
+        hud.update();
+        Rectangle saved = hud.orbs.groupBounds();
+        assertEquals(new Point(95, 128), saved.getLocation());
+        hud.toggleMinimap();
+        hud.update();
+        assertTrue(hidden(minimap));
+        assertNull(hud.orbs.groupBounds());
+        for (int id : OrbLayout.IDS.values()) assertTrue(hidden(widgets.get(id)));
+        include[0] = false;
+        hud.update();
+        assertTrue(hidden(minimap));
+        assertEquals(saved, hud.orbs.groupBounds());
+        include[0] = true;
+        hud.update();
+        hud.toggleMinimap();
+        hud.update();
+        assertFalse(hidden(minimap));
+        assertFalse(hidden(widgets.get(Orbs.ORB_HEALTH)));
+        assertFalse(hidden(widgets.get(Orbs.ORB_RUNENERGY)));
+        assertTrue(hidden(widgets.get(Orbs.ORB_PRAYER)));
+        assertTrue(hidden(widgets.get(Orbs.ORB_SPECENERGY)));
+        assertEquals(saved, hud.orbs.groupBounds());
+    }
+
+    @Test
+    public void minimapCanBeShownFromHiddenAndResetsToPanelRules()
+    {
+        Widget map = widget(ToplevelPreEoc.MINIMAP, null, 0, 0, 150, 150);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Visibility minimap() { return Visibility.WITH_PANEL; }
+        });
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        hud.update();
+        assertTrue(hidden(map));
+        hud.toggleMinimap();
+        hud.update();
+        assertFalse(hidden(map));
+        hud.toggleMinimap();
+        hud.update();
+        assertTrue(hidden(map));
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        hud.update();
+        assertFalse(hidden(map));
+        hud.toggleMinimap();
+        hud.update();
+        assertTrue(hidden(map));
+        hud.reset();
+        hud.update();
+        assertFalse(hidden(map));
+    }
+
+    @Test
+    public void minimapHotkeyOnlyActsInResizableClassicAndKeepsParent()
+    {
+        for (int mode : new int[]{InterfaceID.TOPLEVEL_OSRS_STRETCH, InterfaceID.TOPLEVEL})
+        {
+            boolean fixed = mode == InterfaceID.TOPLEVEL;
+            when(client.getTopLevelInterfaceId()).thenReturn(mode);
+            when(client.isResized()).thenReturn(!fixed);
+            Widget parent = widget(fixed ? InterfaceID.Toplevel.MAPCONTAINER :
+                InterfaceID.ToplevelOsrsStretch.MAP_CONTAINER, null, 0, 0, 211, 207);
+            Widget map = widget(fixed ? InterfaceID.Toplevel.MINIMAP :
+                InterfaceID.ToplevelOsrsStretch.MINIMAP, parent, 0, 0, 150, 150);
+            hud.toggleMinimap();
+            hud.update();
+            assertEquals(!fixed, hidden(map));
+            assertFalse(hidden(parent));
+            hud.toggleMinimap();
+            hud.update();
+            assertFalse(hidden(map));
+        }
+    }
+
+    @Test
+    public void panelFollowsOnlyRequestedWidgetsAndRespectsNativeHiddenState()
+    {
+        Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34);
+        Widget prayer = widget(Orbs.ORB_PRAYER, null, 0, 0, 57, 34);
+        Widget world = widget(Orbs.ORB_WORLDMAP, null, 0, 0, 34, 34);
+        world.setHidden(true);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Visibility hp() { return Visibility.WITH_PANEL; }
+            public Visibility world() { return Visibility.HIDDEN; }
+        });
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        hud.update();
+        assertTrue(hidden(hp));
+        assertFalse(hidden(prayer));
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        hud.update();
+        assertFalse(hidden(hp));
+        hud.reset();
+        assertTrue(hidden(world));
+    }
+
+    @Test
+    public void draftKeepsChatHiddenButPromptsStillOpen()
+    {
+        Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);
+        hud.toggleChat();
+        hud.update();
+        assertTrue(hidden(chat));
+        when(client.getVarcStrValue(VarClientID.CHATINPUT)).thenReturn("hello");
+        hud.update();
+        assertTrue(hidden(chat));
+        assertEquals("hello", hud.typingLine());
+        when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(1);
+        hud.update();
+        assertFalse(hidden(chat));
+        assertNull(hud.typingLine());
+        when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(0);
+        hud.update();
+        assertTrue(hidden(chat));
+        hud.toggleChat();
+        hud.update();
+        assertFalse(hidden(chat));
+    }
+
+    @Test
+    public void hudShortcutLeavesPanelsInventoryModalAndSceneAtNativePositions()
+    {
+        for (boolean modern : new boolean[]{true, false})
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(modern
+                ? InterfaceID.TOPLEVEL_PRE_EOC : InterfaceID.TOPLEVEL_OSRS_STRETCH);
+            Widget root = widget(100, null, 0, 0, 900, 600);
+            Widget scene = widget(modern ? ToplevelPreEoc.VIEWPORT : ToplevelOsrsStretch.VIEWPORT, root, 0, 0, 900, 600);
+            Widget panel = widget(modern ? ToplevelPreEoc.SIDE_CONTAINER : ToplevelOsrsStretch.SIDE_MENU, root, 700, 300, 200, 300);
+            Widget item = widget(12345, panel, 10, 10, 28, 28);
+            Widget logout = widget(modern ? ToplevelPreEoc.STONE10 : ToplevelOsrsStretch.STONE10,
+                modern ? root : panel, 140, 0, 25, 25);
+            Widget modal = widget(modern ? ToplevelPreEoc.MAINMODAL : ToplevelOsrsStretch.MAINMODAL, root, 150, 90, 400, 310);
+            Widget map = widget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER, root, 689, 0, 211, 207);
+            Widget chat = widget(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER, root, 0, 400, 500, 200);
+            when(root.getStaticChildren()).thenReturn(new Widget[]{scene, panel, modal, map, chat});
+            when(client.getWidgetRoots()).thenReturn(new Widget[]{root});
+            hud.update();
+            hud.toggleHud();
+            hud.update();
+            assertTrue(hidden(chat) && hidden(map));
+            assertEquals(modern, hidden(logout));
+            assertFalse(hidden(panel) || hidden(scene) || hidden(modal) || mouse);
+            assertEquals(new Point(710, 310), OrbLayout.origin(item));
+            when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(1);
+            hud.update();
+            assertFalse(hidden(chat));
+            when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(0);
+            map.setHidden(true);
+            hud.toggleHud();
+            hud.update();
+            assertTrue(map.isSelfHidden() && mouse);
+            assertFalse(hidden(logout));
+            assertEquals(689, map.getRelativeX());
+            assertEquals(new Point(710, 310), OrbLayout.origin(item));
+            verify(panel, never()).setNoClickThrough(anyBoolean());
+            verify(map, never()).setHidden(false);
+        }
+    }
+
+    @Test
+    public void hudShortcutKeepsModernPanelAndConfiguredTabsThroughSharedParents()
+    {
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Visibility prayerTab() { return Visibility.HIDDEN; }
+        });
+        Widget root = widget(100, null, 0, 0, 900, 600);
+        Widget scene = widget(ToplevelPreEoc.VIEWPORT, root, 0, 0, 900, 600);
+        Widget shared = widget(ToplevelPreEoc.OVERLAY_HUD, root, 0, 0, 900, 600);
+        Widget panel = widget(ToplevelPreEoc.SIDE_CONTAINER, shared, 700, 250, 200, 300);
+        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, root, 500, 550, 190, 30);
+        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, shared, 700, 550, 190, 30);
+        Widget prayer = widget(ToplevelPreEoc.ICON5, top, 140, 0, 24, 24);
+        Widget inventory = widget(ToplevelPreEoc.STONE3, top, 90, 0, 30, 30);
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, shared, 700, 0, 200, 180);
+        Widget chat = widget(ToplevelPreEoc.CHAT_CONTAINER, root, 0, 400, 500, 200);
+        when(client.getWidgetRoots()).thenReturn(new Widget[]{root});
+        when(root.getStaticChildren()).thenReturn(new Widget[]{scene, shared, top, chat});
+        when(shared.getStaticChildren()).thenReturn(new Widget[]{panel, bottom, map});
+        hud.update();
+        hud.toggleHud();
+        hud.update();
+        assertTrue(hud.hidden && hidden(chat) && hidden(map) && hidden(prayer));
+        assertFalse(hidden(panel) || hidden(inventory) || hidden(bottom) || hidden(scene));
+        hud.update();
+        assertFalse(hidden(panel) || hidden(inventory) || hidden(bottom));
+        assertTrue(hidden(map) && hidden(prayer));
+        hud.toggleHud();
+        hud.update();
+        assertFalse(hidden(chat) || hidden(map));
+        assertTrue(hidden(prayer));
+    }
+
+    @Test
+    public void hudShortcutPreservesClassicMenuAndNativeHiddenState()
+    {
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        Widget scene = widget(InterfaceID.ToplevelOsrsStretch.VIEWPORT, null, 0, 0, 900, 600);
+        Widget panel = widget(InterfaceID.ToplevelOsrsStretch.SIDE_MENU, null, 700, 300, 200, 300);
+        Widget map = widget(InterfaceID.ToplevelOsrsStretch.MAP_CONTAINER, null, 700, 0, 200, 180);
+        when(client.getWidgetRoots()).thenReturn(new Widget[]{scene, panel, map});
+        hud.update();
+        hud.toggleHud();
+        hud.update();
+        assertFalse(hidden(panel) || hidden(scene));
+        assertTrue(hidden(map));
+        panel.setHidden(true);
+        hud.update();
+        hud.suspend();
+        assertTrue(hidden(panel));
+        assertFalse(hidden(map));
+    }
+
+    @Test
+    public void filtersOnlyTheTopActionAndRespectsExistingMouseSetting()
+    {
+        MenuEntry walk = mock(MenuEntry.class), use = mock(MenuEntry.class);
+        when(walk.getOption()).thenReturn("<col=ffffff>WALK HERE</col>");
+        when(use.getOption()).thenReturn("Use");
+        when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{use, walk});
+        hud.update();
+        assertFalse(mouse);
+        when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{walk, use});
+        hud.update();
+        assertTrue(mouse);
+        mouse = false;
+        hud.update();
+        hud.reset();
+        assertFalse(mouse);
+    }
+
+    @Test
+    public void detachedOrbsNeverOverwriteNativeClickChanges()
+    {
+        for (boolean modern : new boolean[]{true, false})
+        {
+            when(client.getTopLevelInterfaceId()).thenReturn(modern
+                ? InterfaceID.TOPLEVEL_PRE_EOC : InterfaceID.TOPLEVEL_OSRS_STRETCH);
+            Widget map = widget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER,
+                null, 689, 0, 211, 207);
+            Widget base = widget(Orbs.UNIVERSE, map, 0, 0, 207, 197);
+            Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public Layout layout() { return Layout.ROW; }
+            });
+            map.setNoClickThrough(true);
+            hud.update();
+            map.setNoClickThrough(false);
+            hp.setNoClickThrough(true);
+            clearInvocations(map, base, hp);
+            hud.suspend();
+            assertFalse(map.getNoClickThrough());
+            assertTrue(hp.getNoClickThrough());
+            hud.update();
+            assertNotNull(hud.orbs.groupBounds());
+            hud.reset();
+            for (Widget w : new Widget[]{map, base, hp}) verify(w, never()).setNoClickThrough(anyBoolean());
+        }
+    }
+
+    @Test
+    public void detachedOrbsCannotExpandAClickBlockingAncestor()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 0, 207, 197);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+        });
+        for (Widget blocker : new Widget[]{base, map})
+        {
+            hud.update();
+            assertNotNull(hud.orbs.groupBounds());
+            assertFalse(hp.getNoClickThrough());
+            blocker.setNoClickThrough(true);
+            hud.update();
+            assertTrue(blocker.getNoClickThrough());
+            assertNull(hud.orbs.groupBounds());
+            assertEquals(211, map.getWidth());
+            assertEquals(207, base.getWidth());
+            assertEquals(new Point(689, 37), OrbLayout.origin(hp));
+            blocker.setNoClickThrough(false);
+            hud.update();
+            assertNotNull(hud.orbs.groupBounds());
+        }
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void rowExpandsAncestorsPreservesOtherButtonsAndRestores()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget frame = widget(ToplevelPreEoc.MAP_MINIMAP, map, 0, 0, 211, 179);
+        Widget container = widget(ToplevelPreEoc.ORBS, map, 0, 10, 207, 197);
+        Widget base = widget(Orbs.UNIVERSE, container, 0, 0, 207, 197);
+        Widget xp = widget(Orbs.XP_DROPS, base, 12, 5, 35, 35);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
+        Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 71, 57, 34);
+        when(map.getStaticChildren()).thenReturn(new Widget[]{frame, container});
+        when(container.getNestedChildren()).thenReturn(new Widget[]{base});
+        when(base.getStaticChildren()).thenReturn(new Widget[]{xp, hp, prayer});
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+            public String order() { return "prayer, hp"; }
+        });
+        for (int i = 0; i < 3; i++)
+        {
+            hud.update();
+            assertEquals(new Point(391, 12), OrbLayout.origin(prayer));
+            assertEquals(new Point(451, 12), OrbLayout.origin(hp));
+            assertEquals(new Point(701, 15), OrbLayout.origin(xp));
+            assertEquals(new Point(689, 0), OrbLayout.origin(frame));
+            assertFalse(hp.getNoClickThrough());
+        }
+        ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
+        OrbGroupOverlay handle = new OrbGroupOverlay(plugin, hud.orbs, mock(ConfigManager.class));
+        MapBoundsPass before = new MapBoundsPass(plugin, hud, true);
+        MapBoundsPass after = new MapBoundsPass(plugin, hud, false);
+        assertEquals(new java.awt.Dimension(117, 34), handle.render(null));
+        assertEquals(new Point(391, 12), handle.getBounds().getLocation());
+        handle.setPreferredLocation(new Point(20, 400));
+        handle.getBounds().setLocation(20, 400);
+        handle.render(null);
+        hud.update();
+        assertEquals(new Point(20, 400), OrbLayout.origin(prayer));
+        assertEquals(new Point(80, 400), OrbLayout.origin(hp));
+        assertEquals(new Point(689, 0), OrbLayout.origin(frame));
+        before.render(null);
+        assertEquals(211, map.getWidth());
+        assertEquals(207, map.getHeight());
+        assertEquals(689, map.getRelativeX());
+        map.setRelativeX(600);
+        map.setRelativeY(60);
+        after.render(null);
+        assertEquals(new Point(600, 60), OrbLayout.origin(frame));
+        assertEquals(new Point(612, 75), OrbLayout.origin(xp));
+        assertEquals(new Point(20, 400), OrbLayout.origin(prayer));
+        assertEquals(new Point(80, 400), OrbLayout.origin(hp));
+        handle.setPreferredLocation(null);
+        handle.render(null);
+        hud.update();
+        assertEquals(new Point(391, 12), OrbLayout.origin(prayer));
+        assertEquals(new Point(600, 60), OrbLayout.origin(frame));
+        hud.reset();
+        assertEquals(new Point(600, 107), OrbLayout.origin(hp));
+        assertEquals(211, map.getWidth());
+        assertFalse(hp.getNoClickThrough());
+        assertEquals(new Point(612, 75), OrbLayout.origin(xp));
+    }
+
+    @Test
+    public void runeLiteSnapBoundsWinOverConfiguredAnchorAndFollowStack()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
+        widget(ToplevelPreEoc.SIDE_BACKGROUND, null, 600, 320, 201, 270);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+            public Anchor anchor() { return Anchor.SIDE_PANEL; }
+        });
+        hud.update();
+        OrbGroupOverlay handle = new OrbGroupOverlay(new ImmersiveUIPlugin(), hud.orbs, mock(ConfigManager.class));
+        assertTrue(handle.isSnappable());
+        handle.setPreferredPosition(OverlayPosition.TOP_LEFT);
+        handle.setPreferredLocation(null);
+        for (int y : new int[]{15, 62})
+        {
+            handle.getBounds().setLocation(12, y);
+            handle.render(null);
+            hud.update();
+            assertEquals(new Point(12, y), OrbLayout.origin(hp));
+            assertEquals(new Point(12, y), handle.getBounds().getLocation());
+        }
+        handle.setPreferredPosition(null);
+        handle.revalidate();
+        handle.render(null);
+        hud.update();
+        assertEquals(new Point(672, 274), OrbLayout.origin(hp));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void dragKeepsPanelOffsetThroughMovementClampingAndReload()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
+        Widget side = widget(ToplevelPreEoc.SIDE_BACKGROUND, null, 600, 320, 201, 270);
+        ImmersiveUIConfig config = new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+            public Anchor anchor() { return Anchor.SIDE_PANEL; }
+        };
+        hud = new GameHud(client, config);
+        hud.update();
+        ConfigManager settings = mock(ConfigManager.class);
+        OrbGroupOverlay handle = new OrbGroupOverlay(new ImmersiveUIPlugin(), hud.orbs, settings);
+        handle.render(null);
+        Point raw = new Point(-198, -36);
+        handle.setPreferredLocation(raw);
+        handle.getBounds().setLocation(702, 264);
+        handle.render(null);
+        hud.update();
+        assertEquals(new Point(702, 264), OrbLayout.origin(hp));
+        handle.saveOffset();
+        verify(settings).setConfiguration(ImmersiveUIConfig.GROUP, OrbGroupOverlay.OFFSET_KEY, new Point(30, -10));
+        for (int x : new int[]{790, 490})
+        {
+            side.setRelativeX(x);
+            side.setRelativeY(280);
+            hud.update();
+            // Simulate the resolved, absolute preference being supplied again.
+            handle.getBounds().setLocation(702, 264);
+            handle.render(null);
+            hud.update();
+            assertEquals(new Point(Math.min(x + 102, 843), 224), OrbLayout.origin(hp));
+            assertEquals(OrbLayout.origin(hp), handle.getBounds().getLocation());
+        }
+        hud.reset();
+        hud = new GameHud(client, config);
+        hud.update();
+        when(settings.getConfiguration(ImmersiveUIConfig.GROUP, OrbGroupOverlay.OFFSET_KEY, Point.class))
+            .thenReturn(new Point(30, -10));
+        handle = new OrbGroupOverlay(new ImmersiveUIPlugin(), hud.orbs, settings);
+        handle.setPreferredLocation(raw);
+        handle.getBounds().setLocation(702, 264);
+        handle.render(null);
+        hud.update();
+        assertEquals(new Point(592, 224), OrbLayout.origin(hp));
+        handle.setPreferredLocation(null);
+        handle.revalidate();
+        handle.render(null);
+        hud.update();
+        handle.saveOffset();
+        verify(settings).unsetConfiguration(ImmersiveUIConfig.GROUP, OrbGroupOverlay.OFFSET_KEY);
+        assertEquals(new Point(562, 234), OrbLayout.origin(hp));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void repeatedPlacementAdoptsGameLayoutChanges()
+    {
+        Widget w = widget(50, null, 75, 12, 120, 25);
+        WidgetChanges changes = new WidgetChanges();
+        for (int i = 0; i < 5; i++)
+        {
+            changes.begin();
+            Rectangle r = changes.original(w);
+            r.translate(2, 2);
+            changes.place(w, r);
+            changes.finish();
+            assertEquals(77, w.getRelativeX());
+        }
+        w.setRelativeX(190);
+        changes.restore();
+        assertEquals(190, w.getRelativeX());
+        assertEquals(12, w.getRelativeY());
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void groupTracksSidePanelAndClampsAsOneBlock()
+    {
+        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
+        Widget hp = widget(Orbs.ORB_HEALTH, base, 0, 37, 57, 34);
+        Widget prayer = widget(Orbs.ORB_PRAYER, base, 0, 71, 57, 34);
+        Widget side = widget(ToplevelPreEoc.SIDE_BACKGROUND, null, 600, 320, 201, 270);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Layout layout() { return Layout.ROW; }
+            public Anchor anchor() { return Anchor.SIDE_PANEL; }
+        });
+        hud.update();
+        assertEquals(new Point(642, 274), OrbLayout.origin(hp));
+        assertEquals(new Point(702, 274), OrbLayout.origin(prayer));
+        side.setRelativeX(780);
+        side.setRelativeY(220);
+        hud.update();
+        assertEquals(new Point(783, 174), OrbLayout.origin(hp));
+        assertEquals(new Point(843, 174), OrbLayout.origin(prayer));
+    }
+
+    @Test
+    public void draftDisabledUsesNativeChatAndFocusedInputsAreExcluded()
+    {
+        Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);
+        when(client.getVarcStrValue(VarClientID.CHATINPUT)).thenReturn("draft");
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public boolean showTypingInput() { return false; }
+        });
+        hud.toggleChat();
+        hud.update();
+        assertFalse(hidden(chat));
+        assertNull(hud.typingLine());
+        hud.reset();
+        hud = new GameHud(client, new ImmersiveUIConfig() {});
+        hud.toggleChat();
+        hud.update();
+        when(client.getFocusedInputFieldWidget()).thenReturn(chat);
+        assertNull(hud.typingLine());
+    }
+
+    @Test
+    public void orderAndBoundsAreDeterministic()
+    {
+        assertEquals(List.of("spec", "hp", "prayer", "run"), HudMath.order("SPEC, hp, spec, nope"));
+        for (Anchor anchor : Anchor.values())
+        {
+            for (Layout layout : Layout.values())
+            {
+                Point p = HudMath.slot(layout, anchor, 3, 4, 57, 34, 3, 3000, 2000, 765, 503);
+                assertTrue(p.x >= 0 && p.y >= 0 && p.x + 57 <= 765 && p.y + 34 <= 503);
+            }
+        }
+    }
+}

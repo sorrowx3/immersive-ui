@@ -1,0 +1,565 @@
+package com.immersiveui;
+
+import java.awt.Color;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import net.runelite.client.config.Alpha;
+import net.runelite.client.config.Config;
+import net.runelite.client.config.ConfigGroup;
+import net.runelite.client.config.ConfigItem;
+import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Keybind;
+import net.runelite.client.config.Range;
+import net.runelite.client.config.Units;
+
+@ConfigGroup(ImmersiveUIConfig.GROUP)
+public interface ImmersiveUIConfig extends Config
+{
+    String GROUP = "minimalos"; // Existing profiles store their preferences under this key.
+
+    enum Visibility
+    {
+        NATIVE, HIDDEN, WITH_PANEL;
+
+        boolean hide(boolean closed)
+        {
+            return this == HIDDEN || (this == WITH_PANEL && closed);
+        }
+    }
+
+    enum OrbStyle { NATIVE, MINIMAL }
+    enum OrbValues
+    {
+        ALWAYS("Always"), ON_MOUSEOVER("On mouseover"), NEVER("Never");
+
+        private final String label;
+
+        OrbValues(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
+    enum MinimapStyle
+    {
+        NATIVE("Native"), DARK("Dark"), OLED("OLED");
+
+        private final String label;
+
+        MinimapStyle(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
+    enum FrameStyle { NATIVE, MINIMAL, HIDDEN }
+    enum TabLayout { NATIVE, VERTICAL_LEFT, VERTICAL_RIGHT, FREE_MOVEMENT }
+
+    enum TabPreset
+    {
+        NATIVE("Native"),
+        HIDE_ALL("Hide all tabs"),
+        HIDE_COMBAT("Hide combat to spellbook"),
+        HIDE_SOCIAL("Hide clan to music");
+
+        private final String label;
+
+        TabPreset(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
+    enum MouseText { NATIVE, HIDE_LISTED, HIDE_ALL }
+    enum Anchor { TOP_LEFT, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_RIGHT, TOP_CENTER, BOTTOM_CENTER, SIDE_PANEL, FREE_MOVEMENT }
+    enum Meter { HITPOINTS, PRAYER, RUN, SPECIAL, OFF }
+    enum Edge { OFF, LEFT, RIGHT, TOP, BOTTOM }
+    enum Dim { OFF, HUD, FULL_CANVAS }
+    enum GlowMode
+    {
+        BELOW_PERCENT("Below percentage"), BELOW_POINTS("Below points"),
+        ABOVE_PERCENT("Above percentage"), ABOVE_POINTS("Above points"), OFF("Off");
+
+        private final String label;
+
+        GlowMode(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
+    enum Layout { NATIVE, ROW, COLUMN, TWO_ROWS }
+
+    @ConfigSection(name = "Shortcuts", description = "Change a binding or clear it to disable the shortcut. Visibility toggles reset on logout.",
+        position = 0, closedByDefault = false)
+    String controls = "controls";
+
+    @ConfigItem(keyName = "toggleMinimap", name = "Toggle minimap", section = controls, position = 0,
+        description = "Hide or show the minimap without changing saved visibility. Clear the binding to disable it.")
+    default Keybind toggleMinimap() { return new Keybind(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
+
+    @ConfigItem(keyName = "includeOrbs", name = "Include status orbs", section = controls, position = 1,
+        description = "Also hide HP, prayer, run and special attack when the minimap shortcut hides the map. Showing it restores individual orb settings.")
+    default boolean includeOrbs() { return false; }
+
+    @ConfigItem(keyName = "includeCompass", name = "Include compass", section = controls, position = 2,
+        description = "Hide the compass when the shortcut hides the map. Showing the map restores the normal compass setting.")
+    default boolean includeCompass() { return true; }
+
+    @ConfigItem(keyName = "includeMinimapButtons", name = "Include minimap buttons", section = controls, position = 3,
+        description = "Also hide the XP button, world map, store, activity adviser, Wiki banner and Modern logout X with the minimap shortcut. Showing the map restores their individual settings.")
+    default boolean includeMinimapButtons() { return false; }
+
+    @ConfigItem(keyName = "toggleChat", name = "Toggle chat", section = controls, position = 4,
+        description = "Show or hide the chat box. Input prompts take priority.")
+    default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
+
+    @ConfigItem(keyName = "toggleHud", name = "Toggle HUD", section = controls, position = 5,
+        description = "Hide HUD controls while keeping the side panel, its tabs and status bars available. Press again to restore.")
+    default Keybind toggleHud() { return new Keybind(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
+
+    @ConfigItem(keyName = "pauseKey", name = "Toggle native layout", section = controls, position = 6,
+        description = "Suspend every Immersive UI feature except this shortcut. Press again to resume.")
+    default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
+
+    @ConfigSection(name = "OLED protection", description = "Adjust dimming, then choose which indicators and action labels stay on screen.",
+        position = 1, closedByDefault = true)
+    String oled = "oled";
+
+    @ConfigItem(keyName = "dim", name = "Dim area", section = oled, position = 0,
+        description = "Darken visible HUD regions or the whole game canvas.")
+    default Dim dim() { return Dim.HUD; }
+
+    @ConfigItem(keyName = "dimSidePanel", name = "Dim side panel", section = oled, position = 1,
+        description = "Turn off to keep the game side panel, tabs and attached bars bright in both HUD and full canvas modes, including while idle.")
+    default boolean dimSidePanel() { return true; }
+
+    @ConfigItem(keyName = "shade", name = "Active dim (%)", section = oled, position = 2,
+        description = "Black tint during play.")
+    @Range(min = 0, max = 90)
+    default int shade() { return 0; }
+
+    @ConfigItem(keyName = "brighten", name = "Brighten on hover", section = oled, position = 3,
+        description = "Remove the tint from the HUD region under the cursor.")
+    default boolean brighten() { return true; }
+
+    @ConfigItem(keyName = "idleDelay", name = "Idle after (s)", section = oled, position = 4,
+        description = "Seconds without mouse or keyboard activity.")
+    @Range(min = 5, max = 900)
+    default int idleDelay() { return 300; }
+
+    @ConfigItem(keyName = "idleShade", name = "Idle dim (%)", section = oled, position = 5,
+        description = "Increase the tint when idle. Use zero to keep the active level.")
+    @Range(min = 0, max = 95)
+    default int idleShade() { return 55; }
+
+    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = oled, position = 6,
+        description = "Resizable layouts only. Native keeps the game artwork. Minimal draws thin black rims. Hidden removes the frame.")
+    default FrameStyle frame() { return FrameStyle.NATIVE; }
+
+    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 7,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility xpTracker() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 8,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility grave() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 9,
+        description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes.")
+    default Visibility multi() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 10,
+        description = "Filter the native top-left action label. Right-click options stay available.")
+    default MouseText mouseText() { return MouseText.HIDE_LISTED; }
+
+    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 11,
+        description = "Comma-separated action names or full actions with targets. Case insensitive.")
+    default String actions() { return "Walk here"; }
+
+    @ConfigSection(name = "Minimap & buttons", description = "Choose terrain colours, minimap visibility and nearby controls.",
+        position = 2, closedByDefault = true)
+    String map = "map";
+
+    @ConfigItem(keyName = "minimap", name = "Minimap", section = map, position = 0,
+        description = "Normal visibility. With panel hides the map when the Modern side panel closes. The shortcut can temporarily override this.")
+    default Visibility minimap() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "minimapStyle", name = "Minimap style", section = map, position = 1,
+        description = "Dark shades the terrain. OLED turns open ground black and retains muted paths. Resizable layouts only. HD Minimap takes priority.")
+    default MinimapStyle minimapStyle() { return MinimapStyle.NATIVE; }
+
+    @ConfigItem(keyName = "terrainBrightness", name = "Terrain brightness (%)", section = map, position = 2,
+        description = "Brightness of Dark terrain or the remaining terrain details in OLED. Leaves icons and dots unchanged.")
+    @Range(min = 0, max = 100)
+    default int terrainBrightness() { return 40; }
+
+    @ConfigItem(keyName = "terrainSaturation", name = "Terrain saturation (%)", section = map, position = 3,
+        description = "Colour intensity for Dark and OLED terrain. Set to 0 for greyscale or 100 for original colours.")
+    @Range(min = 0, max = 100)
+    default int terrainSaturation() { return 65; }
+
+    @ConfigItem(keyName = "compass", name = "Compass", section = map, position = 4,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility compass() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "xp", name = "XP button", section = map, position = 5,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility xp() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "world", name = "World map", section = map, position = 6,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility world() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "store", name = "Store", section = map, position = 7,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility store() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "activity", name = "Activity adviser", section = map, position = 8,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility activity() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "wiki", name = "Wiki banner", section = map, position = 9,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility wiki() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "logoutX", name = "Logout X (Modern)", section = map, position = 10,
+        description = "Only affects the logout X beside the minimap in Resizable Modern. With panel hides it when the side panel closes.")
+    default Visibility logoutX() { return Visibility.NATIVE; }
+
+    @ConfigSection(name = "Status orbs", description = "Choose a style, brightness and visibility, then arrange the orbs in resizable layouts.",
+        position = 3, closedByDefault = true)
+    String orbs = "orbs";
+
+    @ConfigItem(keyName = "orbStyle", name = "Orb style", section = orbs, position = 0,
+        description = "Minimal shows the original icons and values on black orbs with coloured fills. Resizable layouts only.")
+    default OrbStyle orbStyle() { return OrbStyle.MINIMAL; }
+
+    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 1,
+        description = "Brightness of the Minimal orb fills. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
+    @Range(min = 20, max = 100)
+    default int orbBrightness() { return 72; }
+
+    @ConfigItem(keyName = "orbValues", name = "Show values", section = orbs, position = 2,
+        description = "Minimal orbs only. On mouseover shows the value of the orb under your cursor. Icons are centred when values are hidden.")
+    default OrbValues orbValues() { return OrbValues.ALWAYS; }
+
+    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 3,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility hp() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 4,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility prayer() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 5,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility runOrb() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 6,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    default Visibility spec() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 7,
+        description = "Native keeps the curved layout. Free movement, Row, Column and Two rows detach the orbs when the map allows clicks through its containers.")
+    default Layout layout() { return Layout.NATIVE; }
+
+    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 8,
+        description = "List hp, prayer, run, spec in your chosen order. Missing entries are appended.")
+    default String order() { return "hp, prayer, run, spec"; }
+
+    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 9,
+        description = "Extra space between neighbouring orbs.")
+    @Range(min = 0, max = 60)
+    default int gap() { return 3; }
+
+    @ConfigItem(keyName = "keepSlots", name = "Keep hidden slots", section = orbs, position = 10,
+        description = "Reserve a space for each hidden orb.")
+    default boolean keepSlots() { return false; }
+
+    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 11,
+        description = "Alt-drag to a RuneLite snap zone or release elsewhere for free placement. Side panel keeps the drag offset. Alt-right-click to reset.")
+    default Anchor anchor() { return Anchor.TOP_CENTER; }
+
+    @ConfigItem(keyName = "offsetX", name = "Horizontal inset (px)", section = orbs, position = 12,
+        description = "Distance from the anchor. Positive moves inward, or right at centre.")
+    @Range(min = -3000, max = 3000)
+    default int offsetX() { return 0; }
+
+    @ConfigItem(keyName = "offsetY", name = "Vertical inset (px)", section = orbs, position = 13,
+        description = "Distance from the screen edge or gap above the side panel.")
+    @Range(min = 0, max = 2000)
+    default int offsetY() { return 12; }
+
+    @ConfigSection(name = "Menu tabs", description = "Choose placement, automatic visibility and individual tab settings.",
+        position = 4, closedByDefault = true)
+    String tabs = "tabs";
+
+    @ConfigItem(keyName = "tabPreset", name = "Preset", section = tabs, position = 0,
+        description = "Native uses the individual settings below. A preset also hides the selected group. Clan to music includes the logout tab in Resizable Classic.")
+    default TabPreset tabPreset() { return TabPreset.NATIVE; }
+
+    @ConfigItem(keyName = "tabLayout", name = "Arrangement", section = tabs, position = 1,
+        description = "Native keeps the game rows. Vertical left and Vertical right stack the tabs. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group. Classic keeps native rows unless the inventory already blocks clicks independently.")
+    default TabLayout tabLayout() { return TabLayout.NATIVE; }
+
+    @ConfigItem(keyName = "closeTabGaps", name = "Close gaps", section = tabs, position = 2,
+        description = "Slide remaining buttons together in rows or columns. Turn off to keep the original slots.")
+    default boolean closeTabGaps() { return true; }
+
+    @ConfigItem(keyName = "hideTabsIdle", name = "Hide when idle", section = tabs, position = 3,
+        description = "Hide the tabs after the Idle after (s) delay in OLED protection, even when dimming is off. Mouse or keyboard activity brings them back.")
+    default boolean hideTabsIdle() { return false; }
+
+    @ConfigItem(keyName = "showTabsCombat", name = "Show in combat", section = tabs, position = 4,
+        description = "Temporarily ignore idle hiding and the group preset during combat. Individual button settings still apply.")
+    default boolean showTabsCombat() { return false; }
+
+    @ConfigItem(keyName = "combatTab", name = "Combat options", section = tabs, position = 5,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility combatTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "skillsTab", name = "Skills", section = tabs, position = 6,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility skillsTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "questsTab", name = "Quests", section = tabs, position = 7,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility questsTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "inventoryTab", name = "Inventory", section = tabs, position = 8,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility inventoryTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "equipmentTab", name = "Equipment", section = tabs, position = 9,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility equipmentTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "prayerTab", name = "Prayer", section = tabs, position = 10,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility prayerTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "spellbookTab", name = "Spellbook", section = tabs, position = 11,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility spellbookTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "clanTab", name = "Clan", section = tabs, position = 12,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility clanTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "accountTab", name = "Account management", section = tabs, position = 13,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility accountTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "friendsTab", name = "Friends", section = tabs, position = 14,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility friendsTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "settingsTab", name = "Settings", section = tabs, position = 15,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility settingsTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "emotesTab", name = "Emotes", section = tabs, position = 16,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility emotesTab() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "musicTab", name = "Music", section = tabs, position = 17,
+        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+    default Visibility musicTab() { return Visibility.NATIVE; }
+
+    @ConfigSection(name = "Status bars", description = "Set visibility and placement first. Use the glow controls below the bars to adjust the pulse and each meter’s threshold.",
+        position = 5, closedByDefault = true)
+    String bars = "bars";
+
+    @ConfigItem(keyName = "barsEnabled", name = "Show status bars", section = bars, position = 0,
+        description = "Show bars on the visible side panel in Resizable Classic and Resizable Modern.")
+    default boolean barsEnabled() { return false; }
+
+    @ConfigItem(keyName = "hideAfterCombatDelay", name = "Hide after combat delay", section = bars, position = 1,
+        description = "Game ticks to keep visible bars after combat. Zero keeps them visible while the panel is open.")
+    @Range(min = 0, max = 1000)
+    @Units(Units.TICKS)
+    default int hideAfterCombatDelay() { return 0; }
+
+    @ConfigItem(keyName = "hideFull", name = "Hide full bars", section = bars, position = 2,
+        description = "Hide meters at or above maximum.")
+    default boolean hideFull() { return false; }
+
+    @ConfigItem(keyName = "hpEdge", name = "Hitpoints position", section = bars, position = 3,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge hpEdge() { return Edge.LEFT; }
+
+    @ConfigItem(keyName = "hpColor", name = "Hitpoints colour", section = bars, position = 4,
+        description = "Fill colour and opacity for hitpoints.")
+    @Alpha
+    default Color hpColor() { return new Color(143, 6, 2); }
+
+    @ConfigItem(keyName = "prayerEdge", name = "Prayer position", section = bars, position = 5,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge prayerEdge() { return Edge.RIGHT; }
+
+    @ConfigItem(keyName = "prayerColor", name = "Prayer colour", section = bars, position = 6,
+        description = "Fill colour and opacity for prayer.")
+    @Alpha
+    default Color prayerColor() { return new Color(58, 42, 86); }
+
+    @ConfigItem(keyName = "runEdge", name = "Run energy position", section = bars, position = 7,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge runEdge() { return Edge.OFF; }
+
+    @ConfigItem(keyName = "runColor", name = "Run energy colour", section = bars, position = 8,
+        description = "Fill colour and opacity for run energy.")
+    @Alpha
+    default Color runColor() { return new Color(164, 133, 0); }
+
+    @ConfigItem(keyName = "specialEdge", name = "Special attack position", section = bars, position = 9,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge specialEdge() { return Edge.OFF; }
+
+    @ConfigItem(keyName = "specialColor", name = "Special attack colour", section = bars, position = 10,
+        description = "Fill colour and opacity for special attack.")
+    @Alpha
+    default Color specialColor() { return new Color(48, 122, 143); }
+
+    @ConfigItem(keyName = "values", name = "Show values", section = bars, position = 11,
+        description = "Show points at the top of vertical bars and in the centre of horizontal bars.")
+    default boolean values() { return false; }
+
+    @ConfigItem(keyName = "barWidth", name = "Thickness (px)", section = bars, position = 12,
+        description = "Sets bar thickness in Modern and for horizontal bars in Classic. Vertical Classic bars share the width of each side filler when available.")
+    @Range(min = 3, max = 30)
+    default int barWidth() { return 8; }
+
+    @ConfigItem(keyName = "inset", name = "Inset (px)", section = bars, position = 13,
+        description = "Zero follows the panel border. Positive moves inward and negative moves outward.")
+    @Range(min = -40, max = 40)
+    default int inset() { return 0; }
+
+    @ConfigItem(keyName = "glowEnabled", name = "Enable bar glow", section = bars, position = 14,
+        description = "Pulse visible status bars when a threshold is reached. Each meter can also be turned off separately.")
+    default boolean glowEnabled() { return true; }
+
+    @ConfigItem(keyName = "glowCycleTicks", name = "Breathing cycle", section = bars, position = 15,
+        description = "Game ticks per full pulse. Set to 1 to peak on every game tick, or increase for a slower glow.")
+    @Range(min = 1, max = 10)
+    @Units(Units.TICKS)
+    default int glowCycleTicks() { return 1; }
+
+    @ConfigItem(keyName = "glowStrength", name = "Glow intensity (%)", section = bars, position = 16,
+        description = "Controls how much the fill fades and how bright the halo gets.")
+    @Range(min = 0, max = 100)
+    default int glowStrength() { return 35; }
+
+    @ConfigItem(keyName = "glowRadius", name = "Halo width (px)", section = bars, position = 17,
+        description = "Glow around each bar. Set to zero to pulse only the fill.")
+    @Range(min = 0, max = 12)
+    default int glowRadius() { return 4; }
+
+    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints glow mode", section = bars, position = 18,
+        description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
+    default GlowMode hpGlowMode() { return GlowMode.BELOW_PERCENT; }
+
+    @ConfigItem(keyName = "hpGlowValue", name = "Hitpoints threshold", section = bars, position = 19,
+        description = "Percentage of maximum or points, according to the mode above.")
+    @Range(min = 0, max = 255)
+    default int hpGlowValue() { return 10; }
+
+    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer glow mode", section = bars, position = 20,
+        description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
+    default GlowMode prayerGlowMode() { return GlowMode.BELOW_PERCENT; }
+
+    @ConfigItem(keyName = "prayerGlowValue", name = "Prayer threshold", section = bars, position = 21,
+        description = "Percentage of maximum or points, according to the mode above.")
+    @Range(min = 0, max = 255)
+    default int prayerGlowValue() { return 10; }
+
+    @ConfigItem(keyName = "runGlowMode", name = "Run energy glow mode", section = bars, position = 22,
+        description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
+    default GlowMode runGlowMode() { return GlowMode.BELOW_PERCENT; }
+
+    @ConfigItem(keyName = "runGlowValue", name = "Run energy threshold", section = bars, position = 23,
+        description = "Percentage of maximum or points, according to the mode above. This meter has a maximum of 100.")
+    @Range(min = 0, max = 100)
+    default int runGlowValue() { return 10; }
+
+    @ConfigItem(keyName = "specialGlowMode", name = "Special attack glow mode", section = bars, position = 24,
+        description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
+    default GlowMode specialGlowMode() { return GlowMode.BELOW_PERCENT; }
+
+    @ConfigItem(keyName = "specialGlowValue", name = "Special attack threshold", section = bars, position = 25,
+        description = "Percentage of maximum or points, according to the mode above. This meter has a maximum of 100.")
+    @Range(min = 0, max = 100)
+    default int specialGlowValue() { return 10; }
+
+    @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
+        position = 6, closedByDefault = true)
+    String chat = "chat";
+
+    @ConfigItem(keyName = "chatMode", name = "Chat box visibility", section = chat, position = 0,
+        description = "With panel follows the in-game side panel in Resizable Modern.")
+    default Visibility chatMode() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "fadeChat", name = "Show fading messages", section = chat, position = 1,
+        description = "Display incoming messages with a timed fade.")
+    default boolean fadeChat() { return true; }
+
+    @ConfigItem(keyName = "onlyHidden", name = "Only with chat hidden", section = chat, position = 2,
+        description = "Avoid a duplicate feed while the normal chat is visible.")
+    default boolean onlyHidden() { return true; }
+
+    @ConfigItem(keyName = "showTypingInput", name = "Show typing input", section = chat, position = 3,
+        description = "Show your unsent chat and a blinking prompt while chat is hidden.")
+    default boolean showTypingInput() { return true; }
+
+    @ConfigItem(keyName = "game", name = "Game messages", section = chat, position = 4,
+        description = "Include game notifications and examine text.")
+    default boolean game() { return true; }
+
+    @ConfigItem(keyName = "publicChat", name = "Public chat", section = chat, position = 5,
+        description = "Include nearby players. Incoming events can include messages filtered by other plugins.")
+    default boolean publicChat() { return true; }
+
+    @ConfigItem(keyName = "friends", name = "Friends & clan chat", section = chat, position = 6,
+        description = "Include friends chat, clan and group channels.")
+    default boolean friends() { return true; }
+
+    @ConfigItem(keyName = "privateChat", name = "Private chat", section = chat, position = 7,
+        description = "Include incoming and outgoing private messages. Be careful when streaming.")
+    default boolean privateChat() { return true; }
+
+    @ConfigItem(keyName = "duration", name = "Visible seconds", section = chat, position = 8,
+        description = "Full opacity before fading.")
+    @Range(min = 1, max = 120)
+    default int duration() { return 7; }
+
+    @ConfigItem(keyName = "fadeTime", name = "Fade seconds", section = chat, position = 9,
+        description = "Time from full opacity to transparent.")
+    @Range(min = 1, max = 30)
+    default int fadeTime() { return 3; }
+
+    @ConfigItem(keyName = "lines", name = "Maximum lines", section = chat, position = 10,
+        description = "Includes wrapped lines.")
+    @Range(min = 1, max = 20)
+    default int lines() { return 6; }
+
+    @ConfigItem(keyName = "feedWidth", name = "Width (px)", section = chat, position = 11,
+        description = "Long messages wrap to fit.")
+    @Range(min = 140, max = 950)
+    default int feedWidth() { return 450; }
+
+    @ConfigItem(keyName = "feedX", name = "Left inset (px)", section = chat, position = 12,
+        description = "Offset from the left edge.")
+    @Range(min = 0, max = 2400)
+    default int feedX() { return 14; }
+
+    @ConfigItem(keyName = "feedY", name = "Bottom inset (px)", section = chat, position = 13,
+        description = "Offset from the bottom edge.")
+    @Range(min = 0, max = 1600)
+    default int feedY() { return 35; }
+
+    @ConfigItem(keyName = "feedColor", name = "Text colour", section = chat, position = 14,
+        description = "Foreground colour and opacity.")
+    @Alpha
+    default Color feedColor() { return new Color(225, 229, 222); }
+
+    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chat, position = 15,
+        description = "Background colour and opacity per line.")
+    @Alpha
+    default Color backColor() { return new Color(0, 0, 0, 135); }
+}
