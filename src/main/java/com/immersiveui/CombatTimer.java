@@ -26,7 +26,9 @@ final class CombatTimer
         Actor target = player == null ? null : player.getInteracting();
         if (target instanceof NPC)
         {
-            NPCComposition npc = ((NPC) target).getComposition();
+            // Some NPCs only become attackable in a form chosen by a game variable.
+            NPCComposition npc = ((NPC) target).getTransformedComposition();
+            if (npc == null) npc = ((NPC) target).getComposition();
             String[] actions = npc == null ? null : npc.getActions();
             if (actions == null) return;
             for (String action : actions)

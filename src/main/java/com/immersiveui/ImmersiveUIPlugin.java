@@ -222,6 +222,7 @@ public class ImmersiveUIPlugin extends Plugin
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
         BarSettings.upgrade(settings);
         TabSettings.upgrade(settings);
+        ChatSettings.upgrade(settings);
     }
 
     @Subscribe
@@ -236,6 +237,10 @@ public class ImmersiveUIPlugin extends Plugin
                 if ("toggleMinimap".equals(key) || "minimap".equals(key))
                 {
                     hud.resetMinimap();
+                }
+                if ("toggleChat".equals(key) || "chatMode".equals(key))
+                {
+                    hud.resetChat();
                 }
                 if ("anchor".equals(key) || "offsetX".equals(key) || "offsetY".equals(key))
                 {

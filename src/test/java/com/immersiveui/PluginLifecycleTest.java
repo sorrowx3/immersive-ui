@@ -128,9 +128,10 @@ public class PluginLifecycleTest
         assertFalse(groups.containsKey("block"));
         for (String key : new String[]{"chatMode", "fadeChat", "onlyHidden", "showTypingInput", "game",
             "publicChat", "friends", "privateChat", "duration", "fadeTime", "lines", "feedWidth",
-            "feedX", "feedY", "feedColor", "backColor"})
+            "feedX", "feedY", "feedColor", "backColor", "requests", "privateColor", "clanColor",
+            "gameColor", "requestColor"})
             assertEquals("chat", groups.get(key));
-        for (String key : new String[]{"dim", "xpTracker", "grave", "multi", "mouseText", "actions"})
+        for (String key : new String[]{"dim", "xpTracker", "grave", "multi", "mouseText", "actions", "combatLinger"})
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
@@ -168,10 +169,10 @@ public class PluginLifecycleTest
             Visibility music = settings.getConfiguration(group, "musicTab", Visibility.class);
             for (boolean closed : new boolean[]{true, false})
             {
-                assertEquals(all.hide(closed) || combat.hide(closed), preset == TabPreset.HIDE_ALL
-                    || preset == TabPreset.HIDE_COMBAT || inventory != null && inventory.hide(closed));
-                assertEquals(all.hide(closed) || social.hide(closed), preset == TabPreset.HIDE_ALL
-                    || preset == TabPreset.HIDE_SOCIAL || music != null && music.hide(closed));
+                assertEquals(all.hide(closed, true) || combat.hide(closed, true), preset == TabPreset.HIDE_ALL
+                    || preset == TabPreset.HIDE_COMBAT || inventory != null && inventory.hide(closed, true));
+                assertEquals(all.hide(closed, true) || social.hide(closed, true), preset == TabPreset.HIDE_ALL
+                    || preset == TabPreset.HIDE_SOCIAL || music != null && music.hide(closed, true));
             }
             assertEquals(Visibility.HIDDEN, settings.getConfiguration(group, "prayerTab", Visibility.class));
             verify(settings).setConfiguration(group, "tabPresetImported", true);
@@ -364,5 +365,26 @@ public class PluginLifecycleTest
         verify(client, times(2)).setMouseoverTextEnabled(true);
         for (Overlay registered : overlay.getAllValues()) verify(overlays).remove(registered);
         for (KeyListener registered : listener.getAllValues()) verify(keys).unregisterKeyListener(registered);
+    }
+
+    @Test
+    public void customFeedColourCarriesOverToEveryMessageTypeOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        java.awt.Color standard = new ImmersiveUIConfig() {}.feedColor();
+        for (java.awt.Color saved : new java.awt.Color[]{null, standard, java.awt.Color.PINK})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "feedColor", java.awt.Color.class)).thenReturn(saved);
+            ChatSettings.upgrade(settings);
+            for (String key : new String[]{"privateColor", "clanColor", "gameColor", "requestColor"})
+                verify(settings, times(saved == java.awt.Color.PINK ? 1 : 0)).setConfiguration(group, key, java.awt.Color.PINK);
+            verify(settings).setConfiguration(group, "feedColoursImported", true);
+        }
+        ConfigManager imported = mock(ConfigManager.class);
+        when(imported.getConfiguration(group, "feedColoursImported")).thenReturn("true");
+        when(imported.getConfiguration(group, "feedColor", java.awt.Color.class)).thenReturn(java.awt.Color.PINK);
+        ChatSettings.upgrade(imported);
+        verify(imported, never()).setConfiguration(anyString(), anyString(), any(java.awt.Color.class));
     }
 }

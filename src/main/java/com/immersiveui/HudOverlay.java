@@ -10,7 +10,9 @@ import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 import net.runelite.api.Client;
+import net.runelite.api.FontTypeFace;
 import net.runelite.api.GameState;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InterfaceID.Chatbox;
@@ -19,14 +21,29 @@ import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
 import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.api.widgets.WidgetTextAlignment;
+import net.runelite.api.widgets.WidgetType;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
+import net.runelite.client.util.Text;
 
 final class HudOverlay extends Overlay
 {
     private static final BasicStroke RIM = new BasicStroke(2f);
+    // Ease into the idle tint. Clear it quickly so input never feels delayed.
+    static final long DIM_NANOS = 2_000_000_000L, WAKE_NANOS = 250_000_000L;
+    private static final int[] MODERN_INDICATORS = {
+        ToplevelPreEoc.PM_CONTAINER, ToplevelPreEoc.XP_DROPS, ToplevelPreEoc.MULTIWAY_ICON,
+        ToplevelPreEoc.GRAVESTONE, ToplevelPreEoc.HPBAR_HUD, ToplevelPreEoc.STAT_BOOSTS_HUD,
+        ToplevelPreEoc.BUFF_BAR, ToplevelPreEoc.PVP_ICONS
+    };
+    private static final int[] CLASSIC_INDICATORS = {
+        ToplevelOsrsStretch.PM_CONTAINER, ToplevelOsrsStretch.XP_DROPS, ToplevelOsrsStretch.MULTIWAY_ICON,
+        ToplevelOsrsStretch.GRAVESTONE, ToplevelOsrsStretch.HPBAR_HUD, ToplevelOsrsStretch.STAT_BOOSTS_HUD,
+        ToplevelOsrsStretch.BUFF_BAR, ToplevelOsrsStretch.PVP_ICONS
+    };
     private final Client client;
     private final ImmersiveUIConfig config;
     private final GameHud hud;
@@ -37,7 +54,14 @@ final class HudOverlay extends Overlay
     private final List<Rectangle> circles = new ArrayList<>();
     private final List<Rectangle> exclusions = new ArrayList<>();
     private List<Rectangle> lastRegions = List.of(), lastCircles = List.of(), lastExclusions = List.of();
+    private final List<Rectangle> artwork = new ArrayList<>();
     private Area mask = new Area();
+    private Area sceneMask;
+    private int sceneWidth, sceneHeight;
+    LongSupplier clock = System::nanoTime;
+    private double idleBlend;
+    private long lastFrame;
+    private boolean started;
 
     HudOverlay(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, ChatFeed feed)
     {
@@ -64,9 +88,10 @@ final class HudOverlay extends Overlay
             int cw = client.getCanvasWidth(), ch = client.getCanvasHeight();
             if (!hud.hidden && config.frame() == ImmersiveUIConfig.FrameStyle.MINIMAL) drawMapRims(g);
             if (!hud.hidden) hud.orbs.minimal.draw(g, config.orbValues());
-            long now = System.nanoTime();
+            long now = clock.getAsLong();
+            fadeIdle(now);
             boolean dimPanel = config.dimSidePanel();
-            if (!dimPanel && !hud.hidden) dim(g, cw, ch, false);
+            if (!dimPanel) dim(g, cw, ch, false);
             if (config.barsEnabled() && hud.combat.visible(config.hideAfterCombatDelay()))
             {
                 Widget side = barPanel();
@@ -130,13 +155,33 @@ final class HudOverlay extends Overlay
             ? client.getWidget(ToplevelOsrsStretch.SIDE_CONTAINER) : null;
     }
 
+    private void fadeIdle(long now)
+    {
+        boolean idle = hud.idle();
+        long elapsed = Math.max(0, now - lastFrame);
+        lastFrame = now;
+        if (!started) idleBlend = idle ? 1 : 0;
+        else if (idle) idleBlend = Math.min(1, idleBlend + elapsed / (double) DIM_NANOS);
+        else idleBlend = Math.max(0, idleBlend - elapsed / (double) WAKE_NANOS);
+        started = true;
+    }
+
+    private static Color tint(double percent)
+    {
+        return new Color(0, 0, 0, Math.max(0, Math.min(255, (int) (255 * percent / 100))));
+    }
+
     private void dim(Graphics2D g, int cw, int ch, boolean dimPanel)
     {
         if (config.dim() == ImmersiveUIConfig.Dim.OFF) return;
-        int percent = hud.idle() ? Math.max(config.idleShade(), config.shade()) : config.shade();
-        if (percent <= 0) return;
-        g.setColor(new Color(0, 0, 0, Math.min(255, 255 * percent / 100)));
-        boolean full = !hud.hidden && config.dim() == ImmersiveUIConfig.Dim.FULL_CANVAS;
+        int active = config.shade();
+        double percent = active + (Math.max(config.idleShade(), active) - active) * idleBlend;
+        boolean canvas = config.dim() == ImmersiveUIConfig.Dim.FULL_CANVAS;
+        boolean full = canvas && !hud.hidden;
+        // Hiding the HUD keeps the scene clear during play. Protect it once idle.
+        double scene = canvas && hud.hidden ? config.idleShade() * idleBlend : 0;
+        if (percent <= 0 && scene <= 0) return;
+        g.setColor(tint(percent));
         if (full && dimPanel)
         {
             g.fillRect(0, 0, cw, ch);
@@ -182,8 +227,20 @@ final class HudOverlay extends Overlay
             for (Rectangle b : regions) mask.add(new Area(b));
             for (Rectangle b : circles) mask.add(new Area(new Ellipse2D.Double(b.x, b.y, b.width, b.height)));
             for (Rectangle b : exclusions) mask.subtract(new Area(b));
+            sceneMask = null;
         }
         g.fill(mask);
+        if (scene <= 0) return;
+        if (sceneMask == null || sceneWidth != cw || sceneHeight != ch)
+        {
+            sceneWidth = cw;
+            sceneHeight = ch;
+            sceneMask = new Area(new Rectangle(0, 0, cw, ch));
+            sceneMask.subtract(mask);
+            for (Rectangle b : exclusions) sceneMask.subtract(new Area(b));
+        }
+        g.setColor(tint(scene));
+        g.fill(sceneMask);
     }
 
     private void panelRegion(int id, boolean dimPanel)
@@ -208,6 +265,75 @@ final class HudOverlay extends Overlay
         region(Orbs.ORB_STORE);
         region(Orbs.ORB_CONTENTRECOM);
         region(Orbs.WIKI);
+        for (int id : hud.modern ? MODERN_INDICATORS : CLASSIC_INDICATORS) indicator(client.getWidget(id));
+    }
+
+    // These containers can span much more of the scene than they draw on.
+    // Tint their artwork and text only, brightening each group as a whole.
+    private void indicator(Widget container)
+    {
+        artwork.clear();
+        collectArtwork(container, null, 0);
+        if (artwork.isEmpty()) return;
+        if (config.brighten())
+        {
+            Rectangle group = new Rectangle(artwork.get(0));
+            for (Rectangle b : artwork) group.add(b);
+            net.runelite.api.Point mouse = client.getMouseCanvasPosition();
+            if (group.contains(mouse.getX(), mouse.getY())) return;
+        }
+        regions.addAll(artwork);
+    }
+
+    private void collectArtwork(Widget widget, Rectangle clip, int depth)
+    {
+        if (depth > 8 || hud.changes.hidden(widget)) return;
+        Rectangle bounds = widget.getBounds();
+        if (bounds == null) return;
+        bounds = clip == null ? new Rectangle(bounds) : bounds.intersection(clip);
+        if (bounds.isEmpty()) return;
+        Rectangle drawn = drawnBounds(widget, bounds);
+        if (drawn != null && !drawn.isEmpty()) artwork.add(drawn);
+        collectArtwork(widget.getStaticChildren(), bounds, depth + 1);
+        collectArtwork(widget.getDynamicChildren(), bounds, depth + 1);
+        collectArtwork(widget.getNestedChildren(), bounds, depth + 1);
+    }
+
+    private void collectArtwork(Widget[] children, Rectangle clip, int depth)
+    {
+        if (children == null) return;
+        for (Widget child : children) if (child != null) collectArtwork(child, clip, depth);
+    }
+
+    private static Rectangle drawnBounds(Widget widget, Rectangle bounds)
+    {
+        if (widget.getOpacity() >= 255) return null;
+        switch (widget.getType())
+        {
+            case WidgetType.RECTANGLE:
+            case WidgetType.MODEL:
+                return bounds;
+            case WidgetType.GRAPHIC:
+                return widget.getSpriteId() >= 0 || widget.getItemId() > 0 ? bounds : null;
+            case WidgetType.TEXT:
+                return textBounds(widget, bounds);
+            default:
+                return null;
+        }
+    }
+
+    private static Rectangle textBounds(Widget widget, Rectangle bounds)
+    {
+        String text = widget.getText();
+        if (text == null || text.isEmpty()) return null;
+        FontTypeFace font = widget.getFont();
+        if (font == null || text.contains("<br>")) return bounds;
+        int width = font.getTextWidth(Text.removeTags(text));
+        if (width >= bounds.width) return bounds;
+        int spare = bounds.width - width;
+        int align = widget.getXTextAlignment();
+        int left = align == WidgetTextAlignment.RIGHT ? spare : align == WidgetTextAlignment.CENTER ? spare / 2 : 0;
+        return new Rectangle(bounds.x + left, bounds.y, width, bounds.height);
     }
 
     private void region(int id)
