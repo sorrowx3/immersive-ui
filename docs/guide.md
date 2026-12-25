@@ -23,7 +23,7 @@ Open **Shortcuts** to change a binding or clear it to disable the shortcut. Unde
 
 **Ctrl + Shift + H** hides the minimap, orbs, chat and other HUD controls. The side panel and inventory stay in place. Tabs and attached bars follow their usual visibility settings, and a closed panel stays closed. Game prompts remain available. Press the shortcut again to restore the HUD.
 
-If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle inverts your configured visibility for the session. Logging out resets these temporary switches. Other RuneLite overlays have their own visibility settings.
+If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle overrides your configured visibility until you press it again or change **Chat box visibility**. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
 
 ## Finding settings
 
@@ -32,12 +32,25 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Section | What to change |
 | --- | --- |
 | Shortcuts | Four shortcuts and minimap companions |
-| OLED protection | Dimming, orb fill brightness, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
+| OLED protection | Dimming, combat delay, orb fill brightness, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
 | Minimap & buttons | Terrain style, brightness, saturation and map, compass and button visibility |
 | Status orbs | Style, values, visibility, order, spacing and position |
 | Menu tabs | Group preset, arrangement, idle and combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
-| Chat | Chat box, typing and message sources, then timing, placement and colours |
+| Chat | Chat box, typing and message sources, then timing, placement and a colour for each source |
+
+### Visibility options
+
+The minimap, compass, chat box and each orb, tab and button have their own visibility setting.
+
+| Option | When the control shows |
+| --- | --- |
+| Native | Whenever the game shows it. |
+| Hidden | Never. |
+| With panel | While the Modern side panel is open. No effect in Classic. |
+| In combat | While you fight, in both resizable layouts. |
+
+**In combat** starts when you target an attackable NPC, or a player in a PvP area. The control stays for five game ticks after you stop, so it doesn't flicker as you switch targets. Change this under **OLED protection → Combat ends after**. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
 ## Minimap terrain
 
@@ -59,7 +72,7 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 
 - In either resizable layout, under **OLED protection → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. The fill drains to black from the top. **OLED protection → Orb fill brightness (%)** defaults to 100%. Lower it to as little as 20% to dim the coloured backgrounds independently of icons, numbers and status bars. Fixed Classic always uses the native style.
+- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. Its icons and fills use your resource pack’s artwork when one is active. The fill drains to black from the top. **OLED protection → Orb fill brightness (%)** defaults to 100%. Lower it to as little as 20% to dim the coloured backgrounds independently of icons, numbers and status bars. Fixed Classic always uses the native style.
 - **Status orbs → Show values** controls the numbers on Minimal orbs. **Always** is the default. **On mouseover** reveals the number only on the orb under the pointer. **Never** hides all four numbers. Icons centre themselves whenever the numbers are hidden.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
 - **Anchor → Native** keeps the curve in its original position and centres custom arrangements below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
@@ -82,9 +95,9 @@ Choose **Menu tabs → Arrangement → Free movement** for two movable vertical 
 Both automatic visibility settings start off.
 
 - **Hide when idle** uses **OLED protection → Idle after (s)**, which defaults to 300 seconds. It works with dimming off. Moving the mouse or pressing a key restores the usual tab layout.
-- **Show in combat** temporarily overrides idle hiding and the group preset while the status bar combat tracker detects a target. It respects individual button settings. To show tabs only during combat, select **Hide all tabs** and enable **Show in combat**.
+- **Show in combat** temporarily overrides idle hiding and the group preset during combat and for the **Combat ends after** delay. It respects individual button settings. To show tabs only during combat, select **Hide all tabs** and enable **Show in combat**.
 
-The 13 individual tab settings offer **Native**, **Hidden** and **With panel**. The last option hides that button when the Modern side panel closes. Presets keep your individual settings for later. When upgrading, group hides become presets and existing group **With panel** choices carry over to the individual buttons.
+The 13 individual tab settings offer the usual [visibility options](#visibility-options). **With panel** hides that button when the Modern side panel closes. Presets keep your individual settings for later. When upgrading, group hides become presets and existing group **With panel** choices carry over to the individual buttons.
 
 Hidden buttons lose their icons and click targets. A partially hidden row loses its shared background strip. **Close gaps** moves the remaining buttons together within each row or column. Turn it off to leave their positions unchanged.
 
@@ -123,9 +136,9 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 
 To keep the in-game side panel, tabs and attached bars bright, untick **Dim side panel** under **OLED protection**. This works in HUD and full-canvas modes, including while idle. The setting starts enabled.
 
-**Dimming** starts at 0% during play. It increases to 55% after 300 seconds without mouse or keyboard activity. In HUD mode, hovering brightens the region under the pointer. Choose full-canvas dimming to include the scene beneath the overlay. HUD tint follows widget bounds, so it can also tint transparent padding. Dimming can reduce exposure to bright static images. It cannot guarantee protection against OLED burn-in.
+**Dimming** starts at 0% during play. It fades to 55% over two seconds after 300 seconds without mouse or keyboard activity, then clears as soon as you return. In HUD mode, hovering brightens the region under the pointer. Choose full-canvas dimming to include the scene beneath the overlay. HUD tint follows widget bounds, so it can also tint transparent padding. It also covers the artwork and text of split private chat, XP drops, the buff bar, stat boosts, the boss health bar, and the multicombat, PvP and grave indicators. While **Ctrl + Shift + H** hides the HUD, full-canvas dimming leaves the scene clear during play and dims it when you are idle. Dimming can reduce exposure to bright static images. It cannot guarantee protection against OLED burn-in.
 
-**Chat** shows fading messages while the chat box is hidden. The defaults are six wrapped lines, seven seconds of visibility and a three-second fade. All four sources are enabled by default (**Game messages**, **Public chat**, **Friends & clan chat** and **Private chat**). The feed can include messages that other filters would hide. Untick **Private chat** before streaming to keep incoming and outgoing private messages out of the feed. The feed stays in memory and clears on logout, suspension, settings changes or shutdown. With **Show typing input** enabled, your draft appears next to a blinking `>` below the feed, even when no messages are visible. It clears when sent or erased. Drafts never enter the message history. Input prompts take priority. Turning off the option lets the plugin reveal the native chat box while you type.
+**Chat** shows fading messages while the chat box is hidden. The defaults are six wrapped lines, seven seconds of visibility and a three-second fade. All five sources are enabled by default (**Game messages**, **Public chat**, **Friends & clan chat**, **Private chat** and **Trades & requests**). Each has its own colour. Game messages include those from other plugins, and private chat includes friend login notices. If you had chosen a custom text colour, every source starts with it. The feed can include messages that other filters would hide. Untick **Private chat** before streaming to keep incoming and outgoing private messages out of the feed. This doesn’t affect the game’s split private chat, which stays on screen when only the chat box is hidden. The feed stays in memory and clears on logout, suspension, settings changes or shutdown. With **Show typing input** enabled, your draft appears next to a blinking `>` below the feed, even when no messages are visible. It clears when sent or erased. Drafts never enter the message history. Input prompts take priority. Turning off the option lets the plugin reveal the native chat box while you type.
 
 **Mouseover text** filters the native top-left label. The default hides only `Walk here`. Use a comma-separated list such as `Walk here, Examine, Use Bones`. Entries match the action or its full action and target, ignoring case and colour tags. Right-click actions and other plugins' tooltips are unchanged.
 
@@ -157,3 +170,7 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 7. Compare Dark and OLED in a town and by water. Adjust both sliders and check map rotation, zoom, dots and clicks. Enter Fixed Classic and check for native terrain. Return to a resizable layout, then select Native or suspend the plugin and verify the original colours return.
 8. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
 9. In Resizable Classic, try both vertical arrangements and free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.
+10. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.
+11. Set **Idle after (s)** to 5 and wait. Check the fade, move the mouse to clear it, then repeat with a buff, a split private message and a boss health bar on screen. With **Full canvas** selected, hide the HUD and check that the scene dims only when idle.
+12. Hide chat and have someone send you a trade request. Check that it appears once, in its own colour.
+13. With a resource pack active, choose Minimal orbs and check the icons and fills. Switch packs and check that they follow.

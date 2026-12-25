@@ -19,11 +19,11 @@ public interface ImmersiveUIConfig extends Config
 
     enum Visibility
     {
-        NATIVE, HIDDEN, WITH_PANEL;
+        NATIVE, HIDDEN, WITH_PANEL, IN_COMBAT;
 
-        boolean hide(boolean closed)
+        boolean hide(boolean closed, boolean fighting)
         {
-            return this == HIDDEN || (this == WITH_PANEL && closed);
+            return this == HIDDEN || this == WITH_PANEL && closed || this == IN_COMBAT && !fighting;
         }
     }
 
@@ -123,7 +123,7 @@ public interface ImmersiveUIConfig extends Config
     String oled = "oled";
 
     @ConfigItem(keyName = "dim", name = "Dim area", section = oled, position = 0,
-        description = "Darken visible HUD regions or the whole game canvas.")
+        description = "Darken visible HUD regions or the whole game canvas. While the HUD shortcut hides the controls, Full canvas dims the scene only when idle.")
     default Dim dim() { return Dim.HUD; }
 
     @ConfigItem(keyName = "dimSidePanel", name = "Dim side panel", section = oled, position = 1,
@@ -145,36 +145,42 @@ public interface ImmersiveUIConfig extends Config
     default int idleDelay() { return 300; }
 
     @ConfigItem(keyName = "idleShade", name = "Idle dim (%)", section = oled, position = 5,
-        description = "Increase the tint when idle. Use zero to keep the active level.")
+        description = "Fade to a stronger tint when idle. Use zero to keep the active level.")
     @Range(min = 0, max = 95)
     default int idleShade() { return 55; }
 
-    @ConfigItem(keyName = "orbBrightness", name = "Orb fill brightness (%)", section = oled, position = 6,
+    @ConfigItem(keyName = "combatLinger", name = "Combat ends after", section = oled, position = 6,
+        description = "Game ticks to keep In combat controls and Show in combat tabs visible once you stop fighting. Status bars have their own delay.")
+    @Range(min = 0, max = 100)
+    @Units(Units.TICKS)
+    default int combatLinger() { return 5; }
+
+    @ConfigItem(keyName = "orbBrightness", name = "Orb fill brightness (%)", section = oled, position = 7,
         description = "Brightness of the Minimal orb fills. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
-    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = oled, position = 7,
+    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = oled, position = 8,
         description = "Resizable layouts only. Native keeps the game artwork. Minimal draws thin black rims. Hidden removes the frame.")
     default FrameStyle frame() { return FrameStyle.NATIVE; }
 
-    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 8,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 9,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility xpTracker() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 9,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 10,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility grave() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 10,
-        description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes.")
+    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 11,
+        description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility multi() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 11,
+    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 12,
         description = "Filter the native top-left action label. Right-click options stay available.")
     default MouseText mouseText() { return MouseText.HIDE_LISTED; }
 
-    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 12,
+    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 13,
         description = "Comma-separated action names or full actions with targets. Case insensitive.")
     default String actions() { return "Walk here"; }
 
@@ -183,7 +189,7 @@ public interface ImmersiveUIConfig extends Config
     String map = "map";
 
     @ConfigItem(keyName = "minimap", name = "Minimap", section = map, position = 0,
-        description = "Normal visibility. With panel hides the map when the Modern side panel closes. The shortcut can temporarily override this.")
+        description = "Normal visibility. With panel hides the map when the Modern side panel closes. In combat shows it only while you fight. The shortcut can temporarily override this.")
     default Visibility minimap() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "minimapStyle", name = "Minimap style", section = map, position = 1,
@@ -201,31 +207,31 @@ public interface ImmersiveUIConfig extends Config
     default int terrainSaturation() { return 65; }
 
     @ConfigItem(keyName = "compass", name = "Compass", section = map, position = 4,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility compass() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "xp", name = "XP button", section = map, position = 5,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility xp() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "world", name = "World map", section = map, position = 6,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility world() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "store", name = "Store", section = map, position = 7,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility store() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "activity", name = "Activity adviser", section = map, position = 8,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility activity() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "wiki", name = "Wiki banner", section = map, position = 9,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility wiki() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "logoutX", name = "Logout X (Modern)", section = map, position = 10,
-        description = "Only affects the logout X beside the minimap in Resizable Modern. With panel hides it when the side panel closes.")
+        description = "Only affects the logout X beside the minimap in Resizable Modern. With panel hides it when the side panel closes. In combat shows it only while you fight.")
     default Visibility logoutX() { return Visibility.NATIVE; }
 
     @ConfigSection(name = "Status orbs", description = "Choose a style and visibility, then arrange the orbs in resizable layouts.",
@@ -241,19 +247,19 @@ public interface ImmersiveUIConfig extends Config
     default OrbValues orbValues() { return OrbValues.ALWAYS; }
 
     @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 2,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility hp() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 3,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility prayer() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 4,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility runOrb() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 5,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes.")
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility spec() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 6,
@@ -312,55 +318,55 @@ public interface ImmersiveUIConfig extends Config
     default boolean showTabsCombat() { return false; }
 
     @ConfigItem(keyName = "combatTab", name = "Combat options", section = tabs, position = 5,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility combatTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "skillsTab", name = "Skills", section = tabs, position = 6,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility skillsTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "questsTab", name = "Quests", section = tabs, position = 7,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility questsTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "inventoryTab", name = "Inventory", section = tabs, position = 8,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility inventoryTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "equipmentTab", name = "Equipment", section = tabs, position = 9,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility equipmentTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "prayerTab", name = "Prayer", section = tabs, position = 10,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility prayerTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "spellbookTab", name = "Spellbook", section = tabs, position = 11,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility spellbookTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "clanTab", name = "Clan", section = tabs, position = 12,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility clanTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "accountTab", name = "Account management", section = tabs, position = 13,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility accountTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "friendsTab", name = "Friends", section = tabs, position = 14,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility friendsTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "settingsTab", name = "Settings", section = tabs, position = 15,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility settingsTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "emotesTab", name = "Emotes", section = tabs, position = 16,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility emotesTab() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "musicTab", name = "Music", section = tabs, position = 17,
-        description = "With panel hides this button when the Modern side panel closes. Game shortcuts still work.")
+        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility musicTab() { return Visibility.NATIVE; }
 
     @ConfigSection(name = "Status bars", description = "Set visibility and placement first. Use the glow controls below the bars to adjust the pulse and each meter’s threshold.",
@@ -492,7 +498,7 @@ public interface ImmersiveUIConfig extends Config
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box visibility", section = chat, position = 0,
-        description = "With panel follows the in-game side panel in Resizable Modern.")
+        description = "With panel follows the in-game side panel in Resizable Modern. In combat shows it only while you fight.")
     default Visibility chatMode() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "fadeChat", name = "Show fading messages", section = chat, position = 1,
@@ -508,7 +514,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean showTypingInput() { return true; }
 
     @ConfigItem(keyName = "game", name = "Game messages", section = chat, position = 4,
-        description = "Include game notifications and examine text.")
+        description = "Include game notifications, examine text and messages from other plugins.")
     default boolean game() { return true; }
 
     @ConfigItem(keyName = "publicChat", name = "Public chat", section = chat, position = 5,
@@ -520,45 +526,69 @@ public interface ImmersiveUIConfig extends Config
     default boolean friends() { return true; }
 
     @ConfigItem(keyName = "privateChat", name = "Private chat", section = chat, position = 7,
-        description = "Include incoming and outgoing private messages. Be careful when streaming.")
+        description = "Include private messages and friend login notices. Be careful when streaming.")
     default boolean privateChat() { return true; }
 
-    @ConfigItem(keyName = "duration", name = "Visible seconds", section = chat, position = 8,
+    @ConfigItem(keyName = "requests", name = "Trades & requests", section = chat, position = 8,
+        description = "Include trade and duel requests, clan challenges and group invitations.")
+    default boolean requests() { return true; }
+
+    @ConfigItem(keyName = "duration", name = "Visible seconds", section = chat, position = 9,
         description = "Full opacity before fading.")
     @Range(min = 1, max = 120)
     default int duration() { return 7; }
 
-    @ConfigItem(keyName = "fadeTime", name = "Fade seconds", section = chat, position = 9,
+    @ConfigItem(keyName = "fadeTime", name = "Fade seconds", section = chat, position = 10,
         description = "Time from full opacity to transparent.")
     @Range(min = 1, max = 30)
     default int fadeTime() { return 3; }
 
-    @ConfigItem(keyName = "lines", name = "Maximum lines", section = chat, position = 10,
+    @ConfigItem(keyName = "lines", name = "Maximum lines", section = chat, position = 11,
         description = "Includes wrapped lines.")
     @Range(min = 1, max = 20)
     default int lines() { return 6; }
 
-    @ConfigItem(keyName = "feedWidth", name = "Width (px)", section = chat, position = 11,
+    @ConfigItem(keyName = "feedWidth", name = "Width (px)", section = chat, position = 12,
         description = "Long messages wrap to fit.")
     @Range(min = 140, max = 950)
     default int feedWidth() { return 450; }
 
-    @ConfigItem(keyName = "feedX", name = "Left inset (px)", section = chat, position = 12,
+    @ConfigItem(keyName = "feedX", name = "Left inset (px)", section = chat, position = 13,
         description = "Offset from the left edge.")
     @Range(min = 0, max = 2400)
     default int feedX() { return 14; }
 
-    @ConfigItem(keyName = "feedY", name = "Bottom inset (px)", section = chat, position = 13,
+    @ConfigItem(keyName = "feedY", name = "Bottom inset (px)", section = chat, position = 14,
         description = "Offset from the bottom edge.")
     @Range(min = 0, max = 1600)
     default int feedY() { return 35; }
 
-    @ConfigItem(keyName = "feedColor", name = "Text colour", section = chat, position = 14,
-        description = "Foreground colour and opacity.")
+    @ConfigItem(keyName = "feedColor", name = "Public chat colour", section = chat, position = 15,
+        description = "Colour and opacity for public chat and your typed draft.")
     @Alpha
     default Color feedColor() { return new Color(225, 229, 222); }
 
-    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chat, position = 15,
+    @ConfigItem(keyName = "privateColor", name = "Private chat colour", section = chat, position = 16,
+        description = "Colour and opacity for private messages and friend login notices.")
+    @Alpha
+    default Color privateColor() { return new Color(112, 214, 235); }
+
+    @ConfigItem(keyName = "clanColor", name = "Friends & clan colour", section = chat, position = 17,
+        description = "Colour and opacity for friends chat, clan and group channels.")
+    @Alpha
+    default Color clanColor() { return new Color(143, 214, 150); }
+
+    @ConfigItem(keyName = "gameColor", name = "Game message colour", section = chat, position = 18,
+        description = "Colour and opacity for game notifications.")
+    @Alpha
+    default Color gameColor() { return new Color(233, 212, 150); }
+
+    @ConfigItem(keyName = "requestColor", name = "Request colour", section = chat, position = 19,
+        description = "Colour and opacity for trade, duel and group requests.")
+    @Alpha
+    default Color requestColor() { return new Color(226, 150, 240); }
+
+    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chat, position = 20,
         description = "Background colour and opacity per line.")
     @Alpha
     default Color backColor() { return new Color(0, 0, 0, 135); }

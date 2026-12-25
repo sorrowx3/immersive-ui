@@ -15,16 +15,20 @@ import net.runelite.client.util.Text;
 
 final class ChatFeed
 {
+    private enum Source { GAME, PUBLIC, CLAN, PRIVATE, REQUEST }
+
     private static final class Message
     {
+        final Source source;
         final String text;
         final long received;
         List<String> lines;
         int width;
         FontMetrics metrics;
 
-        Message(String text, long received)
+        Message(Source source, String text, long received)
         {
+            this.source = source;
             this.text = text;
             this.received = received;
         }
@@ -56,13 +60,16 @@ final class ChatFeed
 
     void add(ChatMessage event, long now)
     {
-        if (!config.fadeChat() || !accept(event.getType())) return;
+        Source source = source(event.getType());
+        if (!config.fadeChat() || source == null || !accept(source)) return;
         String body = plain(event.getMessage());
         if (body.isEmpty()) return;
         String name = plain(event.getName());
         String prefix = event.getType() == ChatMessageType.PRIVATECHATOUT ? "To " :
             event.getType() == ChatMessageType.PRIVATECHAT || event.getType() == ChatMessageType.MODPRIVATECHAT ? "From " : "";
-        queue.addFirst(new Message(name.isEmpty() ? body : prefix + name + ": " + body, now));
+        // Requests already name the player, as in "Zezima wishes to trade with you."
+        boolean named = name.isEmpty() || source == Source.REQUEST && body.startsWith(name);
+        queue.addFirst(new Message(source, named ? body : prefix + name + ": " + body, now));
         while (queue.size() > config.lines() && !queue.isEmpty()) queue.removeLast();
     }
 
@@ -71,22 +78,54 @@ final class ChatFeed
         return text == null ? "" : Text.unescapeJagex(text).replace('\u00a0', ' ').trim();
     }
 
-    private boolean accept(ChatMessageType type)
+    // Null leaves out dialogue and overhead text, which the game shows elsewhere.
+    private static Source source(ChatMessageType type)
     {
         switch (type)
         {
-            case GAMEMESSAGE: case SPAM: case ENGINE: case BROADCAST:
+            case GAMEMESSAGE: case SPAM: case ENGINE: case BROADCAST: case CONSOLE: case WELCOME:
             case ITEM_EXAMINE: case NPC_EXAMINE: case OBJECT_EXAMINE: case LEVELUPMESSAGE:
-                return config.game();
+            case PLAYERRELATED: case TENSECTIMEOUT: case DIDYOUKNOW: case SNAPSHOTFEEDBACK:
+                return Source.GAME;
             case PUBLICCHAT: case MODCHAT: case AUTOTYPER: case MODAUTOTYPER:
-                return config.publicChat();
+                return Source.PUBLIC;
             case FRIENDSCHAT: case CLAN_CHAT: case CLAN_GUEST_CHAT: case CLAN_GIM_CHAT:
             case CLAN_MESSAGE: case CLAN_GUEST_MESSAGE: case CLAN_GIM_MESSAGE:
-                return config.friends();
+            case FRIENDSCHATNOTIFICATION:
+                return Source.CLAN;
             case PRIVATECHAT: case MODPRIVATECHAT: case PRIVATECHATOUT:
-                return config.privateChat();
+            case LOGINLOGOUTNOTIFICATION: case FRIENDNOTIFICATION: case IGNORENOTIFICATION:
+                return Source.PRIVATE;
+            case TRADEREQ: case TRADE: case TRADE_SENT:
+            case CHALREQ_TRADE: case CHALREQ_FRIENDSCHAT: case CHALREQ_CLANCHAT:
+            case CLAN_CREATION_INVITATION: case CLAN_GIM_FORM_GROUP: case CLAN_GIM_GROUP_WITH:
+                return Source.REQUEST;
             default:
-                return false;
+                return null;
+        }
+    }
+
+    private boolean accept(Source source)
+    {
+        switch (source)
+        {
+            case GAME: return config.game();
+            case CLAN: return config.friends();
+            case PRIVATE: return config.privateChat();
+            case REQUEST: return config.requests();
+            default: return config.publicChat();
+        }
+    }
+
+    private Color colour(Source source)
+    {
+        switch (source)
+        {
+            case GAME: return config.gameColor();
+            case CLAN: return config.clanColor();
+            case PRIVATE: return config.privateColor();
+            case REQUEST: return config.requestColor();
+            default: return config.feedColor();
         }
     }
 
@@ -177,6 +216,7 @@ final class ChatFeed
         {
             Message m = messages.next();
             List<String> lines = m.lines(font, width);
+            Color colour = colour(m.source);
             g.setComposite(AlphaComposite.SrcOver.derive(opacity(now - m.received, hold, fade)));
             for (int i = lines.size() - 1; i >= 0 && remaining > 0 && y >= h; i--, remaining--)
             {
@@ -187,7 +227,7 @@ final class ChatFeed
                 int baseline = y + font.getAscent() + 1;
                 g.setColor(Color.BLACK);
                 g.drawString(line, x + 6, baseline + 1);
-                g.setColor(config.feedColor());
+                g.setColor(colour);
                 g.drawString(line, x + 5, baseline);
             }
         }

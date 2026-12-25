@@ -32,8 +32,9 @@ final class GameHud
     private String lastActions;
     private boolean disabledMouseText;
     private boolean closed;
-    private boolean chatOverride;
-    // Null follows the profile. A manual choice stays stable across panel changes.
+    private boolean fighting;
+    // Null follows the profile. A manual choice stays stable across panel and combat changes.
+    private Boolean chatChoice;
     private Boolean minimapHidden;
     private int mode;
     boolean chatHidden;
@@ -50,16 +51,29 @@ final class GameHud
 
     void toggleChat()
     {
-        chatOverride = !chatOverride;
+        chatChoice = toggle(chatChoice, config.chatMode().hide(panelClosed(), fighting));
+    }
+
+    void resetChat()
+    {
+        chatChoice = null;
     }
 
     void toggleMinimap()
     {
-        boolean panelClosed = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC
+        minimapHidden = toggle(minimapHidden, config.minimap().hide(panelClosed(), fighting));
+    }
+
+    private static Boolean toggle(Boolean choice, boolean normal)
+    {
+        boolean current = choice == null ? normal : choice;
+        return current == normal ? !current : null;
+    }
+
+    private boolean panelClosed()
+    {
+        return client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC
             && client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL) == -1;
-        boolean normal = config.minimap().hide(panelClosed);
-        boolean current = minimapHidden == null ? normal : minimapHidden;
-        minimapHidden = current == normal ? !current : null;
     }
 
     void resetMinimap()
@@ -81,8 +95,8 @@ final class GameHud
     {
         suspend();
         mode = 0;
-        modern = closed = false;
-        chatOverride = false;
+        modern = closed = fighting = false;
+        resetChat();
         resetMinimap();
         enterToChat = false;
         combat.reset();
@@ -118,7 +132,8 @@ final class GameHud
             mode = top;
         }
         modern = mapWidgets == MapWidgets.MODERN;
-        closed = modern && client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL) == -1;
+        closed = panelClosed();
+        fighting = combat.visible(1 + Math.max(0, config.combatLinger()));
         setMouseHidden(hidden || filterMouse());
         changes.begin();
         try
@@ -134,20 +149,20 @@ final class GameHud
             String input = client.getVarcStrValue(VarClientID.CHATINPUT);
             Widget line = client.getWidget(Chatbox.INPUT);
             if (locked(line)) enterToChat = true;
-            boolean hideChat = (config.chatMode().hide(closed) ^ chatOverride)
+            boolean hideChat = (chatChoice == null ? config.chatMode().hide(closed, fighting) : chatChoice)
                 && !prompt && (config.fadeChat() && config.showTypingInput() || input == null || input.isEmpty());
             // Leave the universe and its key listener alive for typing and dialogs.
             if (hideChat) hide(Chatbox.CONTROLS, Chatbox.CHATAREA);
             chatHidden = hideChat || client.getVarcIntValue(VarClientID.CHAT_VIEW) == 1337;
 
-            if (config.multi().hide(closed)) hide(modern ? ToplevelPreEoc.MULTIWAY_ICON : ToplevelOsrsStretch.MULTIWAY_ICON);
-            if (config.grave().hide(closed)) hide(modern ? ToplevelPreEoc.GRAVESTONE : ToplevelOsrsStretch.GRAVESTONE);
-            if (config.xpTracker().hide(closed)) hide(InterfaceID.XpDrops.CONTAINER);
+            if (config.multi().hide(closed, fighting)) hide(modern ? ToplevelPreEoc.MULTIWAY_ICON : ToplevelOsrsStretch.MULTIWAY_ICON);
+            if (config.grave().hide(closed, fighting)) hide(modern ? ToplevelPreEoc.GRAVESTONE : ToplevelOsrsStretch.GRAVESTONE);
+            if (config.xpTracker().hide(closed, fighting)) hide(InterfaceID.XpDrops.CONTAINER);
             tabs();
-            boolean hideMap = minimapHidden == null ? config.minimap().hide(closed) : minimapHidden;
+            boolean hideMap = minimapHidden == null ? config.minimap().hide(closed, fighting) : minimapHidden;
             boolean shortcutHidesMap = Boolean.TRUE.equals(minimapHidden);
             buttons(shortcutHidesMap);
-            if (config.compass().hide(closed) || shortcutHidesMap && config.includeCompass())
+            if (config.compass().hide(closed, fighting) || shortcutHidesMap && config.includeCompass())
                 hide(mapWidgets.compass, mapWidgets.compassClick);
             if (hideMap) hide(mapWidgets.minimap);
             if (hideMap || config.frame() != ImmersiveUIConfig.FrameStyle.NATIVE)
@@ -202,26 +217,26 @@ final class GameHud
 
     private void tabs()
     {
-        boolean show = config.showTabsCombat() && combat.visible(1);
+        boolean show = config.showTabsCombat() && fighting;
         boolean idleHide = !show && config.hideTabsIdle() && idle();
-        menuTabs.update(modern, closed, idleHide, show);
+        menuTabs.update(modern, closed, fighting, idleHide, show);
     }
 
     private void buttons(boolean shortcutHidesMap)
     {
         boolean hideOrbs = shortcutHidesMap && config.includeOrbs();
         boolean hideButtons = shortcutHidesMap && config.includeMinimapButtons();
-        if (hideOrbs || config.hp().hide(closed)) hide(Orbs.ORB_HEALTH);
-        if (hideOrbs || config.prayer().hide(closed)) hide(Orbs.ORB_PRAYER);
-        if (hideOrbs || config.runOrb().hide(closed)) hide(Orbs.ORB_RUNENERGY);
-        if (hideOrbs || config.spec().hide(closed)) hide(Orbs.ORB_SPECENERGY);
-        if (hideButtons || config.xp().hide(closed)) hide(Orbs.XP_DROPS);
-        if (hideButtons || config.world().hide(closed)) hide(Orbs.ORB_WORLDMAP, Orbs.TOOLTIP, Orbs.WORLDMAP_TOOLTIP);
-        if (hideButtons || config.store().hide(closed)) hide(Orbs.ORB_STORE);
-        if (hideButtons || config.activity().hide(closed)) hide(Orbs.ORB_CONTENTRECOM);
-        if (hideButtons || config.wiki().hide(closed)) hide(Orbs.WIKI, Orbs.WIKI_ICON);
+        if (hideOrbs || config.hp().hide(closed, fighting)) hide(Orbs.ORB_HEALTH);
+        if (hideOrbs || config.prayer().hide(closed, fighting)) hide(Orbs.ORB_PRAYER);
+        if (hideOrbs || config.runOrb().hide(closed, fighting)) hide(Orbs.ORB_RUNENERGY);
+        if (hideOrbs || config.spec().hide(closed, fighting)) hide(Orbs.ORB_SPECENERGY);
+        if (hideButtons || config.xp().hide(closed, fighting)) hide(Orbs.XP_DROPS);
+        if (hideButtons || config.world().hide(closed, fighting)) hide(Orbs.ORB_WORLDMAP, Orbs.TOOLTIP, Orbs.WORLDMAP_TOOLTIP);
+        if (hideButtons || config.store().hide(closed, fighting)) hide(Orbs.ORB_STORE);
+        if (hideButtons || config.activity().hide(closed, fighting)) hide(Orbs.ORB_CONTENTRECOM);
+        if (hideButtons || config.wiki().hide(closed, fighting)) hide(Orbs.WIKI, Orbs.WIKI_ICON);
         // Classic has a regular logout tab, never a minimap X.
-        if (modern && (hideButtons || config.logoutX().hide(closed)))
+        if (modern && (hideButtons || config.logoutX().hide(closed, fighting)))
             hide(ToplevelPreEoc.STONE10, ToplevelPreEoc.ICON10);
     }
 

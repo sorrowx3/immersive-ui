@@ -2,25 +2,24 @@
 
 **Less interface. More immersion.**
 
-**Immersive UI** is a highly customisable RuneLite plugin designed to minimise interface clutter and keep your focus on the game.
+A RuneLite plugin that hides, moves and dims the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
 
-Take control of what you see, when you see it and where it appears. Hide unnecessary interface elements, detach and reposition status orbs, rearrange menu tabs and replace the traditional chat box with fading messages. Choose between Dark and OLED minimap styles, customise your status bars and automatically adjust interface visibility during combat or inactivity.
+![Varrock shown with HUD dimming, Dark terrain and OLED terrain, from left to right](docs/media/minimap-styles.png)
 
-Built with minimalism and OLED protection in mind, Immersive UI brings interface customisation, dynamic visibility and display-conscious design together in one cohesive plugin.
+[Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
-> **Recommended setup**
->
-> Immersive UI is designed for **Resizable Modern** and **Resizable Classic**. For keyboard camera control, pair it with RuneLite’s optional [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and enable **Remap Camera**. Use **WASD** or choose your own keys.
+> **Need a control back?** Press **Ctrl + Shift + R** to restore the native interface. Press it again to resume Immersive UI with your saved settings.
 
-[Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md)
+> **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding only the chat box also leaves the game's split private chat on screen. Turn that off in the game settings, or press **Ctrl + Shift + H** to hide it with the rest of the HUD.
 
 ## What you can do
 
-- **Reduce idle brightness.** Dim the HUD or the whole game view, keep the inventory bright and filter mouseover labels such as `Walk here`.
+- **Reduce idle brightness.** Fade the HUD or the whole game view when you step away, keep the inventory bright and filter mouseover labels such as `Walk here`.
+- **Show controls only in combat.** Bring back the orbs, minimap, chat box, tabs or buttons when a fight starts.
 - **Simplify the map.** Darken the terrain, hide individual buttons and give the map and compass thin black rims.
-- **Move orbs and tabs.** Dock the orbs, stack tabs vertically or show selected tabs only during combat.
+- **Move orbs and tabs.** Dock the orbs or stack tabs vertically.
 - **Track resources.** Place four status bars around the inventory and give each its own glow threshold.
-- **Fade chat.** Choose the channels, message timing and whether your draft appears as you type.
+- **Fade chat.** Choose the channels, give each its own colour and set how long messages stay.
 
 ## Getting started
 
@@ -31,9 +30,9 @@ Built with minimalism and OLED protection in mind, Immersive UI brings interface
 3. Press **Ctrl + Shift + M** to hide the minimap and compass. The orbs stay visible.
 4. Press **Ctrl + Shift + C** to hide chat. New messages stay for seven seconds and fade over three.
 
-> **Need a control back?** Press **Ctrl + Shift + R** to restore the native interface. Press it again to resume Immersive UI with your saved settings.
+By default, **OLED protection** leaves brightness unchanged during play and fades the HUD to 55% dimmer after five minutes of inactivity. Dimming cannot guarantee protection against burn-in.
 
-By default, **OLED protection** leaves brightness unchanged during play and dims the HUD by 55% after five minutes of inactivity. Dimming cannot guarantee protection against burn-in.
+For keyboard camera control, pair the plugin with RuneLite’s optional [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and enable **Remap Camera**.
 
 ## Shortcuts
 
@@ -44,9 +43,7 @@ By default, **OLED protection** leaves brightness unchanged during play and dims
 | **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
 | **Ctrl + Shift + R** | Suspend or resume Immersive UI. |
 
-Change or clear any binding under **Shortcuts**. Logging out clears temporary visibility changes.
-
-> **Before streaming**, check **Chat → Private chat** and **Show typing input**. Both start enabled. Private messages and unsent drafts can appear even with the chat box hidden.
+Change or clear any binding under **Shortcuts**. Logging out or hopping worlds clears temporary visibility changes.
 
 ## Moving controls
 
@@ -61,7 +58,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 ## Orbs and minimap
 
-**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The original icons stay visible. **OLED protection → Orb fill brightness (%)** starts at 100% and affects only the coloured fills.
+**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The icons stay visible and follow your resource pack. **OLED protection → Orb fill brightness (%)** starts at 100% and affects only the coloured fills.
 
 ![Orb value modes with numbers on every orb, only on the hovered prayer orb, or on none](docs/media/orb-values.png)
 
@@ -69,33 +66,27 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 **Minimap & buttons → Minimap style** starts on **Native**. Choose **Dark** to keep terrain detail or **OLED** for black ground and muted paths. Adjust terrain brightness and saturation independently of the icons. **HD Minimap** takes priority when enabled.
 
-### Minimap comparison
+In the [comparison above](docs/media/minimap-styles.png), **Dimmed** shows the native map with HUD dimming applied to both terrain and markers. **Dark** and **OLED** change only the terrain, keeping markers bright. OLED identifies paths by colour, so some details can disappear.
 
-![Varrock shown with HUD dimming, Dark terrain and OLED terrain, from left to right](docs/media/minimap-styles.png)
-
-**Dimmed** shows the native map with HUD dimming applied to both terrain and markers. **Dark** and **OLED** change only the terrain, keeping markers bright. OLED identifies paths by colour, so some details can disappear.
-
-[Open the full-size comparison](docs/media/minimap-styles.png) · [Minimap settings](docs/guide.md#minimap-terrain)
+See [Minimap terrain](docs/guide.md#minimap-terrain) for every setting.
 
 ## Layouts to try
 
 - **Hide idle tabs.** Enable **Menu tabs → Hide when idle**. It uses **OLED protection → Idle after (s)** even with dimming off.
-- **Show tabs only in combat.** Choose **Menu tabs → Preset → Hide all tabs** and enable **Show in combat**. Individually hidden tabs stay hidden.
+- **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **OLED protection → Combat ends after**.
 - **Frame the inventory.** Enable **Status bars → Show status bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Breathing cycle](docs/guide.md#bar-glow) to four game ticks.
 
 ## Layout compatibility
 
-| Feature | Resizable Modern | Resizable Classic |
-| --- | --- | --- |
-| Dimming, chat, minimap styles, orbs and shortcuts | Supported | Supported |
-| Vertical and movable tabs | Supported | Available when the inventory blocks clicks independently |
-| Status bars | Follow the panel edges | Vertical bars fit the side fillers between tab rows |
-| **With panel** visibility | Follows the open panel | No effect |
-| Logout control | **Minimap & buttons → Logout X (Modern)** | Part of the **Clan to music** tab group |
+Everything works in **Resizable Modern**. **Resizable Classic** has a few differences. It can't use **With panel** visibility, its logout button is a normal tab, and its tabs return to their original rows whenever moving them could let clicks through the inventory. **Fixed Classic** restores the native interface and keeps your settings saved.
 
-**Fixed Classic** restores the native interface and releases the shortcuts. Your settings stay saved.
+See [Compatibility](docs/guide.md#compatibility) for the full table.
 
-Classic keeps the original tab rows if moving them could let clicks through the inventory. In either layout, the orbs stay on the map if detaching them would block clicks in the gap. Your saved placement resumes automatically.
+## Guide and support
+
+See the [settings guide](docs/guide.md) for individual visibility controls, [menu presets](docs/guide.md#menu-tabs), [bar placement](docs/guide.md#status-bars) and [chat filters](docs/guide.md#display-and-input).
+
+If another plugin moves the same control, try disabling that feature in one plugin. When reporting an issue, include your RuneLite version, game layout, Stretched Mode setting and steps to reproduce it. Crop account details and private messages from screenshots.
 
 ## Build and run
 
@@ -107,12 +98,6 @@ Run these commands from the repository root with **JDK 17** and the included Gra
 | macOS or Linux | `sh ./gradlew build` | `sh ./gradlew --no-daemon run` |
 
 Keep the terminal open while the developer client is running. For Jagex accounts, see [RuneLite’s login guide](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts).
-
-## Guide and support
-
-See the [settings guide](docs/guide.md) for individual visibility controls, [menu presets](docs/guide.md#menu-tabs), [bar placement](docs/guide.md#status-bars) and [chat filters](docs/guide.md#display-and-input).
-
-If another plugin moves the same control, try disabling that feature in one plugin. When reporting an issue, include your RuneLite version, game layout, Stretched Mode setting and steps to reproduce it. Crop account details and private messages from screenshots.
 
 ## Licence and credits
 

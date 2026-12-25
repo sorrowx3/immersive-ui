@@ -7,6 +7,7 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 import net.runelite.api.Client;
 import net.runelite.api.Point;
 import net.runelite.api.Skill;
@@ -53,7 +54,9 @@ final class MinimalOrbs
     private final WidgetChanges changes;
     private final Map<Integer, Face> faces = new HashMap<>();
     private final Map<Integer, BufferedImage> sprites = new HashMap<>();
-    private final Map<Integer, BufferedImage> fills = new HashMap<>();
+    // Resource packs replace their sprite objects when they load or change.
+    private final Map<SpritePixels, BufferedImage> packSprites = new WeakHashMap<>();
+    private final Map<BufferedImage, BufferedImage> fills = new WeakHashMap<>();
     private OrbDigits digits;
     private int brightness;
     private static final BufferedImage CURVED = disc(34);
@@ -158,9 +161,13 @@ final class MinimalOrbs
         changes.place(widget, box);
     }
 
-    private BufferedImage sprite(int id)
+    private BufferedImage sprite(Widget widget)
     {
+        int id = widget.getSpriteId();
         if (id < 0) return null;
+        SpritePixels pack = client.getWidgetSpriteOverrides().get(widget.getId());
+        if (pack == null) pack = client.getSpriteOverrides().get(id);
+        if (pack != null) return packSprites.computeIfAbsent(pack, SpritePixels::toBufferedImage);
         return sprites.computeIfAbsent(id, key ->
         {
             SpritePixels[] data = client.getSprites(client.getIndexSprites(), key, 0);
@@ -175,11 +182,10 @@ final class MinimalOrbs
         return changes.hidden(extra) ? null : extra;
     }
 
-    private BufferedImage fill(int id)
+    private BufferedImage fill(Widget widget)
     {
-        BufferedImage source = sprite(id);
-        if (source == null) return null;
-        return fills.computeIfAbsent(id, key -> shade(source, brightness));
+        BufferedImage source = sprite(widget);
+        return source == null ? null : fills.computeIfAbsent(source, key -> shade(key, brightness));
     }
 
     static BufferedImage shade(BufferedImage source, int percent)
@@ -290,9 +296,9 @@ final class MinimalOrbs
             iconId = iconWidget.getSpriteId();
             fillId = indicator.getSpriteId();
             poisonId = extra == null ? -1 : extra.getSpriteId();
-            icon = sprite(iconId);
-            fill = fill(fillId);
-            poison = extra == null ? null : fill(poisonId);
+            icon = sprite(iconWidget);
+            fill = fill(indicator);
+            poison = extra == null ? null : fill(extra);
             bounds = changes.original(root);
             text = Text.removeTags(label.getText());
         }

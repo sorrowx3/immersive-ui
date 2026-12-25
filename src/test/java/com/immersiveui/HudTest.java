@@ -773,6 +773,7 @@ public class HudTest
             public int idleDelay() { return 5; }
             public boolean hideTabsIdle() { return true; }
             public boolean showTabsCombat() { return show[0]; }
+            public int combatLinger() { return 0; }
             public TabPreset tabPreset() { return preset[0]; }
             public Visibility prayerTab() { return Visibility.HIDDEN; }
         });
@@ -1930,5 +1931,125 @@ public class HudTest
         assertEquals(new Point(180, 0), HudMath.slot(Layout.ROW, 3, 4, 57, 34, 3));
         assertEquals(new Point(0, 111), HudMath.slot(Layout.COLUMN, 3, 4, 57, 34, 3));
         assertEquals(new Point(60, 37), HudMath.slot(Layout.TWO_ROWS, 3, 4, 57, 34, 3));
+    }
+
+    private void fight(int tick, boolean target)
+    {
+        Player me = mock(Player.class), other = mock(Player.class);
+        when(client.getLocalPlayer()).thenReturn(me);
+        when(me.getInteracting()).thenReturn(target ? other : null);
+        when(client.getVarbitValue(VarbitID.PVP_AREA_CLIENT)).thenReturn(1);
+        when(client.getTickCount()).thenReturn(tick);
+        hud.combat.sample(client);
+        hud.update();
+    }
+
+    @Test
+    public void combatControlsAppearWhileFightingAndLingerInBothLayouts()
+    {
+        for (int top : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
+        {
+            widgets.clear();
+            when(client.getTopLevelInterfaceId()).thenReturn(top);
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public Visibility hp() { return Visibility.IN_COMBAT; }
+                public Visibility runOrb() { return Visibility.HIDDEN; }
+                public Visibility minimap() { return Visibility.IN_COMBAT; }
+                public Visibility chatMode() { return Visibility.IN_COMBAT; }
+                public Visibility prayerTab() { return Visibility.IN_COMBAT; }
+                public int combatLinger() { return 2; }
+            });
+            boolean modern = top == InterfaceID.TOPLEVEL_PRE_EOC;
+            Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34), prayer = widget(Orbs.ORB_PRAYER, null, 0, 40, 57, 34);
+            Widget run = widget(Orbs.ORB_RUNENERGY, null, 0, 80, 57, 34);
+            Widget map = widget(modern ? ToplevelPreEoc.MINIMAP : ToplevelOsrsStretch.MINIMAP, null, 700, 0, 150, 150);
+            Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 130);
+            Widget tab = widget(modern ? ToplevelPreEoc.STONE5 : ToplevelOsrsStretch.STONE5, null, 600, 300, 33, 36);
+            hud.update();
+            for (Widget w : new Widget[]{hp, map, chat, tab}) assertTrue(hidden(w));
+            assertFalse(hidden(prayer));
+            fight(10, true);
+            for (Widget w : new Widget[]{hp, map, chat, tab}) assertFalse(hidden(w));
+            assertTrue(hidden(run));
+            // Switching targets must not make the controls flicker.
+            fight(12, false);
+            for (Widget w : new Widget[]{hp, map, chat, tab}) assertFalse(hidden(w));
+            fight(13, false);
+            for (Widget w : new Widget[]{hp, map, chat, tab}) assertTrue(hidden(w));
+        }
+    }
+
+    @Test
+    public void shortcutChoicesHoldThroughCombat()
+    {
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public Visibility chatMode() { return Visibility.IN_COMBAT; }
+            public Visibility minimap() { return Visibility.IN_COMBAT; }
+            public int combatLinger() { return 0; }
+        });
+        Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 130);
+        Widget map = widget(ToplevelPreEoc.MINIMAP, null, 700, 0, 150, 150);
+        hud.update();
+        hud.toggleChat();
+        hud.toggleMinimap();
+        hud.update();
+        assertFalse(hidden(chat) || hidden(map));
+        fight(5, true);
+        assertFalse(hidden(chat) || hidden(map));
+        hud.toggleChat();
+        fight(6, true);
+        assertTrue(hidden(chat));
+        hud.resetChat();
+        hud.update();
+        assertFalse(hidden(chat));
+        hud.toggleHud();
+        hud.update();
+        fight(7, true);
+        assertTrue(hud.hidden);
+    }
+
+    @Test
+    public void minimalOrbsUseResourcePackSpritesAndFollowChanges()
+    {
+        prepareTestOrb(ORB_PARTS[1]);
+        Widget fill = widgets.get(Orbs.PRAYER_INDICATOR), icon = widgets.get(Orbs.PRAYER_ICON);
+        when(fill.getSpriteId()).thenReturn(7);
+        when(icon.getSpriteId()).thenReturn(8);
+        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(99);
+        when(client.getRealSkillLevel(Skill.PRAYER)).thenReturn(99);
+        Map<Integer, SpritePixels> pack = new HashMap<>(), byWidget = new HashMap<>();
+        when(client.getSpriteOverrides()).thenReturn(pack);
+        when(client.getWidgetSpriteOverrides()).thenReturn(byWidget);
+        assertEquals(0xffff00ff, orbPixel());
+        pack.put(7, solid(0xff00ff00));
+        assertEquals(0xff00ff00, orbPixel());
+        pack.put(7, solid(0xff0000ff));
+        assertEquals(0xff0000ff, orbPixel());
+        byWidget.put(Orbs.PRAYER_INDICATOR, solid(0xffffff00));
+        assertEquals(0xffffff00, orbPixel());
+        pack.clear();
+        byWidget.clear();
+        assertEquals(0xffff00ff, orbPixel());
+    }
+
+    private static SpritePixels solid(int rgb)
+    {
+        SpritePixels sprite = mock(SpritePixels.class);
+        BufferedImage image = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, rgb);
+        when(sprite.toBufferedImage()).thenReturn(image);
+        return sprite;
+    }
+
+    private int orbPixel()
+    {
+        BufferedImage image = new BufferedImage(60, 60, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        hud.update();
+        hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.NEVER);
+        g.dispose();
+        return image.getRGB(10, 25);
     }
 }

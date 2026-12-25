@@ -34,25 +34,25 @@ final class MenuTabs
         vertical = new VerticalTabs(client, changes);
     }
 
-    void update(boolean modern, boolean closed, boolean idleHide, boolean show)
+    void update(boolean modern, boolean closed, boolean fighting, boolean idleHide, boolean show)
     {
         TabPreset preset = idleHide ? TabPreset.HIDE_ALL : show ? TabPreset.NATIVE : config.tabPreset();
         boolean combat = preset == TabPreset.HIDE_ALL || preset == TabPreset.HIDE_COMBAT;
         boolean social = preset == TabPreset.HIDE_ALL || preset == TabPreset.HIDE_SOCIAL;
-        hidden[0] = combat || config.combatTab().hide(closed);
-        hidden[1] = combat || config.skillsTab().hide(closed);
-        hidden[2] = combat || config.questsTab().hide(closed);
-        hidden[3] = combat || config.inventoryTab().hide(closed);
-        hidden[4] = combat || config.equipmentTab().hide(closed);
-        hidden[5] = combat || config.prayerTab().hide(closed);
-        hidden[6] = combat || config.spellbookTab().hide(closed);
-        hidden[7] = social || config.clanTab().hide(closed);
-        hidden[8] = social || config.accountTab().hide(closed);
-        hidden[9] = social || config.friendsTab().hide(closed);
+        hidden[0] = combat || config.combatTab().hide(closed, fighting);
+        hidden[1] = combat || config.skillsTab().hide(closed, fighting);
+        hidden[2] = combat || config.questsTab().hide(closed, fighting);
+        hidden[3] = combat || config.inventoryTab().hide(closed, fighting);
+        hidden[4] = combat || config.equipmentTab().hide(closed, fighting);
+        hidden[5] = combat || config.prayerTab().hide(closed, fighting);
+        hidden[6] = combat || config.spellbookTab().hide(closed, fighting);
+        hidden[7] = social || config.clanTab().hide(closed, fighting);
+        hidden[8] = social || config.accountTab().hide(closed, fighting);
+        hidden[9] = social || config.friendsTab().hide(closed, fighting);
         hidden[10] = social; // Only Classic has a logout tab in this row.
-        hidden[11] = social || config.settingsTab().hide(closed);
-        hidden[12] = social || config.emotesTab().hide(closed);
-        hidden[13] = social || config.musicTab().hide(closed);
+        hidden[11] = social || config.settingsTab().hide(closed, fighting);
+        hidden[12] = social || config.emotesTab().hide(closed, fighting);
+        hidden[13] = social || config.musicTab().hide(closed, fighting);
         Row top = modern ? MODERN_TOP : CLASSIC_TOP;
         Row bottom = modern ? MODERN_BOTTOM : CLASSIC_BOTTOM;
         if (config.tabLayout() != ImmersiveUIConfig.TabLayout.NATIVE && !idleHide)

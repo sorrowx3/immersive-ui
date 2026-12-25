@@ -71,4 +71,22 @@ public class CombatTimerTest
         timer.sample(client);
         assertFalse(timer.visible(4));
     }
+
+    @Test
+    public void recognisesAnAttackableForm()
+    {
+        NPC target = mock(NPC.class);
+        NPCComposition base = mock(NPCComposition.class), form = mock(NPCComposition.class);
+        when(target.getComposition()).thenReturn(base);
+        when(target.getTransformedComposition()).thenReturn(form);
+        when(me.getInteracting()).thenReturn(target);
+        when(client.getTickCount()).thenReturn(3);
+        when(base.getActions()).thenReturn(new String[]{"Attack"});
+        when(form.getActions()).thenReturn(new String[]{"Talk-to"});
+        timer.sample(client);
+        assertFalse(timer.visible(5));
+        when(form.getActions()).thenReturn(new String[]{null, "Attack"});
+        timer.sample(client);
+        assertTrue(timer.visible(5));
+    }
 }
