@@ -794,9 +794,11 @@ public class OverlayTest
         Object[][] expected = {
             {ChatMessageType.TRADEREQ, on.requestColor()}, {ChatMessageType.CHALREQ_TRADE, on.requestColor()},
             {ChatMessageType.CLAN_GIM_GROUP_WITH, on.requestColor()},
-            {ChatMessageType.LOGINLOGOUTNOTIFICATION, on.privateColor()}, {ChatMessageType.PRIVATECHAT, on.privateColor()},
+            {ChatMessageType.LOGINLOGOUTNOTIFICATION, on.notificationColor()}, {ChatMessageType.PRIVATECHAT, on.privateColor()},
             {ChatMessageType.CONSOLE, on.gameColor()}, {ChatMessageType.GAMEMESSAGE, on.gameColor()},
-            {ChatMessageType.CLAN_CHAT, on.clanColor()}, {ChatMessageType.FRIENDSCHATNOTIFICATION, on.clanColor()}
+            {ChatMessageType.CLAN_CHAT, on.clanColor()}, {ChatMessageType.FRIENDSCHATNOTIFICATION, on.friendsColor()},
+            {ChatMessageType.CLAN_GUEST_CHAT, on.guestColor()}, {ChatMessageType.CLAN_GIM_CHAT, on.groupColor()},
+            {ChatMessageType.BROADCAST, on.broadcastColor()}, {ChatMessageType.ITEM_EXAMINE, on.examineColor()}
         };
         for (Object[] row : expected)
         {
@@ -830,5 +832,77 @@ public class OverlayTest
         }
         assertTrue(widths[0] > 0);
         assertEquals(widths[1], widths[0]);
+    }
+
+    private java.util.Set<Integer> feedColours(ImmersiveUIConfig config, ChatMessageType type, String name, String body)
+    {
+        ChatFeed feed = new ChatFeed(config, text -> text.replace("@red@", "<col=ff0000>"));
+        ChatMessage message = new ChatMessage();
+        message.setType(type);
+        message.setName(name);
+        message.setMessage(body);
+        feed.add(message, 0);
+        g.setBackground(new Color(0, true));
+        g.clearRect(0, 0, 800, 600);
+        feed.render(g, 0, 800, 600, true, null);
+        java.util.Set<Integer> colours = new java.util.HashSet<>();
+        for (int y = 0; y < 600; y++) for (int x = 0; x < 800; x++) colours.add(image.getRGB(x, y));
+        return colours;
+    }
+
+    @Test
+    public void feedKeepsInGameColoursAndColoursNames()
+    {
+        ImmersiveUIConfig keep = new ImmersiveUIConfig()
+        {
+            public Color nameColor() { return Color.CYAN; }
+            public int feedWidth() { return 60; }
+            public int lines() { return 20; }
+        };
+        ImmersiveUIConfig flat = new ImmersiveUIConfig()
+        {
+            public boolean gameColours() { return false; }
+        };
+        int red = 0xffff0000, blue = 0xff0000ff, game = keep.gameColor().getRGB();
+        // The repeated words and narrow width put the same text on several lines.
+        java.util.Set<Integer> seen = feedColours(keep, ChatMessageType.GAMEMESSAGE, "",
+            "drop drop <col=ff0000>drop</col> drop <col=ff>drop drop</col>");
+        assertTrue(seen.contains(red) && seen.contains(blue) && seen.contains(game));
+        seen = feedColours(flat, ChatMessageType.GAMEMESSAGE, "", "drop <col=ff0000>drop</col>");
+        assertTrue(seen.contains(game) && !seen.contains(red));
+        assertTrue(feedColours(keep, ChatMessageType.GAMEMESSAGE, "", "@red@drop").contains(red));
+        // Players can type the same characters.
+        assertFalse(feedColours(keep, ChatMessageType.PUBLICCHAT, "", "@red@drop").contains(red));
+        seen = feedColours(keep, ChatMessageType.CLAN_CHAT, "Zezima", "hello <lt>3");
+        assertTrue(seen.contains(Color.CYAN.getRGB()) && seen.contains(keep.clanColor().getRGB()));
+    }
+
+    @Test
+    public void draftFollowsItsChannel()
+    {
+        ChatMessageType open = ChatMessageType.PUBLICCHAT, friends = ChatMessageType.FRIENDSCHAT,
+            clan = ChatMessageType.CLAN_CHAT, guest = ChatMessageType.CLAN_GUEST_CHAT, group = ChatMessageType.CLAN_GIM_CHAT;
+        Object[][] cases = {
+            // Draft, in friends chat, group ironman, open tab, chat mode, expected channel
+            {"hi", false, false, 0, 0, open}, {"", true, true, 0, 0, open},
+            {"/hi", true, false, 0, 0, friends}, {"/hi", false, false, 0, 0, open},
+            {"/corn", true, false, 0, 0, friends}, {"//hi", false, false, 4, 1, clan},
+            {"///hi", false, true, 0, 0, guest}, {"////hi", false, true, 0, 0, group}, {"////hi", false, false, 0, 0, guest},
+            {"/@p hi", true, false, 5, 2, open}, {"/c hi", false, false, 0, 0, clan}, {"/gc hi", false, true, 0, 0, guest},
+            {"/g hi", false, true, 0, 0, group}, {"/g hi", true, false, 0, 0, friends}, {"/@g hi", false, false, 0, 0, clan},
+            {"hi", true, false, 4, 0, friends}, {"hi", false, false, 5, 0, clan}, {"hi", false, true, 6, 0, group},
+            {"hi", false, false, 6, 0, open}, {"hi", true, false, 0, 1, friends}, {"hi", false, false, 0, 2, clan},
+            {"hi", false, false, 0, 3, guest}, {"hi", false, true, 0, 4, group}
+        };
+        for (Object[] row : cases)
+            assertEquals(java.util.Arrays.toString(row), row[5],
+                TypingChannel.resolve((String) row[0], (boolean) row[1], (boolean) row[2], (int) row[3], (int) row[4]));
+        ImmersiveUIConfig config = new ImmersiveUIConfig() {};
+        g.setBackground(new Color(0, true));
+        g.clearRect(0, 0, 800, 600);
+        new ChatFeed(config).render(g, 0, 800, 600, true, "//hello", clan);
+        boolean found = false;
+        for (int y = 0; y < 600; y++) for (int x = 0; x < 800; x++) found |= image.getRGB(x, y) == config.clanColor().getRGB();
+        assertTrue(found);
     }
 }

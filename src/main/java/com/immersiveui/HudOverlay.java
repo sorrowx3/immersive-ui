@@ -11,6 +11,7 @@ import java.awt.geom.Ellipse2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongSupplier;
+import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.FontTypeFace;
 import net.runelite.api.GameState;
@@ -104,9 +105,10 @@ final class HudOverlay extends Overlay
             if (dimPanel) dim(g, cw, ch, true);
             if (hud.hidden) return null;
             g.setFont(FontManager.getRunescapeFont());
+            String draft = hud.typingLine();
             feed.render(g, now, cw, ch,
                 config.fadeChat() && (!config.onlyHidden() || hud.chatHidden) && !GameHud.promptOpen(client),
-                hud.typingLine());
+                draft, draft == null ? ChatMessageType.PUBLICCHAT : TypingChannel.resolve(client, draft));
         }
         finally
         {

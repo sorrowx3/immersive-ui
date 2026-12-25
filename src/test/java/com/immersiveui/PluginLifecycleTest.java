@@ -129,7 +129,8 @@ public class PluginLifecycleTest
         for (String key : new String[]{"chatMode", "fadeChat", "onlyHidden", "showTypingInput", "game",
             "publicChat", "friends", "privateChat", "duration", "fadeTime", "lines", "feedWidth",
             "feedX", "feedY", "feedColor", "backColor", "requests", "privateColor", "clanColor",
-            "gameColor", "requestColor"})
+            "gameColor", "requestColor", "nameColor", "notificationColor", "friendsColor", "guestColor",
+            "groupColor", "broadcastColor", "examineColor", "gameColours"})
             assertEquals("chat", groups.get(key));
         for (String key : new String[]{"dim", "xpTracker", "grave", "multi", "mouseText", "actions", "combatLinger"})
             assertEquals("oled", groups.get(key));
@@ -367,24 +368,39 @@ public class PluginLifecycleTest
         for (KeyListener registered : listener.getAllValues()) verify(keys).unregisterKeyListener(registered);
     }
 
-    @Test
-    public void customFeedColourCarriesOverToEveryMessageTypeOnce()
+    private static java.util.Map<String, Object> upgradeChat(Object... saved)
     {
-        String group = ImmersiveUIConfig.GROUP;
-        java.awt.Color standard = new ImmersiveUIConfig() {}.feedColor();
-        for (java.awt.Color saved : new java.awt.Color[]{null, standard, java.awt.Color.PINK})
-        {
-            ConfigManager settings = mock(ConfigManager.class);
-            when(settings.getConfiguration(group, "feedColor", java.awt.Color.class)).thenReturn(saved);
-            ChatSettings.upgrade(settings);
-            for (String key : new String[]{"privateColor", "clanColor", "gameColor", "requestColor"})
-                verify(settings, times(saved == java.awt.Color.PINK ? 1 : 0)).setConfiguration(group, key, java.awt.Color.PINK);
-            verify(settings).setConfiguration(group, "feedColoursImported", true);
-        }
-        ConfigManager imported = mock(ConfigManager.class);
-        when(imported.getConfiguration(group, "feedColoursImported")).thenReturn("true");
-        when(imported.getConfiguration(group, "feedColor", java.awt.Color.class)).thenReturn(java.awt.Color.PINK);
-        ChatSettings.upgrade(imported);
-        verify(imported, never()).setConfiguration(anyString(), anyString(), any(java.awt.Color.class));
+        java.util.Map<String, Object> stored = new HashMap<>();
+        for (int i = 0; i < saved.length; i += 2) stored.put((String) saved[i], saved[i + 1]);
+        ConfigManager settings = mock(ConfigManager.class);
+        when(settings.getConfiguration(anyString(), anyString())).thenAnswer(i ->
+            stored.containsKey(i.getArgument(1)) ? stored.get(i.getArgument(1)).toString() : null);
+        when(settings.getConfiguration(anyString(), anyString(), eq((java.lang.reflect.Type) java.awt.Color.class)))
+            .thenAnswer(i -> stored.get(i.getArgument(1)));
+        doAnswer(i -> stored.put(i.getArgument(1), i.getArgument(2)))
+            .when(settings).setConfiguration(anyString(), anyString(), any(Object.class));
+        ChatSettings.upgrade(settings);
+        assertEquals(true, stored.remove("chatPaletteImported"));
+        return stored;
+    }
+
+    @Test
+    public void chatPaletteReplacesOldDefaultsAndKeepsCustomColours()
+    {
+        java.awt.Color old = new java.awt.Color(225, 229, 222), pink = java.awt.Color.PINK;
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        assertTrue(upgradeChat().isEmpty());
+        assertEquals(java.util.Map.of("feedColor", java.awt.Color.WHITE), upgradeChat("feedColor", old));
+        java.util.Map<String, Object> single = upgradeChat("feedColor", pink);
+        assertEquals(12, single.size());
+        for (Object colour : single.values()) assertEquals(pink, colour);
+        java.util.Map<String, Object> split = upgradeChat("feedColoursImported", true, "feedColor", old,
+            "privateColor", new java.awt.Color(112, 214, 235), "clanColor", pink,
+            "gameColor", new java.awt.Color(233, 212, 150), "requestColor", new java.awt.Color(226, 150, 240));
+        assertEquals(defaults.privateColor(), split.get("privateColor"));
+        assertEquals(defaults.gameColor(), split.get("gameColor"));
+        assertEquals(defaults.requestColor(), split.get("requestColor"));
+        for (String key : new String[]{"clanColor", "friendsColor", "guestColor", "groupColor"}) assertEquals(pink, split.get(key));
+        assertFalse(split.containsKey("examineColor") || split.containsKey("notificationColor"));
     }
 }

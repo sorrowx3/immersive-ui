@@ -19,7 +19,7 @@ A RuneLite plugin that hides, moves and dims the game interface, so you see each
 - **Simplify the map.** Darken the terrain, hide individual buttons and give the map and compass thin black rims.
 - **Move orbs and tabs.** Dock the orbs or stack tabs vertically.
 - **Track resources.** Place four status bars around the inventory and give each its own glow threshold.
-- **Fade chat.** Choose the channels, give each its own colour and set how long messages stay.
+- **Fade chat.** Choose the channels, give each its own colour, keep the colours the game uses inside messages and set how long they stay.
 
 ## Getting started
 
@@ -103,4 +103,4 @@ Keep the terminal open while the developer client is running. For Jagex accounts
 
 Copyright © 2026 [@sorrowx3](https://github.com/sorrowx3). Released under the [BSD 2-Clause licence](LICENSE).
 
-[Interface Layout](https://github.com/wukuna/interface-layout) inspired the orb placement and menu layouts. The illustrations use Old School RuneScape artwork © Jagex. See [third-party notices](THIRD_PARTY_NOTICES.md) for details about the artwork, dependencies and Gradle wrapper.
+[Interface Layout](https://github.com/wukuna/interface-layout) inspired the orb placement and menu layouts. The chat feed follows the default colours of [Chat Fade](https://github.com/internetter/chat-fade). The illustrations use Old School RuneScape artwork © Jagex. See [third-party notices](THIRD_PARTY_NOTICES.md) for details about the artwork, dependencies and Gradle wrapper.

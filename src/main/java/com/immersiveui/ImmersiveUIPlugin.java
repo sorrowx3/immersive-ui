@@ -68,7 +68,7 @@ public class ImmersiveUIPlugin extends Plugin
         terrain.setHdMinimap(plugins.getPlugins().stream()
             .anyMatch(p -> HD_MINIMAP.equals(p.getName()) && plugins.isPluginActive(p)));
         hud = new GameHud(client, config);
-        feed = new ChatFeed(config);
+        feed = new ChatFeed(config, client::macroExpand);
         overlay = new HudOverlay(this, client, config, hud, feed);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.

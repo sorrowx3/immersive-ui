@@ -510,7 +510,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean onlyHidden() { return true; }
 
     @ConfigItem(keyName = "showTypingInput", name = "Show typing input", section = chat, position = 3,
-        description = "Show your unsent chat and a blinking prompt while chat is hidden.")
+        description = "Show your unsent chat and a blinking prompt while chat is hidden. The text takes the colour of the channel it will be sent to.")
     default boolean showTypingInput() { return true; }
 
     @ConfigItem(keyName = "game", name = "Game messages", section = chat, position = 4,
@@ -563,32 +563,71 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 1600)
     default int feedY() { return 35; }
 
-    @ConfigItem(keyName = "feedColor", name = "Public chat colour", section = chat, position = 15,
-        description = "Colour and opacity for public chat and your typed draft.")
-    @Alpha
-    default Color feedColor() { return new Color(225, 229, 222); }
+    @ConfigItem(keyName = "gameColours", name = "Keep in-game colours", section = chat, position = 15,
+        description = "Keep colours the game puts inside a message, such as highlighted drops. The colours below apply to the rest.")
+    default boolean gameColours() { return true; }
 
-    @ConfigItem(keyName = "privateColor", name = "Private chat colour", section = chat, position = 16,
-        description = "Colour and opacity for private messages and friend login notices.")
+    @ConfigItem(keyName = "feedColor", name = "Public chat colour", section = chat, position = 16,
+        description = "Colour and opacity for public chat.")
     @Alpha
-    default Color privateColor() { return new Color(112, 214, 235); }
+    default Color feedColor() { return Color.WHITE; }
 
-    @ConfigItem(keyName = "clanColor", name = "Friends & clan colour", section = chat, position = 17,
-        description = "Colour and opacity for friends chat, clan and group channels.")
+    @ConfigItem(keyName = "nameColor", name = "Player name colour", section = chat, position = 17,
+        description = "Colour and opacity for the player name in front of a message.")
     @Alpha
-    default Color clanColor() { return new Color(143, 214, 150); }
+    default Color nameColor() { return Color.WHITE; }
 
-    @ConfigItem(keyName = "gameColor", name = "Game message colour", section = chat, position = 18,
-        description = "Colour and opacity for game notifications.")
+    @ConfigItem(keyName = "privateColor", name = "Private chat colour", section = chat, position = 18,
+        description = "Colour and opacity for private messages.")
     @Alpha
-    default Color gameColor() { return new Color(233, 212, 150); }
+    default Color privateColor() { return new Color(100, 255, 200); }
 
-    @ConfigItem(keyName = "requestColor", name = "Request colour", section = chat, position = 19,
+    @ConfigItem(keyName = "notificationColor", name = "Friend notice colour", section = chat, position = 19,
+        description = "Colour and opacity for friend login notices and changes to your friend and ignore lists.")
+    @Alpha
+    default Color notificationColor() { return new Color(255, 255, 100); }
+
+    @ConfigItem(keyName = "friendsColor", name = "Friends chat colour", section = chat, position = 20,
+        description = "Colour and opacity for friends chat channels.")
+    @Alpha
+    default Color friendsColor() { return new Color(255, 160, 100); }
+
+    @ConfigItem(keyName = "clanColor", name = "Clan chat colour", section = chat, position = 21,
+        description = "Colour and opacity for your clan channel.")
+    @Alpha
+    default Color clanColor() { return new Color(255, 130, 130); }
+
+    @ConfigItem(keyName = "guestColor", name = "Guest clan colour", section = chat, position = 22,
+        description = "Colour and opacity for guest clan channels.")
+    @Alpha
+    default Color guestColor() { return new Color(0, 211, 0); }
+
+    @ConfigItem(keyName = "groupColor", name = "Group Ironman colour", section = chat, position = 23,
+        description = "Colour and opacity for your Group Ironman channel.")
+    @Alpha
+    default Color groupColor() { return new Color(127, 0, 0); }
+
+    @ConfigItem(keyName = "gameColor", name = "Game message colour", section = chat, position = 24,
+        description = "Colour and opacity for game messages without a colour of their own.")
+    @Alpha
+    default Color gameColor() { return new Color(100, 200, 255); }
+
+    @ConfigItem(keyName = "broadcastColor", name = "Broadcast colour", section = chat, position = 25,
+        description = "Colour and opacity for game broadcasts.")
+    @Alpha
+    default Color broadcastColor() { return new Color(255, 215, 0); }
+
+    @ConfigItem(keyName = "examineColor", name = "Examine colour", section = chat, position = 26,
+        description = "Colour and opacity for examine text.")
+    @Alpha
+    default Color examineColor() { return new Color(150, 255, 150); }
+
+    @ConfigItem(keyName = "requestColor", name = "Trade & request colour", section = chat, position = 27,
         description = "Colour and opacity for trade, duel and group requests.")
     @Alpha
-    default Color requestColor() { return new Color(226, 150, 240); }
+    default Color requestColor() { return new Color(220, 150, 255); }
 
-    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chat, position = 20,
+    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chat, position = 28,
         description = "Background colour and opacity per line.")
     @Alpha
     default Color backColor() { return new Color(0, 0, 0, 135); }
