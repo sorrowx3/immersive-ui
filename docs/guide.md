@@ -23,7 +23,7 @@ Open **General** to change a binding or clear it to disable the shortcut. **Mini
 
 **Ctrl + Shift + H** hides the minimap, orbs, chat and other HUD controls. The side panel and inventory stay in place. Tabs and attached bars follow their usual visibility settings, and a closed panel stays closed. Game prompts remain available. Press the shortcut again to restore the HUD.
 
-If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle overrides your configured visibility until you press it again or change **Chat → Chat box**. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
+If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle overrides your configured visibility until you press it again or change **Chat → Chat box**. If you closed the chat box by clicking its tab, the shortcut reopens the last tab you used. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
 
 ## Finding settings
 
@@ -48,7 +48,7 @@ Settings that moved or have a new name keep their saved values. Settings still o
 
 ### Visibility options
 
-The minimap, compass, chat box and each orb, tab and button have their own visibility setting.
+The minimap, compass, chat box and each tab and button have their own visibility setting. The four status orbs share one.
 
 | Option | When the control shows |
 | --- | --- |
@@ -65,13 +65,13 @@ The minimap, compass, chat box and each orb, tab and button have their own visib
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars. **Background transparency (%)** sets how much of the game shows through **Black cells**. It starts at 60%, like the overhead bars, which have their own setting. 0% is solid black and 100% has no background. Times that RuneLite's Prayer and Run Energy plugins write on an orb use the same font, and stay up while the game changes the number behind them.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
-- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row, and **Gap** has no effect. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
+- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row. **Gap (px)** sets the space between the cells and the inventory, starting at 3. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
 - **Attach to → Native** keeps the curve in its original position and centres custom arrangements just below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
 - **Attach to → Free Movement** lets you Alt-drag the visible orbs as one group. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
 - **Attach to → Side Panel** places a **Column** beside the inventory and centres any other arrangement above it. The column sits on the left, or on the right if the left has no room. Drag outside the snap zones to adjust the offset. Dropping into a snap zone takes priority over the panel. Alt-right-click returns the orbs to the panel. RuneLite saves the Free Movement position separately.
-- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden orbs leave no gap. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
+- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. **Visibility** applies to all four orbs. Use **With panel** if you also want them hidden when the Modern side panel closes. When upgrading, a choice that all four orbs shared carries over. Mixed choices switch to **Native**.
 - Under **Minimap & indicators**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
 
 ## Side panel tabs
@@ -266,7 +266,7 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 2. Try all three frame styles and check that Fixed Classic keeps its original frame. Drag the map and orbs separately and drop the orbs into a snap zone using **Free movement**. Reset the orbs, choose **Side panel**, then move the panel. Check the orb menus, click targets and the space between the orbs and the minimap. Switch weapons and verify that the special attack orb never displays artwork the game has removed.
 3. Switch between both vertical arrangements and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
 4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a glow threshold.
-5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority.
+5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority. Then close chat by clicking its open tab and check that the chat shortcut reopens it with one press.
 6. Try each minimap inclusion switch separately. Press **Ctrl + Shift + H** with the panel open, then closed. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Restore the HUD, then suspend the plugin and check the original controls.
 7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
 8. In Resizable Classic, try both vertical arrangements and free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.

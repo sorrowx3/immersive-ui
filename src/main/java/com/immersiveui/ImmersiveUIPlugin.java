@@ -1,6 +1,8 @@
 package com.immersiveui;
 
 import com.google.inject.Provides;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Supplier;
 import javax.inject.Inject;
 import net.runelite.api.Client;
@@ -270,6 +272,7 @@ public class ImmersiveUIPlugin extends Plugin
         if (anchor != null && anchor.matches("(TOP|BOTTOM)_(LEFT|CENTER|RIGHT)"))
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
         upgradeOrbStyle(settings);
+        upgradeOrbVisibility(settings);
         BarSettings.upgrade(settings);
         LayoutSettings.upgrade(settings);
         TabSettings.upgrade(settings);
@@ -284,6 +287,22 @@ public class ImmersiveUIPlugin extends Plugin
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
         if (settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbValues") != null)
             settings.unsetConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
+    }
+
+    // One setting replaced a choice for each orb. Keep a choice all four shared.
+    // Mixed choices show the whole group, so no orb disappears unexpectedly.
+    static void upgradeOrbVisibility(ConfigManager settings)
+    {
+        Set<String> choices = new HashSet<>();
+        for (String key : new String[]{"hp", "prayer", "runOrb", "spec"})
+        {
+            String choice = settings.getConfiguration(ImmersiveUIConfig.GROUP, key);
+            choices.add(choice == null ? ImmersiveUIConfig.Visibility.NATIVE.name() : choice);
+            if (choice != null) settings.unsetConfiguration(ImmersiveUIConfig.GROUP, key);
+        }
+        String shared = choices.size() == 1 ? choices.iterator().next() : null;
+        if (shared != null && !shared.equals(ImmersiveUIConfig.Visibility.NATIVE.name()))
+            settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbVisibility", shared);
     }
 
     @Subscribe

@@ -36,7 +36,7 @@ For keyboard camera control, pair the plugin with RuneLite’s optional [Key Rem
 | Default | Action |
 | --- | --- |
 | **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
-| **Ctrl + Shift + C** | Toggle the chat box. Game prompts take priority. |
+| **Ctrl + Shift + C** | Toggle the chat box, or open it if you closed it with a chat tab. Game prompts take priority. |
 | **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
 | **Ctrl + Shift + R** | Suspend or resume Immersive UI. |
 
@@ -64,7 +64,7 @@ With **Attach to** on **Side Panel**, **Row** puts the cells above the inventory
 ## Layouts to try
 
 - **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
-- **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **General → Combat ends after**.
+- **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **General → Combat ends after**.
 - **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Pulse length](docs/guide.md#bar-glow) to four game ticks.
 
 ## Layout compatibility

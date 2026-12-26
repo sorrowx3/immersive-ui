@@ -163,7 +163,7 @@ public interface ImmersiveUIConfig extends Config
     default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
     @ConfigItem(keyName = "toggleChat", name = "Chat shortcut", section = general, position = 5,
-        description = "Show or hide the chat box. Input prompts take priority.")
+        description = "Show or hide the chat box. Also opens it if you closed it with a chat tab. Input prompts take priority.")
     default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
     @ConfigItem(keyName = "toggleMinimap", name = "Minimap shortcut", section = general, position = 6,
@@ -242,45 +242,33 @@ public interface ImmersiveUIConfig extends Config
         description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells fill with colour. Both keep the game's buttons. Resizable layouts only.")
     default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
-    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 1,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility hp() { return Visibility.NATIVE; }
+    @ConfigItem(keyName = "orbVisibility", name = "Visibility", section = orbs, position = 1,
+        description = "Choose when all four orbs show. With panel hides them when the Modern side panel closes. In combat shows them only while you fight.")
+    default Visibility orbVisibility() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 2,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility prayer() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 3,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility runOrb() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 4,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility spec() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "order", name = "Order", section = orbs, position = 5,
+    @ConfigItem(keyName = "order", name = "Order", section = orbs, position = 2,
         description = "List hp, prayer, run, spec in your chosen order. Missing entries are appended.")
     default String order() { return "hp, prayer, run, spec"; }
 
-    @ConfigItem(keyName = "anchor", name = "Attach to", section = orbs, position = 6,
+    @ConfigItem(keyName = "anchor", name = "Attach to", section = orbs, position = 3,
         description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory, with a column beside it and other arrangements above. Alt-right-click resets placement.")
     default Anchor anchor() { return Anchor.NATIVE; }
 
-    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 7,
+    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 4,
         description = "Choose the curved game layout, a row, a column or two rows. Attach to controls where the group sits. Stone strip and Black cells show Native as a row.")
     default Layout layout() { return Layout.NATIVE; }
 
-    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 8,
-        description = "Extra space between neighbouring Native orbs. Has no effect on Stone strip or Black cells.")
+    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 5,
+        description = "Space between neighbouring Native orbs. For Stone strip and Black cells, the space between the group and the side panel it is attached to.")
     @Range(min = 0, max = 60)
     default int gap() { return 3; }
 
-    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 9,
+    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 6,
         description = "Brightness of the Stone strip meters and Black cells. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
-    @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 10,
+    @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 7,
         description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
     @Range(min = 0, max = 100)
     default int orbTransparency() { return 60; }
