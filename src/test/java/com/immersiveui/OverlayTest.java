@@ -139,7 +139,7 @@ public class OverlayTest
     }
 
     @Test
-    public void messagesFadeInWhileTheHudIsHidden()
+    public void messagesFadeInWhileTheChatBoxIsHidden()
     {
         boolean[] fading = {true};
         ImmersiveUIConfig config = new ImmersiveUIConfig()
@@ -147,7 +147,7 @@ public class OverlayTest
             public boolean fadeChat() { return fading[0]; }
         };
         GameHud hud = new GameHud(client, config);
-        hud.hidden = hud.chatHidden = true;
+        hud.chatHidden = true;
         ChatFeed feed = new ChatFeed(config);
         ChatMessage message = new ChatMessage();
         message.setMessage("Hello");
@@ -207,7 +207,7 @@ public class OverlayTest
     }
 
     @Test
-    public void hidingTheHudKeepsBarsAndFadingMessages()
+    public void barsHideWithThePanelAndShowNextToFadingMessages()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
@@ -220,7 +220,7 @@ public class OverlayTest
         when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(90);
         when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(70);
         GameHud hud = new GameHud(client, config);
-        hud.hidden = hud.modern = true;
+        hud.modern = true;
         ChatFeed feed = new ChatFeed(config);
         ChatMessage message = new ChatMessage();
         message.setType(ChatMessageType.GAMEMESSAGE);
@@ -456,7 +456,7 @@ public class OverlayTest
     }
 
     @Test
-    public void classicBarsRespectPanelVisibilityHudShortcutAndLayoutSwitches()
+    public void classicBarsRespectPanelVisibilityAndLayoutSwitches()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
@@ -472,12 +472,10 @@ public class OverlayTest
         when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(40);
         GameHud hud = new GameHud(client, config);
         HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
-        hud.hidden = true;
         overlay.render(g);
         assertNotEquals(0, image.getRGB(96, 330));
         g.setBackground(new Color(0, true));
         g.clearRect(0, 0, 800, 600);
-        hud.hidden = false;
         when(classic.isHidden()).thenReturn(true);
         overlay.render(g);
         assertEquals(0, image.getRGB(96, 330));

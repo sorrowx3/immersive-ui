@@ -2,9 +2,7 @@ package com.immersiveui;
 
 import java.awt.Rectangle;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -33,7 +31,6 @@ final class GameHud
     final BarEffects effects = new BarEffects();
     private boolean enterToChat;
     private final Set<String> actions = new HashSet<>();
-    private final Set<Widget> panelPath = Collections.newSetFromMap(new IdentityHashMap<>());
     private String lastActions;
     private boolean disabledMouseText;
     private boolean closed;
@@ -43,7 +40,6 @@ final class GameHud
     private Boolean minimapHidden;
     private int mode;
     boolean chatHidden;
-    boolean hidden;
     boolean modern;
 
     GameHud(Client client, ImmersiveUIConfig config)
@@ -116,11 +112,6 @@ final class GameHud
         return MapWidgets.current(client) != null;
     }
 
-    void toggleHud()
-    {
-        if (supported()) hidden = !hidden;
-    }
-
     void reset()
     {
         suspend();
@@ -140,7 +131,7 @@ final class GameHud
         orbs.clear();
         changes.restore();
         setMouseHidden(false);
-        hidden = chatHidden = false;
+        chatHidden = false;
     }
 
     void update()
@@ -158,28 +149,18 @@ final class GameHud
         if (mode != top)
         {
             changes.restore();
-            if (mode != 0) hidden = false;
             mode = top;
         }
         modern = mapWidgets == MapWidgets.MODERN;
         closed = panelClosed();
         fighting = fighting();
-        setMouseHidden(hidden || filterMouse());
+        setMouseHidden(filterMouse());
         changes.begin();
         try
         {
             boolean prompt = promptOpen(client);
             Widget line = client.getWidget(Chatbox.INPUT);
             if (locked(line)) enterToChat = true;
-            if (hidden)
-            {
-                hideHudControls();
-                // The fading messages and the typing line take over, like whenever the chat box is hidden.
-                chatHidden = !prompt;
-                tabs();
-                return;
-            }
-
             String input = client.getVarcStrValue(VarClientID.CHATINPUT);
             int view = client.getVarcIntValue(VarClientID.CHAT_VIEW);
             boolean hideChat = (chatChoice == null ? config.chatMode().hide(closed, fighting) : chatChoice)
@@ -287,59 +268,6 @@ final class GameHud
     private void hide(int... ids)
     {
         for (int id : ids) changes.hide(client.getWidget(id));
-    }
-
-    // Only mask known HUD branches. Unknown roots can contain the viewport,
-    // inventory, interfaces attached to the panel, or an active game dialogue.
-    private void hideHudControls()
-    {
-        // A client layout may put several controls under a shared parent.
-        // Keep that parent in place even if it also contains HUD artwork.
-        if (modern)
-        {
-            keepPanelPath(ToplevelPreEoc.SIDE_CONTAINER);
-            keepPanelPath(ToplevelPreEoc.SIDE_MOVABLE_LAYER);
-            keepPanelPath(ToplevelPreEoc.SIDE_STATIC_LAYER);
-            maskHud(ToplevelPreEoc.MAP_CONTAINER, ToplevelPreEoc.PM_CONTAINER, ToplevelPreEoc.XP_DROPS,
-                ToplevelPreEoc.STONE10, ToplevelPreEoc.ICON10,
-                ToplevelPreEoc.MULTIWAY_ICON, ToplevelPreEoc.GRAVESTONE, ToplevelPreEoc.HPBAR_HUD,
-                ToplevelPreEoc.STAT_BOOSTS_HUD, ToplevelPreEoc.BUFF_BAR, ToplevelPreEoc.PVP_ICONS,
-                ToplevelPreEoc.NOTIFICATIONS, ToplevelPreEoc.OVERLAY_HUD);
-        }
-        else
-        {
-            keepPanelPath(ToplevelOsrsStretch.SIDE_MENU);
-            keepPanelPath(ToplevelOsrsStretch.SIDE_CONTAINER);
-            maskHud(ToplevelOsrsStretch.MAP_CONTAINER, ToplevelOsrsStretch.PM_CONTAINER, ToplevelOsrsStretch.XP_DROPS,
-                ToplevelOsrsStretch.MULTIWAY_ICON, ToplevelOsrsStretch.GRAVESTONE, ToplevelOsrsStretch.HPBAR_HUD,
-                ToplevelOsrsStretch.STAT_BOOSTS_HUD, ToplevelOsrsStretch.BUFF_BAR, ToplevelOsrsStretch.PVP_ICONS,
-                ToplevelOsrsStretch.NOTIFICATIONS, ToplevelOsrsStretch.OVERLAY_HUD);
-        }
-        if (!promptOpen(client))
-        {
-            // The typing line needs the chat box's key listener, which stops with the whole container out of view.
-            if (config.showTypingInput()) maskHud(Chatbox.CONTROLS, Chatbox.CHATAREA);
-            else maskHud(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER);
-        }
-        panelPath.clear();
-    }
-
-    private void keepPanelPath(int id)
-    {
-        Widget w = client.getWidget(id);
-        while (w != null && panelPath.add(w))
-        {
-            w = w.getParent();
-        }
-    }
-
-    private void maskHud(int... ids)
-    {
-        for (int id : ids)
-        {
-            Widget widget = client.getWidget(id);
-            if (widget != null && !panelPath.contains(widget)) changes.hide(widget);
-        }
     }
 
     private boolean filterMouse()

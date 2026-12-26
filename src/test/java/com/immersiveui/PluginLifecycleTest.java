@@ -86,8 +86,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.FrameStyle.NATIVE, defaults.frame());
         assertEquals(3, ImmersiveUIConfig.FrameStyle.values().length);
         assertFalse(defaults.includeMinimapButtons());
-        assertTrue(defaults.includeBuffs());
-        assertEquals("general", groups.get("includeBuffs"));
+        for (String key : new String[]{"toggleHud", "includeBuffs"}) assertFalse(groups.containsKey(key));
         assertEquals(Visibility.NATIVE, defaults.logoutX());
         assertEquals(ImmersiveUIConfig.OrbSide.NATIVE, defaults.orbSide());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
@@ -141,7 +140,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {12, 12, 19, 10, 17, 6, 12, 17, 13, 15, 14};
+        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 17, 13, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -542,7 +541,7 @@ public class PluginLifecycleTest
         verify(config).setConfiguration(ImmersiveUIConfig.GROUP, "frame", ImmersiveUIConfig.FrameStyle.NATIVE);
         verify(config).setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
         ArgumentCaptor<KeyListener> listener = ArgumentCaptor.forClass(KeyListener.class);
-        verify(keys, times(4)).registerKeyListener(listener.capture());
+        verify(keys, times(3)).registerKeyListener(listener.capture());
         ArgumentCaptor<Overlay> overlay = ArgumentCaptor.forClass(Overlay.class);
         verify(overlays, times(10)).add(overlay.capture());
         verify(overlays, times(3)).add(any(FreeGroupOverlay.class));
@@ -584,7 +583,7 @@ public class PluginLifecycleTest
         when(client.isResized()).thenReturn(false);
         bus.post(new PostClientTick());
         verify(client).setMouseoverTextEnabled(true);
-        for (int code : new int[]{KeyEvent.VK_H, KeyEvent.VK_C, KeyEvent.VK_M, KeyEvent.VK_R})
+        for (int code : new int[]{KeyEvent.VK_C, KeyEvent.VK_M, KeyEvent.VK_R})
         {
             KeyEvent fixedPress = new KeyEvent(new Canvas(), KeyEvent.KEY_PRESSED, 0,
                 InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK, code, (char) code)
