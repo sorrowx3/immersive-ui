@@ -40,7 +40,9 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Side panel bars
 
-![The default hitpoints and prayer bars on the left, and a panel with four bars, Stone strip, buffs and debuffs on the right](docs/media/side-panel.png)
+<img src="docs/media/side-panel-bars.png" width="366" alt="In-game screenshot of the prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+
+*In game, with all four bars and Black cells above the panel.*
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
@@ -63,11 +65,11 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Buffs and debuffs
 
-<img src="docs/media/side-panel-in-game.png" width="520" alt="In-game screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
+<img src="docs/media/character-in-game.png" width="380" alt="In-game screenshot of a character with overhead bars, buffs on the left and debuffs on the right"> <img src="docs/media/side-panel-in-game.png" width="425" alt="In-game screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
 
-*In game, with **Preview** on and Black cells in a column on the left.*
+*In game, with **Preview** on: beside your character, and on the right of the side panel.*
 
-Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**. The pictures above also show them beside a character.
+Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**.
 
 | Panel | What it tracks |
 | --- | --- |
