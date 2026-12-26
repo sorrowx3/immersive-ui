@@ -509,7 +509,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean characterCombat() { return false; }
 
     @ConfigItem(keyName = "effectIcons", name = "Effect icons", section = character, position = 10,
-        description = "Show an icon for freezes, poison, venom, disease, teleblock, stamina, antifire, super antifire, antipoison and anti-venom. Works without the bars.")
+        description = "Show an icon for freezes, freeze immunity, poison, venom, disease, teleblock, stamina, antifire, super antifire, antipoison and anti-venom. Works without the bars.")
     default boolean effectIcons() { return false; }
 
     @ConfigItem(keyName = "effectTimers", name = "Effect timers", section = character, position = 11,

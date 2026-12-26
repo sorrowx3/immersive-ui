@@ -153,7 +153,8 @@ Enable **Above character → Show bars** to stack black cells above your own cha
 
 | Effect | Timer |
 | --- | --- |
-| Freeze and bind spells | Time until you can move. Clears if you move sooner. |
+| Freeze and bind spells | Time until you can move. Clears if you move sooner. The icon matches the spell. |
+| Freeze immunity | The three seconds after a freeze ends, when another cannot land. |
 | Poison and venom | Time until the next hit. Starts after the first hit if you log in poisoned. |
 | Disease | None |
 | Teleblock | Time left |

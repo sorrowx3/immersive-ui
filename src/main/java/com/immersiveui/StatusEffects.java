@@ -25,9 +25,13 @@ final class StatusEffects
     // The game keeps counting for this long after a teleblock ends, while a new one cannot land.
     private static final int TELEBLOCK_COOLDOWN = 100;
 
+    // A new freeze cannot land for this long after one ends.
+    private static final int FREEZE_IMMUNITY_TICKS = 5;
+
     enum Effect
     {
         FREEZE(false, SpriteID.Magicon2.ICE_BARRAGE, new Color(0x9ad4f0)),
+        FREEZE_IMMUNITY(false, SpriteID.COMBAT_SHIELD, new Color(0xd8dde2)),
         POISON(false, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, new Color(0x4fc04f)),
         VENOM(false, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, new Color(0x3f9a78)),
         DISEASE(false, SpriteID.OrbIcon.HITPOINTS, new Color(0xd0a53a)),
@@ -55,14 +59,15 @@ final class StatusEffects
     private final int[] changed = new int[5];
     private boolean sampled, hitKnown, stamina, disease;
     private int tick;
-    private int frozenAt = -1, frozenUntil = -1, iceAt = -1, iceTicks;
+    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, freezeIcon, iceAt = -1, iceTicks, iceIcon;
     private WorldPoint location;
 
     void reset()
     {
         sampled = hitKnown = stamina = disease = false;
         Arrays.fill(values, 0);
-        frozenAt = frozenUntil = iceAt = -1;
+        frozenAt = iceAt = -1;
+        frozenUntil = -FREEZE_IMMUNITY_TICKS;
         location = null;
     }
 
@@ -73,40 +78,43 @@ final class StatusEffects
         if (type != ChatMessageType.GAMEMESSAGE && type != ChatMessageType.SPAM
             || !"You have been frozen!".equals(Text.removeTags(event.getMessage()))) return;
         int now = client.getTickCount();
-        freeze(now, iceAt == now ? iceTicks : 32);
+        if (iceAt == now) freeze(now, iceTicks, iceIcon);
+        else freeze(now, 32, Effect.FREEZE.icon);
     }
 
     void graphic(Client client, Player player)
     {
         int now = client.getTickCount();
         // Spells on the standard spellbook hold the player without a message.
-        if (player.hasSpotAnim(181)) bind(now, 8); // Bind
-        else if (player.hasSpotAnim(180)) bind(now, 16); // Snare
-        else if (player.hasSpotAnim(179)) bind(now, 24); // Entangle
-        else if (player.hasSpotAnim(361)) ice(now, 8); // Ice Rush
-        else if (player.hasSpotAnim(363)) ice(now, 16); // Ice Burst
-        else if (player.hasSpotAnim(367)) ice(now, 24); // Ice Blitz
-        else if (player.hasSpotAnim(369)) ice(now, 32); // Ice Barrage
+        if (player.hasSpotAnim(181)) bind(now, 8, SpriteID.Magicon2.BIND);
+        else if (player.hasSpotAnim(180)) bind(now, 16, SpriteID.Magicon2.SNARE);
+        else if (player.hasSpotAnim(179)) bind(now, 24, SpriteID.Magicon2.ENTANGLE);
+        else if (player.hasSpotAnim(361)) ice(now, 8, SpriteID.Magicon2.ICE_RUSH);
+        else if (player.hasSpotAnim(363)) ice(now, 16, SpriteID.Magicon2.ICE_BURST);
+        else if (player.hasSpotAnim(367)) ice(now, 24, SpriteID.Magicon2.ICE_BLITZ);
+        else if (player.hasSpotAnim(369)) ice(now, 32, SpriteID.Magicon2.ICE_BARRAGE);
     }
 
-    // A second spell cannot extend the first.
-    private void bind(int now, int ticks)
+    // A second spell cannot extend the first or land during the immunity after it.
+    private void bind(int now, int ticks, int icon)
     {
-        if (now >= frozenUntil) freeze(now, ticks);
+        if (now >= frozenUntil + FREEZE_IMMUNITY_TICKS) freeze(now, ticks, icon);
     }
 
     // The message and graphic share a tick but can arrive in either order.
-    private void ice(int now, int ticks)
+    private void ice(int now, int ticks, int icon)
     {
         iceAt = now;
         iceTicks = ticks;
-        if (frozenAt == now) freeze(now, ticks);
+        iceIcon = icon;
+        if (frozenAt == now) freeze(now, ticks, icon);
     }
 
-    private void freeze(int now, int ticks)
+    private void freeze(int now, int ticks, int icon)
     {
         tick = frozenAt = now;
         frozenUntil = now + ticks;
+        freezeIcon = icon;
     }
 
     void sample(Client client)
@@ -115,7 +123,7 @@ final class StatusEffects
         Player player = client.getLocalPlayer();
         WorldPoint current = player == null ? null : player.getWorldLocation();
         // Moving means the freeze ended early.
-        if (tick != frozenAt && current != null && !current.equals(location)) frozenUntil = -1;
+        if (tick != frozenAt && current != null && !current.equals(location)) frozenUntil = Math.min(frozenUntil, tick);
         location = current;
         int before = values[POISON_VALUE];
         update(POISON_VALUE, client.getVarpValue(VarPlayerID.POISON));
@@ -146,6 +154,9 @@ final class StatusEffects
         {
             case FREEZE:
                 return frozenUntil > tick ? frozenUntil - tick : INACTIVE;
+            case FREEZE_IMMUNITY:
+                int immune = frozenUntil + FREEZE_IMMUNITY_TICKS - tick;
+                return tick >= frozenUntil && immune > 0 ? immune : INACTIVE;
             case POISON:
                 return poison > 0 && poison < VENOM ? nextHit() : INACTIVE;
             case VENOM:
@@ -173,6 +184,12 @@ final class StatusEffects
     boolean active(Effect effect)
     {
         return remaining(effect) != INACTIVE;
+    }
+
+    /** The sprite or item to draw. A freeze uses the icon of the spell that caused it. */
+    int icon(Effect effect)
+    {
+        return effect == Effect.FREEZE ? freezeIcon : effect.icon;
     }
 
     private int nextHit()

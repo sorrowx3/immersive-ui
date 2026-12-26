@@ -220,7 +220,7 @@ final class CharacterBars extends Overlay
             if (ticks == StatusEffects.INACTIVE) continue;
             String time = config.effectTimers() && ticks != StatusEffects.UNTIMED ? time(ticks) : null;
             Image icon = !config.effectIcons() ? null
-                : effect.item ? items.apply(effect.icon) : sprite(effect.icon);
+                : effect.item ? items.apply(effects.icon(effect)) : sprite(effects.icon(effect));
             if (icon != null || time != null) cells.add(new Cell(effect, icon, time));
         }
         return cells;

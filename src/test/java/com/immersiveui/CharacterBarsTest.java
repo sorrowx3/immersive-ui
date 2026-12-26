@@ -18,6 +18,7 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Before;
@@ -333,9 +334,12 @@ public class CharacterBarsTest
         assertEquals(8, effects.remaining(Effect.FREEZE));
         tick(4);
         assertEquals(5, effects.remaining(Effect.FREEZE));
+        assertEquals(SpriteID.Magicon2.ICE_RUSH, effects.icon(Effect.FREEZE));
+        assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
         when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
         tick(5);
         assertFalse(effects.active(Effect.FREEZE));
+        assertEquals(5, effects.remaining(Effect.FREEZE_IMMUNITY));
 
         when(player.hasSpotAnim(361)).thenReturn(false);
         when(client.getTickCount()).thenReturn(6);
@@ -344,13 +348,20 @@ public class CharacterBarsTest
         when(player.hasSpotAnim(367)).thenReturn(true);
         effects.graphic(client, player);
         assertEquals(24, effects.remaining(Effect.FREEZE));
+        assertEquals(SpriteID.Magicon2.ICE_BLITZ, effects.icon(Effect.FREEZE));
         tick(30);
         assertFalse(effects.active(Effect.FREEZE));
+        assertEquals(5, effects.remaining(Effect.FREEZE_IMMUNITY));
 
         when(player.hasSpotAnim(367)).thenReturn(false);
         when(player.hasSpotAnim(179)).thenReturn(true);
         effects.graphic(client, player);
-        tick(40);
+        assertFalse(effects.active(Effect.FREEZE));
+        tick(35);
+        assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
+        effects.graphic(client, player);
+        assertEquals(SpriteID.Magicon2.ENTANGLE, effects.icon(Effect.FREEZE));
+        tick(45);
         effects.graphic(client, player);
         assertEquals(14, effects.remaining(Effect.FREEZE));
     }
