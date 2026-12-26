@@ -88,7 +88,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.MinimapStyle.NATIVE, defaults.minimapStyle());
         assertEquals(40, defaults.terrainBrightness());
         assertEquals(65, defaults.terrainSaturation());
-        assertEquals("oled", groups.get("frame"));
+        assertEquals("map", groups.get("frame"));
         assertEquals(ImmersiveUIConfig.FrameStyle.NATIVE, defaults.frame());
         assertEquals(3, ImmersiveUIConfig.FrameStyle.values().length);
         assertFalse(defaults.includeMinimapButtons());
@@ -120,25 +120,31 @@ public class PluginLifecycleTest
         {
             assertEquals("bars", groups.get(meter + "Edge"));
             assertEquals("bars", groups.get(meter + "Color"));
-            assertEquals("bars", groups.get(meter + "GlowMode"));
-            assertEquals("bars", groups.get(meter + "GlowValue"));
+            assertEquals("glow", groups.get(meter + "GlowMode"));
+            assertEquals("glow", groups.get(meter + "GlowValue"));
         }
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbBrightness", "includeOrbs", "layout", "order", "gap",
+        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbBrightness", "layout", "order", "gap",
             "anchor"})
             assertEquals("orbs", groups.get(key));
         assertFalse(groups.containsKey("block"));
         for (String key : new String[]{"chatMode", "fadeChat", "onlyHidden", "showTypingInput", "game",
             "publicChat", "friends", "privateChat", "duration", "fadeTime", "lines", "feedWidth",
-            "feedX", "feedY", "feedColor", "backColor", "requests", "privateColor", "clanColor",
+            "feedX", "feedY", "requests"})
+            assertEquals("chat", groups.get(key));
+        for (String key : new String[]{"feedColor", "backColor", "privateColor", "clanColor",
             "gameColor", "requestColor", "nameColor", "notificationColor", "friendsColor", "guestColor",
             "groupColor", "broadcastColor", "examineColor", "gameColours"})
-            assertEquals("chat", groups.get(key));
+            assertEquals("chatColours", groups.get(key));
         for (String key : new String[]{"xpTracker", "grave", "multi", "mouseText", "actions", "combatLinger"})
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
-            assertEquals("bars", groups.get(key));
-        assertEquals(14, groups.values().stream().filter("character"::equals).count());
+            assertEquals("glow", groups.get(key));
+        assertEquals(13, groups.values().stream().filter("character"::equals).count());
+        assertEquals(3, groups.values().stream().filter("others"::equals).count());
+        assertEquals("controls", groups.get("includeOrbs"));
+        assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
+        assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText() || defaults.panelBackground());
         assertEquals(16, groups.values().stream().filter("panels"::equals).count());
         assertEquals(8, groups.values().stream().filter("trackedBuffs"::equals).count());
         assertEquals(6, groups.values().stream().filter("trackedDebuffs"::equals).count());

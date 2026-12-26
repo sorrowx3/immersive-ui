@@ -1792,6 +1792,13 @@ public class HudTest
         when(use.getOption()).thenReturn("Use");
         when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{use, walk});
         hud.update();
+        assertTrue(mouse);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public MouseText mouseText() { return MouseText.HIDE_LISTED; }
+        });
+        when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{use, walk});
+        hud.update();
         assertFalse(mouse);
         when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{walk, use});
         hud.update();

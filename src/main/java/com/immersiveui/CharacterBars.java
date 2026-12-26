@@ -31,6 +31,8 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 final class CharacterBars extends Overlay
 {
     static final int WIDTH = 54, HEIGHT = 12;
+    // The lowest bar that fits a number, and the lowest that fits the larger font.
+    private static final int NUMBER = 10, LARGE = 18;
     // Height of a standing character. It does not change with equipment or animations.
     static final int HEAD = 200;
     // The game draws its hitpoints bar this far above the model, with 25 pixels for each icon over it.
@@ -79,7 +81,7 @@ final class CharacterBars extends Overlay
 
         List<Bar> bars = bars();
         if (bars.isEmpty()) return null;
-        int step = HEIGHT + gap(), height = height(bars.size());
+        int width = width(), tall = tall(), step = tall + gap(), height = height(bars.size());
         Point head = project(player, location, HEAD);
         if (head == null) return null;
         int bottom = bottom(player, location, head.getY(), height);
@@ -88,11 +90,11 @@ final class CharacterBars extends Overlay
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
-            int x = head.getX() - WIDTH / 2, y = bottom - height;
+            int x = head.getX() - width / 2, y = bottom - height;
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
-                bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT, covered, config.characterText());
+                bars.get(i).draw(g, x, y, width, tall, i > 0 && step < tall, covered, config.characterText());
                 y += step;
             }
         }
@@ -111,7 +113,18 @@ final class CharacterBars extends Overlay
 
     private int height(int bars)
     {
-        return HEIGHT + (HEIGHT + gap()) * (bars - 1);
+        return tall() + (tall() + gap()) * (bars - 1);
+    }
+
+    private int width()
+    {
+        return Math.max(32, Math.min(200, config.characterWidth()));
+    }
+
+    // The height of one bar.
+    private int tall()
+    {
+        return Math.max(8, Math.min(40, config.characterBarHeight()));
     }
 
     // At zero, neighbouring cells share one line.
@@ -307,12 +320,15 @@ final class CharacterBars extends Overlay
         g.drawString(text, x, baseline);
     }
 
-    static void drawBar(Graphics2D g, int x, int y, int width, double fraction, Color colour, String text, boolean low, boolean joined)
+    static void drawBar(Graphics2D g, int x, int y, int width, int height, double fraction, Color colour, String text, boolean low, boolean joined)
     {
-        StatusCells.drawBackdrop(g, x, y, width, HEIGHT, joined);
+        StatusCells.drawBackdrop(g, x, y, width, height, joined);
         g.setColor(StatusCells.darken(colour));
-        g.fillRect(x + 1, y + 1, StatusCells.level(fraction, width - 2), HEIGHT - 2);
-        if (text != null) drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, y + 11, low ? LOW : GOLD);
+        g.fillRect(x + 1, y + 1, StatusCells.level(fraction, width - 2), height - 2);
+        if (text == null || height < NUMBER) return;
+        boolean large = height >= LARGE;
+        g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
+        drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, y + height / 2 + (large ? 6 : 5), low ? LOW : GOLD);
     }
 
     private static final class Bar
@@ -330,17 +346,17 @@ final class CharacterBars extends Overlay
             this.low = low;
         }
 
-        void draw(Graphics2D g, int x, int y, boolean joined, Rectangle covered, boolean number)
+        void draw(Graphics2D g, int x, int y, int width, int height, boolean joined, Rectangle covered, boolean number)
         {
             // Hide the game's own bar, which would show through.
             int shared = joined ? 1 : 0;
-            Rectangle cell = new Rectangle(x, y + shared, WIDTH, HEIGHT - shared);
+            Rectangle cell = new Rectangle(x, y + shared, width, height - shared);
             if (covered != null && covered.intersects(cell))
             {
                 g.setColor(StatusCells.STONE);
                 g.fill(covered.intersection(cell));
             }
-            drawBar(g, x, y, WIDTH, fraction, colour, number ? Integer.toString(value) : null, low, joined);
+            drawBar(g, x, y, width, height, fraction, colour, number ? Integer.toString(value) : null, low, joined);
         }
     }
 }

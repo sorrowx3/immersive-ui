@@ -42,6 +42,7 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
+        int width = 54, tall = 12;
         boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, replace;
         int gap, height;
 
@@ -56,6 +57,8 @@ public class CharacterBarsTest
         @Override public boolean characterText() { return text; }
         @Override public boolean replaceBars() { return replace; }
         @Override public int characterGap() { return gap; }
+        @Override public int characterWidth() { return width; }
+        @Override public int characterBarHeight() { return tall; }
         @Override public int characterHeight() { return height; }
     }
 
@@ -153,6 +156,27 @@ public class CharacterBarsTest
         assertEquals(CharacterBars.HEIGHT, draw().height);
         config.show = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void barsUseTheChosenSizeAndKeepTheirBottomEdge()
+    {
+        Rectangle usual = draw();
+        config.width = 80;
+        config.tall = 20;
+        Rectangle large = draw();
+        assertEquals(80, large.width);
+        assertEquals(usual.height / 12.0 * 20, large.height, 5);
+        assertEquals(usual.x + 27, large.x + 40);
+        assertEquals(usual.y + usual.height, large.y + large.height);
+        assertEquals(large.y, (int) bars.top());
+        config.tall = 8;
+        draw();
+        BufferedImage low = image;
+        config.text = false;
+        draw();
+        // Too low for a number.
+        for (int y = 0; y < 600; y++) for (int x = 0; x < 800; x++) assertEquals(low.getRGB(x, y), image.getRGB(x, y));
     }
 
     @Test

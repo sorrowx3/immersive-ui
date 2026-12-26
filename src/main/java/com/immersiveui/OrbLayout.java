@@ -36,6 +36,7 @@ final class OrbLayout
     final OrbCells cells;
     final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
     private String lastOrder;
+    private Rectangle reserved, reservedSide;
     private List<String> order;
     private Widget activeMap;
     private Rectangle expandedMap;
@@ -195,6 +196,32 @@ final class OrbLayout
 
     // Use the live canvas rectangles for the Alt outline. RuneLite can resolve a
     // new drag or snap position after the game has already drawn these widgets.
+    /** The orbs beside the side panel. They keep their place while they are hidden for now, such as outside combat. */
+    Rectangle reservedOrbs()
+    {
+        Rectangle visible = visibleOrbs(), side = followsPanel() ? sidePanel() : null;
+        if (side == null)
+        {
+            forgetOrbs();
+            return visible;
+        }
+        if (visible != null)
+        {
+            reserved = visible;
+            reservedSide = side;
+        }
+        else if (reserved != null && !side.getSize().equals(reservedSide.getSize())) forgetOrbs();
+        if (reserved == null) return null;
+        Rectangle place = new Rectangle(reserved);
+        place.translate(side.x - reservedSide.x, side.y - reservedSide.y);
+        return place;
+    }
+
+    void forgetOrbs()
+    {
+        reserved = reservedSide = null;
+    }
+
     Rectangle visibleOrbs()
     {
         Rectangle visible = null;

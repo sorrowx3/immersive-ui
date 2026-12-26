@@ -72,8 +72,8 @@ See [Minimap terrain](docs/guide.md#minimap-terrain) for every setting.
 ## Layouts to try
 
 - **Hide idle tabs.** Enable **Menu tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
-- **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **Display → Combat ends after**.
-- **Frame the inventory.** Enable **Status bars → Show status bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Breathing cycle](docs/guide.md#bar-glow) to four game ticks.
+- **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **General → Combat ends after**.
+- **Frame the inventory.** Enable **Side panel bars → Show status bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Breathing cycle](docs/guide.md#bar-glow) to four game ticks.
 
 ## Layout compatibility
 

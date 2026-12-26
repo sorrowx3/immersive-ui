@@ -481,12 +481,18 @@ final class EffectPanels extends Overlay
         // Start at the border's top left corner.
         box.setLocation(HudMath.fit(side.x, size.width, canvas.width),
             HudMath.fit(side.y, size.height, canvas.height));
-        away(box, side, position, gap);
+        // Clear everything along the whole border, so that a longer panel does not have to move.
+        boolean row = position == PanelSide.ABOVE || position == PanelSide.BELOW;
+        Rectangle strip = box.union(row ? new Rectangle(side.x, box.y, side.width, box.height)
+            : new Rectangle(box.x, side.y, box.width, side.height));
+        away(strip, side, position, gap);
         // Each pass clears at least one obstacle for good.
         for (int i = 0; i < obstacles.size(); i++)
         {
-            for (Rectangle obstacle : obstacles) if (obstacle.intersects(box)) away(box, obstacle, position, GAP);
+            for (Rectangle obstacle : obstacles) if (obstacle.intersects(strip)) away(strip, obstacle, position, GAP);
         }
+        if (row) box.y = strip.y;
+        else box.x = strip.x;
         return box;
     }
 

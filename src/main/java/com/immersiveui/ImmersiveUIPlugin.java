@@ -310,6 +310,8 @@ public class ImmersiveUIPlugin extends Plugin
             thread.invokeLater(() ->
             {
                 if (!running) return;
+                // A new choice can move the orbs or hide them for good.
+                hud.orbs.forgetOrbs();
                 if ("toggleMinimap".equals(key) || "minimap".equals(key))
                 {
                     hud.resetMinimap();

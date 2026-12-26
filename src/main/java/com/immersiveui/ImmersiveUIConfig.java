@@ -142,13 +142,17 @@ public interface ImmersiveUIConfig extends Config
         description = "Hide or show the minimap without changing saved visibility. Clear the binding to disable it.")
     default Keybind toggleMinimap() { return new Keybind(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "includeCompass", name = "Include compass", section = controls, position = 2,
+    @ConfigItem(keyName = "includeCompass", name = "Include compass", section = controls, position = 1,
         description = "Hide the compass when the shortcut hides the map. Showing the map restores the normal compass setting.")
     default boolean includeCompass() { return true; }
 
-    @ConfigItem(keyName = "includeMinimapButtons", name = "Include minimap buttons", section = controls, position = 3,
+    @ConfigItem(keyName = "includeMinimapButtons", name = "Include minimap buttons", section = controls, position = 2,
         description = "Also hide the XP button, world map, store, activity adviser, Wiki banner and Modern logout X with the minimap shortcut. Showing the map restores their individual settings.")
     default boolean includeMinimapButtons() { return false; }
+
+    @ConfigItem(keyName = "includeOrbs", name = "Include orbs", section = controls, position = 3,
+        description = "Also hide the status orbs with the minimap shortcut. Showing the map restores their own visibility.")
+    default boolean includeOrbs() { return false; }
 
     @ConfigItem(keyName = "toggleChat", name = "Toggle chat", section = controls, position = 4,
         description = "Show or hide the chat box. Input prompts take priority.")
@@ -162,7 +166,7 @@ public interface ImmersiveUIConfig extends Config
         description = "Suspend every Immersive UI feature except this shortcut. Press again to resume.")
     default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigSection(name = "Display", description = "Choose which indicators and action labels stay on screen, and how long combat controls stay.",
+    @ConfigSection(name = "General", description = "Set how long combat controls stay, filter the mouseover text and choose which indicators show.",
         position = 1, closedByDefault = true)
     String oled = "oled";
 
@@ -172,31 +176,27 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.TICKS)
     default int combatLinger() { return 5; }
 
-    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = oled, position = 1,
-        description = "Resizable layouts only. Native keeps the game artwork. Minimal draws thin black rims. Hidden removes the frame.")
-    default FrameStyle frame() { return FrameStyle.NATIVE; }
+    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 1,
+        description = "Filter the native top-left action label. Hide listed hides the actions below. Right-click options stay available.")
+    default MouseText mouseText() { return MouseText.NATIVE; }
 
-    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 2,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility xpTracker() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 3,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility grave() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 4,
-        description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility multi() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = oled, position = 5,
-        description = "Filter the native top-left action label. Right-click options stay available.")
-    default MouseText mouseText() { return MouseText.HIDE_LISTED; }
-
-    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 6,
+    @ConfigItem(keyName = "actions", name = "Actions to hide", section = oled, position = 2,
         description = "Comma-separated action names or full actions with targets. Case insensitive.")
     default String actions() { return "Walk here"; }
 
-    @ConfigSection(name = "Minimap & buttons", description = "Choose terrain colours, minimap visibility and nearby controls.",
+    @ConfigItem(keyName = "xpTracker", name = "XP drops display", section = oled, position = 3,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
+    default Visibility xpTracker() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "grave", name = "Grave indicator", section = oled, position = 4,
+        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
+    default Visibility grave() { return Visibility.NATIVE; }
+
+    @ConfigItem(keyName = "multi", name = "Multicombat icon", section = oled, position = 5,
+        description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
+    default Visibility multi() { return Visibility.NATIVE; }
+
+    @ConfigSection(name = "Minimap & buttons", description = "Choose the visibility, frame and terrain colours of the minimap, then the controls around it.",
         position = 2, closedByDefault = true)
     String map = "map";
 
@@ -204,45 +204,49 @@ public interface ImmersiveUIConfig extends Config
         description = "Normal visibility. With panel hides the map when the Modern side panel closes. In combat shows it only while you fight. The shortcut can temporarily override this.")
     default Visibility minimap() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "minimapStyle", name = "Minimap style", section = map, position = 1,
+    @ConfigItem(keyName = "frame", name = "Map & compass frame", section = map, position = 1,
+        description = "Resizable layouts only. Native keeps the game artwork. Minimal draws thin black rims. Hidden removes the frame.")
+    default FrameStyle frame() { return FrameStyle.NATIVE; }
+
+    @ConfigItem(keyName = "minimapStyle", name = "Minimap style", section = map, position = 2,
         description = "Dark shades the terrain. OLED turns open ground black and retains muted paths. Resizable layouts only. HD Minimap takes priority.")
     default MinimapStyle minimapStyle() { return MinimapStyle.NATIVE; }
 
-    @ConfigItem(keyName = "terrainBrightness", name = "Terrain brightness (%)", section = map, position = 2,
+    @ConfigItem(keyName = "terrainBrightness", name = "Terrain brightness (%)", section = map, position = 3,
         description = "Brightness of Dark terrain or the remaining terrain details in OLED. Leaves icons and dots unchanged.")
     @Range(min = 0, max = 100)
     default int terrainBrightness() { return 40; }
 
-    @ConfigItem(keyName = "terrainSaturation", name = "Terrain saturation (%)", section = map, position = 3,
+    @ConfigItem(keyName = "terrainSaturation", name = "Terrain saturation (%)", section = map, position = 4,
         description = "Colour intensity for Dark and OLED terrain. Set to 0 for greyscale or 100 for original colours.")
     @Range(min = 0, max = 100)
     default int terrainSaturation() { return 65; }
 
-    @ConfigItem(keyName = "compass", name = "Compass", section = map, position = 4,
+    @ConfigItem(keyName = "compass", name = "Compass", section = map, position = 5,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility compass() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "xp", name = "XP button", section = map, position = 5,
+    @ConfigItem(keyName = "xp", name = "XP button", section = map, position = 6,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility xp() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "world", name = "World map", section = map, position = 6,
+    @ConfigItem(keyName = "world", name = "World map", section = map, position = 7,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility world() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "store", name = "Store", section = map, position = 7,
+    @ConfigItem(keyName = "store", name = "Store", section = map, position = 8,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility store() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "activity", name = "Activity adviser", section = map, position = 8,
+    @ConfigItem(keyName = "activity", name = "Activity adviser", section = map, position = 9,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility activity() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "wiki", name = "Wiki banner", section = map, position = 9,
+    @ConfigItem(keyName = "wiki", name = "Wiki banner", section = map, position = 10,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility wiki() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "logoutX", name = "Logout X (Modern)", section = map, position = 10,
+    @ConfigItem(keyName = "logoutX", name = "Logout X (Modern)", section = map, position = 11,
         description = "Only affects the logout X beside the minimap in Resizable Modern. With panel hides it when the side panel closes. In combat shows it only while you fight.")
     default Visibility logoutX() { return Visibility.NATIVE; }
 
@@ -254,47 +258,43 @@ public interface ImmersiveUIConfig extends Config
         description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells fill with colour. Both keep the game's buttons. Resizable layouts only.")
     default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
-    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 1,
-        description = "Brightness of the Stone strip meters and Black cells. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
-    @Range(min = 20, max = 100)
-    default int orbBrightness() { return 100; }
-
-    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 2,
+    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 1,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility hp() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 3,
+    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 2,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility prayer() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 4,
+    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 3,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility runOrb() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 5,
+    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 4,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility spec() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "includeOrbs", name = "Hide with map shortcut", section = orbs, position = 6,
-        description = "Also hide the orbs when the Toggle minimap shortcut hides the map. Showing the map restores the individual settings above.")
-    default boolean includeOrbs() { return false; }
+    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 5,
+        description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory, with a column beside it and other arrangements above. Alt-right-click resets placement.")
+    default Anchor anchor() { return Anchor.NATIVE; }
 
-    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 7,
+    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 6,
         description = "Choose the curved game layout, a row, a column or two rows. Anchor controls where the group sits. Stone strip and Black cells show Native as a row.")
     default Layout layout() { return Layout.NATIVE; }
 
-    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 8,
+    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 7,
         description = "List hp, prayer, run, spec in your chosen order. Missing entries are appended.")
     default String order() { return "hp, prayer, run, spec"; }
 
-    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 9,
+    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 8,
         description = "Extra space between neighbouring Native orbs. Has no effect on Stone strip or Black cells.")
     @Range(min = 0, max = 60)
     default int gap() { return 3; }
 
-    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 10,
-        description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory, with a column beside it and other arrangements above. Alt-right-click resets placement.")
-    default Anchor anchor() { return Anchor.NATIVE; }
+    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 9,
+        description = "Brightness of the Stone strip meters and Black cells. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
+    @Range(min = 20, max = 100)
+    default int orbBrightness() { return 100; }
 
     @ConfigSection(name = "Menu tabs", description = "Choose placement, automatic visibility and individual tab settings.",
         position = 4, closedByDefault = true)
@@ -377,7 +377,7 @@ public interface ImmersiveUIConfig extends Config
         description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
     default Visibility musicTab() { return Visibility.NATIVE; }
 
-    @ConfigSection(name = "Status bars", description = "Set visibility and placement first. Use the glow controls below the bars to adjust the pulse and each meter’s threshold.",
+    @ConfigSection(name = "Side panel bars", description = "Show your status as bars along the edges of the side panel. Resizable layouts only.",
         position = 5, closedByDefault = true)
     String bars = "bars";
 
@@ -385,124 +385,128 @@ public interface ImmersiveUIConfig extends Config
         description = "Show bars on the visible side panel in Resizable Classic and Resizable Modern.")
     default boolean barsEnabled() { return false; }
 
-    @ConfigItem(keyName = "hideAfterCombatDelay", name = "Hide after combat delay", section = bars, position = 1,
+    @ConfigItem(keyName = "hpEdge", name = "Hitpoints position", section = bars, position = 1,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge hpEdge() { return Edge.LEFT; }
+
+    @ConfigItem(keyName = "prayerEdge", name = "Prayer position", section = bars, position = 2,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge prayerEdge() { return Edge.RIGHT; }
+
+    @ConfigItem(keyName = "runEdge", name = "Run energy position", section = bars, position = 3,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge runEdge() { return Edge.OFF; }
+
+    @ConfigItem(keyName = "specialEdge", name = "Special attack position", section = bars, position = 4,
+        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
+    default Edge specialEdge() { return Edge.OFF; }
+
+    @ConfigItem(keyName = "values", name = "Show values", section = bars, position = 5,
+        description = "Show points at the top of vertical bars and in the centre of horizontal bars.")
+    default boolean values() { return false; }
+
+    @ConfigItem(keyName = "barWidth", name = "Thickness (px)", section = bars, position = 6,
+        description = "Sets bar thickness in Modern and for horizontal bars in Classic. Vertical Classic bars share the width of each side pillar when available.")
+    @Range(min = 3, max = 30)
+    default int barWidth() { return 8; }
+
+    @ConfigItem(keyName = "inset", name = "Inset (px)", section = bars, position = 7,
+        description = "Zero follows the panel border. Positive moves inward and negative moves outward.")
+    @Range(min = -40, max = 40)
+    default int inset() { return 0; }
+
+    @ConfigItem(keyName = "hideFull", name = "Hide full bars", section = bars, position = 8,
+        description = "Hide meters at or above maximum.")
+    default boolean hideFull() { return false; }
+
+    @ConfigItem(keyName = "hideAfterCombatDelay", name = "Hide after combat delay", section = bars, position = 9,
         description = "Game ticks to keep visible bars after combat. Zero keeps them visible while the panel is open.")
     @Range(min = 0, max = 1000)
     @Units(Units.TICKS)
     default int hideAfterCombatDelay() { return 0; }
 
-    @ConfigItem(keyName = "hideFull", name = "Hide full bars", section = bars, position = 2,
-        description = "Hide meters at or above maximum.")
-    default boolean hideFull() { return false; }
-
-    @ConfigItem(keyName = "hpEdge", name = "Hitpoints position", section = bars, position = 3,
-        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
-    default Edge hpEdge() { return Edge.LEFT; }
-
-    @ConfigItem(keyName = "hpColor", name = "Hitpoints colour", section = bars, position = 4,
+    @ConfigItem(keyName = "hpColor", name = "Hitpoints colour", section = bars, position = 10,
         description = "Fill colour and opacity for hitpoints.")
     @Alpha
     default Color hpColor() { return new Color(143, 6, 2); }
 
-    @ConfigItem(keyName = "prayerEdge", name = "Prayer position", section = bars, position = 5,
-        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
-    default Edge prayerEdge() { return Edge.RIGHT; }
-
-    @ConfigItem(keyName = "prayerColor", name = "Prayer colour", section = bars, position = 6,
+    @ConfigItem(keyName = "prayerColor", name = "Prayer colour", section = bars, position = 11,
         description = "Fill colour and opacity for prayer.")
     @Alpha
     default Color prayerColor() { return new Color(58, 42, 86); }
 
-    @ConfigItem(keyName = "runEdge", name = "Run energy position", section = bars, position = 7,
-        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
-    default Edge runEdge() { return Edge.OFF; }
-
-    @ConfigItem(keyName = "runColor", name = "Run energy colour", section = bars, position = 8,
+    @ConfigItem(keyName = "runColor", name = "Run energy colour", section = bars, position = 12,
         description = "Fill colour and opacity for run energy.")
     @Alpha
     default Color runColor() { return new Color(164, 133, 0); }
 
-    @ConfigItem(keyName = "specialEdge", name = "Special attack position", section = bars, position = 9,
-        description = "Choose an edge or Off. Meters on the same edge stack towards the centre.")
-    default Edge specialEdge() { return Edge.OFF; }
-
-    @ConfigItem(keyName = "specialColor", name = "Special attack colour", section = bars, position = 10,
+    @ConfigItem(keyName = "specialColor", name = "Special attack colour", section = bars, position = 13,
         description = "Fill colour and opacity for special attack.")
     @Alpha
     default Color specialColor() { return new Color(48, 122, 143); }
 
-    @ConfigItem(keyName = "values", name = "Show values", section = bars, position = 11,
-        description = "Show points at the top of vertical bars and in the centre of horizontal bars.")
-    default boolean values() { return false; }
+    @ConfigSection(name = "Bar glow", description = "Pulse the side panel bars when a value passes its threshold.",
+        position = 6, closedByDefault = true)
+    String glow = "glow";
 
-    @ConfigItem(keyName = "barWidth", name = "Thickness (px)", section = bars, position = 12,
-        description = "Sets bar thickness in Modern and for horizontal bars in Classic. Vertical Classic bars share the width of each side pillar when available.")
-    @Range(min = 3, max = 30)
-    default int barWidth() { return 8; }
-
-    @ConfigItem(keyName = "inset", name = "Inset (px)", section = bars, position = 13,
-        description = "Zero follows the panel border. Positive moves inward and negative moves outward.")
-    @Range(min = -40, max = 40)
-    default int inset() { return 0; }
-
-    @ConfigItem(keyName = "glowEnabled", name = "Enable bar glow", section = bars, position = 14,
+    @ConfigItem(keyName = "glowEnabled", name = "Enable bar glow", section = glow, position = 0,
         description = "Pulse visible status bars when a threshold is reached. Each meter can also be turned off separately.")
     default boolean glowEnabled() { return true; }
 
-    @ConfigItem(keyName = "glowCycleTicks", name = "Breathing cycle", section = bars, position = 15,
+    @ConfigItem(keyName = "glowCycleTicks", name = "Breathing cycle", section = glow, position = 1,
         description = "Game ticks per full pulse. Set to 1 to peak on every game tick, or increase for a slower glow.")
     @Range(min = 1, max = 10)
     @Units(Units.TICKS)
     default int glowCycleTicks() { return 1; }
 
-    @ConfigItem(keyName = "glowStrength", name = "Glow intensity (%)", section = bars, position = 16,
+    @ConfigItem(keyName = "glowStrength", name = "Glow intensity (%)", section = glow, position = 2,
         description = "Controls how much the fill fades and how bright the halo gets.")
     @Range(min = 0, max = 100)
     default int glowStrength() { return 35; }
 
-    @ConfigItem(keyName = "glowRadius", name = "Halo width (px)", section = bars, position = 17,
+    @ConfigItem(keyName = "glowRadius", name = "Halo width (px)", section = glow, position = 3,
         description = "Glow around each bar. Set to zero to pulse only the fill.")
     @Range(min = 0, max = 12)
     default int glowRadius() { return 4; }
 
-    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints glow mode", section = bars, position = 18,
+    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints glow mode", section = glow, position = 4,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode hpGlowMode() { return GlowMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "hpGlowValue", name = "Hitpoints threshold", section = bars, position = 19,
+    @ConfigItem(keyName = "hpGlowValue", name = "Hitpoints threshold", section = glow, position = 5,
         description = "Percentage of maximum or points, according to the mode above.")
     @Range(min = 0, max = 255)
     default int hpGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer glow mode", section = bars, position = 20,
+    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer glow mode", section = glow, position = 6,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode prayerGlowMode() { return GlowMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "prayerGlowValue", name = "Prayer threshold", section = bars, position = 21,
+    @ConfigItem(keyName = "prayerGlowValue", name = "Prayer threshold", section = glow, position = 7,
         description = "Percentage of maximum or points, according to the mode above.")
     @Range(min = 0, max = 255)
     default int prayerGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "runGlowMode", name = "Run energy glow mode", section = bars, position = 22,
+    @ConfigItem(keyName = "runGlowMode", name = "Run energy glow mode", section = glow, position = 8,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode runGlowMode() { return GlowMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "runGlowValue", name = "Run energy threshold", section = bars, position = 23,
+    @ConfigItem(keyName = "runGlowValue", name = "Run energy threshold", section = glow, position = 9,
         description = "Percentage of maximum or points, according to the mode above. This meter has a maximum of 100.")
     @Range(min = 0, max = 100)
     default int runGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "specialGlowMode", name = "Special attack glow mode", section = bars, position = 24,
+    @ConfigItem(keyName = "specialGlowMode", name = "Special attack glow mode", section = glow, position = 10,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode specialGlowMode() { return GlowMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "specialGlowValue", name = "Special attack threshold", section = bars, position = 25,
+    @ConfigItem(keyName = "specialGlowValue", name = "Special attack threshold", section = glow, position = 11,
         description = "Percentage of maximum or points, according to the mode above. This meter has a maximum of 100.")
     @Range(min = 0, max = 100)
     default int specialGlowValue() { return 10; }
 
     @ConfigSection(name = "Above character", description = "Show your status bars above your own character. Resizable layouts only.",
-        position = 6, closedByDefault = true)
+        position = 7, closedByDefault = true)
     String character = "character";
 
     @ConfigItem(keyName = "characterBars", name = "Show bars", section = character, position = 0,
@@ -525,25 +529,27 @@ public interface ImmersiveUIConfig extends Config
         description = "Include special attack.")
     default boolean characterSpecial() { return false; }
 
-    @ConfigItem(keyName = "characterText", name = "Show numbers", section = character, position = 5,
+    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 5,
+        description = "Show the bars only while you fight, and for the Combat ends after delay under General.")
+    default boolean characterCombat() { return false; }
+
+    @ConfigItem(keyName = "characterText", name = "Show numbers", section = character, position = 6,
         description = "Show the current value on each bar.")
     default boolean characterText() { return true; }
 
-    @ConfigItem(keyName = "replaceBars", name = "Replace native bars", section = character, position = 6,
-        description = "Replace the game's hitpoints bars over you, other players and monsters with this style while Show bars is on. Turn off to keep the native bars over everyone else.")
-    default boolean replaceBars() { return true; }
-
-    @ConfigItem(keyName = "replaceText", name = "Others' numbers", section = character, position = 7,
-        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Monsters without a known maximum show a percentage, and so do other players if Numbers on players is on.")
-    default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
-
-    @ConfigItem(keyName = "playerText", name = "Numbers on players", section = character, position = 8,
-        description = "Show how full their bar is as a percentage over other players. Without it, their bars have no number.")
-    default boolean playerText() { return false; }
-
-    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 9,
+    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 7,
         description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
     default boolean characterStates() { return true; }
+
+    @ConfigItem(keyName = "characterWidth", name = "Width (px)", section = character, position = 8,
+        description = "Width of your bars.")
+    @Range(min = 32, max = 200)
+    default int characterWidth() { return 54; }
+
+    @ConfigItem(keyName = "characterBarHeight", name = "Height (px)", section = character, position = 9,
+        description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
+    @Range(min = 8, max = 40)
+    default int characterBarHeight() { return 12; }
 
     @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 10,
         description = "Space between the stacked bars. At zero they share a border.")
@@ -554,17 +560,29 @@ public interface ImmersiveUIConfig extends Config
         description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
     default boolean characterFixed() { return true; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Height adjustment (px)", section = character, position = 12,
+    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = character, position = 12,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     default int characterHeight() { return 0; }
 
-    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 13,
-        description = "Show the bars only while you fight, and for the Combat ends after delay under Display.")
-    default boolean characterCombat() { return false; }
+    @ConfigSection(name = "Other hitpoints bars", description = "Match the bars over monsters and other players to yours. Needs Show bars under Above character.",
+        position = 8, closedByDefault = true)
+    String others = "others";
+
+    @ConfigItem(keyName = "replaceBars", name = "Replace native bars", section = others, position = 0,
+        description = "Replace the game's hitpoints bars over you, other players and monsters with this style while Show bars is on under Above character. Turn off to keep the native bars over everyone else.")
+    default boolean replaceBars() { return true; }
+
+    @ConfigItem(keyName = "replaceText", name = "Numbers", section = others, position = 1,
+        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Monsters without a known maximum show a percentage, and so do other players if Numbers on players is on.")
+    default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
+
+    @ConfigItem(keyName = "playerText", name = "Numbers on players", section = others, position = 2,
+        description = "Show how full their bar is as a percentage over other players. Without it, their bars have no number.")
+    default boolean playerText() { return false; }
 
     @ConfigSection(name = "Buffs & debuffs", description = "Show your buffs and debuffs in two panels beside your character or the side panel. Resizable layouts only.",
-        position = 7, closedByDefault = true)
+        position = 9, closedByDefault = true)
     String panels = "panels";
 
     @ConfigItem(keyName = "buffPanel", name = "Show buffs", section = panels, position = 0,
@@ -576,7 +594,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean debuffPanel() { return false; }
 
     @ConfigItem(keyName = "panelVisibility", name = "Visibility", section = panels, position = 2,
-        description = "Choose visibility for both panels. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under Display.")
+        description = "Choose visibility for both panels. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under General.")
     default PanelVisibility panelVisibility() { return PanelVisibility.WITH_PANEL; }
 
     @ConfigItem(keyName = "buffAnchor", name = "Buffs attach to", section = panels, position = 3,
@@ -637,7 +655,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean panelPreview() { return false; }
 
     @ConfigSection(name = "Tracked buffs", description = "Choose what the buffs panel includes.",
-        position = 8, closedByDefault = true)
+        position = 10, closedByDefault = true)
     String trackedBuffs = "trackedBuffs";
 
     @ConfigItem(keyName = "buffThrall", name = "Thrall", section = trackedBuffs, position = 0,
@@ -673,7 +691,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean effectImmunity() { return true; }
 
     @ConfigSection(name = "Tracked debuffs", description = "Choose what the debuffs panel includes.",
-        position = 9, closedByDefault = true)
+        position = 11, closedByDefault = true)
     String trackedDebuffs = "trackedDebuffs";
 
     @ConfigItem(keyName = "effectFreeze", name = "Freezes and binds", section = trackedDebuffs, position = 0,
@@ -700,8 +718,8 @@ public interface ImmersiveUIConfig extends Config
         description = "Show the burn damage left, instead of a time.")
     default boolean effectBurn() { return true; }
 
-    @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
-        position = 10, closedByDefault = true)
+    @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing and placement.",
+        position = 12, closedByDefault = true)
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box visibility", section = chat, position = 0,
@@ -770,71 +788,75 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 1600)
     default int feedY() { return 35; }
 
-    @ConfigItem(keyName = "gameColours", name = "Keep in-game colours", section = chat, position = 15,
+    @ConfigSection(name = "Chat colours", description = "Colour each kind of message and the backdrop of the fading messages.",
+        position = 13, closedByDefault = true)
+    String chatColours = "chatColours";
+
+    @ConfigItem(keyName = "gameColours", name = "Keep in-game colours", section = chatColours, position = 0,
         description = "Keep colours the game puts inside a message, such as highlighted drops. The colours below apply to the rest.")
     default boolean gameColours() { return true; }
 
-    @ConfigItem(keyName = "feedColor", name = "Public chat colour", section = chat, position = 16,
+    @ConfigItem(keyName = "feedColor", name = "Public chat colour", section = chatColours, position = 1,
         description = "Colour and opacity for public chat.")
     @Alpha
     default Color feedColor() { return Color.WHITE; }
 
-    @ConfigItem(keyName = "nameColor", name = "Player name colour", section = chat, position = 17,
+    @ConfigItem(keyName = "nameColor", name = "Player name colour", section = chatColours, position = 2,
         description = "Colour and opacity for the player name in front of a message.")
     @Alpha
     default Color nameColor() { return Color.WHITE; }
 
-    @ConfigItem(keyName = "privateColor", name = "Private chat colour", section = chat, position = 18,
+    @ConfigItem(keyName = "privateColor", name = "Private chat colour", section = chatColours, position = 3,
         description = "Colour and opacity for private messages.")
     @Alpha
     default Color privateColor() { return new Color(100, 255, 200); }
 
-    @ConfigItem(keyName = "notificationColor", name = "Friend notice colour", section = chat, position = 19,
+    @ConfigItem(keyName = "notificationColor", name = "Friend notice colour", section = chatColours, position = 4,
         description = "Colour and opacity for friend login notices and changes to your friend and ignore lists.")
     @Alpha
     default Color notificationColor() { return new Color(255, 255, 100); }
 
-    @ConfigItem(keyName = "friendsColor", name = "Friends chat colour", section = chat, position = 20,
+    @ConfigItem(keyName = "friendsColor", name = "Friends chat colour", section = chatColours, position = 5,
         description = "Colour and opacity for friends chat channels.")
     @Alpha
     default Color friendsColor() { return new Color(255, 160, 100); }
 
-    @ConfigItem(keyName = "clanColor", name = "Clan chat colour", section = chat, position = 21,
+    @ConfigItem(keyName = "clanColor", name = "Clan chat colour", section = chatColours, position = 6,
         description = "Colour and opacity for your clan channel.")
     @Alpha
     default Color clanColor() { return new Color(255, 130, 130); }
 
-    @ConfigItem(keyName = "guestColor", name = "Guest clan colour", section = chat, position = 22,
+    @ConfigItem(keyName = "guestColor", name = "Guest clan colour", section = chatColours, position = 7,
         description = "Colour and opacity for guest clan channels.")
     @Alpha
     default Color guestColor() { return new Color(0, 211, 0); }
 
-    @ConfigItem(keyName = "groupColor", name = "Group Ironman colour", section = chat, position = 23,
+    @ConfigItem(keyName = "groupColor", name = "Group Ironman colour", section = chatColours, position = 8,
         description = "Colour and opacity for your Group Ironman channel.")
     @Alpha
     default Color groupColor() { return new Color(127, 0, 0); }
 
-    @ConfigItem(keyName = "gameColor", name = "Game message colour", section = chat, position = 24,
+    @ConfigItem(keyName = "gameColor", name = "Game message colour", section = chatColours, position = 9,
         description = "Colour and opacity for game messages without a colour of their own.")
     @Alpha
     default Color gameColor() { return new Color(100, 200, 255); }
 
-    @ConfigItem(keyName = "broadcastColor", name = "Broadcast colour", section = chat, position = 25,
+    @ConfigItem(keyName = "broadcastColor", name = "Broadcast colour", section = chatColours, position = 10,
         description = "Colour and opacity for game broadcasts.")
     @Alpha
     default Color broadcastColor() { return new Color(255, 215, 0); }
 
-    @ConfigItem(keyName = "examineColor", name = "Examine colour", section = chat, position = 26,
+    @ConfigItem(keyName = "examineColor", name = "Examine colour", section = chatColours, position = 11,
         description = "Colour and opacity for examine text.")
     @Alpha
     default Color examineColor() { return new Color(150, 255, 150); }
 
-    @ConfigItem(keyName = "requestColor", name = "Trade & request colour", section = chat, position = 27,
+    @ConfigItem(keyName = "requestColor", name = "Trade & request colour", section = chatColours, position = 12,
         description = "Colour and opacity for trade, duel and group requests.")
     @Alpha
     default Color requestColor() { return new Color(220, 150, 255); }
 
-    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chat, position = 28,
+    @ConfigItem(keyName = "backColor", name = "Backdrop", section = chatColours, position = 13,
         description = "Background colour and opacity per line.")
     @Alpha
     default Color backColor() { return new Color(0, 0, 0, 135); }

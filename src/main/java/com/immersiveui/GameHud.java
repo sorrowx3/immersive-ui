@@ -89,8 +89,8 @@ final class GameHud
     List<Rectangle> besidePanel()
     {
         List<Rectangle> bounds = menuTabs.visible(modern);
-        Rectangle visible = orbs.visibleOrbs();
-        if (visible != null) bounds.add(visible);
+        Rectangle reserved = orbs.reservedOrbs();
+        if (reserved != null) bounds.add(reserved);
         return bounds;
     }
 

@@ -50,7 +50,7 @@ public class EffectPanelsTest
         PanelAnchor anchor = PanelAnchor.CHARACTER;
         PanelSide buffSide = PanelSide.LEFT, debuffSide = PanelSide.RIGHT;
         PanelVisibility visibility = PanelVisibility.ALWAYS;
-        boolean bars;
+        boolean bars, orbs;
         EffectTimer timer = EffectTimer.TICKS;
         int size = 14, distance;
 
@@ -60,6 +60,7 @@ public class EffectPanelsTest
         @Override public boolean panelIcons() { return icons; }
         @Override public PanelVisibility panelVisibility() { return visibility; }
         @Override public boolean characterBars() { return bars; }
+        @Override public Anchor anchor() { return orbs ? Anchor.SIDE_PANEL : Anchor.NATIVE; }
         @Override public boolean panelPreview() { return preview; }
         @Override public EffectTimer panelTimer() { return timer; }
         @Override public PanelAnchor buffAnchor() { return anchor; }
@@ -468,6 +469,36 @@ public class EffectPanelsTest
     }
 
     @Test
+    public void panelsSitOutsideTheOrbsAndStayThereWhileTheOrbsAreHidden()
+    {
+        Widget side = mock(Widget.class), orb = mock(Widget.class);
+        when(side.getRelativeX()).thenReturn(500);
+        when(side.getRelativeY()).thenReturn(200);
+        when(side.getWidth()).thenReturn(204);
+        when(side.getHeight()).thenReturn(275);
+        when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND)).thenReturn(side);
+        when(client.getWidget(InterfaceID.Orbs.ORB_HEALTH)).thenReturn(orb);
+        // Below the first rows of a panel.
+        when(orb.getBounds()).thenReturn(new Rectangle(461, 300, 36, 140));
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        tick(2);
+        config.orbs = true;
+        config.buffs = false;
+        config.anchor = PanelAnchor.SIDE_PANEL;
+        config.debuffSide = PanelSide.LEFT;
+        Rectangle outside = draw();
+        assertEquals(458, outside.x + outside.width);
+        when(orb.isHidden()).thenReturn(true);
+        assertEquals(outside, draw());
+        when(side.getRelativeX()).thenReturn(490);
+        assertEquals(outside.x - 10, draw().x);
+        // Another setting can hide them for good.
+        hud.orbs.forgetOrbs();
+        Rectangle free = draw();
+        assertEquals(490, free.x + free.width);
+    }
+
+    @Test
     public void panelsThatShareASideDoNotMoveEachOther()
     {
         Widget side = mock(Widget.class);
@@ -580,6 +611,9 @@ public class EffectPanelsTest
         assertEquals(new Rectangle(703, 300, 40, 100), beside(side, column, PanelSide.RIGHT, none));
         assertEquals(new Rectangle(500, 259, 100, 38), beside(side, row, PanelSide.ABOVE, none));
         assertEquals(new Rectangle(500, 553, 100, 38), beside(side, row, PanelSide.BELOW, none));
+        // Orbs that only a longer panel would reach still count.
+        Rectangle far = new Rectangle(450, 480, 50, 60);
+        assertEquals(new Rectangle(407, 300, 40, 100), beside(side, column, PanelSide.LEFT, List.of(far)));
         // In either order, tabs next to the panel and orbs beyond them.
         Rectangle tabs = new Rectangle(500, 264, 200, 36), orbs = new Rectangle(500, 221, 200, 40);
         for (List<Rectangle> both : List.of(List.of(tabs, orbs), List.of(orbs, tabs)))

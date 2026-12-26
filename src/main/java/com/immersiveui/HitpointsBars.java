@@ -107,7 +107,7 @@ final class HitpointsBars extends Overlay
         if (top != null && !mine) y = Math.min(y, top - CharacterBars.HEIGHT);
         int clear = y - icons(actor) * CharacterBars.NATIVE_ICON;
         tops.put(tile, top == null ? clear : Math.min(top, clear));
-        CharacterBars.drawBar(g, place.getX() - width / 2, y, width, fraction, own.hitpointsColour(),
+        CharacterBars.drawBar(g, place.getX() - width / 2, y, width, CharacterBars.HEIGHT, fraction, own.hitpointsColour(),
             text(actor, ratio, scale), fraction <= .25, false);
     }
 
