@@ -584,7 +584,7 @@ public interface ImmersiveUIConfig extends Config
     default PanelAnchor buffAnchor() { return PanelAnchor.SIDE_PANEL; }
 
     @ConfigItem(keyName = "buffSide", name = "Buffs side", section = panels, position = 4,
-        description = "Left and right are columns. Above and below are rows. A panel at the side panel moves past the orbs and tabs, and to the opposite side if it does not fit. The side panel usually touches the right edge of the screen, so Right shows on its left.")
+        description = "Left and right are columns. Above and below are rows. A panel at the side panel moves past the orbs and tabs, and to the opposite side if it does not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left.")
     default PanelSide buffSide() { return PanelSide.RIGHT; }
 
     @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 5,

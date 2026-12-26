@@ -36,6 +36,8 @@ final class CharacterBars extends Overlay
     // The game draws its hitpoints bar this far above the model, with 25 pixels for each icon over it.
     private static final int NATIVE_OFFSET = 15, NATIVE_BAR = 6;
     static final int NATIVE_ICON = 25;
+    // Ten seconds, for prayers that go on and off.
+    private static final int HOLD = 17;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
     private static final Color STAMINA = new Color(0xc8691e);
@@ -48,6 +50,8 @@ final class CharacterBars extends Overlay
     private final GameSprites sprites;
     private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
     private int lift, liftFor, liftScale;
+    // Icons that the panels leave room for, how far they raised the bars, and when they last showed.
+    private int heldIcons, heldRaise, heldTick;
 
     CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud,
         StatusEffects effects, GameSprites sprites)
@@ -142,8 +146,7 @@ final class CharacterBars extends Overlay
     /** The highest point of the stack above the player and the game's icons over it, or null while it is hidden. */
     Integer top()
     {
-        int bars = (config.characterHp() ? 1 : 0) + (config.characterPrayer() ? 1 : 0) + (config.characterRun() ? 1 : 0)
-            + (config.characterSpecial() ? 1 : 0);
+        int bars = count();
         Player player = client.getLocalPlayer();
         LocalPoint location = player == null ? null : player.getLocalLocation();
         Point head = bars == 0 || location == null || !shown() ? null : project(player, location, HEAD);
@@ -155,13 +158,33 @@ final class CharacterBars extends Overlay
             : Math.min(top, overhead.getY() - NATIVE_BAR - icons(player) * NATIVE_ICON);
     }
 
-    /** Just above the player's head, bars and icons. It stays put while the model moves, unless the bars follow the model. */
+    /** Just above the player's head, bars and icons. It ignores the model, combat and prayers that go on and off. */
     Integer clear(Player player, LocalPoint location)
     {
+        int icons = icons(player), tick = client.getTickCount();
+        if (icons >= heldIcons || tick < heldTick || tick - heldTick > HOLD)
+        {
+            heldIcons = icons;
+            heldRaise = 0;
+            heldTick = tick;
+        }
+        Point head = project(player, location, HEAD), overhead = project(player, location, HEAD + NATIVE_OFFSET);
+        if (head == null || overhead == null) return null;
+        int clear = overhead.getY() - NATIVE_BAR - heldIcons * NATIVE_ICON, bars = config.characterBars() ? count() : 0;
+        if (bars == 0) return clear;
+        // Bars move above the icons where they would overlap.
+        int height = height(bars), stack = Math.min(head.getY() - 2 - config.characterHeight(), heldIcons == 0 ? Integer.MAX_VALUE : clear - 2);
+        clear = Math.min(clear, stack - height);
+        // A tall model can raise the bars further.
         Integer top = top();
-        if (top != null) return top;
-        Point head = project(player, location, HEAD + NATIVE_OFFSET);
-        return head == null ? null : head.getY() - HEIGHT / 2 - icons(player) * NATIVE_ICON;
+        if (top != null) heldRaise = Math.max(heldRaise, clear - top);
+        return clear - heldRaise;
+    }
+
+    private int count()
+    {
+        return (config.characterHp() ? 1 : 0) + (config.characterPrayer() ? 1 : 0) + (config.characterRun() ? 1 : 0)
+            + (config.characterSpecial() ? 1 : 0);
     }
 
     /** How many icons the game shows above this player's hitpoints bar. */

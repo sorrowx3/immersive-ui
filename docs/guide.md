@@ -182,7 +182,7 @@ Each entry is an icon with at most one number beside it. Debuffs that hurt you a
 | White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. The space for a number has a fixed width, so the icons stay still while it counts down. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them. The icons come from the game and follow your resource pack.
 
 ### Panel position
 
@@ -194,11 +194,18 @@ Each panel has its own **attach to**, **side** and **distance** settings. Both s
 
 **Visibility** covers both panels. **Always** keeps them on screen, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight. It starts on **With panel** and works the same beside your character.
 
-At the side panel, a panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. The game keeps the side panel at the right edge of the screen, so **Right** normally shows on its left.
+At the side panel, a panel touches the border. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
 
-Beside your character, columns are level with its middle and stay close to the edge of your tile at any zoom. **Above** clears your bars and overhead icons, and **Below** starts under your tile. Raise the distance if a long weapon swings into a panel. Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them.
+Beside your character, columns are around its middle and stay close to the edge of your tile at any zoom. **Above** clears your bars and overhead icons, and **Below** starts under your tile. Raise the distance if a long weapon swings into a panel. Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them.
 
-If both panels share a place, the debuffs sit outside the buffs.
+If both panels share a place, the debuffs sit outside the buffs. The space for the buffs stays reserved while there are none, so the debuffs do not move.
+
+The panels are made to stay still:
+
+- The space for a number has a fixed width.
+- Columns start at a fixed height and grow downwards. Rows start at a fixed point and grow to the right. Beside your character, three entries are centred.
+- When an entry ends, the ones after it move up to close the gap.
+- **Above** your character stays raised for about ten seconds after an overhead prayer or skull goes away, so switching prayers does not move it.
 
 To test the setup, turn on **Preview (debug)**. It plays a loop of about a minute in both panels, marked Preview, even when the panels are switched off or set to **In combat**. Buffs and debuffs appear, count down, turn yellow, go on cooldown and leave, and the damage changes with each hit. Long effects are shortened. The example replaces your real effects, so turn it off before you play.
 

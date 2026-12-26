@@ -45,6 +45,8 @@ final class EffectPanels extends Overlay
     private static final int REACH = 64, CLEARANCE = 20;
     // Measure that distance this many times over, for a fraction of a pixel.
     private static final int SPAN = 24;
+    // Beside the character, this many entries are centred. More of them grow to one side, so the first ones stay put.
+    private static final int CENTRED = 3;
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
@@ -98,9 +100,9 @@ final class EffectPanels extends Overlay
             g.setFont(FontManager.getRunescapeSmallFont());
             // Buffs go first. Debuffs move further out when both share a place.
             Rectangle first = preview || config.buffPanel()
-                ? draw(g, buffCells(), config.buffAnchor(), config.buffSide(), config.buffDistance(), null) : null;
+                ? draw(g, buffCells(), config.buffAnchor(), config.buffSide(), config.buffDistance(), false, null) : null;
             Rectangle second = preview || config.debuffPanel()
-                ? draw(g, debuffCells(), config.debuffAnchor(), config.debuffSide(), config.debuffDistance(), first) : null;
+                ? draw(g, debuffCells(), config.debuffAnchor(), config.debuffSide(), config.debuffDistance(), true, first) : null;
             if (preview)
             {
                 label(g, first, config.buffSide(), second);
@@ -213,9 +215,14 @@ final class EffectPanels extends Overlay
         return resized(icon, dim);
     }
 
+    private int iconSize()
+    {
+        return Math.max(10, Math.min(60, config.panelSize()));
+    }
+
     private BufferedImage resized(BufferedImage icon, boolean dim)
     {
-        int size = Math.max(10, Math.min(60, config.panelSize()));
+        int size = iconSize();
         if (size != iconSize)
         {
             icons.clear();
@@ -328,56 +335,45 @@ final class EffectPanels extends Overlay
         return seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
     }
 
+    /** Draws a panel and returns its place, which it keeps while it is empty. */
     private Rectangle draw(Graphics2D g, List<Cell> cells, PanelAnchor anchor, PanelSide position, int distance,
-        Rectangle other)
+        boolean amounts, Rectangle other)
     {
-        if (cells.isEmpty()) return null;
         boolean row = position == PanelSide.ABOVE || position == PanelSide.BELOW;
         FontMetrics font = g.getFontMetrics();
-        int iconWidth = 0, iconHeight = 0;
-        // Always leave room for the longest usual time, so nothing moves as the numbers change.
+        // Every size comes from the settings and not from the entries, so nothing moves as they come, go and count down.
         EffectTimer unit = config.panelTimer();
         int timeWidth = unit == EffectTimer.OFF ? 0 : font.stringWidth(unit == EffectTimer.TICKS ? "000" : "0:00") + 6;
-        for (Cell cell : cells)
+        int iconWidth = 0, iconHeight = 0;
+        if (config.panelIcons()) iconWidth = iconHeight = iconSize() + 2;
+        else if (amounts)
         {
-            if (cell.icon != null || cell.amount != null)
-            {
-                // Without icons, the amount takes their place.
-                cell.iconWidth = cell.icon == null ? Math.max(font.stringWidth(cell.amount), font.stringWidth("00")) + 6 : Math.max(iconSize, cell.icon.getWidth()) + 2;
-                cell.iconHeight = cell.icon == null ? TIME_HEIGHT : Math.max(iconSize, cell.icon.getHeight()) + 2;
-                iconWidth = Math.max(iconWidth, cell.iconWidth);
-                iconHeight = Math.max(iconHeight, cell.iconHeight);
-            }
-            if (cell.time != null) timeWidth = Math.max(timeWidth, font.stringWidth(cell.time) + 6);
+            // Without icons, the amount takes their place.
+            iconWidth = font.stringWidth("00") + 6;
+            iconHeight = TIME_HEIGHT;
         }
-        // Neighbouring cells share one line.
-        int width = 1, height = 1;
-        for (Cell cell : cells)
-        {
-            if (row)
-            {
-                cell.width = Math.max(iconWidth, timeWidth);
-                cell.height = height = iconHeight + (timeWidth == 0 ? 0 : TIME_HEIGHT - (iconHeight > 0 ? 1 : 0));
-                width += cell.width - 1;
-            }
-            else
-            {
-                cell.width = width = iconWidth + timeWidth;
-                cell.height = Math.max(cell.iconHeight, TIME_HEIGHT);
-                height += cell.height - 1;
-            }
-        }
-        Rectangle box = place(new Dimension(width, height), anchor, position, distance, other);
-        if (box == null) return null;
-        if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, width, height, false);
+        int cellWidth = row ? Math.max(iconWidth, timeWidth) : iconWidth + timeWidth;
+        int cellHeight = !row ? Math.max(iconHeight, TIME_HEIGHT)
+            : iconHeight + (timeWidth == 0 ? 0 : TIME_HEIGHT - (iconHeight > 0 ? 1 : 0));
+        Rectangle box = place(size(cells.size(), cellWidth, cellHeight, row), size(CENTRED, cellWidth, cellHeight, row),
+            anchor, position, distance, other);
+        if (box == null || cells.isEmpty()) return box;
+        if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, box.width, box.height, false);
         int x = box.x, y = box.y;
         for (Cell cell : cells)
         {
-            cell.draw(g, x, y, iconWidth, iconHeight, row);
-            if (row) x += cell.width - 1;
-            else y += cell.height - 1;
+            cell.draw(g, x, y, cellWidth, cellHeight, iconWidth, iconHeight, row);
+            if (row) x += cellWidth - 1;
+            else y += cellHeight - 1;
         }
         return box;
+    }
+
+    // Neighbouring cells share one line.
+    private static Dimension size(int cells, int width, int height, boolean row)
+    {
+        int more = Math.max(1, cells) - 1;
+        return new Dimension(width + (row ? more * (width - 1) : 0), height + (row ? 0 : more * (height - 1)));
     }
 
     // Outside the panel, on the side away from the side panel or character. Panels that touch share the outer label.
@@ -391,17 +387,19 @@ final class EffectPanels extends Overlay
         if (other == null || !other.intersects(area)) CharacterBars.drawText(g, text, area.x + 1, area.y + 10, ENDING);
     }
 
-    private Rectangle place(Dimension size, PanelAnchor anchor, PanelSide position, int distance, Rectangle other)
+    private Rectangle place(Dimension size, Dimension centred, PanelAnchor anchor, PanelSide position, int distance,
+        Rectangle other)
     {
         Dimension canvas = new Dimension(client.getCanvasWidth(), client.getCanvasHeight());
         if (anchor == PanelAnchor.SIDE_PANEL)
         {
-            Rectangle side = hud.orbs.sidePanel();
+            boolean column = position == PanelSide.LEFT || position == PanelSide.RIGHT;
+            Rectangle side = column ? hud.orbs.columnBorder() : hud.orbs.sidePanel();
             if (side == null) return null;
             List<Rectangle> obstacles = hud.besidePanel();
             if (other != null) obstacles.add(other);
-            // The side panel would cover anything closer.
-            return beside(side, size, position, Math.max(0, GAP + distance), obstacles, canvas.width, canvas.height);
+            // Touch the border. The side panel would cover anything closer.
+            return beside(side, size, position, Math.max(0, distance), obstacles, canvas.width, canvas.height);
         }
         Player player = client.getLocalPlayer();
         LocalPoint location = player == null ? null : player.getLocalLocation();
@@ -414,7 +412,7 @@ final class EffectPanels extends Overlay
         Integer top = bars.clear(player, location);
         if (middle == null || head == null || feet == null || top == null) return null;
         int reach = reach(player, location);
-        Rectangle box = new Rectangle(head.getX() - size.width / 2, middle.getY() - size.height / 2, size.width, size.height);
+        Rectangle box = new Rectangle(head.getX() - centred.width / 2, middle.getY() - centred.height / 2, size.width, size.height);
         switch (position)
         {
             case LEFT:
@@ -480,7 +478,8 @@ final class EffectPanels extends Overlay
         Rectangle canvas)
     {
         Rectangle box = new Rectangle(size);
-        box.setLocation(HudMath.fit(side.x + (side.width - size.width) / 2, size.width, canvas.width),
+        // Start at the border's top left corner.
+        box.setLocation(HudMath.fit(side.x, size.width, canvas.width),
             HudMath.fit(side.y, size.height, canvas.height));
         away(box, side, position, gap);
         // Each pass clears at least one obstacle for good.
@@ -515,7 +514,6 @@ final class EffectPanels extends Overlay
         final String time;
         final Color colour;
         String amount;
-        int iconWidth, iconHeight, width, height;
 
         Cell(BufferedImage icon, String time, Color colour)
         {
@@ -524,7 +522,7 @@ final class EffectPanels extends Overlay
             this.colour = colour;
         }
 
-        void draw(Graphics2D g, int x, int y, int columnWidth, int rowHeight, boolean row)
+        void draw(Graphics2D g, int x, int y, int width, int height, int columnWidth, int rowHeight, boolean row)
         {
             int space = row ? width : columnWidth, tall = row ? rowHeight : height;
             if (icon != null) g.drawImage(icon, x + (space - icon.getWidth()) / 2, y + (tall - icon.getHeight()) / 2, null);

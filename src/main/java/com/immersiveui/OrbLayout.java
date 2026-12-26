@@ -26,6 +26,8 @@ final class OrbLayout
     private static final int MARGIN = 12;
     // Height of the tab row above the inventory in Resizable Classic.
     private static final int CLASSIC_TABS = 37;
+    // Space between the edge of Classic's tab rows and its inventory artwork.
+    private static final int CLASSIC_INSET = 3;
 
     private final Client client;
     private final ImmersiveUIConfig config;
@@ -127,6 +129,15 @@ final class OrbLayout
         return sidePanel(true);
     }
 
+    /** The border that a column beside the side panel lines up with. */
+    Rectangle columnBorder()
+    {
+        Rectangle panel = sidePanel();
+        // Classic's tab rows stick out above, below and to the sides of the inventory.
+        if (panel != null && client.getTopLevelInterfaceId() != InterfaceID.TOPLEVEL_PRE_EOC) panel.grow(-CLASSIC_INSET, -CLASSIC_TABS);
+        return panel;
+    }
+
     private Rectangle sidePanel(boolean outer)
     {
         boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
@@ -150,8 +161,7 @@ final class OrbLayout
             int gap = panelGap(1, modern);
             return new Point(panel.x + (panel.width - box.width) / 2, panel.y - box.height - gap);
         }
-        // Classic insets the inventory's side artwork from the wider tab rows.
-        int gap = panelGap(3, modern);
+        int gap = panelGap(CLASSIC_INSET, modern);
         int x = panel.x - box.width - gap;
         if (x < 0) x = panel.x + panel.width + gap;
         return new Point(x, panel.y + (modern ? 0 : CLASSIC_TABS));

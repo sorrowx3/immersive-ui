@@ -158,8 +158,8 @@ public class EffectPanelsTest
         config.debuffSide = PanelSide.LEFT;
         Rectangle left = draw();
         assertTrue(left.x + left.width <= 360);
-        // Level with the middle of the character.
-        assertEquals(350, left.y + left.height / 2, 1);
+        // Three rows are level with the middle of the character.
+        assertEquals(350, left.y + 46 / 2, 1);
         config.size = 48;
         assertEquals(99, draw().height);
         config.debuffs = false;
@@ -394,19 +394,20 @@ public class EffectPanelsTest
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, 8);
         tick(2);
+        config.buffs = false;
         config.anchor = PanelAnchor.SIDE_PANEL;
         config.debuffSide = PanelSide.ABOVE;
         Rectangle above = draw();
         assertEquals(new Dimension(53, 27), above.getSize());
-        assertEquals(297, above.y + above.height);
+        assertEquals(300, above.y + above.height);
         config.debuffSide = PanelSide.LEFT;
         Rectangle left = draw();
         assertEquals(31, left.height);
         assertEquals(300, left.y);
-        assertTrue(left.x + left.width <= 497);
+        assertEquals(500, left.x + left.width);
         // Never underneath the side panel.
         config.distance = -10;
-        assertEquals(left.x + 3, draw().x);
+        assertEquals(left, draw());
         config.distance = 0;
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         assertEquals(left, draw());
@@ -442,6 +443,81 @@ public class EffectPanelsTest
     }
 
     @Test
+    public void columnsLineUpWithClassicsInventoryAndRowsWithItsTabs()
+    {
+        Widget menu = mock(Widget.class);
+        when(menu.getRelativeX()).thenReturn(400);
+        when(menu.getRelativeY()).thenReturn(200);
+        when(menu.getWidth()).thenReturn(241);
+        when(menu.getHeight()).thenReturn(334);
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        when(client.getWidget(InterfaceID.ToplevelOsrsStretch.SIDE_MENU)).thenReturn(menu);
+        config.buffs = false;
+        config.anchor = PanelAnchor.SIDE_PANEL;
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        tick(2);
+        Rectangle right = draw();
+        assertEquals(638, right.x);
+        assertEquals(237, right.y);
+        config.debuffSide = PanelSide.LEFT;
+        Rectangle left = draw();
+        assertEquals(403, left.x + left.width);
+        assertEquals(237, left.y);
+        config.debuffSide = PanelSide.BELOW;
+        assertEquals(534, draw().y);
+    }
+
+    @Test
+    public void panelsThatShareASideDoNotMoveEachOther()
+    {
+        Widget side = mock(Widget.class);
+        when(side.getRelativeX()).thenReturn(300);
+        when(side.getRelativeY()).thenReturn(200);
+        when(side.getWidth()).thenReturn(204);
+        when(side.getHeight()).thenReturn(275);
+        when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND)).thenReturn(side);
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        for (PanelAnchor anchor : PanelAnchor.values())
+        {
+            for (PanelSide place : PanelSide.values())
+            {
+                config.anchor = anchor;
+                config.buffSide = config.debuffSide = place;
+                bit(VarbitID.VENGEANCE_REBOUND, 0);
+                tick(2);
+                draw();
+                Rectangle alone = area(Color.BLUE);
+                bit(VarbitID.VENGEANCE_REBOUND, 1);
+                tick(3);
+                draw();
+                assertEquals(anchor + " " + place, alone, area(Color.BLUE));
+                // Nor does another entry in the same panel.
+                bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, 8);
+                tick(4);
+                draw();
+                assertTrue(contains(Color.ORANGE));
+                assertEquals(anchor + " " + place, alone, area(Color.BLUE));
+                bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, 0);
+            }
+        }
+    }
+
+    private Rectangle area(Color colour)
+    {
+        Rectangle area = null;
+        for (int y = 0; y < image.getHeight(); y++)
+        {
+            for (int x = 0; x < image.getWidth(); x++)
+            {
+                if (image.getRGB(x, y) != colour.getRGB()) continue;
+                if (area == null) area = new Rectangle(x, y, 1, 1);
+                else area.add(new Rectangle(x, y, 1, 1));
+            }
+        }
+        return area;
+    }
+
+    @Test
     public void rowsSitAboveAndBelowTheCharacterClearOfItsBars()
     {
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
@@ -449,7 +525,8 @@ public class EffectPanelsTest
         config.debuffSide = PanelSide.ABOVE;
         Rectangle above = draw();
         int head = CharacterBars.project(client, player, player.getLocalLocation(), CharacterBars.HEAD).getY();
-        assertEquals(400, above.x + above.width / 2, 1);
+        // Three entries of 18 pixels or more are centred.
+        assertTrue(above.x < 400 - 18 && above.x + above.width < 400);
         assertTrue(above.y + above.height <= head);
         when(player.getLogicalHeight()).thenReturn(230);
         assertEquals(above, draw());
@@ -457,8 +534,16 @@ public class EffectPanelsTest
         Rectangle clear = draw();
         assertEquals(bars.top() - 3, clear.y + clear.height);
         assertTrue(clear.y < above.y);
+        // A prayer that goes on and off moves the row once.
         when(player.getOverheadIcon()).thenReturn(net.runelite.api.HeadIcon.MELEE);
-        assertTrue(draw().y < clear.y);
+        Rectangle raised = draw();
+        assertTrue(raised.y < clear.y);
+        when(player.getOverheadIcon()).thenReturn(null);
+        tick(10);
+        assertEquals(raised, draw());
+        tick(30);
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        assertEquals(clear, draw());
         config.distance = 10;
         int near = draw().y;
         config.distance = 0;
@@ -493,15 +578,15 @@ public class EffectPanelsTest
         List<Rectangle> none = new ArrayList<>();
         assertEquals(new Rectangle(457, 300, 40, 100), beside(side, column, PanelSide.LEFT, none));
         assertEquals(new Rectangle(703, 300, 40, 100), beside(side, column, PanelSide.RIGHT, none));
-        assertEquals(new Rectangle(550, 259, 100, 38), beside(side, row, PanelSide.ABOVE, none));
-        assertEquals(new Rectangle(550, 553, 100, 38), beside(side, row, PanelSide.BELOW, none));
+        assertEquals(new Rectangle(500, 259, 100, 38), beside(side, row, PanelSide.ABOVE, none));
+        assertEquals(new Rectangle(500, 553, 100, 38), beside(side, row, PanelSide.BELOW, none));
         // In either order, tabs next to the panel and orbs beyond them.
         Rectangle tabs = new Rectangle(500, 264, 200, 36), orbs = new Rectangle(500, 221, 200, 40);
         for (List<Rectangle> both : List.of(List.of(tabs, orbs), List.of(orbs, tabs)))
-            assertEquals(new Rectangle(550, 180, 100, 38), beside(side, row, PanelSide.ABOVE, both));
+            assertEquals(new Rectangle(500, 180, 100, 38), beside(side, row, PanelSide.ABOVE, both));
         Rectangle corner = new Rectangle(600, 350, 200, 250);
         assertEquals(new Rectangle(557, 350, 40, 100), beside(corner, column, PanelSide.RIGHT, none));
-        assertEquals(new Rectangle(650, 309, 100, 38), beside(corner, row, PanelSide.BELOW, none));
+        assertEquals(new Rectangle(600, 309, 100, 38), beside(corner, row, PanelSide.BELOW, none));
         for (PanelSide position : PanelSide.values()) assertEquals(position, position.opposite().opposite());
     }
 
