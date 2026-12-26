@@ -1,7 +1,9 @@
 package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
-import com.immersiveui.ImmersiveUIConfig.PanelPosition;
+import com.immersiveui.ImmersiveUIConfig.PanelAnchor;
+import com.immersiveui.ImmersiveUIConfig.PanelSide;
+import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -38,13 +40,17 @@ public class EffectPanelsTest
     private final Settings config = new Settings();
     private final ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
     private GameHud hud;
+    private CharacterBars bars;
     private EffectPanels panels;
     private BufferedImage image;
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean buffs = true, debuffs = true, icons = true, hide = true, combat, preview, teleblock = true, background = true;
-        PanelPosition buffPosition = PanelPosition.CHARACTER_LEFT, debuffPosition = PanelPosition.CHARACTER_RIGHT;
+        boolean buffs = true, debuffs = true, icons = true, preview, teleblock = true, background = true;
+        PanelAnchor anchor = PanelAnchor.CHARACTER;
+        PanelSide buffSide = PanelSide.LEFT, debuffSide = PanelSide.RIGHT;
+        PanelVisibility visibility = PanelVisibility.ALWAYS;
+        boolean bars;
         EffectTimer timer = EffectTimer.TICKS;
         int size = 14, distance;
 
@@ -52,12 +58,14 @@ public class EffectPanelsTest
         @Override public boolean debuffPanel() { return debuffs; }
         @Override public boolean panelBackground() { return background; }
         @Override public boolean panelIcons() { return icons; }
-        @Override public boolean panelHide() { return hide; }
+        @Override public PanelVisibility panelVisibility() { return visibility; }
+        @Override public boolean characterBars() { return bars; }
         @Override public boolean panelPreview() { return preview; }
-        @Override public boolean panelCombat() { return combat; }
         @Override public EffectTimer panelTimer() { return timer; }
-        @Override public PanelPosition buffPosition() { return buffPosition; }
-        @Override public PanelPosition debuffPosition() { return debuffPosition; }
+        @Override public PanelAnchor buffAnchor() { return anchor; }
+        @Override public PanelAnchor debuffAnchor() { return anchor; }
+        @Override public PanelSide buffSide() { return buffSide; }
+        @Override public PanelSide debuffSide() { return debuffSide; }
         @Override public int debuffDistance() { return distance; }
         @Override public int panelSize() { return size; }
         @Override public boolean effectTeleblock() { return teleblock; }
@@ -73,7 +81,8 @@ public class EffectPanelsTest
         sprite(SpriteID.LunarMagicOn.VENGEANCE_OTHER, Color.WHITE);
         sprite(SpriteID.MagicNecroOn.GREATER_CORRUPTION, new Color(200, 100, 50));
         hud = new GameHud(client, config);
-        panels = new EffectPanels(plugin, client, config, hud, effects, buffs, null, new GameSprites(client));
+        bars = new CharacterBars(plugin, client, config, hud, effects, new GameSprites(client));
+        panels = new EffectPanels(plugin, client, config, hud, bars, effects, buffs, null, new GameSprites(client));
         tick(1);
     }
 
@@ -146,7 +155,7 @@ public class EffectPanelsTest
         bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, 8);
         tick(3);
         assertEquals(31, draw().height);
-        config.debuffPosition = PanelPosition.CHARACTER_LEFT;
+        config.debuffSide = PanelSide.LEFT;
         Rectangle left = draw();
         assertTrue(left.x + left.width <= 360);
         // Level with the middle of the character.
@@ -192,9 +201,9 @@ public class EffectPanelsTest
         for (boolean gpu : new boolean[]{true, false})
         {
             when(client.isGpu()).thenReturn(gpu);
-            for (PanelPosition position : new PanelPosition[]{PanelPosition.CHARACTER_LEFT, PanelPosition.CHARACTER_RIGHT})
+            for (PanelSide position : new PanelSide[]{PanelSide.LEFT, PanelSide.RIGHT})
             {
-                config.debuffPosition = position;
+                config.debuffSide = position;
                 Integer gap = null;
                 for (int yaw = 0; yaw < 16384; yaw += 151)
                 {
@@ -234,15 +243,15 @@ public class EffectPanelsTest
         bit(VarbitID.VENGEANCE_REBOUND, 1);
         tick(2);
         when(client.getScale()).thenReturn(8000);
-        config.debuffPosition = PanelPosition.CHARACTER_LEFT;
+        config.debuffSide = PanelSide.LEFT;
         Rectangle both = draw();
         assertEquals(0, both.x);
         assertTrue(both.width > 16 + 16);
-        assertEquals(0, image.getRGB(17, both.y + 8));
-        config.buffPosition = config.debuffPosition = PanelPosition.CHARACTER_RIGHT;
+        assertEquals(0, image.getRGB((both.width - 3) / 2 + 1, both.y + 8));
+        config.buffSide = config.debuffSide = PanelSide.RIGHT;
         both = draw();
         assertEquals(800, both.x + both.width);
-        assertEquals(0, image.getRGB(800 - 18, both.y + 8));
+        assertEquals(0, image.getRGB(800 - (both.width - 3) / 2 - 2, both.y + 8));
     }
 
     @Test
@@ -279,16 +288,17 @@ public class EffectPanelsTest
         bit(VarbitID.VENGEANCE_REBOUND, 1);
         bit(VarbitID.VENGEANCE_TIMELIMIT, 1);
         tick(2);
-        assertEquals(new Dimension(16, 16), draw().getSize());
+        Rectangle active = draw();
+        assertEquals(16, active.height);
         assertTrue(contains(Color.RED));
         bit(VarbitID.VENGEANCE_REBOUND, 0);
         tick(3);
-        assertTrue(draw().width > 24);
+        assertEquals(active, draw());
         assertTrue(contains(Color.WHITE) && contains(COOLDOWN));
         assertFalse(contains(Color.RED));
         bit(VarbitID.VENGEANCE_TIMELIMIT, 0);
         tick(52);
-        assertEquals(new Dimension(16, 16), draw().getSize());
+        assertEquals(active, draw());
         assertTrue(contains(Color.WHITE));
         tick(52 + 17);
         assertNull(draw());
@@ -340,7 +350,7 @@ public class EffectPanelsTest
     public void previewPlaysEveryStageWithoutRealEffectsOrSwitches()
     {
         config.buffs = config.debuffs = false;
-        config.combat = true;
+        config.visibility = PanelVisibility.IN_COMBAT;
         assertNull(draw());
         config.preview = true;
         Rectangle both = draw();
@@ -362,9 +372,9 @@ public class EffectPanelsTest
     {
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         tick(2);
-        config.combat = true;
+        config.visibility = PanelVisibility.IN_COMBAT;
         assertNull(draw());
-        config.combat = false;
+        config.visibility = PanelVisibility.ALWAYS;
         assertNotNull(draw());
         plugin.paused = true;
         assertNull(draw());
@@ -384,19 +394,95 @@ public class EffectPanelsTest
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, 8);
         tick(2);
-        config.debuffPosition = PanelPosition.ABOVE;
+        config.anchor = PanelAnchor.SIDE_PANEL;
+        config.debuffSide = PanelSide.ABOVE;
         Rectangle above = draw();
-        assertEquals(new Dimension(39, 27), above.getSize());
+        assertEquals(new Dimension(53, 27), above.getSize());
         assertEquals(297, above.y + above.height);
-        config.debuffPosition = PanelPosition.LEFT;
+        config.debuffSide = PanelSide.LEFT;
         Rectangle left = draw();
         assertEquals(31, left.height);
         assertEquals(300, left.y);
         assertTrue(left.x + left.width <= 497);
+        // Never underneath the side panel.
+        config.distance = -10;
+        assertEquals(left.x + 3, draw().x);
+        config.distance = 0;
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
-        assertNull(draw());
-        config.hide = false;
         assertEquals(left, draw());
+        config.visibility = PanelVisibility.WITH_PANEL;
+        assertNull(draw());
+        // The same choice works beside the character.
+        config.anchor = PanelAnchor.CHARACTER;
+        assertNull(draw());
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        assertNotNull(draw());
+    }
+
+    @Test
+    public void nothingMovesWhileTheNumbersChange()
+    {
+        for (EffectTimer timer : new EffectTimer[]{EffectTimer.TICKS, EffectTimer.SECONDS})
+        {
+            config.timer = timer;
+            for (PanelSide side : PanelSide.values())
+            {
+                config.debuffSide = side;
+                Rectangle first = null;
+                for (int left : new int[]{500, 211, 199, 120, 110, 109, 101})
+                {
+                    bit(VarbitID.TELEBLOCK_CYCLES, 100 + left);
+                    tick(2);
+                    Rectangle now = draw();
+                    if (first == null) first = now;
+                    assertEquals(timer + " " + side + " " + left, first, now);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void rowsSitAboveAndBelowTheCharacterClearOfItsBars()
+    {
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        tick(2);
+        config.debuffSide = PanelSide.ABOVE;
+        Rectangle above = draw();
+        int head = CharacterBars.project(client, player, player.getLocalLocation(), CharacterBars.HEAD).getY();
+        assertEquals(400, above.x + above.width / 2, 1);
+        assertTrue(above.y + above.height <= head);
+        when(player.getLogicalHeight()).thenReturn(230);
+        assertEquals(above, draw());
+        config.bars = true;
+        Rectangle clear = draw();
+        assertEquals(bars.top() - 3, clear.y + clear.height);
+        assertTrue(clear.y < above.y);
+        when(player.getOverheadIcon()).thenReturn(net.runelite.api.HeadIcon.MELEE);
+        assertTrue(draw().y < clear.y);
+        config.distance = 10;
+        int near = draw().y;
+        config.distance = 0;
+        assertEquals(near + 10, draw().y);
+        config.debuffSide = PanelSide.BELOW;
+        Rectangle below = draw();
+        int feet = CharacterBars.project(client, player, player.getLocalLocation(), 0).getY();
+        assertTrue(below.y >= Math.min(feet + 64, 600 - below.height));
+        // Two rows share a side without touching.
+        config.debuffSide = config.buffSide = PanelSide.ABOVE;
+        int one = draw().height;
+        bit(VarbitID.VENGEANCE_REBOUND, 1);
+        tick(3);
+        assertEquals(one + 3 + one, draw().height);
+    }
+
+    @Test
+    public void bothPanelsStartToTheRightOfTheSidePanel()
+    {
+        ImmersiveUIConfig fresh = new ImmersiveUIConfig() {};
+        assertEquals(PanelAnchor.SIDE_PANEL, fresh.buffAnchor());
+        assertEquals(PanelAnchor.SIDE_PANEL, fresh.debuffAnchor());
+        assertEquals(PanelSide.RIGHT, fresh.buffSide());
+        assertEquals(PanelSide.RIGHT, fresh.debuffSide());
     }
 
     @Test
@@ -405,21 +491,21 @@ public class EffectPanelsTest
         Rectangle side = new Rectangle(500, 300, 200, 250);
         Dimension column = new Dimension(40, 100), row = new Dimension(100, 38);
         List<Rectangle> none = new ArrayList<>();
-        assertEquals(new Rectangle(457, 300, 40, 100), beside(side, column, PanelPosition.LEFT, none));
-        assertEquals(new Rectangle(703, 300, 40, 100), beside(side, column, PanelPosition.RIGHT, none));
-        assertEquals(new Rectangle(550, 259, 100, 38), beside(side, row, PanelPosition.ABOVE, none));
-        assertEquals(new Rectangle(550, 553, 100, 38), beside(side, row, PanelPosition.BELOW, none));
+        assertEquals(new Rectangle(457, 300, 40, 100), beside(side, column, PanelSide.LEFT, none));
+        assertEquals(new Rectangle(703, 300, 40, 100), beside(side, column, PanelSide.RIGHT, none));
+        assertEquals(new Rectangle(550, 259, 100, 38), beside(side, row, PanelSide.ABOVE, none));
+        assertEquals(new Rectangle(550, 553, 100, 38), beside(side, row, PanelSide.BELOW, none));
         // In either order, tabs next to the panel and orbs beyond them.
         Rectangle tabs = new Rectangle(500, 264, 200, 36), orbs = new Rectangle(500, 221, 200, 40);
         for (List<Rectangle> both : List.of(List.of(tabs, orbs), List.of(orbs, tabs)))
-            assertEquals(new Rectangle(550, 180, 100, 38), beside(side, row, PanelPosition.ABOVE, both));
+            assertEquals(new Rectangle(550, 180, 100, 38), beside(side, row, PanelSide.ABOVE, both));
         Rectangle corner = new Rectangle(600, 350, 200, 250);
-        assertEquals(new Rectangle(557, 350, 40, 100), beside(corner, column, PanelPosition.RIGHT, none));
-        assertEquals(new Rectangle(650, 309, 100, 38), beside(corner, row, PanelPosition.BELOW, none));
-        for (PanelPosition position : PanelPosition.values()) assertEquals(position, position.opposite().opposite());
+        assertEquals(new Rectangle(557, 350, 40, 100), beside(corner, column, PanelSide.RIGHT, none));
+        assertEquals(new Rectangle(650, 309, 100, 38), beside(corner, row, PanelSide.BELOW, none));
+        for (PanelSide position : PanelSide.values()) assertEquals(position, position.opposite().opposite());
     }
 
-    private static Rectangle beside(Rectangle side, Dimension size, PanelPosition position, List<Rectangle> obstacles)
+    private static Rectangle beside(Rectangle side, Dimension size, PanelSide position, List<Rectangle> obstacles)
     {
         return EffectPanels.beside(side, size, position, 3, obstacles, 800, 600);
     }

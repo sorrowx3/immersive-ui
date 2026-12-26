@@ -139,7 +139,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
         assertEquals(14, groups.values().stream().filter("character"::equals).count());
-        assertEquals(15, groups.values().stream().filter("panels"::equals).count());
+        assertEquals(16, groups.values().stream().filter("panels"::equals).count());
         assertEquals(8, groups.values().stream().filter("trackedBuffs"::equals).count());
         assertEquals(6, groups.values().stream().filter("trackedDebuffs"::equals).count());
         assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());

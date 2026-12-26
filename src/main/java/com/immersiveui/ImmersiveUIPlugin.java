@@ -90,7 +90,7 @@ public class ImmersiveUIPlugin extends Plugin
         GameSprites sprites = new GameSprites(client);
         characterBars = new CharacterBars(this, client, config, hud, effects, sprites);
         hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
-        effectPanels = new EffectPanels(this, client, config, hud, effects, buffs, items, sprites);
+        effectPanels = new EffectPanels(this, client, config, hud, characterBars, effects, buffs, items, sprites);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.
         freeGroups = new FreeGroupOverlay[]{

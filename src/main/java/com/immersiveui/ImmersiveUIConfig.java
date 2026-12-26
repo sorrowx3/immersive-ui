@@ -82,29 +82,41 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum PanelPosition
+    enum PanelAnchor
     {
-        CHARACTER_LEFT("Left of character"), CHARACTER_RIGHT("Right of character"),
-        LEFT("Left of side panel"), RIGHT("Right of side panel"), ABOVE("Above side panel"), BELOW("Below side panel");
+        SIDE_PANEL("Side panel"), CHARACTER("Character");
 
         private final String label;
 
-        PanelPosition(String label) { this.label = label; }
+        PanelAnchor(String label) { this.label = label; }
 
-        PanelPosition opposite()
+        @Override public String toString() { return label; }
+    }
+
+    enum PanelSide
+    {
+        LEFT, RIGHT, ABOVE, BELOW;
+
+        PanelSide opposite()
         {
             switch (this)
             {
-                case CHARACTER_LEFT: return CHARACTER_RIGHT;
-                case CHARACTER_RIGHT: return CHARACTER_LEFT;
                 case LEFT: return RIGHT;
                 case RIGHT: return LEFT;
                 case ABOVE: return BELOW;
                 default: return ABOVE;
             }
         }
+    }
 
-        @Override public String toString() { return label; }
+    enum PanelVisibility
+    {
+        ALWAYS, WITH_PANEL, IN_COMBAT;
+
+        boolean hide(boolean closed, boolean fighting)
+        {
+            return this == WITH_PANEL && closed || this == IN_COMBAT && !fighting;
+        }
     }
 
     enum HitpointsText
@@ -563,61 +575,65 @@ public interface ImmersiveUIConfig extends Config
         description = "Show what is harming or restricting you.")
     default boolean debuffPanel() { return false; }
 
-    @ConfigItem(keyName = "buffPosition", name = "Buffs position", section = panels, position = 2,
-        description = "Beside your character the panel is a column level with its middle and close to its tile. Above or below the side panel it is a row. It moves outwards if the orbs, tabs or other panel are in the way, and to the opposite side if it does not fit.")
-    default PanelPosition buffPosition() { return PanelPosition.CHARACTER_LEFT; }
+    @ConfigItem(keyName = "panelVisibility", name = "Visibility", section = panels, position = 2,
+        description = "Choose visibility for both panels. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under Display.")
+    default PanelVisibility panelVisibility() { return PanelVisibility.WITH_PANEL; }
 
-    @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 3,
-        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer.")
+    @ConfigItem(keyName = "buffAnchor", name = "Buffs attach to", section = panels, position = 3,
+        description = "Attach the buffs to the side panel or to your character. Both offer the same sides, distance and visibility.")
+    default PanelAnchor buffAnchor() { return PanelAnchor.SIDE_PANEL; }
+
+    @ConfigItem(keyName = "buffSide", name = "Buffs side", section = panels, position = 4,
+        description = "Left and right are columns. Above and below are rows. A panel at the side panel moves past the orbs and tabs, and to the opposite side if it does not fit. The side panel usually touches the right edge of the screen, so Right shows on its left.")
+    default PanelSide buffSide() { return PanelSide.RIGHT; }
+
+    @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 5,
+        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer, up to the edge of the side panel.")
     @Range(min = -400, max = 400)
     default int buffDistance() { return 0; }
 
-    @ConfigItem(keyName = "debuffPosition", name = "Debuffs position", section = panels, position = 4,
-        description = "Uses the same places as the buffs. If both share one, the debuffs sit outside the buffs.")
-    default PanelPosition debuffPosition() { return PanelPosition.CHARACTER_RIGHT; }
+    @ConfigItem(keyName = "debuffAnchor", name = "Debuffs attach to", section = panels, position = 6,
+        description = "Attach the debuffs to the side panel or to your character. Both offer the same sides, distance and visibility.")
+    default PanelAnchor debuffAnchor() { return PanelAnchor.SIDE_PANEL; }
 
-    @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance (px)", section = panels, position = 5,
-        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer.")
+    @ConfigItem(keyName = "debuffSide", name = "Debuffs side", section = panels, position = 7,
+        description = "Uses the same sides as the buffs. If both share a place, the debuffs sit outside the buffs.")
+    default PanelSide debuffSide() { return PanelSide.RIGHT; }
+
+    @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance (px)", section = panels, position = 8,
+        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer, up to the edge of the side panel.")
     @Range(min = -400, max = 400)
     default int debuffDistance() { return 0; }
 
-    @ConfigItem(keyName = "panelHide", name = "Hide with side panel", section = panels, position = 6,
-        description = "Hide a panel placed at the side panel while the side panel is closed. Turn off to keep it in the same place.")
-    default boolean panelHide() { return true; }
-
-    @ConfigItem(keyName = "panelCombat", name = "Only in combat", section = panels, position = 7,
-        description = "Show both panels only while you fight, and for the Combat ends after delay under Display.")
-    default boolean panelCombat() { return false; }
-
-    @ConfigItem(keyName = "panelIcons", name = "Icons", section = panels, position = 8,
+    @ConfigItem(keyName = "panelIcons", name = "Icons", section = panels, position = 9,
         description = "Show the game's icon for each entry. A dark icon is on cooldown or has faded.")
     default boolean panelIcons() { return true; }
 
-    @ConfigItem(keyName = "panelTimer", name = "Timers", section = panels, position = 9,
+    @ConfigItem(keyName = "panelTimer", name = "Timers", section = panels, position = 10,
         description = "Count in seconds or game ticks. Green is time left, yellow is about to end, grey is a cooldown and red is a debuff. White on a debuff's icon is the damage or prayer drain to come. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
-    @ConfigItem(keyName = "panelSize", name = "Icon size (px)", section = panels, position = 10,
+    @ConfigItem(keyName = "panelSize", name = "Icon size (px)", section = panels, position = 11,
         description = "The default makes each row about as tall as the bars above your character. The game's own icons are about 20 to 25 pixels.")
     @Range(min = 10, max = 60)
     default int panelSize() { return 14; }
 
-    @ConfigItem(keyName = "panelBackground", name = "Background", section = panels, position = 11,
+    @ConfigItem(keyName = "panelBackground", name = "Background", section = panels, position = 12,
         description = "Draw the see-through black background and border behind both panels. Without it, only the icons and numbers show.")
     default boolean panelBackground() { return false; }
 
-    @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 12,
+    @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 13,
         description = "Turn a timer yellow this many seconds before it ends.")
     @Range(min = 0, max = 60)
     default int panelWarning() { return 5; }
 
-    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 13,
+    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 14,
         description = "Keep a buff on screen this long after it ends or its cooldown finishes.")
     @Range(min = 0, max = 300)
     default int panelReady() { return 10; }
 
-    @ConfigItem(keyName = "panelPreview", name = "Preview (debug)", section = panels, position = 14,
-        description = "Play a loop of example buffs and debuffs, marked Preview, that appear, count down and change with each hit. It ignores Show buffs, Show debuffs and Only in combat, and replaces your real effects until you turn this off.")
+    @ConfigItem(keyName = "panelPreview", name = "Preview (debug)", section = panels, position = 15,
+        description = "Play a loop of example buffs and debuffs, marked Preview, that appear, count down and change with each hit. It ignores Show buffs, Show debuffs and In combat, and replaces your real effects until you turn this off.")
     default boolean panelPreview() { return false; }
 
     @ConfigSection(name = "Tracked buffs", description = "Choose what the buffs panel includes.",

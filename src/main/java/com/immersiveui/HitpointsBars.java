@@ -68,7 +68,8 @@ final class HitpointsBars extends Overlay
             tops.clear();
             Player player = client.getLocalPlayer();
             LocalPoint location = player == null ? null : player.getLocalLocation();
-            if (location != null && own.top() != null) tops.put(tile(location), own.top());
+            Integer top = location == null ? null : own.top();
+            if (top != null) tops.put(tile(location), top);
             draw(g, world);
             // Each boat has its own view.
             for (WorldEntity entity : world.worldEntities()) if (entity.getWorldView() != null) draw(g, entity.getWorldView());

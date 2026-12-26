@@ -3,7 +3,9 @@ package com.immersiveui;
 import com.immersiveui.BuffTracker.Buff;
 import com.immersiveui.BuffTracker.State;
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
-import com.immersiveui.ImmersiveUIConfig.PanelPosition;
+import com.immersiveui.ImmersiveUIConfig.PanelAnchor;
+import com.immersiveui.ImmersiveUIConfig.PanelSide;
+import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -48,6 +50,7 @@ final class EffectPanels extends Overlay
     private final Client client;
     private final ImmersiveUIConfig config;
     private final GameHud hud;
+    private final CharacterBars bars;
     private final StatusEffects effects;
     private final BuffTracker buffs;
     private final ItemManager items;
@@ -60,14 +63,15 @@ final class EffectPanels extends Overlay
     // Item images load in the background.
     private volatile BufferedImage heart;
 
-    EffectPanels(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, StatusEffects effects,
-        BuffTracker buffs, ItemManager items, GameSprites sprites)
+    EffectPanels(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, CharacterBars bars,
+        StatusEffects effects, BuffTracker buffs, ItemManager items, GameSprites sprites)
     {
         super(plugin);
         this.plugin = plugin;
         this.client = client;
         this.config = config;
         this.hud = hud;
+        this.bars = bars;
         this.effects = effects;
         this.buffs = buffs;
         this.items = items;
@@ -85,19 +89,22 @@ final class EffectPanels extends Overlay
         if (!preview && !config.buffPanel() && !config.debuffPanel()) return null;
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
         if (!config.panelIcons() && config.panelTimer() == EffectTimer.OFF) return null;
-        if (!preview && config.panelCombat() && !hud.combat.visible(1 + Math.max(0, config.combatLinger()))) return null;
+        // The preview shows outside combat too.
+        if (config.panelVisibility().hide(hud.sidePanelClosed(),
+            preview || hud.combat.visible(1 + Math.max(0, config.combatLinger())))) return null;
         Graphics2D g = (Graphics2D) graphics.create();
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             // Buffs go first. Debuffs move further out when both share a place.
-            Rectangle first = preview || config.buffPanel() ? draw(g, buffCells(), config.buffPosition(), config.buffDistance(), null) : null;
+            Rectangle first = preview || config.buffPanel()
+                ? draw(g, buffCells(), config.buffAnchor(), config.buffSide(), config.buffDistance(), null) : null;
             Rectangle second = preview || config.debuffPanel()
-                ? draw(g, debuffCells(), config.debuffPosition(), config.debuffDistance(), first) : null;
+                ? draw(g, debuffCells(), config.debuffAnchor(), config.debuffSide(), config.debuffDistance(), first) : null;
             if (preview)
             {
-                label(g, first, config.buffPosition(), second);
-                label(g, second, config.debuffPosition(), first);
+                label(g, first, config.buffSide(), second);
+                label(g, second, config.debuffSide(), first);
             }
         }
         finally
@@ -321,19 +328,22 @@ final class EffectPanels extends Overlay
         return seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
     }
 
-    private Rectangle draw(Graphics2D g, List<Cell> cells, PanelPosition position, int distance, Rectangle other)
+    private Rectangle draw(Graphics2D g, List<Cell> cells, PanelAnchor anchor, PanelSide position, int distance,
+        Rectangle other)
     {
         if (cells.isEmpty()) return null;
-        // A panel above or below the side panel runs along it.
-        boolean row = position == PanelPosition.ABOVE || position == PanelPosition.BELOW;
+        boolean row = position == PanelSide.ABOVE || position == PanelSide.BELOW;
         FontMetrics font = g.getFontMetrics();
-        int iconWidth = 0, iconHeight = 0, timeWidth = 0;
+        int iconWidth = 0, iconHeight = 0;
+        // Always leave room for the longest usual time, so nothing moves as the numbers change.
+        EffectTimer unit = config.panelTimer();
+        int timeWidth = unit == EffectTimer.OFF ? 0 : font.stringWidth(unit == EffectTimer.TICKS ? "000" : "0:00") + 6;
         for (Cell cell : cells)
         {
             if (cell.icon != null || cell.amount != null)
             {
                 // Without icons, the amount takes their place.
-                cell.iconWidth = cell.icon == null ? font.stringWidth(cell.amount) + 6 : Math.max(iconSize, cell.icon.getWidth()) + 2;
+                cell.iconWidth = cell.icon == null ? Math.max(font.stringWidth(cell.amount), font.stringWidth("00")) + 6 : Math.max(iconSize, cell.icon.getWidth()) + 2;
                 cell.iconHeight = cell.icon == null ? TIME_HEIGHT : Math.max(iconSize, cell.icon.getHeight()) + 2;
                 iconWidth = Math.max(iconWidth, cell.iconWidth);
                 iconHeight = Math.max(iconHeight, cell.iconHeight);
@@ -346,7 +356,7 @@ final class EffectPanels extends Overlay
         {
             if (row)
             {
-                cell.width = Math.max(cell.iconWidth, cell.time == null ? 0 : font.stringWidth(cell.time) + 6);
+                cell.width = Math.max(iconWidth, timeWidth);
                 cell.height = height = iconHeight + (timeWidth == 0 ? 0 : TIME_HEIGHT - (iconHeight > 0 ? 1 : 0));
                 width += cell.width - 1;
             }
@@ -357,7 +367,7 @@ final class EffectPanels extends Overlay
                 height += cell.height - 1;
             }
         }
-        Rectangle box = place(new Dimension(width, height), position, distance, other);
+        Rectangle box = place(new Dimension(width, height), anchor, position, distance, other);
         if (box == null) return null;
         if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, width, height, false);
         int x = box.x, y = box.y;
@@ -370,26 +380,28 @@ final class EffectPanels extends Overlay
         return box;
     }
 
-    // Outside the panel, on the side away from the side panel. Panels that touch share the outer label.
-    private void label(Graphics2D g, Rectangle box, PanelPosition position, Rectangle other)
+    // Outside the panel, on the side away from the side panel or character. Panels that touch share the outer label.
+    private void label(Graphics2D g, Rectangle box, PanelSide position, Rectangle other)
     {
         if (box == null) return;
         String text = "Preview";
-        boolean under = position == PanelPosition.BELOW || box.y < TIME_HEIGHT;
+        boolean under = position == PanelSide.BELOW || box.y < TIME_HEIGHT;
         Rectangle area = new Rectangle(box.x, under ? box.y + box.height : box.y - TIME_HEIGHT,
             g.getFontMetrics().stringWidth(text) + 2, TIME_HEIGHT);
         if (other == null || !other.intersects(area)) CharacterBars.drawText(g, text, area.x + 1, area.y + 10, ENDING);
     }
 
-    private Rectangle place(Dimension size, PanelPosition position, int distance, Rectangle other)
+    private Rectangle place(Dimension size, PanelAnchor anchor, PanelSide position, int distance, Rectangle other)
     {
-        if (position != PanelPosition.CHARACTER_LEFT && position != PanelPosition.CHARACTER_RIGHT)
+        Dimension canvas = new Dimension(client.getCanvasWidth(), client.getCanvasHeight());
+        if (anchor == PanelAnchor.SIDE_PANEL)
         {
             Rectangle side = hud.orbs.sidePanel();
-            if (side == null || config.panelHide() && hud.sidePanelClosed()) return null;
+            if (side == null) return null;
             List<Rectangle> obstacles = hud.besidePanel();
             if (other != null) obstacles.add(other);
-            return beside(side, size, position, GAP + distance, obstacles, client.getCanvasWidth(), client.getCanvasHeight());
+            // The side panel would cover anything closer.
+            return beside(side, size, position, Math.max(0, GAP + distance), obstacles, canvas.width, canvas.height);
         }
         Player player = client.getLocalPlayer();
         LocalPoint location = player == null ? null : player.getLocalLocation();
@@ -398,21 +410,41 @@ final class EffectPanels extends Overlay
         Point middle = CharacterBars.project(client, player, location, CharacterBars.HEAD / 2);
         // Share the column of the bars above the character, so both move as one.
         Point head = CharacterBars.project(client, player, location, CharacterBars.HEAD);
-        if (middle == null || head == null) return null;
-        int reach = reach(player, location) + CLEARANCE + distance;
-        boolean left = position == PanelPosition.CHARACTER_LEFT;
-        Rectangle box = new Rectangle(left ? head.getX() - reach - size.width : head.getX() + reach,
-            middle.getY() - size.height / 2, size.width, size.height);
-        Dimension canvas = new Dimension(client.getCanvasWidth(), client.getCanvasHeight());
-        box.setLocation(HudMath.fit(box.x, box.width, canvas.width), HudMath.fit(box.y, box.height, canvas.height));
+        Point feet = CharacterBars.project(client, player, location, 0);
+        Integer top = bars.clear(player, location);
+        if (middle == null || head == null || feet == null || top == null) return null;
+        int reach = reach(player, location);
+        Rectangle box = new Rectangle(head.getX() - size.width / 2, middle.getY() - size.height / 2, size.width, size.height);
+        switch (position)
+        {
+            case LEFT:
+                box.x = head.getX() - reach - CLEARANCE - distance - box.width;
+                break;
+            case RIGHT:
+                box.x = head.getX() + reach + CLEARANCE + distance;
+                break;
+            case ABOVE:
+                // Clear of the bars and icons above the head.
+                box.y = top - GAP - distance - box.height;
+                break;
+            default:
+                box.y = feet.getY() + reach + GAP + distance;
+        }
+        fit(box, canvas);
         if (other != null && other.intersects(box))
         {
-            int before = other.x - GAP - box.width, after = other.x + other.width + GAP;
+            Rectangle moved = new Rectangle(box);
+            away(moved, other, position, GAP);
             // At the edge of the screen, the free side of the other panel is towards the character.
-            boolean free = left ? before >= 0 : after + box.width <= canvas.width;
-            box.x = left == free ? before : after;
+            if (!new Rectangle(canvas).contains(moved)) away(moved, other, position.opposite(), GAP);
+            box = moved;
         }
         return box;
+    }
+
+    private static void fit(Rectangle box, Dimension canvas)
+    {
+        box.setLocation(HudMath.fit(box.x, box.width, canvas.width), HudMath.fit(box.y, box.height, canvas.height));
     }
 
     // The width of REACH on screen. Measuring across the view keeps it right at any zoom, camera angle or window size.
@@ -432,7 +464,7 @@ final class EffectPanels extends Overlay
     }
 
     // Step outwards past the orbs, the tabs and the other panel. Use the opposite side if the canvas ends first.
-    static Rectangle beside(Rectangle side, Dimension size, PanelPosition position, int gap, List<Rectangle> obstacles,
+    static Rectangle beside(Rectangle side, Dimension size, PanelSide position, int gap, List<Rectangle> obstacles,
         int canvasWidth, int canvasHeight)
     {
         Rectangle canvas = new Rectangle(canvasWidth, canvasHeight);
@@ -440,11 +472,11 @@ final class EffectPanels extends Overlay
         if (canvas.contains(box)) return box;
         Rectangle opposite = step(side, size, position.opposite(), gap, obstacles, canvas);
         if (canvas.contains(opposite)) return opposite;
-        box.setLocation(HudMath.fit(box.x, box.width, canvasWidth), HudMath.fit(box.y, box.height, canvasHeight));
+        fit(box, canvas.getSize());
         return box;
     }
 
-    private static Rectangle step(Rectangle side, Dimension size, PanelPosition position, int gap, List<Rectangle> obstacles,
+    private static Rectangle step(Rectangle side, Dimension size, PanelSide position, int gap, List<Rectangle> obstacles,
         Rectangle canvas)
     {
         Rectangle box = new Rectangle(size);
@@ -459,7 +491,7 @@ final class EffectPanels extends Overlay
         return box;
     }
 
-    private static void away(Rectangle box, Rectangle from, PanelPosition position, int gap)
+    private static void away(Rectangle box, Rectangle from, PanelSide position, int gap)
     {
         switch (position)
         {
@@ -506,7 +538,12 @@ final class EffectPanels extends Overlay
                 g.drawString(amount, textX, baseline);
             }
             if (time == null) return;
-            if (row) CharacterBars.drawText(g, time, x + (width - g.getFontMetrics().stringWidth(time) + 1) / 2, y + height - 1, colour);
+            if (row)
+            {
+                // Digits have different widths. Centre them all like zeros, so the number does not shift each second.
+                int wide = g.getFontMetrics().stringWidth(time.replaceAll("[0-9]", "0"));
+                CharacterBars.drawText(g, time, x + (width - wide + 1) / 2, y + height - 1, colour);
+            }
             else CharacterBars.drawText(g, time, x + columnWidth + 3, y + height / 2 + 5, colour);
         }
     }

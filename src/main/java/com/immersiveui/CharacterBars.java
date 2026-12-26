@@ -48,8 +48,6 @@ final class CharacterBars extends Overlay
     private final GameSprites sprites;
     private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
     private int lift, liftFor, liftScale;
-    // The top of the stack in the last frame, or null while it is hidden.
-    private Integer top;
 
     CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud,
         StatusEffects effects, GameSprites sprites)
@@ -69,22 +67,18 @@ final class CharacterBars extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        top = null;
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
-        if (!config.characterBars()) return null;
-        if (config.characterCombat() && !hud.combat.visible(1 + Math.max(0, config.combatLinger()))) return null;
+        if (!shown()) return null;
         Player player = client.getLocalPlayer();
         LocalPoint location = player == null ? null : player.getLocalLocation();
         if (location == null) return null;
 
         List<Bar> bars = bars();
         if (bars.isEmpty()) return null;
-        int step = HEIGHT + gap();
-        int height = HEIGHT + step * (bars.size() - 1);
+        int step = HEIGHT + gap(), height = height(bars.size());
         Point head = project(player, location, HEAD);
         if (head == null) return null;
         int bottom = bottom(player, location, head.getY(), height);
-        top = bottom - height - icons(player) * NATIVE_ICON;
 
         Graphics2D g = (Graphics2D) graphics.create();
         try
@@ -103,6 +97,17 @@ final class CharacterBars extends Overlay
             g.dispose();
         }
         return null;
+    }
+
+    private boolean shown()
+    {
+        return config.characterBars()
+            && (!config.characterCombat() || hud.combat.visible(1 + Math.max(0, config.combatLinger())));
+    }
+
+    private int height(int bars)
+    {
+        return HEIGHT + (HEIGHT + gap()) * (bars - 1);
     }
 
     // At zero, neighbouring cells share one line.
@@ -131,14 +136,32 @@ final class CharacterBars extends Overlay
     /** Whether the stack above the player includes hitpoints right now. */
     boolean showsHitpoints()
     {
-        return config.characterBars() && config.characterHp()
-            && (!config.characterCombat() || hud.combat.visible(1 + Math.max(0, config.combatLinger())));
+        return shown() && config.characterHp();
     }
 
-    /** The highest point of the stack above the player, or null while it is hidden. */
+    /** The highest point of the stack above the player and the game's icons over it, or null while it is hidden. */
     Integer top()
     {
-        return top;
+        int bars = (config.characterHp() ? 1 : 0) + (config.characterPrayer() ? 1 : 0) + (config.characterRun() ? 1 : 0)
+            + (config.characterSpecial() ? 1 : 0);
+        Player player = client.getLocalPlayer();
+        LocalPoint location = player == null ? null : player.getLocalLocation();
+        Point head = bars == 0 || location == null || !shown() ? null : project(player, location, HEAD);
+        if (head == null) return null;
+        int height = height(bars), top = bottom(player, location, head.getY(), height) - height;
+        Point overhead = overhead(client, player, location);
+        // Icons are above the bars, or below them where they would overlap.
+        return icons(player) == 0 || overhead == null ? top
+            : Math.min(top, overhead.getY() - NATIVE_BAR - icons(player) * NATIVE_ICON);
+    }
+
+    /** Just above the player's head, bars and icons. It stays put while the model moves, unless the bars follow the model. */
+    Integer clear(Player player, LocalPoint location)
+    {
+        Integer top = top();
+        if (top != null) return top;
+        Point head = project(player, location, HEAD + NATIVE_OFFSET);
+        return head == null ? null : head.getY() - HEIGHT / 2 - icons(player) * NATIVE_ICON;
     }
 
     /** How many icons the game shows above this player's hitpoints bar. */
