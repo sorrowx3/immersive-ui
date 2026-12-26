@@ -2,6 +2,8 @@ package com.immersiveui;
 
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
+import net.runelite.api.Hitsplat;
+import net.runelite.api.HitsplatID;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
@@ -13,13 +15,23 @@ final class CombatTimer
     private static final int OPPONENT_TICKS = 8;
     private Player opponent;
     private int opponentTick;
+    private boolean hit;
     private int lastTick = -1;
     private int sampledTick;
 
     void reset()
     {
         lastTick = -1;
+        hit = false;
         opponent = null;
+    }
+
+    /** Notes damage of any kind on the player, and blocked hits. Healing and drained stats are not a fight. */
+    void hit(Hitsplat hitsplat)
+    {
+        int type = hitsplat.getHitsplatType();
+        hit |= hitsplat.isMine() || type == HitsplatID.POISON || type == HitsplatID.VENOM
+            || type == HitsplatID.BLEED || type == HitsplatID.BURN;
     }
 
     void sample(Client client)
@@ -35,6 +47,8 @@ final class CombatTimer
             opponentTick = sampledTick;
         }
         else if (sampledTick < opponentTick || sampledTick - opponentTick >= OPPONENT_TICKS) opponent = null;
+        if (hit) lastTick = sampledTick;
+        hit = false;
         if (target instanceof NPC)
         {
             // Some NPCs only become attackable in a form chosen by a game variable.

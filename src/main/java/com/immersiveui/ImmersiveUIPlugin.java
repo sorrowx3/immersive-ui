@@ -12,6 +12,7 @@ import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.GraphicChanged;
+import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.PostClientTick;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.callback.RenderCallbackManager;
@@ -46,7 +47,7 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private RenderCallbackManager visibility;
     @Inject private ImmersiveUIConfig config;
 
-    private GameHud hud;
+    GameHud hud;
     private ChatFeed feed;
     private HudOverlay overlay;
     private StatusEffects effects;
@@ -201,6 +202,14 @@ public class ImmersiveUIPlugin extends Plugin
             effects.sample(client);
             buffs.sample(client);
         }
+    }
+
+    @Subscribe
+    public void onHitsplatApplied(HitsplatApplied event)
+    {
+        if (!running || !resizable || paused || event.getActor() != client.getLocalPlayer()) return;
+        hud.combat.hit(event.getHitsplat());
+        effects.hit(event.getHitsplat());
     }
 
     @Subscribe

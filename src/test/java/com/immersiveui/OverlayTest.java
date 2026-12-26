@@ -131,7 +131,10 @@ public class OverlayTest
         assertTrue(image.getRGB(15, 555) != 0);
         g.setBackground(new Color(0, true));
         g.clearRect(0, 0, 800, 600);
-        feed.render(g, 10_000_000_000L, 800, 600, true, null);
+        feed.render(g, 24_000_000_000L, 800, 600, true, null);
+        assertTrue(image.getRGB(15, 555) != 0);
+        g.clearRect(0, 0, 800, 600);
+        feed.render(g, 25_000_000_000L, 800, 600, true, null);
         assertEquals(0, image.getRGB(15, 555));
     }
 
@@ -254,7 +257,7 @@ public class OverlayTest
         {
             public boolean barsEnabled() { return true; }
             public BarVisibility barsVisibility() { return BarVisibility.IN_COMBAT; }
-            public int combatLinger() { return 0; }
+            public int combatSeconds() { return 0; }
         };
         Widget side = mock(Widget.class);
         when(side.getBounds()).thenReturn(new Rectangle(500, 250, 200, 300));

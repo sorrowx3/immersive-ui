@@ -705,7 +705,7 @@ public class HudTest
     {
         BufferedImage pixel = new BufferedImage(3, 3, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = pixel.createGraphics();
-        StatusCells.drawBackdrop(g, 0, 0, 3, 3, false);
+        StatusCells.drawBackdrop(g, 0, 0, 3, 3, false, StatusCells.alpha(new ImmersiveUIConfig() {}.orbTransparency()));
         g.dispose();
         return pixel.getRGB(1, 1);
     }
@@ -1042,7 +1042,7 @@ public class HudTest
             public int idleDelay() { return 5; }
             public boolean hideTabsIdle() { return true; }
             public boolean showTabsCombat() { return show[0]; }
-            public int combatLinger() { return 0; }
+            public int combatSeconds() { return 0; }
             public TabPreset tabPreset() { return preset[0]; }
             public Visibility prayerTab() { return Visibility.HIDDEN; }
         });
@@ -2273,7 +2273,7 @@ public class HudTest
                 public Visibility minimap() { return Visibility.IN_COMBAT; }
                 public Visibility chatMode() { return Visibility.IN_COMBAT; }
                 public Visibility prayerTab() { return Visibility.IN_COMBAT; }
-                public int combatLinger() { return 2; }
+                public int combatSeconds() { return 1; }
             });
             boolean modern = top == InterfaceID.TOPLEVEL_PRE_EOC;
             Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34), prayer = widget(Orbs.ORB_PRAYER, null, 0, 40, 57, 34);
@@ -2303,7 +2303,7 @@ public class HudTest
         {
             public Visibility chatMode() { return Visibility.IN_COMBAT; }
             public Visibility minimap() { return Visibility.IN_COMBAT; }
-            public int combatLinger() { return 0; }
+            public int combatSeconds() { return 0; }
         });
         Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 130);
         Widget map = widget(ToplevelPreEoc.MINIMAP, null, 700, 0, 150, 150);

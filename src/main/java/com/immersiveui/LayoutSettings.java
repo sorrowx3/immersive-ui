@@ -29,12 +29,23 @@ final class LayoutSettings
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
+        darkenOrbs(settings);
         chooseSide(settings);
         soften(settings);
         raiseInset(settings);
         separateInset(settings);
+        useSeconds(settings);
         // This effect is no longer tracked.
         if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
+    }
+
+    // The combat delay was in game ticks and started at 5. Keep any other choice, in seconds.
+    private static void useSeconds(ConfigManager settings)
+    {
+        String ticks = settings.getConfiguration(GROUP, "combatLinger");
+        if (ticks == null) return;
+        if (!"5".equals(ticks)) settings.setConfiguration(GROUP, "combatSeconds", (Integer.parseInt(ticks) * 3 + 4) / 5);
+        settings.unsetConfiguration(GROUP, "combatLinger");
     }
 
     // Rows sat above the side panel or below the minimap. Columns sat on the left of the side panel or below the minimap.
@@ -94,6 +105,15 @@ final class LayoutSettings
         if ("60".equals(settings.getConfiguration(GROUP, "panelTransparency")))
             settings.setConfiguration(GROUP, "panelTransparency", new ImmersiveUIConfig() {}.panelTransparency());
         settings.setConfiguration(GROUP, "transparencyImported", true);
+    }
+
+    // The background of the orbs started at 60%.
+    private static void darkenOrbs(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "orbBackgroundImported") != null) return;
+        if ("60".equals(settings.getConfiguration(GROUP, "orbTransparency")))
+            settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
+        settings.setConfiguration(GROUP, "orbBackgroundImported", true);
     }
 
     // Fixed position was on by default, and now starts off.

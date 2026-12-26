@@ -186,11 +186,11 @@ public interface ImmersiveUIConfig extends Config
         position = 0, closedByDefault = false)
     String general = "general";
 
-    @ConfigItem(keyName = "combatLinger", name = "Combat ends after", section = general, position = 0,
-        description = "Game ticks to keep In combat controls, bars and panels, and Show in combat tabs, visible once you stop fighting.")
-    @Range(min = 0, max = 100)
-    @Units(Units.TICKS)
-    default int combatLinger() { return 5; }
+    @ConfigItem(keyName = "combatSeconds", name = "Combat ends after", section = general, position = 0,
+        description = "Seconds to keep In combat controls, bars and panels, and Show in combat tabs, visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
+    @Range(min = 0, max = 60)
+    @Units(Units.SECONDS)
+    default int combatSeconds() { return 20; }
 
     @ConfigItem(keyName = "orbInset", name = "Side panel spacing (px)", section = general, position = 1,
         description = "Space between the side panel and the status orbs, buffs and debuffs attached to it. Each buff and debuff panel also has its own distance, added to this.")
@@ -322,7 +322,7 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 7,
         description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
     @Range(min = 0, max = 100)
-    default int orbTransparency() { return 60; }
+    default int orbTransparency() { return 20; }
 
     @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit.",
         position = 3, closedByDefault = true)
@@ -808,17 +808,17 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "duration", name = "Visible for (s)", section = chat, position = 9,
         description = "Full opacity before fading.")
     @Range(min = 1, max = 120)
-    default int duration() { return 7; }
+    default int duration() { return 20; }
 
     @ConfigItem(keyName = "fadeTime", name = "Fade for (s)", section = chat, position = 10,
         description = "Time from full opacity to transparent.")
     @Range(min = 1, max = 30)
-    default int fadeTime() { return 3; }
+    default int fadeTime() { return 5; }
 
     @ConfigItem(keyName = "lines", name = "Maximum lines", section = chat, position = 11,
         description = "Includes wrapped lines.")
     @Range(min = 1, max = 20)
-    default int lines() { return 6; }
+    default int lines() { return 10; }
 
     @ConfigItem(keyName = "feedWidth", name = "Width (px)", section = chat, position = 12,
         description = "Long messages wrap to fit.")

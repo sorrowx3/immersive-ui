@@ -36,7 +36,7 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 *Recoloured: the minimap and side panel, then with the minimap hidden, then with the side panel closed. The orbs are on **With panel**, so they hide with it.*
 
 - **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
-- **Combat controls** appear when a fight starts and stay for five game ticks after it ends. Change the delay under **General → Combat ends after**.
+- **Combat controls** appear when you attack or take damage, and stay for 20 seconds after the fight ends. Change the delay under **General → Combat ends after**.
 - **Side panel tabs** can hide as a group or when you are idle, stack on the left or right, or split into two groups that you can drag.
 - **Map and compass frame** can keep the game's artwork, change to thin black rims or disappear.
 - **Mouseover text** in the top left can hide the actions you list, such as `Walk here`, or all of them.
@@ -127,7 +127,7 @@ Green numbers count down a buff, red ones a debuff and grey ones a cooldown. The
 
 *Illustration: example messages in the default colours, with the oldest fading out.*
 
-- With the chat box hidden, new messages stay for seven seconds and fade over three.
+- With the chat box hidden, new messages stay for 20 seconds and fade over five.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
 - What you type appears below the messages, in the colour of the channel it will go to.
 
@@ -156,7 +156,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 ## Layouts to try
 
 - **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
-- **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. They stay for a moment after the fight ends.
+- **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. They stay for 20 seconds after the fight ends.
 - **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Glow length](docs/guide.md#bar-effects) to four game ticks.
 
 ## Layout compatibility

@@ -96,11 +96,6 @@ final class StatusCells
     }
 
     // A joined cell uses the bottom line of the cell above. Drawing that line twice would darken it.
-    static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined)
-    {
-        drawBackdrop(g, x, y, w, h, joined, BACKDROP);
-    }
-
     static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined, int alpha)
     {
         g.setColor(new Color(0, 0, 0, alpha));

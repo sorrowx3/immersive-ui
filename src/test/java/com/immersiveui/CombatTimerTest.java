@@ -1,6 +1,8 @@
 package com.immersiveui;
 
 import net.runelite.api.Client;
+import net.runelite.api.Hitsplat;
+import net.runelite.api.HitsplatID;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
@@ -88,5 +90,71 @@ public class CombatTimerTest
         when(form.getActions()).thenReturn(new String[]{null, "Attack"});
         timer.sample(client);
         assertTrue(timer.visible(5));
+    }
+
+    @Test
+    public void damageOfAnyKindIsAFight()
+    {
+        for (int type : new int[]{HitsplatID.DAMAGE_ME, HitsplatID.DAMAGE_MAX_ME, HitsplatID.BLOCK_ME, HitsplatID.POISON,
+            HitsplatID.VENOM, HitsplatID.BLEED, HitsplatID.BURN})
+        {
+            timer.reset();
+            hit(type);
+            at(10);
+            at(15);
+            assertTrue(timer.visible(6));
+            at(16);
+            assertFalse(timer.visible(6));
+        }
+        hit(HitsplatID.DAMAGE_ME);
+        timer.reset();
+        at(17);
+        assertFalse(timer.visible(6));
+    }
+
+    @Test
+    public void healingAndDrainsAreNotAFight()
+    {
+        for (int type : new int[]{HitsplatID.DISEASE, HitsplatID.HEAL, HitsplatID.PRAYER_DRAIN}) hit(type);
+        at(5);
+        assertFalse(timer.visible(10));
+    }
+
+    @Test
+    public void theDefaultDelayCoversTheGapBetweenPoisonHits()
+    {
+        GameHud hud = new GameHud(client, new ImmersiveUIConfig() {});
+        hud.combat.hit(hitsplat(HitsplatID.POISON));
+        for (int tick = 100; tick <= 134; tick++)
+        {
+            when(client.getTickCount()).thenReturn(tick);
+            hud.combat.sample(client);
+            assertTrue(hud.fighting());
+        }
+        when(client.getTickCount()).thenReturn(135);
+        hud.combat.sample(client);
+        assertFalse(hud.fighting());
+    }
+
+    private void at(int tick)
+    {
+        when(client.getTickCount()).thenReturn(tick);
+        timer.sample(client);
+    }
+
+    private void hit(int type)
+    {
+        timer.hit(hitsplat(type));
+    }
+
+    // The real isMine() decides which types count.
+    private static Hitsplat hitsplat(int type)
+    {
+        return new Hitsplat()
+        {
+            public int getHitsplatType() { return type; }
+            public int getAmount() { return 1; }
+            public int getDisappearsOnGameCycle() { return 0; }
+        };
     }
 }
