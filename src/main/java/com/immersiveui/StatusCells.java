@@ -11,11 +11,9 @@ import java.awt.image.BufferedImage;
 final class StatusCells
 {
     static final int BORDER = 6;
-    // The see-through side panel of Resizable Modern: sprite 1040 at the opacity the game gives it.
-    // The orbs, the bars above the character and the status effects share it.
-    static final Color BACKDROP = new Color(84, 75, 63, 105);
-    // A softer version of the dark line around that panel.
-    static final Color EDGE = new Color(0, 0, 0, 150);
+    // The orbs, the bars above the character and the buff and debuff panels share this background.
+    static final Color BACKDROP = new Color(0, 0, 0, 102);
+    static final Color EDGE = new Color(0, 0, 0, 140);
     private static final int COLUMN_WIDTH = 36;
 
     private static final Color[] FRAME = {

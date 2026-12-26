@@ -14,21 +14,17 @@ import net.runelite.api.HeadIcon;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.SkullIcon;
-import net.runelite.api.SpritePixels;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InterfaceID;
-import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
@@ -46,12 +42,8 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, icons, teleblock = true;
+        boolean show = true, hp = true, others = true, states = true, fixed = true, combat;
         int gap, height;
-        EffectPosition position = EffectPosition.BARS;
-        EffectTimer timer = EffectTimer.OFF;
-        EffectLayout layout = EffectLayout.COLUMN;
-        int scale = 1;
 
         @Override public boolean characterBars() { return show; }
         @Override public boolean characterHp() { return hp; }
@@ -63,16 +55,25 @@ public class CharacterBarsTest
         @Override public boolean characterCombat() { return combat; }
         @Override public int characterGap() { return gap; }
         @Override public int characterHeight() { return height; }
-        @Override public boolean effectIcons() { return icons; }
-        @Override public EffectTimer effectTimer() { return timer; }
-        @Override public EffectLayout effectLayout() { return layout; }
-        @Override public int effectScale() { return scale; }
-        @Override public boolean effectTeleblock() { return teleblock; }
-        @Override public EffectPosition effectPosition() { return position; }
     }
 
     @Before
     public void setup()
+    {
+        scene(client, player);
+        for (Skill skill : new Skill[]{Skill.HITPOINTS, Skill.PRAYER})
+        {
+            when(client.getRealSkillLevel(skill)).thenReturn(60);
+            when(client.getBoostedSkillLevel(skill)).thenReturn(60);
+        }
+        when(client.getEnergy()).thenReturn(10000);
+        when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
+        hud = new GameHud(client, config);
+        bars = new CharacterBars(plugin, client, config, hud, effects, new GameSprites(client));
+    }
+
+    /** Stand the player in the middle of an 800 by 600 view. */
+    static void scene(Client client, Player player)
     {
         when(client.isResized()).thenReturn(true);
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_PRE_EOC);
@@ -107,15 +108,6 @@ public class CharacterBarsTest
         when(player.getHealthRatio()).thenReturn(-1);
         when(player.getSkullIcon()).thenReturn(SkullIcon.NONE);
         when(client.getLocalPlayer()).thenReturn(player);
-        for (Skill skill : new Skill[]{Skill.HITPOINTS, Skill.PRAYER})
-        {
-            when(client.getRealSkillLevel(skill)).thenReturn(60);
-            when(client.getBoostedSkillLevel(skill)).thenReturn(60);
-        }
-        when(client.getEnergy()).thenReturn(10000);
-        when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
-        hud = new GameHud(client, config);
-        bars = new CharacterBars(plugin, client, config, hud, effects);
     }
 
     private Rectangle draw()
@@ -244,62 +236,6 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void effectsSitBesideTheBarsOrTheCharacter()
-    {
-        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(220);
-        tick(1);
-        Rectangle stack = draw();
-        config.timer = ImmersiveUIConfig.EffectTimer.SECONDS;
-        Rectangle beside = draw();
-        assertEquals(stack.x, beside.x);
-        assertEquals(stack.y, beside.y);
-        assertTrue(beside.width > stack.width + 15);
-        config.position = ImmersiveUIConfig.EffectPosition.BARS_LEFT;
-        assertEquals(new Rectangle(stack.x + stack.width - beside.width, stack.y, beside.width, stack.height), draw());
-        config.show = false;
-        config.position = ImmersiveUIConfig.EffectPosition.LEFT;
-        Rectangle left = draw();
-        assertTrue(left.x + left.width <= 360 && left.y > stack.y + stack.height);
-        config.position = ImmersiveUIConfig.EffectPosition.RIGHT;
-        config.icons = true;
-        Rectangle right = draw();
-        assertTrue(right.x >= 440);
-        assertEquals(27, right.height);
-        config.scale = 2;
-        assertEquals(52, draw().height);
-        config.scale = 1;
-        when(player.getLogicalHeight()).thenReturn(320);
-        assertEquals(right, draw());
-        config.teleblock = false;
-        assertNull(draw());
-        config.teleblock = true;
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(0);
-        tick(2);
-        assertNull(draw());
-    }
-
-    @Test
-    public void effectsFixedBesideTheCharacterStackEvenWhenRowsAreChosen()
-    {
-        config.show = false;
-        config.icons = true;
-        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
-        sprite(SpriteID.Hitmark.BURN_DAMAGE, Color.ORANGE);
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(130);
-        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
-        tick(1);
-        config.layout = ImmersiveUIConfig.EffectLayout.ROW;
-        assertEquals(new Dimension(53, 27), draw().getSize());
-        for (ImmersiveUIConfig.EffectPosition side : new ImmersiveUIConfig.EffectPosition[]{
-            ImmersiveUIConfig.EffectPosition.LEFT, ImmersiveUIConfig.EffectPosition.RIGHT})
-        {
-            config.position = side;
-            assertEquals(new Dimension(27, 53), draw().getSize());
-        }
-    }
-
-    @Test
     public void backgroundsMatchTheOrbsAndHideTheNativeHitpointsBar()
     {
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(0);
@@ -323,72 +259,6 @@ public class CharacterBarsTest
     {
         for (int y = 1; y < CharacterBars.HEIGHT; y++)
             if (image.getRGB(area.x + x, area.y + area.height - y) >>> 24 == 255) return true;
-        return false;
-    }
-
-    @Test
-    public void rowsPlaceTimersUnderIconsAndTurnYellowNearTheEnd()
-    {
-        config.show = false;
-        config.icons = true;
-        config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
-        config.layout = ImmersiveUIConfig.EffectLayout.ROW;
-        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
-        sprite(SpriteID.Hitmark.BURN_DAMAGE, Color.ORANGE);
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(130);
-        tick(0);
-        Rectangle one = draw();
-        assertEquals(38, one.height);
-        assertFalse(contains(new Color(0xffdd00)));
-        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
-        tick(25);
-        Rectangle two = draw();
-        assertEquals(38, two.height);
-        assertEquals(53, two.width);
-        assertTrue(contains(new Color(0xffdd00)));
-    }
-
-    @Test
-    public void harmCountsInRedAndImmunityInGreenWithTheSameIcon()
-    {
-        config.show = false;
-        config.icons = true;
-        config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
-        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(150);
-        tick(1);
-        draw();
-        assertTrue(contains(Color.BLUE) && contains(new Color(0xdd0000)));
-        assertFalse(contains(new Color(0x00bb00)));
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(80);
-        tick(2);
-        draw();
-        assertTrue(contains(Color.BLUE) && contains(new Color(0x00bb00)));
-        assertFalse(contains(new Color(0xdd0000)));
-        tick(79);
-        draw();
-        assertTrue(contains(new Color(0x00bb00)));
-        assertFalse(contains(new Color(0xffdd00)));
-        config.timer = ImmersiveUIConfig.EffectTimer.OFF;
-        assertNull(draw());
-    }
-
-    private void sprite(int id, Color colour)
-    {
-        BufferedImage picture = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = picture.createGraphics();
-        g.setColor(colour);
-        g.fillRect(0, 0, 24, 24);
-        g.dispose();
-        SpritePixels pixels = mock(SpritePixels.class);
-        when(pixels.toBufferedImage()).thenReturn(picture);
-        when(client.getSprites(any(), eq(id), eq(0))).thenReturn(new SpritePixels[]{pixels});
-    }
-
-    private boolean contains(Color colour)
-    {
-        for (int y = 0; y < image.getHeight(); y++)
-            for (int x = 0; x < image.getWidth(); x++) if (image.getRGB(x, y) == colour.getRGB()) return true;
         return false;
     }
 
@@ -424,10 +294,6 @@ public class CharacterBarsTest
         assertFalse(effects.active(Effect.TELEBLOCK));
         effects.reset();
         for (Effect effect : Effect.values()) assertFalse(effects.active(effect));
-        assertEquals("1:12", CharacterBars.time(120, ImmersiveUIConfig.EffectTimer.SECONDS));
-        assertEquals("6", CharacterBars.time(10, ImmersiveUIConfig.EffectTimer.SECONDS));
-        assertEquals("10", CharacterBars.time(10, ImmersiveUIConfig.EffectTimer.TICKS));
-        assertNull(CharacterBars.time(10, ImmersiveUIConfig.EffectTimer.OFF));
     }
 
     @Test
@@ -450,10 +316,9 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void corruptionLearnsItsDrainIntervalAndBurnShowsDamage()
+    public void corruptionLearnsItsDrainIntervalAndBurnKeepsItsDamage()
     {
         when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(3);
-        when(client.getVarbitValue(VarbitID.CORRUPTION_BASE_DAMAGE)).thenReturn(2);
         tick(1);
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.CORRUPTION));
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(3);
@@ -463,29 +328,18 @@ public class CharacterBarsTest
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(0);
         tick(10);
         assertEquals(30, effects.remaining(Effect.CORRUPTION));
-        assertEquals(2, effects.drain());
         tick(14);
         assertEquals(26, effects.remaining(Effect.CORRUPTION));
-        assertEquals(6, effects.nextDrain());
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(1);
         tick(15);
         assertEquals(10, effects.remaining(Effect.CORRUPTION));
-        assertEquals(5, effects.nextDrain());
-        assertEquals(4, effects.drain());
 
         when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(0);
         when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
-        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE)).thenReturn(2);
         tick(16);
         assertFalse(effects.active(Effect.CORRUPTION));
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
         assertEquals(8, effects.burnTotal());
-        assertEquals(2, effects.burnHit());
-        config.show = false;
-        assertNull(draw());
-        config.timer = ImmersiveUIConfig.EffectTimer.SECONDS;
-        assertEquals(12, draw().height);
-        assertFalse(contains(new Color(0xffdd00)));
     }
 
     private void frozenMessage(ChatMessageType type)

@@ -59,12 +59,11 @@ final class StatusEffects
         }
     }
 
-    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, BURN_HIT = 3, DRAINS_DONE = 4, DRAINS = 5,
-        DRAIN_BASE = 6;
+    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, DRAINS_DONE = 3, DRAINS = 4;
     // The varbit behind each counter above. Poison is a varp.
     private static final int[] VARBITS = {-1, VarbitID.TELEBLOCK_CYCLES,
-        VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE,
-        VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS, VarbitID.CORRUPTION_BASE_DAMAGE};
+        VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL,
+        VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS};
     private final int[] values = new int[VARBITS.length];
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, hitKnown, stamina, disease;
@@ -184,26 +183,16 @@ final class StatusEffects
         return values[DRAINS_DONE] < values[DRAINS];
     }
 
-    /** Ticks until corruption next drains prayer. Only valid while its remaining time is known. */
-    int nextDrain()
+    // Ticks until corruption next drains prayer.
+    private int nextDrain()
     {
         return Math.max(0, drainedAt + drainInterval - tick);
     }
 
-    /** Prayer points the next drain takes. Each drain takes the base amount more than the one before. */
-    int drain()
-    {
-        return values[DRAIN_BASE] * (values[DRAINS_DONE] + 1);
-    }
-
+    /** Damage the burn has left to deal. */
     int burnTotal()
     {
         return values[BURN_TOTAL];
-    }
-
-    int burnHit()
-    {
-        return values[BURN_HIT];
     }
 
     private void update(int index, int value)

@@ -19,7 +19,7 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 - **Simplify the map.** Darken the terrain, hide individual buttons and give the map and compass thin black rims.
 - **Move orbs and tabs.** Dock the orbs or stack tabs vertically.
 - **Track resources.** Place four status bars around the inventory and give each its own glow threshold.
-- **Watch your character.** Stack status bars above your head, with optional icons and timers for effects such as poison, freezes and teleblock.
+- **Watch your character.** Stack status bars above your head, and track buffs and debuffs such as thralls, Vengeance, freezes and poison in two panels beside you or the side panel.
 - **Fade chat.** Choose the channels, give each its own colour, keep the colours the game uses inside messages and set how long they stay.
 
 ## Getting started

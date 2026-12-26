@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Above character](#above-character) · [Status effects](#status-effects) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Above character](#above-character) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -38,7 +38,9 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
 | Above character | Stacked bars, gap, position and state colours |
-| Status effects | Icons, timers, position, arrangement, size and a switch for each effect |
+| Buffs & debuffs | Both panels, their position and distance, icons, timers, warning and ready times |
+| Tracked buffs | A switch for each buff |
+| Tracked debuffs | A switch for each debuff |
 | Chat | Chat box, typing and message sources, then timing, placement and message colours |
 
 ### Visibility options
@@ -75,7 +77,7 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 - In either resizable layout, under **Display → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Orb style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars.
-- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background matches the game's see-through side panel in Resizable Modern. The cells keep the game's own buttons and menus.
+- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Anchor** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row, and **Gap** has no effect. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
 - **Anchor → Native** keeps the curve in its original position and centres custom arrangements just below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
@@ -150,25 +152,62 @@ Enable **Above character → Show bars** to stack cells above your own character
 | Run energy | Run switched on, and stamina in orange |
 | Special attack | Special attack switched on |
 
-**Only in combat** hides the bars and status effects outside combat, using the **Combat ends after** delay under **Display**.
+**Only in combat** hides the bars outside combat, using the **Combat ends after** delay under **Display**.
 
-## Status effects
+## Buffs and debuffs
 
-Turn on **Icons**, choose **Seconds** or **Ticks** under **Timers**, or use both. They work with or without the bars, and cover only your own character. As on the game's buff bar, harmful effects count in red and immunities in green. Harmful effects turn yellow for the last five game ticks. A timer without an icon takes the colour of its effect.
+Two panels track your own character. **Buffs** holds your spells, heart and immunities. **Debuffs** holds what is harming or restricting you. Turn on **Show buffs**, **Show debuffs** or both under **Buffs & debuffs**. They work with or without the bars. If you used the earlier **Status effects** section, turn the panels on here, because its icon, timer and position choices do not carry over.
 
-**Position** places the effects left or right of the bars, or fixes them left or right of your character. **Column** puts each timer beside its icon. **Row** puts it underneath, and only applies beside the bars. Effects fixed beside your character always use a column. Icons are the game's own sprites at their original size. **Icon scale** enlarges them two or three times.
+Each entry is an icon with at most one number:
 
-Each row below has its own switch. All start on.
+| Look | Meaning |
+| --- | --- |
+| Green number | Time left on a buff |
+| Yellow number | About to end. **Warning (s)** sets how early, five seconds by default. |
+| Grey number, dark icon | Cooldown |
+| Bright buff icon without a number | Ready again. **Keep when ready (s)** sets how long it stays, ten seconds by default. |
+| Red number | A debuff |
+| Question mark | Active, but the time is not known. This happens when you log in part-way through. |
 
-| Switch | What it shows |
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon scale** enlarges the icons two or three times. The icons come from the game and follow your resource pack.
+
+### Panel position
+
+Set **Buffs position** and **Debuffs position** separately.
+
+- **Left of character** and **Right of character** show a column level with the middle of your character. The gap leaves room for long weapons and attack animations, and grows and shrinks as you zoom.
+- **Left of side panel** and **Right of side panel** show a column beside the inventory.
+- **Above side panel** and **Below side panel** show a row with each number under its icon.
+
+A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat.
+
+### Tracked buffs
+
+Each has its own switch. All start on.
+
+| Buff | What it shows |
+| --- | --- |
+| Thrall | Time left, then the cooldown. Recasting restarts the time. |
+| Vengeance | A red skull without a number while active. A white skull once it is spent, with the cooldown until you can cast it again. |
+| Death Charge | Time left, then the cooldown once it is used or runs out. |
+| Mark of Darkness | Time left. The number turns yellow at the game's warning message, and the icon darkens when it fades. |
+| Corruption | The cooldown of your own spell. |
+| Ward of Arceuus | Time left, then the cooldown. |
+| Heart | The cooldown that the Imbued and Saturated hearts share. |
+| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
+
+The game does not send the time left on thralls, Mark of Darkness or Ward of Arceuus, so these are worked out from your Magic level when you cast.
+
+### Tracked debuffs
+
+| Debuff | What it shows |
 | --- | --- |
 | Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. Clears if you move sooner or die. |
-| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. Uses the freeze or teleblock icon with a green timer, so it needs **Timers**. |
 | Teleblock | Time left |
 | Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
-| Corruption | Time left, then the prayer points the next drain takes and when. If you log in corrupted, the times start after the next drain. |
-| Poison, venom and disease | Time until the next poison or venom hit. Starts after the first hit if you log in poisoned. Disease has no timer. |
-| Burn | Total burn damage and the size of the next hit. The numbers show when **Timers** is on. |
+| Corruption | How long an opponent's Corruption keeps draining your prayer. |
+| Poison, venom and disease | Time until the next poison or venom hit. Disease has no number. |
+| Burn | The burn damage left, instead of a time. |
 
 RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice.
 
@@ -186,7 +225,7 @@ RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn the
 | --- | --- | --- |
 | HUD shortcut, minimap styles, orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
-| Bars and effects above your character | Yes | Yes |
+| Bars above your character, and buffs and debuffs | Yes | Yes |
 | Status bars and glow | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
@@ -213,4 +252,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 11. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 12. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 13. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-14. Enable **Above character → Show bars**, then **Status effects → Icons** and **Timers**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Try every effect position in a column and a row while zooming and rotating the camera.
+14. Enable **Above character → Show bars**, then **Buffs & debuffs → Show buffs** and **Show debuffs**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Cast a thrall, Vengeance, Death Charge, Mark of Darkness and Ward of Arceuus, and compare their times and cooldowns with the game. Try every panel position while zooming and rotating the camera, then close the side panel and check that panels placed there hide.

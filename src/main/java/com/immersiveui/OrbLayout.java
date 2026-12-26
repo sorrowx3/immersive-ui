@@ -121,15 +121,29 @@ final class OrbLayout
         return config.anchor() == ImmersiveUIConfig.Anchor.SIDE_PANEL;
     }
 
-    Point panelAnchor(Rectangle box)
+    /** The side panel on the canvas, even while it is closed. Classic includes its tab rows. */
+    Rectangle sidePanel()
+    {
+        return sidePanel(true);
+    }
+
+    private Rectangle sidePanel(boolean outer)
     {
         boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
         Widget side = client.getWidget(modern ? ToplevelPreEoc.SIDE_BACKGROUND : ToplevelOsrsStretch.SIDE_MENU);
         if (side == null || side.getWidth() <= 0) return null;
-        // Cells line up with the outer frame. Orbs keep their distance from the background.
-        if (modern && cells.style() != null) side = PanelBars.panelFrame(side);
+        if (modern && outer) side = PanelBars.panelFrame(side);
         Rectangle panel = tabs.classicPanel();
-        if (panel == null) panel = new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
+        return panel != null ? new Rectangle(panel)
+            : new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
+    }
+
+    Point panelAnchor(Rectangle box)
+    {
+        boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
+        // Cells line up with the outer frame. Orbs keep their distance from the background.
+        Rectangle panel = sidePanel(cells.style() != null);
+        if (panel == null) return null;
         if (arrangement() != Layout.COLUMN)
         {
             // The strip shares Modern's border. Classic has rounded tabs there, so just touch them.
@@ -171,7 +185,7 @@ final class OrbLayout
 
     // Use the live canvas rectangles for the Alt outline. RuneLite can resolve a
     // new drag or snap position after the game has already drawn these widgets.
-    private Rectangle visibleOrbs()
+    Rectangle visibleOrbs()
     {
         Rectangle visible = null;
         for (int id : IDS.values())

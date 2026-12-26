@@ -395,6 +395,29 @@ public class HudTest
     }
 
     @Test
+    public void panelsFindTheSidePanelItsOrbsAndWhetherItIsClosed()
+    {
+        cellFixture(true, ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.OrbStyle.STRIP);
+        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel());
+        assertEquals(List.of(hud.orbs.groupBounds()), hud.besidePanel());
+        assertFalse(hud.sidePanelClosed());
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        assertTrue(hud.sidePanelClosed());
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        widgets.get(ToplevelPreEoc.SIDE_CONTAINER).setHidden(true);
+        assertTrue(hud.sidePanelClosed());
+        // A closed panel still marks its place.
+        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel());
+
+        cellFixture(false, ImmersiveUIConfig.Layout.COLUMN, ImmersiveUIConfig.OrbStyle.STRIP);
+        assertEquals(new Rectangle(600, 250, 241, 335), hud.orbs.sidePanel());
+        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, null, 625, 287, 190, 261);
+        assertFalse(hud.sidePanelClosed());
+        content.setHidden(true);
+        assertTrue(hud.sidePanelClosed());
+    }
+
+    @Test
     public void stripJoinsThePanelWithIdenticalCellsInBothLayouts()
     {
         for (boolean modern : new boolean[]{true, false})

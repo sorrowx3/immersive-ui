@@ -82,20 +82,32 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum EffectPosition
+    enum PanelPosition
     {
-        BARS("Right of bars"), BARS_LEFT("Left of bars"), LEFT("Left of character"), RIGHT("Right of character");
+        CHARACTER_LEFT("Left of character"), CHARACTER_RIGHT("Right of character"),
+        LEFT("Left of side panel"), RIGHT("Right of side panel"), ABOVE("Above side panel"), BELOW("Below side panel");
 
         private final String label;
 
-        EffectPosition(String label) { this.label = label; }
+        PanelPosition(String label) { this.label = label; }
+
+        PanelPosition opposite()
+        {
+            switch (this)
+            {
+                case CHARACTER_LEFT: return CHARACTER_RIGHT;
+                case CHARACTER_RIGHT: return CHARACTER_LEFT;
+                case LEFT: return RIGHT;
+                case RIGHT: return LEFT;
+                case ABOVE: return BELOW;
+                default: return ABOVE;
+            }
+        }
 
         @Override public String toString() { return label; }
     }
 
     enum EffectTimer { OFF, SECONDS, TICKS }
-
-    enum EffectLayout { COLUMN, ROW }
 
     enum Layout { NATIVE, ROW, COLUMN, TWO_ROWS }
 
@@ -471,7 +483,7 @@ public interface ImmersiveUIConfig extends Config
     String character = "character";
 
     @ConfigItem(keyName = "characterBars", name = "Show bars", section = character, position = 0,
-        description = "Stack black cells above your character. They fill with colour and turn their number orange at 25% or lower.")
+        description = "Stack cells above your character. They fill with colour and turn their number orange at 25% or lower.")
     default boolean characterBars() { return false; }
 
     @ConfigItem(keyName = "characterHp", name = "Hitpoints", section = character, position = 1,
@@ -509,64 +521,136 @@ public interface ImmersiveUIConfig extends Config
     default int characterHeight() { return 0; }
 
     @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 9,
-        description = "Show the bars and effects only while you fight, and for the Combat ends after delay under Display.")
+        description = "Show the bars only while you fight, and for the Combat ends after delay under Display.")
     default boolean characterCombat() { return false; }
 
-    @ConfigSection(name = "Status effects", description = "Show icons and timers for effects on your own character. Resizable layouts only.",
+    @ConfigSection(name = "Buffs & debuffs", description = "Show your buffs and debuffs in two panels beside your character or the side panel. Resizable layouts only.",
         position = 7, closedByDefault = true)
-    String effects = "effects";
+    String panels = "panels";
 
-    @ConfigItem(keyName = "effectIcons", name = "Icons", section = effects, position = 0,
-        description = "Show an icon for each active effect you choose below. Works with or without the bars.")
-    default boolean effectIcons() { return false; }
+    @ConfigItem(keyName = "buffPanel", name = "Show buffs", section = panels, position = 0,
+        description = "Track your own spells and heart, with their time left and cooldown.")
+    default boolean buffPanel() { return false; }
 
-    @ConfigItem(keyName = "effectTimer", name = "Timers", section = effects, position = 1,
-        description = "Count down in seconds or game ticks. Works with or without the icons. With icons on, harmful effects count in red and immunities in green. Harmful effects turn yellow for the last five ticks.")
-    default EffectTimer effectTimer() { return EffectTimer.OFF; }
+    @ConfigItem(keyName = "debuffPanel", name = "Show debuffs", section = panels, position = 1,
+        description = "Show what is harming or restricting you.")
+    default boolean debuffPanel() { return false; }
 
-    @ConfigItem(keyName = "effectPosition", name = "Position", section = effects, position = 2,
-        description = "Place the effects beside the bars, or fix them to the left or right of your character.")
-    default EffectPosition effectPosition() { return EffectPosition.BARS; }
+    @ConfigItem(keyName = "buffPosition", name = "Buffs position", section = panels, position = 2,
+        description = "Beside your character the panel is a column level with its middle, with room for weapons and animations. Above or below the side panel it is a row. It moves outwards if the orbs, tabs or other panel are in the way, and to the opposite side if it does not fit.")
+    default PanelPosition buffPosition() { return PanelPosition.CHARACTER_LEFT; }
 
-    @ConfigItem(keyName = "effectLayout", name = "Arrangement", section = effects, position = 3,
-        description = "Column stacks the effects with timers beside the icons. Row lines them up with timers under the icons. Row only applies beside the bars. Effects fixed beside your character always use a column.")
-    default EffectLayout effectLayout() { return EffectLayout.COLUMN; }
+    @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 3,
+        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer.")
+    @Range(min = -400, max = 400)
+    default int buffDistance() { return 0; }
 
-    @ConfigItem(keyName = "effectScale", name = "Icon scale", section = effects, position = 4,
+    @ConfigItem(keyName = "debuffPosition", name = "Debuffs position", section = panels, position = 4,
+        description = "Uses the same places as the buffs. If both share one, the debuffs sit outside the buffs.")
+    default PanelPosition debuffPosition() { return PanelPosition.CHARACTER_RIGHT; }
+
+    @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance (px)", section = panels, position = 5,
+        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer.")
+    @Range(min = -400, max = 400)
+    default int debuffDistance() { return 0; }
+
+    @ConfigItem(keyName = "panelHide", name = "Hide with side panel", section = panels, position = 6,
+        description = "Hide a panel placed at the side panel while the side panel is closed. Turn off to keep it in the same place.")
+    default boolean panelHide() { return true; }
+
+    @ConfigItem(keyName = "panelCombat", name = "Only in combat", section = panels, position = 7,
+        description = "Show both panels only while you fight, and for the Combat ends after delay under Display.")
+    default boolean panelCombat() { return false; }
+
+    @ConfigItem(keyName = "panelIcons", name = "Icons", section = panels, position = 8,
+        description = "Show the game's icon for each entry. A dark icon is on cooldown or has faded.")
+    default boolean panelIcons() { return true; }
+
+    @ConfigItem(keyName = "panelTimer", name = "Timers", section = panels, position = 9,
+        description = "Count in seconds or game ticks. Green is time left, yellow is about to end, grey is a cooldown and red is a debuff. A question mark means the time is not known, such as after logging in.")
+    default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
+
+    @ConfigItem(keyName = "effectScale", name = "Icon scale", section = panels, position = 10,
         description = "1 draws the game's icons at their original size. 2 and 3 enlarge them in whole pixels, so they stay sharp.")
     @Range(min = 1, max = 3)
     default int effectScale() { return 1; }
 
-    @ConfigItem(keyName = "effectFreeze", name = "Freezes and binds", section = effects, position = 5,
+    @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 11,
+        description = "Turn a timer yellow this many seconds before it ends.")
+    @Range(min = 0, max = 60)
+    default int panelWarning() { return 5; }
+
+    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 12,
+        description = "Keep a buff on screen this long after it ends or its cooldown finishes.")
+    @Range(min = 0, max = 300)
+    default int panelReady() { return 10; }
+
+    @ConfigSection(name = "Tracked buffs", description = "Choose what the buffs panel includes.",
+        position = 8, closedByDefault = true)
+    String trackedBuffs = "trackedBuffs";
+
+    @ConfigItem(keyName = "buffThrall", name = "Thrall", section = trackedBuffs, position = 0,
+        description = "Show the time left, worked out from your Magic level, then the cooldown.")
+    default boolean buffThrall() { return true; }
+
+    @ConfigItem(keyName = "buffVengeance", name = "Vengeance", section = trackedBuffs, position = 1,
+        description = "Show a red skull while active, and a white skull once it is spent, until you can cast it again.")
+    default boolean buffVengeance() { return true; }
+
+    @ConfigItem(keyName = "buffDeathCharge", name = "Death Charge", section = trackedBuffs, position = 2,
+        description = "Show the time left, then the cooldown once it is used or runs out.")
+    default boolean buffDeathCharge() { return true; }
+
+    @ConfigItem(keyName = "buffMark", name = "Mark of Darkness", section = trackedBuffs, position = 3,
+        description = "Show the time left, worked out from your Magic level. The icon darkens when it fades.")
+    default boolean buffMark() { return true; }
+
+    @ConfigItem(keyName = "buffCorruption", name = "Corruption", section = trackedBuffs, position = 4,
+        description = "Show the cooldown of your own Corruption spell.")
+    default boolean buffCorruption() { return true; }
+
+    @ConfigItem(keyName = "buffWard", name = "Ward of Arceuus", section = trackedBuffs, position = 5,
+        description = "Show the time left, worked out from your Magic level, then the cooldown.")
+    default boolean buffWard() { return true; }
+
+    @ConfigItem(keyName = "buffHeart", name = "Heart", section = trackedBuffs, position = 6,
+        description = "Show the cooldown that the Imbued and Saturated hearts share.")
+    default boolean buffHeart() { return true; }
+
+    @ConfigItem(keyName = "effectImmunity", name = "Freeze and teleblock immunity", section = trackedBuffs, position = 7,
+        description = "Show the short time after a freeze or teleblock runs out when another cannot land.")
+    default boolean effectImmunity() { return true; }
+
+    @ConfigSection(name = "Tracked debuffs", description = "Choose what the debuffs panel includes.",
+        position = 9, closedByDefault = true)
+    String trackedDebuffs = "trackedDebuffs";
+
+    @ConfigItem(keyName = "effectFreeze", name = "Freezes and binds", section = trackedDebuffs, position = 0,
         description = "Show when you are frozen or bound and the time until you can move.")
     default boolean effectFreeze() { return true; }
 
-    @ConfigItem(keyName = "effectImmunity", name = "Freeze and teleblock immunity", section = effects, position = 6,
-        description = "Show the short time after a freeze or teleblock runs out when another cannot land. Uses the freeze or teleblock icon with a green timer, so it needs Timers.")
-    default boolean effectImmunity() { return true; }
-
-    @ConfigItem(keyName = "effectTeleblock", name = "Teleblock", section = effects, position = 7,
+    @ConfigItem(keyName = "effectTeleblock", name = "Teleblock", section = trackedDebuffs, position = 1,
         description = "Show how long you cannot teleport.")
     default boolean effectTeleblock() { return true; }
 
-    @ConfigItem(keyName = "effectPrayerLock", name = "Prayer lock", section = effects, position = 8,
+    @ConfigItem(keyName = "effectPrayerLock", name = "Prayer lock", section = trackedDebuffs, position = 2,
         description = "Show how long a dragon scimitar special attack blocks your protection prayers.")
     default boolean effectPrayerLock() { return true; }
 
-    @ConfigItem(keyName = "effectCorruption", name = "Corruption", section = effects, position = 9,
-        description = "Show the time left, the prayer points the next drain takes and when it lands.")
+    @ConfigItem(keyName = "effectCorruption", name = "Corruption", section = trackedDebuffs, position = 3,
+        description = "Show how long an opponent's Corruption keeps draining your prayer.")
     default boolean effectCorruption() { return true; }
 
-    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = effects, position = 10,
+    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = trackedDebuffs, position = 4,
         description = "Poison and venom count down to the next hit. Disease has no timer.")
     default boolean effectPoison() { return true; }
 
-    @ConfigItem(keyName = "effectBurn", name = "Burn", section = effects, position = 11,
-        description = "Show the total burn damage and the size of the next hit.")
+    @ConfigItem(keyName = "effectBurn", name = "Burn", section = trackedDebuffs, position = 5,
+        description = "Show the burn damage left, instead of a time.")
     default boolean effectBurn() { return true; }
 
     @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
-        position = 8, closedByDefault = true)
+        position = 10, closedByDefault = true)
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box visibility", section = chat, position = 0,

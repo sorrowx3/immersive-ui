@@ -26,6 +26,7 @@ import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.PluginChanged;
 import net.runelite.client.input.KeyListener;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginManager;
@@ -136,9 +137,10 @@ public class PluginLifecycleTest
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
         assertEquals(10, groups.values().stream().filter("character"::equals).count());
-        assertEquals(12, groups.values().stream().filter("effects"::equals).count());
-        assertFalse(defaults.characterBars() || defaults.effectIcons());
-        assertEquals(ImmersiveUIConfig.EffectTimer.OFF, defaults.effectTimer());
+        assertEquals(13, groups.values().stream().filter("panels"::equals).count());
+        assertEquals(8, groups.values().stream().filter("trackedBuffs"::equals).count());
+        assertEquals(6, groups.values().stream().filter("trackedDebuffs"::equals).count());
+        assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel());
         assertTrue(defaults.characterFixed());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));
@@ -304,6 +306,7 @@ public class PluginLifecycleTest
             binder.bind(KeyManager.class).toInstance(keys);
             binder.bind(PluginManager.class).toInstance(mock(PluginManager.class));
             binder.bind(ConfigManager.class).toInstance(config);
+            binder.bind(ItemManager.class).toInstance(mock(ItemManager.class));
             binder.bind(OverlayManager.class).toInstance(overlays);
             binder.bind(ImmersiveUIPlugin.class).toInstance(plugin);
             binder.install(plugin);
@@ -316,10 +319,11 @@ public class PluginLifecycleTest
         ArgumentCaptor<KeyListener> listener = ArgumentCaptor.forClass(KeyListener.class);
         verify(keys, times(4)).registerKeyListener(listener.capture());
         ArgumentCaptor<Overlay> overlay = ArgumentCaptor.forClass(Overlay.class);
-        verify(overlays, times(8)).add(overlay.capture());
+        verify(overlays, times(9)).add(overlay.capture());
         verify(overlays, times(3)).add(any(FreeGroupOverlay.class));
         verify(overlays).add(any(HudOverlay.class));
         verify(overlays).add(any(CharacterBars.class));
+        verify(overlays).add(any(EffectPanels.class));
         assertTrue(overlay.getAllValues().stream().anyMatch(o -> o instanceof OrbGroupOverlay && o.isMovable()));
         verify(overlays, times(2)).add(any(MapBoundsPass.class));
         bus.post(new PostClientTick());
