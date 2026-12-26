@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.Iterator;
 import java.util.List;
+import java.util.function.UnaryOperator;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.client.util.Text;
@@ -17,20 +20,58 @@ final class ChatFeed
 {
     private enum Source { GAME, PUBLIC, CLAN, PRIVATE, REQUEST }
 
+    private static final Pattern TAG = Pattern.compile("<[^<>]*>");
+    private static final Pattern COLOUR = Pattern.compile("<col=([0-9a-fA-F]{1,6})>");
+
     private static final class Message
     {
-        final Source source;
-        final String text;
+        final StringBuilder text = new StringBuilder();
+        // Each run of one colour, by the position where it ends.
+        final List<Integer> ends = new ArrayList<>();
+        final List<Color> colours = new ArrayList<>();
         final long received;
         List<String> lines;
         int width;
         FontMetrics metrics;
 
-        Message(Source source, String text, long received)
+        Message(long received)
         {
-            this.source = source;
-            this.text = text;
             this.received = received;
+        }
+
+        void append(String part, Color colour)
+        {
+            if (part.isEmpty()) return;
+            text.append(part);
+            int last = colours.size() - 1;
+            if (last >= 0 && colours.get(last).equals(colour))
+            {
+                ends.set(last, text.length());
+                return;
+            }
+            ends.add(text.length());
+            colours.add(colour);
+        }
+
+        // Game colours last until the closing tag. Drop other markup.
+        void appendMarkup(String raw, Color base, boolean keepColours)
+        {
+            Color colour = base;
+            int start = 0;
+            Matcher tag = TAG.matcher(raw);
+            while (tag.find())
+            {
+                append(raw.substring(start, tag.start()), colour);
+                start = tag.end();
+                Matcher col = COLOUR.matcher(tag.group());
+                if (col.matches())
+                {
+                    if (keepColours) colour = new Color(Integer.parseInt(col.group(1), 16));
+                }
+                else if (tag.group().equals("</col>")) colour = base;
+                else append(Text.unescapeJagex(tag.group()), colour);
+            }
+            append(raw.substring(start), colour);
         }
 
         List<String> lines(FontMetrics font, int available)
@@ -39,7 +80,7 @@ final class ChatFeed
             {
                 width = available;
                 metrics = font;
-                lines = wrap(font, text, width);
+                lines = wrap(font, text.toString(), width);
             }
             return lines;
         }
@@ -47,10 +88,18 @@ final class ChatFeed
 
     private final Deque<Message> queue = new ArrayDeque<>();
     private final ImmersiveUIConfig config;
+    private final UnaryOperator<String> macros;
 
     ChatFeed(ImmersiveUIConfig config)
     {
+        this(config, UnaryOperator.identity());
+    }
+
+    // The client turns its older @name@ colour codes into colour tags.
+    ChatFeed(ImmersiveUIConfig config, UnaryOperator<String> macros)
+    {
         this.config = config;
+        this.macros = macros;
     }
 
     void clear()
@@ -62,14 +111,24 @@ final class ChatFeed
     {
         Source source = source(event.getType());
         if (!config.fadeChat() || source == null || !accept(source)) return;
-        String body = plain(event.getMessage());
+        String raw = event.getMessage() == null ? "" : event.getMessage();
+        // Players can type @ signs. Only the game writes colour codes.
+        if (raw.indexOf('@') >= 0 && !playerWrote(event.getType()))
+        {
+            String expanded = macros.apply(raw);
+            if (expanded != null) raw = expanded;
+        }
+        String body = plain(raw);
         if (body.isEmpty()) return;
         String name = plain(event.getName());
         String prefix = event.getType() == ChatMessageType.PRIVATECHATOUT ? "To " :
             event.getType() == ChatMessageType.PRIVATECHAT || event.getType() == ChatMessageType.MODPRIVATECHAT ? "From " : "";
+        Message message = new Message(now);
         // Requests already name the player, as in "Zezima wishes to trade with you."
-        boolean named = name.isEmpty() || source == Source.REQUEST && body.startsWith(name);
-        queue.addFirst(new Message(source, named ? body : prefix + name + ": " + body, now));
+        if (!name.isEmpty() && !(source == Source.REQUEST && body.startsWith(name)))
+            message.append(prefix + name + ": ", config.nameColor());
+        message.appendMarkup(raw.replace('\u00a0', ' ').trim(), colour(event.getType()), config.gameColours());
+        queue.addFirst(message);
         while (queue.size() > config.lines() && !queue.isEmpty()) queue.removeLast();
     }
 
@@ -117,16 +176,44 @@ final class ChatFeed
         }
     }
 
-    private Color colour(Source source)
+    private static boolean playerWrote(ChatMessageType type)
     {
-        switch (source)
+        switch (type)
         {
-            case GAME: return config.gameColor();
-            case CLAN: return config.clanColor();
-            case PRIVATE: return config.privateColor();
-            case REQUEST: return config.requestColor();
-            default: return config.feedColor();
+            case PUBLICCHAT: case MODCHAT: case AUTOTYPER: case MODAUTOTYPER:
+            case PRIVATECHAT: case MODPRIVATECHAT: case PRIVATECHATOUT:
+            case FRIENDSCHAT: case CLAN_CHAT: case CLAN_GUEST_CHAT: case CLAN_GIM_CHAT:
+                return true;
+            default:
+                return false;
         }
+    }
+
+    // The default palette and grouping follow the Chat Fade plugin.
+    Color colour(ChatMessageType type)
+    {
+        switch (type)
+        {
+            case LOGINLOGOUTNOTIFICATION: case FRIENDNOTIFICATION: case IGNORENOTIFICATION:
+                return config.notificationColor();
+            case FRIENDSCHAT: case FRIENDSCHATNOTIFICATION:
+                return config.friendsColor();
+            case CLAN_GUEST_CHAT: case CLAN_GUEST_MESSAGE:
+                return config.guestColor();
+            case CLAN_GIM_CHAT: case CLAN_GIM_MESSAGE:
+                return config.groupColor();
+            case BROADCAST:
+                return config.broadcastColor();
+            case ITEM_EXAMINE: case NPC_EXAMINE: case OBJECT_EXAMINE:
+                return config.examineColor();
+            default:
+                break;
+        }
+        Source source = source(type);
+        if (source == Source.CLAN) return config.clanColor();
+        if (source == Source.PRIVATE) return config.privateColor();
+        if (source == Source.REQUEST) return config.requestColor();
+        return source == Source.PUBLIC ? config.feedColor() : config.gameColor();
     }
 
     static float opacity(long elapsedNanos, int hold, int fade)
@@ -177,6 +264,11 @@ final class ChatFeed
 
     void render(Graphics2D g, long now, int cw, int ch, boolean visible, String draft)
     {
+        render(g, now, cw, ch, visible, draft, ChatMessageType.PUBLICCHAT);
+    }
+
+    void render(Graphics2D g, long now, int cw, int ch, boolean visible, String draft, ChatMessageType channel)
+    {
         int hold = config.duration(), fade = config.fadeTime();
         while (!queue.isEmpty() && opacity(now - queue.peekLast().received, hold, fade) == 0)
         {
@@ -206,7 +298,7 @@ final class ChatFeed
             }
             g.setColor(Color.BLACK);
             g.drawString(text, x + prefix + 6, baseline + 1);
-            g.setColor(config.feedColor());
+            g.setColor(colour(channel));
             g.drawString(text, x + prefix + 5, baseline);
             y -= h;
         }
@@ -216,7 +308,7 @@ final class ChatFeed
         {
             Message m = messages.next();
             List<String> lines = m.lines(font, width);
-            Color colour = colour(m.source);
+            int end = m.text.length();
             g.setComposite(AlphaComposite.SrcOver.derive(opacity(now - m.received, hold, fade)));
             for (int i = lines.size() - 1; i >= 0 && remaining > 0 && y >= h; i--, remaining--)
             {
@@ -227,9 +319,26 @@ final class ChatFeed
                 int baseline = y + font.getAscent() + 1;
                 g.setColor(Color.BLACK);
                 g.drawString(line, x + 6, baseline + 1);
-                g.setColor(colour);
-                g.drawString(line, x + 5, baseline);
+                // Wrapping only drops the spaces between lines, so search back from the last one.
+                int start = m.text.lastIndexOf(line, end - line.length());
+                end = start;
+                drawRuns(g, font, m, line, start, x + 5, baseline);
             }
+        }
+    }
+
+    private static void drawRuns(Graphics2D g, FontMetrics font, Message m, String line, int start, int x, int baseline)
+    {
+        int drawn = 0;
+        for (int run = 0; run < m.ends.size() && drawn < line.length(); run++)
+        {
+            int stop = Math.min(line.length(), m.ends.get(run) - start);
+            if (stop <= drawn) continue;
+            String part = line.substring(drawn, stop);
+            g.setColor(m.colours.get(run));
+            g.drawString(part, x, baseline);
+            x += font.stringWidth(part);
+            drawn = stop;
         }
     }
 }

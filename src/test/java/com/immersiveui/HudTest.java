@@ -763,13 +763,12 @@ public class HudTest
     }
 
     @Test
-    public void idleUsesBothInputsEvenWithDimmingOffAndCombatOnlyOverridesGroupRules()
+    public void idleUsesBothInputsAndCombatOnlyOverridesGroupRules()
     {
         TabPreset[] preset = {TabPreset.NATIVE};
         boolean[] show = {true};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
-            public Dim dim() { return Dim.OFF; }
             public int idleDelay() { return 5; }
             public boolean hideTabsIdle() { return true; }
             public boolean showTabsCombat() { return show[0]; }
