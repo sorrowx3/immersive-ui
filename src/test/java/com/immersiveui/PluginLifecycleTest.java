@@ -149,7 +149,6 @@ public class PluginLifecycleTest
         assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());
         assertTrue(defaults.characterText());
         assertFalse(defaults.characterFixed());
-        assertEquals(10, defaults.characterHeight());
         assertTrue(defaults.replaceBars());
         assertEquals(ImmersiveUIConfig.BarEffect.GLOW, defaults.panelEffect());
         assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
@@ -244,13 +243,11 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "glowEnabled")).thenReturn("false");
         when(settings.getConfiguration(group, "panelSize")).thenReturn("14");
         when(settings.getConfiguration(group, "characterFixed")).thenReturn("true");
-        when(settings.getConfiguration(group, "characterHeight")).thenReturn("0");
         when(settings.getConfiguration(group, "panelVisibility")).thenReturn("WITH_PANEL");
         LayoutSettings.upgrade(settings);
         when(settings.getConfiguration(group, "layoutImported")).thenReturn("true");
         when(settings.getConfiguration(group, "effectsImported")).thenReturn("true");
         when(settings.getConfiguration(group, "positionImported")).thenReturn("true");
-        when(settings.getConfiguration(group, "raiseImported")).thenReturn("true");
         LayoutSettings.upgrade(settings);
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
@@ -259,7 +256,6 @@ public class PluginLifecycleTest
         verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
         verify(settings, times(1)).setConfiguration(group, "panelSize", 20);
         verify(settings, times(1)).setConfiguration(group, "characterFixed", false);
-        verify(settings, times(1)).setConfiguration(group, "characterHeight", 10);
         verify(settings, times(1)).setConfiguration(group, "panelVisibility", ImmersiveUIConfig.PanelVisibility.ALWAYS);
 
         ConfigManager chosen = mock(ConfigManager.class);
@@ -269,8 +265,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the four markers.
-        verify(chosen, times(4)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the three markers.
+        verify(chosen, times(3)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test

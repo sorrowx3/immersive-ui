@@ -118,7 +118,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 Enable **Overhead bars → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Set their size with **Width (px)** and **Height (px)**, 54 by 14 by default. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
-The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise (px)** moves the bars up or down in both modes, and starts at 10. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
 **Visibility** starts on **Always**. **With panel** hides your bars while the side panel is closed, and **In combat** shows them only while you fight.
 

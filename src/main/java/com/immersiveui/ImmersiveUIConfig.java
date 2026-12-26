@@ -464,7 +464,7 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = overhead, position = 11,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
-    default int characterHeight() { return 10; }
+    default int characterHeight() { return 0; }
 
     @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 12,
         description = "Keep the bars at one height above your tile. When off, they follow the height of your character's model, including weapons and animations.")

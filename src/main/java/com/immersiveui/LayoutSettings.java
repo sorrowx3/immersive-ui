@@ -25,16 +25,6 @@ final class LayoutSettings
         regroup(settings);
         chooseEffects(settings);
         followModel(settings);
-        raise(settings);
-    }
-
-    // The overhead bars were too low without a raise.
-    private static void raise(ConfigManager settings)
-    {
-        if (settings.getConfiguration(GROUP, "raiseImported") != null) return;
-        if ("0".equals(settings.getConfiguration(GROUP, "characterHeight")))
-            settings.setConfiguration(GROUP, "characterHeight", new ImmersiveUIConfig() {}.characterHeight());
-        settings.setConfiguration(GROUP, "raiseImported", true);
     }
 
     // Fixed position was on by default, and now starts off.
