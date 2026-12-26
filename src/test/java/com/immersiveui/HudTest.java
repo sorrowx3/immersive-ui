@@ -1778,7 +1778,7 @@ public class HudTest
     }
 
     @Test
-    public void chatShortcutOpensChatCollapsedByTheGame()
+    public void chatShortcutLeavesChatCollapsedByTheGameToItsTabs()
     {
         for (Visibility mode : new Visibility[]{Visibility.NATIVE, Visibility.HIDDEN})
         {
@@ -1788,28 +1788,26 @@ public class HudTest
                 public Visibility chatMode() { return mode; }
             });
             Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);
-            int[] view = {2};
-            when(client.getVarcIntValue(VarClientID.CHAT_VIEW)).thenAnswer(i -> view[0]);
-            // The game reopens the tab it is given.
-            doAnswer(i -> view[0] = i.getArgument(2)).when(client).runScript(175, 1, 2);
+            Widget tabs = widget(Chatbox.CONTROLS, null, 0, 130, 500, 20);
+            when(client.getVarcIntValue(VarClientID.CHAT_VIEW)).thenReturn(1337);
             hud.update();
-            view[0] = 1337;
+            boolean masked = mode == Visibility.HIDDEN;
+            assertEquals(masked, hidden(tabs));
+            // Every press flips the tabs. Only the player can open one.
+            for (int press = 0; press < 3; press++)
+            {
+                hud.toggleChat();
+                hud.update();
+                masked = !masked;
+                assertEquals(masked, hidden(tabs));
+                assertTrue(hud.chatHidden);
+            }
+            if (masked) hud.toggleChat();
+            when(client.getVarcIntValue(VarClientID.CHAT_VIEW)).thenReturn(2);
             hud.update();
-            assertTrue(hud.chatHidden);
-            hud.toggleChat();
-            hud.update();
-            verify(client).runScript(175, 1, 2);
-            assertFalse(hud.chatHidden || hidden(chat));
-            hud.toggleChat();
-            hud.update();
-            assertTrue(hidden(chat));
-            // Collapsing the chat box while it is masked must not cost an extra press.
-            view[0] = 1337;
-            hud.update();
-            hud.toggleChat();
-            hud.update();
-            assertFalse(hud.chatHidden || hidden(chat));
-            verify(client, times(2)).runScript(175, 1, 2);
+            assertFalse(hud.chatHidden || hidden(chat) || hidden(tabs));
+            verify(client, never()).runScript(any(Object[].class));
+            verify(client, never()).setVarcIntValue(anyInt(), anyInt());
         }
     }
 
