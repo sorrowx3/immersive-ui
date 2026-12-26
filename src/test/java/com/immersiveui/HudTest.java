@@ -19,6 +19,7 @@ import net.runelite.api.Skill;
 import net.runelite.api.SpritePixels;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
+import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.Client;
 import net.runelite.api.Menu;
@@ -320,7 +321,7 @@ public class HudTest
             hud.update();
             BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = canvas.createGraphics();
-            hud.orbs.cells.draw(g);
+            hud.orbs.cells.draw(g, colours());
             g.dispose();
             for (int[] ids : ORB_PARTS)
             {
@@ -486,9 +487,9 @@ public class HudTest
         Graphics2D g = canvas.createGraphics();
         try
         {
-            hud.orbs.cells.draw(g);
+            hud.orbs.cells.draw(g, colours());
             Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
-            int fill = Color.CYAN.getRGB();
+            int fill = MeterColours.RUN.getRGB();
             assertEquals(fill, canvas.getRGB(run.x + 1, run.y + 1));
             assertEquals(fill, canvas.getRGB(run.x + 24, run.y + 1));
             assertEquals(backdrop(), canvas.getRGB(run.x + 25, run.y + 1));
@@ -648,20 +649,20 @@ public class HudTest
         {
             Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
             int meter = run.y + run.height - 4;
-            hud.orbs.cells.draw(g);
+            hud.orbs.cells.draw(g, colours());
             assertEquals(0xff000001, canvas.getRGB(600, 266));
-            assertEquals(Color.CYAN.getRGB(), canvas.getRGB(run.x + 3, meter));
-            assertEquals(Color.CYAN.getRGB(), canvas.getRGB(run.x + 23, meter));
-            assertNotEquals(Color.CYAN.getRGB(), canvas.getRGB(run.x + 24, meter));
+            assertEquals(MeterColours.RUN.getRGB(), canvas.getRGB(run.x + 3, meter));
+            assertEquals(MeterColours.RUN.getRGB(), canvas.getRGB(run.x + 23, meter));
+            assertNotEquals(MeterColours.RUN.getRGB(), canvas.getRGB(run.x + 24, meter));
             int off = canvas.getRGB(run.x, run.y);
             when(client.getVarpValue(VarPlayerID.OPTION_RUN)).thenReturn(1);
-            hud.orbs.cells.draw(g);
+            hud.orbs.cells.draw(g, colours());
             assertNotEquals(off, canvas.getRGB(run.x, run.y));
             // Leave the opaque frame out if the game has taken one control back.
             widgets.get(ORB_PARTS[0][5]).setHidden(true);
             g.setBackground(new Color(0, true));
             g.clearRect(0, 0, 900, 600);
-            hud.orbs.cells.draw(g);
+            hud.orbs.cells.draw(g, colours());
             assertEquals(0, canvas.getRGB(600, 266));
             assertNotEquals(0, canvas.getRGB(run.x + 3, meter));
         }
@@ -678,13 +679,18 @@ public class HudTest
         assertEquals(new Rectangle(532, 301, 57, 145), hud.orbs.groupBounds());
     }
 
+    private MeterColours colours()
+    {
+        return new MeterColours(client, new ImmersiveUIConfig() {}, new StatusEffects(), new GameSprites(client));
+    }
+
     private int orbCentre()
     {
         BufferedImage canvas = new BufferedImage(50, 32, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = canvas.createGraphics();
         try
         {
-            hud.orbs.cells.draw(graphics);
+            hud.orbs.cells.draw(graphics, colours());
             return canvas.getRGB(13, 16);
         }
         finally
@@ -769,9 +775,10 @@ public class HudTest
                 assertEquals(0, button.getRelativeX());
                 assertEquals(255, opacity[0]);
                 assertFalse(hidden(button));
-                hud.orbs.cells.draw(g);
-                int level = percent == 100 ? 255 : 127;
-                assertEquals(new Color(0, level, level).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
+                hud.orbs.cells.draw(g, colours());
+                Color usual = MeterColours.HITPOINTS;
+                assertEquals(new Color(usual.getRed() * percent / 100, usual.getGreen() * percent / 100,
+                    usual.getBlue() * percent / 100).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
                 assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 13, cell.y + 16)); // icon keeps its colour
                 assertEquals(backdrop(), canvas.getRGB(cell.x + 40, cell.y + 1));
                 g.dispose();
@@ -2320,23 +2327,57 @@ public class HudTest
     {
         prepareTestOrb(ORB_PARTS[1]);
         Widget fill = widgets.get(Orbs.PRAYER_INDICATOR), icon = widgets.get(Orbs.PRAYER_ICON);
-        when(fill.getSpriteId()).thenReturn(7);
+        when(fill.getSpriteId()).thenReturn(SpriteID.OrbFiller.PRAYER);
         when(icon.getSpriteId()).thenReturn(8);
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(99);
         when(client.getRealSkillLevel(Skill.PRAYER)).thenReturn(99);
         Map<Integer, SpritePixels> pack = new HashMap<>(), byWidget = new HashMap<>();
         when(client.getSpriteOverrides()).thenReturn(pack);
         when(client.getWidgetSpriteOverrides()).thenReturn(byWidget);
-        assertEquals(0xffff00ff, orbPixel());
-        pack.put(7, solid(0xff00ff00));
+        assertEquals(MeterColours.PRAYER.getRGB(), orbPixel());
+        pack.put(SpriteID.OrbFiller.PRAYER, solid(0xff00ff00));
         assertEquals(0xff00ff00, orbPixel());
-        pack.put(7, solid(0xff0000ff));
+        pack.put(SpriteID.OrbFiller.PRAYER, solid(0xff0000ff));
         assertEquals(0xff0000ff, orbPixel());
         byWidget.put(Orbs.PRAYER_INDICATOR, solid(0xffffff00));
         assertEquals(0xffffff00, orbPixel());
         pack.clear();
         byWidget.clear();
-        assertEquals(0xffff00ff, orbPixel());
+        assertEquals(MeterColours.PRAYER.getRGB(), orbPixel());
+    }
+
+    @Test
+    public void cellsUseChosenColoursInEveryState()
+    {
+        prepareTestOrb(ORB_PARTS[3]);
+        hud.update();
+        when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
+        boolean[] states = {true};
+        MeterColours chosen = new MeterColours(client, new ImmersiveUIConfig()
+        {
+            public Color specialColor() { return new Color(200, 100, 50); }
+            public boolean characterStates() { return states[0]; }
+        }, new StatusEffects(), new GameSprites(client));
+        Widget fill = widgets.get(Orbs.SPECENERGY_INDICATOR);
+        assertEquals(new Color(200, 100, 50).getRGB(), cellPixel(chosen));
+        when(client.getVarpValue(VarPlayerID.SA_ATTACK)).thenReturn(1);
+        assertEquals(new Color(241, 133, 79).getRGB(), cellPixel(chosen));
+        when(client.getVarpValue(VarPlayerID.SA_ATTACK)).thenReturn(0);
+        // The game's fill for a weapon without a special attack.
+        when(fill.getSpriteId()).thenReturn(SpriteID.OrbFiller.RUN);
+        hud.update();
+        assertEquals(new Color(140, 70, 35).getRGB(), cellPixel(chosen));
+        states[0] = false;
+        assertEquals(new Color(200, 100, 50).getRGB(), cellPixel(chosen));
+    }
+
+    private int cellPixel(MeterColours colours)
+    {
+        BufferedImage image = new BufferedImage(60, 60, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        hud.orbs.cells.draw(g, colours);
+        g.dispose();
+        return image.getRGB(3, 3);
     }
 
     private static SpritePixels solid(int rgb)
@@ -2353,7 +2394,7 @@ public class HudTest
         BufferedImage image = new BufferedImage(60, 60, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         hud.update();
-        hud.orbs.cells.draw(g);
+        hud.orbs.cells.draw(g, colours());
         g.dispose();
         return image.getRGB(1, 1);
     }

@@ -310,7 +310,7 @@ public interface ImmersiveUIConfig extends Config
     default int gap() { return 3; }
 
     @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 6,
-        description = "Brightness of the Stone strip meters and Black cells. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
+        description = "Dims the Stone strip meters and Black cells. 100% matches the bars. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
@@ -518,32 +518,32 @@ public interface ImmersiveUIConfig extends Config
         description = "Show how full the bar is as a percentage over the player you target, and for five seconds after. Bars over all other players have no number.")
     default boolean playerText() { return false; }
 
-    @ConfigSection(name = "Bar colours", description = "Colours for the side panel bars and the overhead bars.",
+    @ConfigSection(name = "Orb & bar colours", description = "Colours for the Stone strip and Black cells orbs, the side panel bars and the overhead bars.",
         position = 6, closedByDefault = true)
     String colours = "colours";
 
     @ConfigItem(keyName = "hpColor", name = "Hitpoints", section = colours, position = 0,
-        description = "Colour and opacity of the hitpoints bar, at the side panel and overhead. It also applies to the hitpoints bars over everyone else. The default is the colour of the game's hitpoints orb, and follows your resource pack. Right-click the name to reset it.")
+        description = "Colour and opacity of the hitpoints orb and bars, including the bars over everyone else. Native orbs keep the game's colours. The default follows your resource pack's orb. Right-click the name to reset it.")
     @Alpha
     default Color hpColor() { return MeterColours.HITPOINTS; }
 
     @ConfigItem(keyName = "prayerColor", name = "Prayer", section = colours, position = 1,
-        description = "Colour and opacity of the prayer bar, at the side panel and overhead. The default is the colour of the game's prayer orb, and follows your resource pack. Right-click the name to reset it.")
+        description = "Colour and opacity of the prayer orb and bars. Native orbs keep the game's colours. The default follows your resource pack's orb. Right-click the name to reset it.")
     @Alpha
     default Color prayerColor() { return MeterColours.PRAYER; }
 
     @ConfigItem(keyName = "runColor", name = "Run energy", section = colours, position = 2,
-        description = "Colour and opacity of the run energy bar, at the side panel and overhead. The default is the colour of the game's run energy orb, and follows your resource pack. Right-click the name to reset it.")
+        description = "Colour and opacity of the run energy orb and bars. Native orbs keep the game's colours. The default follows your resource pack's orb. Right-click the name to reset it.")
     @Alpha
     default Color runColor() { return MeterColours.RUN; }
 
     @ConfigItem(keyName = "specialColor", name = "Special attack", section = colours, position = 3,
-        description = "Colour and opacity of the special attack bar, at the side panel and overhead. The default is the colour of the game's special attack orb, and follows your resource pack. Right-click the name to reset it.")
+        description = "Colour and opacity of the special attack orb and bars. Native orbs keep the game's colours. The default follows your resource pack's orb. Right-click the name to reset it.")
     @Alpha
     default Color specialColor() { return MeterColours.SPECIAL; }
 
     @ConfigItem(keyName = "characterStates", name = "State colours", section = colours, position = 4,
-        description = "Change the bar colours for poison, venom and disease, active prayers, running, stamina and special attack, as the orbs do. Turn off to keep one colour for each bar.")
+        description = "Change the hitpoints colour for poison, venom and disease, and run energy for stamina. Your colours get lighter while a prayer, run or special attack is on, and special attack gets darker while your weapon has none. Turn off to keep one colour for each orb and bar.")
     default boolean characterStates() { return true; }
 
     @ConfigItem(keyName = "characterFlickColor", name = "Prayer bar tick", section = colours, position = 5,

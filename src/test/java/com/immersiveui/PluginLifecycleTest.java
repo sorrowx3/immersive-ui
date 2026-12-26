@@ -159,11 +159,10 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
         assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
-        // The colours of the game's own orbs.
-        assertEquals(new Color(0x980502), defaults.hpColor());
-        assertEquals(new Color(0x3b2b58), defaults.prayerColor());
-        assertEquals(new Color(0x919185), defaults.runColor());
-        assertEquals(new Color(0x279cb9), defaults.specialColor());
+        assertEquals(MeterColours.HITPOINTS, defaults.hpColor());
+        assertEquals(MeterColours.PRAYER, defaults.prayerColor());
+        assertEquals(MeterColours.RUN, defaults.runColor());
+        assertEquals(MeterColours.SPECIAL, defaults.specialColor());
         assertEquals(ImmersiveUIConfig.PrayerFlick.OFF, defaults.characterFlick());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));
@@ -233,6 +232,31 @@ public class PluginLifecycleTest
     }
 
     @Test
+    public void brightOrbColoursSoftenOnceAndOtherChoicesStay()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        ConfigManager settings = mock(ConfigManager.class);
+        when(settings.getConfiguration(group, "layoutImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "hpColor", Color.class)).thenReturn(new Color(0x980502));
+        when(settings.getConfiguration(group, "prayerColor", Color.class)).thenReturn(new Color(0x3b2b58));
+        when(settings.getConfiguration(group, "runColor", Color.class)).thenReturn(new Color(0x919185));
+        when(settings.getConfiguration(group, "specialColor", Color.class)).thenReturn(Color.PINK);
+        LayoutSettings.upgrade(settings);
+        verify(settings).setConfiguration(group, "hpColor", MeterColours.HITPOINTS);
+        verify(settings).setConfiguration(group, "prayerColor", MeterColours.PRAYER);
+        verify(settings).setConfiguration(group, "runColor", MeterColours.RUN);
+        verify(settings, never()).setConfiguration(eq(group), eq("specialColor"), any(Color.class));
+        verify(settings).setConfiguration(group, "coloursImported", true);
+
+        // Picking the old colour again keeps it.
+        settings = mock(ConfigManager.class);
+        when(settings.getConfiguration(group, "coloursImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "hpColor", Color.class)).thenReturn(new Color(0x980502));
+        LayoutSettings.upgrade(settings);
+        verify(settings, never()).setConfiguration(eq(group), eq("hpColor"), any(Color.class));
+    }
+
+    @Test
     public void orbArrangementsCarryOverToSides()
     {
         String group = ImmersiveUIConfig.GROUP;
@@ -290,8 +314,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the four markers.
-        verify(chosen, times(4)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the five markers.
+        verify(chosen, times(5)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test

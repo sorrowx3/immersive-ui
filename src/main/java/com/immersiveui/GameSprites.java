@@ -23,12 +23,24 @@ final class GameSprites
     /** Null until the game has loaded the sprite. */
     BufferedImage get(int id)
     {
-        SpritePixels pack = client.getSpriteOverrides().get(id);
-        if (pack != null) return packSprites.computeIfAbsent(pack, SpritePixels::toBufferedImage);
+        BufferedImage pack = image(client.getSpriteOverrides().get(id));
+        if (pack != null) return pack;
         return sprites.computeIfAbsent(id, key ->
         {
             SpritePixels[] data = client.getSprites(client.getIndexSprites(), key, 0);
             return data == null || data.length == 0 || data[0] == null ? null : data[0].toBufferedImage();
         });
+    }
+
+    /** The resource pack's artwork for this widget or sprite, or null if it has none. */
+    BufferedImage pack(int widget, int id)
+    {
+        BufferedImage own = image(client.getWidgetSpriteOverrides().get(widget));
+        return own == null ? image(client.getSpriteOverrides().get(id)) : own;
+    }
+
+    private BufferedImage image(SpritePixels pack)
+    {
+        return pack == null ? null : packSprites.computeIfAbsent(pack, SpritePixels::toBufferedImage);
     }
 }

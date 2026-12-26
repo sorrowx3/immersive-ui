@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.Meter;
 import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -28,19 +29,21 @@ final class OrbCells
 
     private enum Kind
     {
-        HP(Orbs.ORB_HEALTH, Orbs.HEALTH_BACKING, Orbs.HEALTHBUTTON, Orbs.HEALTH_TEXT,
+        HP(Meter.HITPOINTS, Orbs.ORB_HEALTH, Orbs.HEALTH_BACKING, Orbs.HEALTHBUTTON, Orbs.HEALTH_TEXT,
             Orbs.HEALTH_INDICATOR, Orbs.ORB_HEALTH_HEART_ICON, Orbs.ORB_HEALTH_EMPTY),
-        PRAYER(Orbs.ORB_PRAYER, Orbs.PRAYER_BACKING, Orbs.PRAYERBUTTON, Orbs.PRAYER_TEXT,
+        PRAYER(Meter.PRAYER, Orbs.ORB_PRAYER, Orbs.PRAYER_BACKING, Orbs.PRAYERBUTTON, Orbs.PRAYER_TEXT,
             Orbs.PRAYER_INDICATOR, Orbs.PRAYER_ICON, Orbs.ORB_PRAYER_EMPTY),
-        RUN(Orbs.ORB_RUNENERGY, Orbs.RUNENERGY_BACKING, Orbs.RUNBUTTON, Orbs.RUNENERGY_TEXT,
+        RUN(Meter.RUN, Orbs.ORB_RUNENERGY, Orbs.RUNENERGY_BACKING, Orbs.RUNBUTTON, Orbs.RUNENERGY_TEXT,
             Orbs.RUNENERGY_INDICATOR, Orbs.RUNENERGY_ICON, Orbs.ORB_RUNENERGY_EMPTY),
-        SPECIAL(Orbs.ORB_SPECENERGY, Orbs.SPECENERGY_BACKING, Orbs.SPECBUTTON, Orbs.SPECENERGY_TEXT,
+        SPECIAL(Meter.SPECIAL, Orbs.ORB_SPECENERGY, Orbs.SPECENERGY_BACKING, Orbs.SPECBUTTON, Orbs.SPECENERGY_TEXT,
             Orbs.SPECENERGY_INDICATOR, Orbs.SPECENERGY_ICON, Orbs.ORB_SPECENERGY_EMPTY);
 
+        final Meter meter;
         final int root, frame, button, text, indicator, icon, empty;
 
-        Kind(int root, int frame, int button, int text, int indicator, int icon, int empty)
+        Kind(Meter meter, int root, int frame, int button, int text, int indicator, int icon, int empty)
         {
+            this.meter = meter;
             this.root = root;
             this.frame = frame;
             this.button = button;
@@ -57,7 +60,6 @@ final class OrbCells
     private final Map<Integer, BufferedImage> sprites = new HashMap<>();
     // Resource packs replace their sprite objects when they load or change.
     private final Map<SpritePixels, BufferedImage> packSprites = new WeakHashMap<>();
-    private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
     private final Map<Kind, OrbDigits.Hold> times = new EnumMap<>(Kind.class);
     private OrbDigits digits;
     private int brightness, alpha;
@@ -220,7 +222,7 @@ final class OrbCells
         return client.getWidget(part.getId()) == part && !changes.hidden(part);
     }
 
-    void draw(Graphics2D g)
+    void draw(Graphics2D g, MeterColours colours)
     {
         if (faces.isEmpty() || MapWidgets.current(client) == null) return;
         if (style == OrbStyle.STRIP) drawFrame(g);
@@ -230,9 +232,10 @@ final class OrbCells
             Rectangle box = face.root.getBounds();
             if (box.isEmpty()) continue;
             double fraction = fraction(face.kind);
+            Color fill = dim(colours.of(face.kind.meter));
             if (style == OrbStyle.STRIP)
-                StatusCells.drawStone(g, box, face.icon, meterColour(face), fraction, on(face.kind));
-            else StatusCells.drawBlack(g, box, face.icon, meterColour(face), fraction, on(face.kind), alpha);
+                StatusCells.drawStone(g, box, face.icon, fill, fraction, on(face.kind));
+            else StatusCells.drawBlack(g, box, face.icon, fill, fraction, on(face.kind), alpha);
             drawValue(g, face, fraction, StatusCells.valueX(box), StatusCells.valueTop(box));
         }
     }
@@ -273,13 +276,10 @@ final class OrbCells
         if (group != null && !group.isEmpty()) StatusCells.drawFrame(g, group);
     }
 
-    // The game swaps the fill sprite for poison, disease and similar effects.
-    private Color meterColour(Face face)
+    private Color dim(Color colour)
     {
-        BufferedImage source = face.poison == null ? face.fill : face.poison;
-        Color colour = colours.computeIfAbsent(source, StatusCells::meterColour);
         return new Color(colour.getRed() * brightness / 100, colour.getGreen() * brightness / 100,
-            colour.getBlue() * brightness / 100);
+            colour.getBlue() * brightness / 100, colour.getAlpha());
     }
 
     private boolean on(Kind kind)
