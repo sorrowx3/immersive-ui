@@ -101,7 +101,8 @@ final class GameHud
     /** Whether the player fights, or stopped within the delay under General. */
     boolean fighting()
     {
-        return combat.visible(1 + Math.max(0, config.combatLinger()));
+        // A tick lasts 0.6 seconds. Round up, so that the controls never hide early.
+        return combat.visible(1 + (Math.max(0, config.combatSeconds()) * 5 + 2) / 3);
     }
 
     /** Orbs and tabs that can sit next to the side panel. */

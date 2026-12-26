@@ -254,7 +254,7 @@ public class OverlayTest
         {
             public boolean barsEnabled() { return true; }
             public BarVisibility barsVisibility() { return BarVisibility.IN_COMBAT; }
-            public int combatLinger() { return 0; }
+            public int combatSeconds() { return 0; }
         };
         Widget side = mock(Widget.class);
         when(side.getBounds()).thenReturn(new Rectangle(500, 250, 200, 300));

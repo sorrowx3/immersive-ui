@@ -7,39 +7,31 @@ import net.runelite.api.HitsplatID;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
-import net.runelite.api.WorldEntity;
-import net.runelite.api.WorldView;
 import net.runelite.api.gameval.VarbitID;
 
 final class CombatTimer
 {
     // About five seconds after you stop targeting them, like RuneLite's Opponent Information.
     private static final int OPPONENT_TICKS = 8;
-    // About ten seconds. Covers slow attackers, and spells that miss without showing a hit.
-    private static final int ATTACKER_TICKS = 16;
-    // About 30 seconds. Poison and venom hit every 30 ticks, so nothing hides and returns between their hits.
-    private static final int POISON_TICKS = 50;
     private Player opponent;
     private int opponentTick;
-    private boolean hit, poisoned;
-    private int hitTick = -1;
-    private int poisonTick = -1;
+    private boolean hit;
     private int lastTick = -1;
     private int sampledTick;
 
     void reset()
     {
-        lastTick = hitTick = poisonTick = -1;
-        hit = poisoned = false;
+        lastTick = -1;
+        hit = false;
         opponent = null;
     }
 
-    /** Notes a hit on the player, blocked ones and damage from effects too. Healing and drained stats are not a fight. */
+    /** Notes damage of any kind on the player, and blocked hits. Healing and drained stats are not a fight. */
     void hit(Hitsplat hitsplat)
     {
         int type = hitsplat.getHitsplatType();
-        if (type == HitsplatID.POISON || type == HitsplatID.VENOM) poisoned = true;
-        else if (hitsplat.isMine() || type == HitsplatID.BLEED || type == HitsplatID.BURN) hit = true;
+        hit |= hitsplat.isMine() || type == HitsplatID.POISON || type == HitsplatID.VENOM
+            || type == HitsplatID.BLEED || type == HitsplatID.BURN;
     }
 
     void sample(Client client)
@@ -55,49 +47,28 @@ final class CombatTimer
             opponentTick = sampledTick;
         }
         else if (sampledTick < opponentTick || sampledTick - opponentTick >= OPPONENT_TICKS) opponent = null;
-        if (hit) hitTick = sampledTick;
-        if (hit || attackable(client, target) || recentlyHit() && targeted(client, player)) lastTick = sampledTick;
-        if (poisoned) poisonTick = sampledTick;
-        hit = poisoned = false;
-    }
-
-    private boolean recentlyHit()
-    {
-        return within(hitTick, ATTACKER_TICKS);
-    }
-
-    // Being targeted is not enough to start a fight: players follow each other, and some attackable NPCs also talk.
-    private static boolean targeted(Client client, Player player)
-    {
-        WorldView world = client.getTopLevelWorldView();
-        if (player == null || world == null) return false;
-        if (targeted(client, player, world)) return true;
-        // Each boat has its own view.
-        for (WorldEntity entity : world.worldEntities())
-            if (entity.getWorldView() != null && targeted(client, player, entity.getWorldView())) return true;
-        return false;
-    }
-
-    private static boolean targeted(Client client, Player player, WorldView world)
-    {
-        for (NPC npc : world.npcs())
-            if (npc != null && npc.getInteracting() == player && attackable(client, npc)) return true;
-        for (Player other : world.players())
-            if (other != null && other.getInteracting() == player && attackable(client, other)) return true;
-        return false;
-    }
-
-    private static boolean attackable(Client client, Actor actor)
-    {
-        if (actor instanceof Player) return pvp(client);
-        if (!(actor instanceof NPC)) return false;
-        // Some NPCs only become attackable in a form chosen by a game variable.
-        NPCComposition npc = ((NPC) actor).getTransformedComposition();
-        if (npc == null) npc = ((NPC) actor).getComposition();
-        String[] actions = npc == null ? null : npc.getActions();
-        if (actions == null) return false;
-        for (String action : actions) if ("Attack".equalsIgnoreCase(action)) return true;
-        return false;
+        if (hit) lastTick = sampledTick;
+        hit = false;
+        if (target instanceof NPC)
+        {
+            // Some NPCs only become attackable in a form chosen by a game variable.
+            NPCComposition npc = ((NPC) target).getTransformedComposition();
+            if (npc == null) npc = ((NPC) target).getComposition();
+            String[] actions = npc == null ? null : npc.getActions();
+            if (actions == null) return;
+            for (String action : actions)
+            {
+                if ("Attack".equalsIgnoreCase(action))
+                {
+                    lastTick = sampledTick;
+                    return;
+                }
+            }
+        }
+        else if (target instanceof Player && pvp(client))
+        {
+            lastTick = sampledTick;
+        }
     }
 
     /** Whether this is the player you target, or did a moment ago. */
@@ -113,11 +84,6 @@ final class CombatTimer
 
     boolean visible(int delay)
     {
-        return delay <= 0 || within(lastTick, delay) || within(poisonTick, Math.max(delay, 1 + POISON_TICKS));
-    }
-
-    private boolean within(int tick, int ticks)
-    {
-        return tick >= 0 && sampledTick >= tick && sampledTick - tick < ticks;
+        return delay <= 0 || (lastTick >= 0 && sampledTick >= lastTick && sampledTick - lastTick < delay);
     }
 }

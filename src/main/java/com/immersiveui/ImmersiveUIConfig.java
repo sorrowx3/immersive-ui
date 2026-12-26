@@ -186,11 +186,11 @@ public interface ImmersiveUIConfig extends Config
         position = 0, closedByDefault = false)
     String general = "general";
 
-    @ConfigItem(keyName = "combatLinger", name = "Combat ends after", section = general, position = 0,
-        description = "Game ticks to keep In combat controls, bars and panels, and Show in combat tabs, visible once you stop fighting. Poison and venom keep them for at least 50 ticks (30 seconds) after each hit.")
-    @Range(min = 0, max = 100)
-    @Units(Units.TICKS)
-    default int combatLinger() { return 5; }
+    @ConfigItem(keyName = "combatSeconds", name = "Combat ends after", section = general, position = 0,
+        description = "Seconds to keep In combat controls, bars and panels, and Show in combat tabs, visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
+    @Range(min = 0, max = 60)
+    @Units(Units.SECONDS)
+    default int combatSeconds() { return 20; }
 
     @ConfigItem(keyName = "orbInset", name = "Side panel spacing (px)", section = general, position = 1,
         description = "Space between the side panel and the status orbs, buffs and debuffs attached to it. Each buff and debuff panel also has its own distance, added to this.")

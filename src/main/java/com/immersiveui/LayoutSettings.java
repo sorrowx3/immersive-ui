@@ -33,8 +33,18 @@ final class LayoutSettings
         soften(settings);
         raiseInset(settings);
         separateInset(settings);
+        useSeconds(settings);
         // This effect is no longer tracked.
         if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
+    }
+
+    // The combat delay was in game ticks and started at 5. Keep any other choice, in seconds.
+    private static void useSeconds(ConfigManager settings)
+    {
+        String ticks = settings.getConfiguration(GROUP, "combatLinger");
+        if (ticks == null) return;
+        if (!"5".equals(ticks)) settings.setConfiguration(GROUP, "combatSeconds", (Integer.parseInt(ticks) * 3 + 4) / 5);
+        settings.unsetConfiguration(GROUP, "combatLinger");
     }
 
     // Rows sat above the side panel or below the minimap. Columns sat on the left of the side panel or below the minimap.

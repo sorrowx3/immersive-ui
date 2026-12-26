@@ -1,15 +1,11 @@
 package com.immersiveui;
 
-import java.util.List;
 import net.runelite.api.Client;
 import net.runelite.api.Hitsplat;
 import net.runelite.api.HitsplatID;
-import net.runelite.api.IndexedObjectSet;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
-import net.runelite.api.WorldEntity;
-import net.runelite.api.WorldView;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Before;
 import org.junit.Test;
@@ -97,81 +93,23 @@ public class CombatTimerTest
     }
 
     @Test
-    public void attackerKeepsTheFightGoingWithoutRetaliation()
+    public void damageOfAnyKindIsAFight()
     {
-        NPC attacker = npc("Attack");
-        when(attacker.getInteracting()).thenReturn(me);
-        world(List.of(attacker), List.of());
-        at(10);
-        assertFalse("Only targeted so far", timer.visible(1));
-        hit(HitsplatID.BLOCK_ME);
-        at(11);
-        assertTrue(timer.visible(1));
-        at(26);
-        assertTrue("A slow or splashing attacker", timer.visible(1));
-        at(27);
-        assertFalse(timer.visible(1));
-        hit(HitsplatID.DAMAGE_ME);
-        at(28);
-        when(attacker.getInteracting()).thenReturn(null);
-        at(29);
-        assertTrue(timer.visible(2));
-        at(30);
-        assertFalse(timer.visible(2));
-    }
-
-    @Test
-    public void hitCountsWithoutAKnownAttacker()
-    {
-        hit(HitsplatID.DAMAGE_MAX_ME);
-        at(5);
-        assertTrue(timer.visible(1));
-        at(6);
-        assertFalse(timer.visible(1));
+        for (int type : new int[]{HitsplatID.DAMAGE_ME, HitsplatID.DAMAGE_MAX_ME, HitsplatID.BLOCK_ME, HitsplatID.POISON,
+            HitsplatID.VENOM, HitsplatID.BLEED, HitsplatID.BURN})
+        {
+            timer.reset();
+            hit(type);
+            at(10);
+            at(15);
+            assertTrue(timer.visible(6));
+            at(16);
+            assertFalse(timer.visible(6));
+        }
         hit(HitsplatID.DAMAGE_ME);
         timer.reset();
-        at(7);
-        assertFalse(timer.visible(10));
-    }
-
-    @Test
-    public void poisonAndVenomHoldBetweenTheirHits()
-    {
-        for (int type : new int[]{HitsplatID.POISON, HitsplatID.VENOM})
-        {
-            timer.reset();
-            hit(type);
-            for (int tick = 100; tick < 130; tick++)
-            {
-                at(tick);
-                assertTrue(timer.visible(6));
-            }
-            hit(type);
-            at(130);
-            at(180);
-            assertTrue(timer.visible(6));
-            at(181);
-            assertFalse(timer.visible(6));
-            assertTrue("A longer setting wins", timer.visible(101));
-            hit(HitsplatID.DAMAGE_ME);
-            at(182);
-            at(188);
-            assertFalse("Other fights keep their delay", timer.visible(6));
-        }
-    }
-
-    @Test
-    public void bleedAndBurnCountAsOrdinaryHits()
-    {
-        for (int type : new int[]{HitsplatID.BLEED, HitsplatID.BURN})
-        {
-            timer.reset();
-            hit(type);
-            at(5);
-            assertTrue(timer.visible(6));
-            at(11);
-            assertFalse(timer.visible(6));
-        }
+        at(17);
+        assertFalse(timer.visible(6));
     }
 
     @Test
@@ -183,41 +121,19 @@ public class CombatTimerTest
     }
 
     @Test
-    public void followersAndFriendlyNpcsDoNotStartOrProlongAFight()
+    public void theDefaultDelayCoversTheGapBetweenPoisonHits()
     {
-        NPC pet = npc("Talk-to");
-        Player follower = mock(Player.class);
-        when(pet.getInteracting()).thenReturn(me);
-        when(follower.getInteracting()).thenReturn(me);
-        world(List.of(pet), List.of(follower));
-        at(5);
-        assertFalse(timer.visible(10));
-        hit(HitsplatID.DAMAGE_ME);
-        at(6);
-        at(7);
-        assertFalse(timer.visible(1));
-        when(client.getVarbitValue(VarbitID.PVP_AREA_CLIENT)).thenReturn(1);
-        at(8);
-        assertTrue("Another player can attack here", timer.visible(1));
-        at(22);
-        assertFalse("They only follow now", timer.visible(1));
-    }
-
-    @Test
-    public void findsAnAttackerOnABoat()
-    {
-        NPC attacker = npc("Attack");
-        when(attacker.getInteracting()).thenReturn(me);
-        WorldView top = world(List.of(), List.of()), deck = world(List.of(attacker), List.of());
-        WorldEntity boat = mock(WorldEntity.class);
-        when(boat.getWorldView()).thenReturn(deck);
-        IndexedObjectSet boats = set(List.of(boat));
-        when(top.worldEntities()).thenReturn(boats);
-        when(client.getTopLevelWorldView()).thenReturn(top);
-        hit(HitsplatID.DAMAGE_ME);
-        at(5);
-        at(8);
-        assertTrue(timer.visible(1));
+        GameHud hud = new GameHud(client, new ImmersiveUIConfig() {});
+        hud.combat.hit(hitsplat(HitsplatID.POISON));
+        for (int tick = 100; tick <= 134; tick++)
+        {
+            when(client.getTickCount()).thenReturn(tick);
+            hud.combat.sample(client);
+            assertTrue(hud.fighting());
+        }
+        when(client.getTickCount()).thenReturn(135);
+        hud.combat.sample(client);
+        assertFalse(hud.fighting());
     }
 
     private void at(int tick)
@@ -228,39 +144,17 @@ public class CombatTimerTest
 
     private void hit(int type)
     {
-        // The real isMine() decides which types count.
-        timer.hit(new Hitsplat()
+        timer.hit(hitsplat(type));
+    }
+
+    // The real isMine() decides which types count.
+    private static Hitsplat hitsplat(int type)
+    {
+        return new Hitsplat()
         {
             public int getHitsplatType() { return type; }
             public int getAmount() { return 1; }
             public int getDisappearsOnGameCycle() { return 0; }
-        });
-    }
-
-    private static NPC npc(String action)
-    {
-        NPC npc = mock(NPC.class);
-        NPCComposition type = mock(NPCComposition.class);
-        when(type.getActions()).thenReturn(new String[]{action});
-        when(npc.getComposition()).thenReturn(type);
-        return npc;
-    }
-
-    private WorldView world(List<NPC> npcs, List<Player> players)
-    {
-        WorldView world = mock(WorldView.class);
-        IndexedObjectSet monsters = set(npcs), others = set(players), none = set(List.of());
-        when(world.npcs()).thenReturn(monsters);
-        when(world.players()).thenReturn(others);
-        when(world.worldEntities()).thenReturn(none);
-        when(client.getTopLevelWorldView()).thenReturn(world);
-        return world;
-    }
-
-    private static <T> IndexedObjectSet<T> set(List<T> items)
-    {
-        IndexedObjectSet<T> set = mock(IndexedObjectSet.class);
-        when(set.iterator()).thenAnswer(i -> items.iterator());
-        return set;
+        };
     }
 }

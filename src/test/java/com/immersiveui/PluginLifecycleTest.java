@@ -136,7 +136,7 @@ public class PluginLifecycleTest
             "groupColor", "broadcastColor", "examineColor", "gameColours"})
             assertEquals("chatColours", groups.get(key));
         for (String key : new String[]{"xpTracker", "grave", "multi"}) assertEquals("map", groups.get(key));
-        for (String key : new String[]{"mouseText", "actions", "combatLinger"}) assertEquals("general", groups.get(key));
+        for (String key : new String[]{"mouseText", "actions", "combatSeconds"}) assertEquals("general", groups.get(key));
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
@@ -292,6 +292,22 @@ public class PluginLifecycleTest
             LayoutSettings.upgrade(settings);
             verify(settings, times("8".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbInset", 10);
         }
+    }
+
+    @Test
+    public void theCombatDelayCarriesOverToSeconds()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"5", null}, {"0", "0"}, {"6", "4"}, {"10", "6"}, {"100", "60"}, {null, null}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "combatLinger")).thenReturn(old[0]);
+            LayoutSettings.upgrade(settings);
+            if (old[1] == null) verify(settings, never()).setConfiguration(eq(group), eq("combatSeconds"), any(Integer.class));
+            else verify(settings).setConfiguration(group, "combatSeconds", Integer.valueOf(old[1]));
+            verify(settings, times(old[0] == null ? 0 : 1)).unsetConfiguration(group, "combatLinger");
+        }
+        assertEquals(20, new ImmersiveUIConfig() {}.combatSeconds());
     }
 
     @Test
