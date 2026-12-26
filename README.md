@@ -2,21 +2,30 @@
 
 **Less interface. More immersion.**
 
-A minimalist, utilitarian RuneLite interface for PvM, how and when you want it. Keep your hitpoints, prayer, buffs and debuffs in view during a fight, and hide the rest until you need it. It's made to be used with hotkeys, and you can customise it to your liking.
+**Immersive UI** is a minimalist, utilitarian interface for RuneLite, made to be used with hotkeys. Hide the parts of the game's interface you don't need, and keep your hitpoints, prayer, buffs and debuffs where you're already looking.
 
-Works in **Resizable Modern** and **Resizable Classic**.
-
-[Features](#features) · [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
-
-> **Need a control back?** Press **Ctrl + Shift + R** to restore the native interface. Press it again to resume Immersive UI with your saved settings.
-
-> **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding only the chat box also leaves the game's split private chat on screen. Turn that off in the game settings, or press **Ctrl + Shift + H** to hide it with the rest of the HUD.
-
-## Features
+It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** keeps the native interface.
 
 <img src="docs/media/in-game.png" width="692" alt="Recoloured screenshot of a character with overhead bars, buffs and debuffs, next to a side panel with Black cells above it and bars on its left and right">
 
 *Recoloured: overhead bars with buffs and debuffs beside the character, and Black cells above a side panel with two bars. **Preview** is on, so the effects are examples.*
+
+[Shortcuts](#shortcuts) · [Features](#features) · [Getting started](#getting-started) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Settings guide](docs/guide.md) · [Build and run](#build-and-run)
+
+## Shortcuts
+
+| Default | Action |
+| --- | --- |
+| **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
+| **Ctrl + Shift + C** | Toggle the chat box, or open it if you closed it with a chat tab. Game prompts take priority. |
+| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
+| **Ctrl + Shift + R** | Return to the native interface. Press it again to resume with your saved settings. |
+
+Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
+
+> **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding only the chat box also leaves the game's split private chat on screen. Turn that off in the game settings, or press **Ctrl + Shift + H** to hide it with the rest of the HUD.
+
+## Features
 
 Pictures marked *In game* are screenshots. Those marked *Recoloured* are screenshots with the orbs and bars changed to the current default colours. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
 
@@ -26,7 +35,6 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 
 *Recoloured: the minimap and side panel, then with the minimap hidden, then with the side panel closed. The orbs are on **With panel**, so they hide with it.*
 
-- **Shortcuts** hide the minimap, the chat box or the whole HUD, or restore the native interface. See [Shortcuts](#shortcuts).
 - **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
 - **Combat controls** appear when a fight starts and stay for five game ticks after it ends. Change the delay under **General → Combat ends after**.
 - **Side panel tabs** can hide as a group or when you are idle, stack on the left or right, or split into two groups that you can drag.
@@ -130,20 +138,9 @@ Install **Immersive UI** from RuneLite's Plugin Hub if it is listed there, or [r
 1. Choose a resizable layout in the game settings. In RuneLite, open the settings cog beside **Immersive UI**.
 2. Under **Status orbs**, set **Attach to** to **Side panel** and **Side** to **Above**. Open your inventory to see the orbs above it.
 3. Press **Ctrl + Shift + M** to hide the minimap and compass. The orbs stay visible.
-4. Press **Ctrl + Shift + C** to hide chat. New messages stay for seven seconds and fade over three.
+4. Press **Ctrl + Shift + C** to hide the chat box. New messages now appear over the game and fade out.
 
 For keyboard camera control, pair the plugin with RuneLite’s optional [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and enable **Remap Camera**.
-
-## Shortcuts
-
-| Default | Action |
-| --- | --- |
-| **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
-| **Ctrl + Shift + C** | Toggle the chat box, or open it if you closed it with a chat tab. Game prompts take priority. |
-| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
-| **Ctrl + Shift + R** | Suspend or resume Immersive UI. |
-
-Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
 
 ## Moving controls
 
@@ -159,7 +156,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 ## Layouts to try
 
 - **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
-- **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **General → Combat ends after**.
+- **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. They stay for a moment after the fight ends.
 - **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Glow length](docs/guide.md#bar-effects) to four game ticks.
 
 ## Layout compatibility
