@@ -271,7 +271,22 @@ public class PluginLifecycleTest
             else verify(settings).setConfiguration(group, "orbInset", Integer.valueOf(old[2]));
             verify(settings).setConfiguration(group, "insetImported", true);
         }
-        assertEquals(8, new ImmersiveUIConfig() {}.orbInset());
+        assertEquals(10, new ImmersiveUIConfig() {}.orbInset());
+    }
+
+    @Test
+    public void theOldInsetDefaultRisesOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"8", null}, {"6", null}, {"8", "true"}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "insetImported")).thenReturn("true");
+            when(settings.getConfiguration(group, "orbInset")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "insetRaised")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings, times("8".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbInset", 10);
+        }
     }
 
     @Test
@@ -332,8 +347,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the six markers.
-        verify(chosen, times(6)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the seven markers.
+        verify(chosen, times(7)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test

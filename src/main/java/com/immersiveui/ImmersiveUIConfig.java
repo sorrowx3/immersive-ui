@@ -307,7 +307,7 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "orbInset", name = "Inset (px)", section = orbs, position = 5,
         description = "Space between the side panel and the orbs attached to it, in every style. Buff and debuff panels at the side panel keep the same space.")
     @Range(min = 0, max = 60)
-    default int orbInset() { return 8; }
+    default int orbInset() { return 10; }
 
     @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 6,
         description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells always sit together.")
