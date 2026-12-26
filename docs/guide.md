@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Bar colours and glow](#bar-colours) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Bar colours](#bar-colours) · [Bar effects](#bar-effects) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -38,7 +38,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Side panel bars | Which bars show and on which edge, when they show, numbers and size |
 | Overhead bars | Your own bars, their size and position, then the bars over monsters and other players |
 | Bar colours | One colour for each stat, state colours, prayer bar tick and overhead transparency |
-| Bar glow | Which bars glow, a threshold for each stat, then speed and strength |
+| Bar effects | Glow or breathing for each set of bars, a threshold for each stat, then speed and strength |
 | Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
 | Tracked effects | A switch for each buff, then each debuff |
 | Chat | Chat box and typing, then the sources, timing and placement of fading messages |
@@ -118,11 +118,13 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 Enable **Overhead bars → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Set their size with **Width (px)** and **Height (px)**, 54 by 14 by default. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
-**Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Raise (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
 **Visibility** starts on **Always**. **With panel** hides your bars while the side panel is closed, and **In combat** shows them only while you fight.
 
 **Replace everyone's bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. When several share a tile, their bars stack upwards so that each stays readable. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
+
+The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 24 pixels wider to keep its shape. The smallest are 54 pixels, the same as your own bars start at.
 
 **Monster numbers** can show **Hitpoints**, **Percent** or nothing. The game sends how full a bar is, not the hitpoints:
 
@@ -153,15 +155,21 @@ If an earlier version had different colours for the two sets of bars, the overhe
 | Run energy | Run switched on, and stamina in orange, like the run icon in the game |
 | Special attack | Special attack switched on |
 
-## Bar glow
+## Bar effects
 
-By default, visible bars pulse in their own colour below 10%. **Side panel bars** and **Overhead bars** choose which bars glow, and both start on. Set a separate rule for hitpoints, prayer, run energy and special attack. Choose above or below a percentage or a fixed number of points, or turn the effect off for an individual meter. At the exact threshold the bar stays steady. For example, **Below points** with a prayer threshold of **15** starts pulsing at 14 prayer.
+Bars can warn you when a value passes its threshold. **Side panel bars** and **Overhead bars** each have their own choice:
 
-**Pulse length** sets the number of game ticks per pulse, from 1 to 10. The default peaks on every game tick at 35% strength with a four-pixel halo. Set it to **4 ticks** for a slower pulse. All triggered bars stay in sync and pause at the next tick boundary if the game stalls. Previous default speeds switch to one tick. Custom speeds round to the nearest whole tick on upgrade.
+- **Glow** pulses the fill in its own colour, with a halo around the bar. The side panel bars start with this.
+- **Breathing** slowly tints the whole bar in its own colour and lets it fade again, with no halo. It also shows on a bar that is almost empty.
+- **Off** keeps the bars steady. The overhead bars start with this.
 
-Set **Halo width** to zero to pulse only the fill. The rules follow the meter when you swap sides. A glow never forces a hidden bar to appear.
+Both effects use the same thresholds, below 10% by default. Set a separate rule for hitpoints, prayer, run energy and special attack. Choose above or below a percentage or a fixed number of points, or turn the effect off for an individual meter. At the exact threshold the bar stays steady. For example, **Below points** with a prayer threshold of **15** starts the effect at 14 prayer.
 
-The overhead bars glow for hitpoints and prayer. Run energy and special attack glow only at the side panel.
+**Glow length** sets the number of game ticks per glow, from 1 to 10. The default peaks on every game tick with a four-pixel halo. **Breath length** starts at 4 ticks, about two and a half seconds. **Strength (%)** applies to both effects and starts at 35%. Set **Glow length** to **4 ticks** for a slower glow. All triggered bars stay in sync and pause at the next tick boundary if the game stalls. Previous default speeds switch to one tick. Custom speeds round to the nearest whole tick on upgrade.
+
+For **Glow**, set **Halo width** to zero to pulse only the fill. The rules follow the meter when you swap sides. An effect never forces a hidden bar to appear.
+
+The overhead bars use effects for hitpoints and prayer only. Run energy and special attack have them only at the side panel.
 
 ## Buffs and debuffs
 
@@ -179,7 +187,7 @@ Each entry is an icon with at most one number beside it. Debuffs that hurt you a
 | White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 20, close to the game's own icons. At 14, each row is about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them, and set how see-through it is with **Background transparency (%)**. It starts at 60%, like the overhead bars. The icons come from the game and follow your resource pack.
 
 ### Panel position
 
@@ -187,11 +195,11 @@ Each panel has its own **attach to**, **side** and **distance** settings. Both s
 
 - **Attach to** chooses the **Side panel** or your **Character**.
 - **Side** offers the same four choices for both. **Left** and **Right** show a column. **Above** and **Below** show a row with each number under its icon.
-- **Distance (px)** moves a panel further away, or closer with a negative number. At the side panel it stops at the edge.
+- **Distance (px)** moves a panel further away, or closer with a negative number. At the side panel, a negative number closes the gap and stops at the edge.
 
 **Visibility** covers both panels. **Always** keeps them on screen, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight. It starts on **Always** and works the same beside your character.
 
-At the side panel, a panel touches the border. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
+At the side panel, a panel keeps the same gap as the status orbs: three pixels, or **Status orbs → Gap (px)** with **Stone strip** or **Black cells**. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
 
 Beside your character, columns are around its middle and stay close to the edge of your tile at any zoom. **Above** clears your bars and overhead icons, and **Below** starts under your tile. Raise the distance if a long weapon swings into a panel. Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them.
 
@@ -199,7 +207,7 @@ If the orbs are on the same side, they stay next to the side panel with the pane
 
 The panels are made to stay still:
 
-- The space for a number has a fixed width.
+- The space for a number has a fixed width. On the left of your character or the side panel, the icons are on the inside and the numbers on the outside, so the gap looks the same on both sides.
 - Columns start at a fixed height and grow downwards. Rows start at a fixed point and grow to the right. Beside your character, three entries are centred.
 - When an entry ends, the ones after it move up to close the gap.
 - **Above** your character stays raised for about ten seconds after an overhead prayer or skull goes away, so switching prayers does not move it.
@@ -274,4 +282,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 10. Enable **Side panel tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-13. Enable **Overhead bars → Show bars**, then **Buffs & debuffs → Show buffs** and **Show debuffs**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Cast a thrall, Vengeance, Death Charge, Mark of Darkness and Ward of Arceuus, and compare their times and cooldowns with the game. Try every panel position while zooming and rotating the camera, then set **Visibility** to **With panel**, close the side panel and check that both panels hide.
+13. Enable **Overhead bars → Show bars**, then **Buffs & debuffs → Show buffs** and **Show debuffs**. Attack with a tall weapon and check that the bars follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Cast a thrall, Vengeance, Death Charge, Mark of Darkness and Ward of Arceuus, and compare their times and cooldowns with the game. Try every panel position while zooming and rotating the camera, then set **Visibility** to **With panel**, close the side panel and check that both panels hide.

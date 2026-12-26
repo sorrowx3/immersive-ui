@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.BarVisibility;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import java.awt.Color;
@@ -21,6 +22,35 @@ final class LayoutSettings
 
     static void upgrade(ConfigManager settings)
     {
+        regroup(settings);
+        chooseEffects(settings);
+        followModel(settings);
+    }
+
+    // Fixed position was on by default, and now starts off.
+    private static void followModel(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "positionImported") != null) return;
+        if ("true".equals(settings.getConfiguration(GROUP, "characterFixed")))
+            settings.setConfiguration(GROUP, "characterFixed", new ImmersiveUIConfig() {}.characterFixed());
+        settings.setConfiguration(GROUP, "positionImported", true);
+    }
+
+    // Each set of bars had a glow switch. The overhead one was on by default, and now starts off.
+    private static void chooseEffects(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "effectsImported") != null) return;
+        if ("false".equals(settings.getConfiguration(GROUP, "glowEnabled")))
+            settings.setConfiguration(GROUP, "panelEffect", BarEffect.OFF);
+        settings.unsetConfiguration(GROUP, "glowEnabled");
+        settings.unsetConfiguration(GROUP, "characterGlow");
+        if ("14".equals(settings.getConfiguration(GROUP, "panelSize")))
+            settings.setConfiguration(GROUP, "panelSize", new ImmersiveUIConfig() {}.panelSize());
+        settings.setConfiguration(GROUP, "effectsImported", true);
+    }
+
+    private static void regroup(ConfigManager settings)
+    {
         if (settings.getConfiguration(GROUP, "layoutImported") != null) return;
         shareColour(settings, "hpColor", "characterHpColor", HITPOINTS);
         shareColour(settings, "prayerColor", "characterPrayerColor", PRAYER);
@@ -37,8 +67,6 @@ final class LayoutSettings
         ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
         if ("12".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
             settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
-        if ("false".equals(settings.getConfiguration(GROUP, "characterGlow")))
-            settings.setConfiguration(GROUP, "characterGlow", defaults.characterGlow());
         if (PanelVisibility.WITH_PANEL.name().equals(settings.getConfiguration(GROUP, "panelVisibility")))
             settings.setConfiguration(GROUP, "panelVisibility", defaults.panelVisibility());
         settings.setConfiguration(GROUP, "layoutImported", true);

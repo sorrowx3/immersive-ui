@@ -71,6 +71,16 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
+    enum BarEffect
+    {
+        OFF("Off"), GLOW("Glow"), BREATHING("Breathing");
+
+        private final String label;
+
+        BarEffect(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
     enum PrayerFlick
     {
         OFF("Off"), PRAYING("While praying"), ALWAYS("Always");
@@ -457,8 +467,8 @@ public interface ImmersiveUIConfig extends Config
     default int characterHeight() { return 0; }
 
     @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 12,
-        description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
-    default boolean characterFixed() { return true; }
+        description = "Keep the bars at one height above your tile. When off, they follow the height of your character's model, including weapons and animations.")
+    default boolean characterFixed() { return false; }
 
     @ConfigItem(keyName = "replaceBars", name = "Replace everyone's bars", section = overhead, position = 13,
         description = "Replace the game's hitpoints bars over you, other players and monsters with this style while Show bars is on. Turn off to keep the native bars over everyone else.")
@@ -510,19 +520,19 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 100)
     default int characterTransparency() { return 60; }
 
-    @ConfigSection(name = "Bar glow", description = "Pulse your bars when a value passes its threshold.",
+    @ConfigSection(name = "Bar effects", description = "Make your bars glow or breathe when a value passes its threshold.",
         position = 7, closedByDefault = true)
     String glow = "glow";
 
-    @ConfigItem(keyName = "glowEnabled", name = "Side panel bars", section = glow, position = 0,
-        description = "Pulse the side panel bars when a value passes its threshold below.")
-    default boolean glowEnabled() { return true; }
+    @ConfigItem(keyName = "panelEffect", name = "Side panel bars", section = glow, position = 0,
+        description = "What a side panel bar does when its value passes the threshold below. Glow pulses the fill and a halo around the bar. Breathing slowly tints the whole bar and lets it fade again, with no halo.")
+    default BarEffect panelEffect() { return BarEffect.GLOW; }
 
-    @ConfigItem(keyName = "characterGlow", name = "Overhead bars", section = glow, position = 1,
-        description = "Pulse the hitpoints and prayer bars above your character when a value passes its threshold below.")
-    default boolean characterGlow() { return true; }
+    @ConfigItem(keyName = "overheadEffect", name = "Overhead bars", section = glow, position = 1,
+        description = "The same choice for the hitpoints and prayer bars above your character.")
+    default BarEffect overheadEffect() { return BarEffect.OFF; }
 
-    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints glow", section = glow, position = 2,
+    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints trigger", section = glow, position = 2,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode hpGlowMode() { return GlowMode.BELOW_PERCENT; }
 
@@ -531,7 +541,7 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 255)
     default int hpGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer glow", section = glow, position = 4,
+    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer trigger", section = glow, position = 4,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode prayerGlowMode() { return GlowMode.BELOW_PERCENT; }
 
@@ -540,7 +550,7 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 255)
     default int prayerGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "runGlowMode", name = "Run energy glow", section = glow, position = 6,
+    @ConfigItem(keyName = "runGlowMode", name = "Run energy trigger", section = glow, position = 6,
         description = "Side panel bars only. Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode runGlowMode() { return GlowMode.BELOW_PERCENT; }
 
@@ -549,7 +559,7 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 100)
     default int runGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "specialGlowMode", name = "Special attack glow", section = glow, position = 8,
+    @ConfigItem(keyName = "specialGlowMode", name = "Special attack trigger", section = glow, position = 8,
         description = "Side panel bars only. Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
     default GlowMode specialGlowMode() { return GlowMode.BELOW_PERCENT; }
 
@@ -558,19 +568,25 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 100)
     default int specialGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "glowCycleTicks", name = "Pulse length", section = glow, position = 10,
-        description = "Game ticks per full pulse. Set to 1 to peak on every game tick, or increase for a slower glow.")
+    @ConfigItem(keyName = "glowCycleTicks", name = "Glow length", section = glow, position = 10,
+        description = "Game ticks per full glow. Set to 1 to peak on every game tick, or increase for a slower glow.")
     @Range(min = 1, max = 10)
     @Units(Units.TICKS)
     default int glowCycleTicks() { return 1; }
 
-    @ConfigItem(keyName = "glowStrength", name = "Strength (%)", section = glow, position = 11,
-        description = "Controls how much the fill fades and how bright the halo gets.")
+    @ConfigItem(keyName = "breathTicks", name = "Breath length", section = glow, position = 11,
+        description = "Game ticks per full breath.")
+    @Range(min = 2, max = 10)
+    @Units(Units.TICKS)
+    default int breathTicks() { return 4; }
+
+    @ConfigItem(keyName = "glowStrength", name = "Strength (%)", section = glow, position = 12,
+        description = "How strong either effect is. Zero turns both off.")
     @Range(min = 0, max = 100)
     default int glowStrength() { return 35; }
 
-    @ConfigItem(keyName = "glowRadius", name = "Halo width (px)", section = glow, position = 12,
-        description = "Glow around each bar. Set to zero to pulse only the fill.")
+    @ConfigItem(keyName = "glowRadius", name = "Halo width (px)", section = glow, position = 13,
+        description = "Glow only. Set to zero to pulse the fill without a halo.")
     @Range(min = 0, max = 12)
     default int glowRadius() { return 4; }
 
@@ -599,7 +615,7 @@ public interface ImmersiveUIConfig extends Config
     default PanelSide buffSide() { return PanelSide.RIGHT; }
 
     @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 5,
-        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer, up to the edge of the side panel.")
+        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer, and at the side panel they stop at its edge.")
     @Range(min = -400, max = 400)
     default int buffDistance() { return 0; }
 
@@ -612,14 +628,14 @@ public interface ImmersiveUIConfig extends Config
     default PanelSide debuffSide() { return PanelSide.RIGHT; }
 
     @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance (px)", section = panels, position = 8,
-        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer, up to the edge of the side panel.")
+        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer, and at the side panel they stop at its edge.")
     @Range(min = -400, max = 400)
     default int debuffDistance() { return 0; }
 
     @ConfigItem(keyName = "panelSize", name = "Icon size (px)", section = panels, position = 9,
-        description = "The default makes each row about as tall as the bars above your character. The game's own icons are about 20 to 25 pixels.")
+        description = "The default is about the size of the game's own icons, which are 20 to 25 pixels. At 14, each row is about as tall as the bars above your character.")
     @Range(min = 10, max = 60)
-    default int panelSize() { return 14; }
+    default int panelSize() { return 20; }
 
     @ConfigItem(keyName = "panelIcons", name = "Icons", section = panels, position = 10,
         description = "Show the game's icon for each entry. A dark icon is on cooldown or has faded.")
@@ -633,17 +649,22 @@ public interface ImmersiveUIConfig extends Config
         description = "Draw the see-through black background and border behind both panels. Without it, only the icons and numbers show.")
     default boolean panelBackground() { return false; }
 
-    @ConfigItem(keyName = "panelWarning", name = "Turn yellow at (s)", section = panels, position = 13,
+    @ConfigItem(keyName = "panelTransparency", name = "Background transparency (%)", section = panels, position = 13,
+        description = "How much of the game shows through the background while Background is on. 0% is solid black and 100% has no background.")
+    @Range(min = 0, max = 100)
+    default int panelTransparency() { return 60; }
+
+    @ConfigItem(keyName = "panelWarning", name = "Turn yellow at (s)", section = panels, position = 14,
         description = "Turn a timer yellow this many seconds before it ends.")
     @Range(min = 0, max = 60)
     default int panelWarning() { return 5; }
 
-    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 14,
+    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 15,
         description = "Keep a buff on screen this long after it ends or its cooldown finishes.")
     @Range(min = 0, max = 300)
     default int panelReady() { return 10; }
 
-    @ConfigItem(keyName = "panelPreview", name = "Preview", section = panels, position = 15,
+    @ConfigItem(keyName = "panelPreview", name = "Preview", section = panels, position = 16,
         description = "Play a loop of example buffs and debuffs, marked Preview, that appear, count down and change with each hit. It ignores Show buffs, Show debuffs and In combat, and replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
     default boolean panelPreview() { return false; }
 
