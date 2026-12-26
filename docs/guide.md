@@ -33,7 +33,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | --- | --- |
 | Shortcuts | Four shortcuts, and what hides with the minimap |
 | General | Combat delay, mouseover text, XP drops, grave and multicombat icons |
-| Minimap & buttons | Map visibility, frame and terrain colours, then the compass and buttons |
+| Minimap & buttons | Map visibility and frame, then the compass and buttons |
 | Status orbs | Style, visibility, position, order, spacing and fill brightness |
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Side panel bars | Meter positions, values, size, when they hide, and colours |
@@ -60,22 +60,6 @@ The minimap, compass, chat box and each orb, tab and button have their own visib
 | In combat | While you fight, in both resizable layouts. |
 
 **In combat** starts when you target an attackable NPC, or a player in a PvP area. The control stays for five game ticks after you stop, so it doesn't flicker as you switch targets. Change this under **General → Combat ends after**. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
-
-## Minimap terrain
-
-Open **Minimap & buttons → Minimap style** in Resizable Modern or Resizable Classic.
-
-| Style | Appearance |
-|---|---|
-| Native (default) | RuneLite handles terrain as usual. |
-| Dark | Dims the ground and adjusts colour intensity. |
-| OLED | Turns most ground black and keeps muted paving, paths and water. It uses colour to estimate those surfaces, so some details may disappear. |
-
-**Terrain brightness** starts at 40%. **Terrain saturation** starts at 65%. Each ranges from 0% to 100%. At 0% saturation, terrain appears in greyscale. In OLED, these sliders affect only the retained detail. Black areas stay black. Try Dark if you need more detail.
-
-The renderer leaves walls, icons, dots and clicks to the game. Fixed Classic always uses native terrain. Neither style reveals a minimap hidden by the game.
-
-A setting change can briefly reload the scene. Slider changes apply after you stop adjusting them. RuneLite has a single terrain renderer, so **HD Minimap** takes priority while enabled. Disable HD Minimap to use Immersive UI’s styles. Avoid running other terrain replacement plugins at the same time.
 
 ## A compact starting layout
 
@@ -256,7 +240,7 @@ RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn the
 
 | Feature | Resizable Modern | Resizable Classic |
 | --- | --- | --- |
-| HUD shortcut, minimap styles, orbs, chat and tab visibility | Yes | Yes |
+| HUD shortcut, orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
 | Bars above characters and monsters, and buffs and debuffs | Yes | Yes |
 | Status bars and glow | Panel edges | Vertical bars fit the side pillars |
@@ -278,11 +262,10 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a glow threshold.
 5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority.
 6. Try each minimap inclusion switch separately. Press **Ctrl + Shift + H** with the panel open, then closed. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Restore the HUD, then suspend the plugin and check the original controls.
-7. Compare Dark and OLED in a town and by water. Adjust both sliders and check map rotation, zoom, dots and clicks. Enter Fixed Classic and check for native terrain. Return to a resizable layout, then select Native or suspend the plugin and verify the original colours return.
-8. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
-9. In Resizable Classic, try both vertical arrangements and free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.
-10. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.
-11. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
-12. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
-13. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-14. Enable **Above character → Show bars**, then **Buffs & debuffs → Show buffs** and **Show debuffs**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Cast a thrall, Vengeance, Death Charge, Mark of Darkness and Ward of Arceuus, and compare their times and cooldowns with the game. Try every panel position while zooming and rotating the camera, then close the side panel and check that panels placed there hide.
+7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
+8. In Resizable Classic, try both vertical arrangements and free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.
+9. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.
+10. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
+11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
+12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
+13. Enable **Above character → Show bars**, then **Buffs & debuffs → Show buffs** and **Show debuffs**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Cast a thrall, Vengeance, Death Charge, Mark of Darkness and Ward of Arceuus, and compare their times and cooldowns with the game. Try every panel position while zooming and rotating the camera, then close the side panel and check that panels placed there hide.

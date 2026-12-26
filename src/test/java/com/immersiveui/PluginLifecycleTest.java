@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
-import net.runelite.api.TileFunction;
 import net.runelite.api.events.PostClientTick;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
@@ -25,13 +24,10 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.ConfigSectionDescriptor;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.EventBus;
-import net.runelite.client.events.PluginChanged;
 import net.runelite.client.input.KeyListener;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.input.KeyManager;
-import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
 import org.junit.Test;
@@ -82,12 +78,7 @@ public class PluginLifecycleTest
         assertEquals("map", groups.get("logoutX"));
         assertFalse(groups.containsKey("logout"));
         ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
-        assertEquals("map", groups.get("minimapStyle"));
-        assertEquals("map", groups.get("terrainBrightness"));
-        assertEquals("map", groups.get("terrainSaturation"));
-        assertEquals(ImmersiveUIConfig.MinimapStyle.NATIVE, defaults.minimapStyle());
-        assertEquals(40, defaults.terrainBrightness());
-        assertEquals(65, defaults.terrainSaturation());
+        for (String key : new String[]{"minimapStyle", "terrainBrightness", "terrainSaturation"}) assertFalse(groups.containsKey(key));
         assertEquals("map", groups.get("frame"));
         assertEquals(ImmersiveUIConfig.FrameStyle.NATIVE, defaults.frame());
         assertEquals(3, ImmersiveUIConfig.FrameStyle.values().length);
@@ -297,11 +288,9 @@ public class PluginLifecycleTest
         ConfigManager config = mock(ConfigManager.class);
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
-        ImmersiveUIConfig.MinimapStyle[] style = {ImmersiveUIConfig.MinimapStyle.NATIVE};
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
         {
-            public MinimapStyle minimapStyle() { return style[0]; }
             public MouseText mouseText() { return MouseText.HIDE_ALL; }
         });
         OverlayManager overlays = mock(OverlayManager.class);
@@ -313,7 +302,6 @@ public class PluginLifecycleTest
             binder.bind(Client.class).toInstance(client);
             binder.bind(ClientThread.class).toInstance(thread);
             binder.bind(KeyManager.class).toInstance(keys);
-            binder.bind(PluginManager.class).toInstance(mock(PluginManager.class));
             binder.bind(ConfigManager.class).toInstance(config);
             binder.bind(NPCManager.class).toInstance(mock(NPCManager.class));
             binder.bind(RenderCallbackManager.class).toInstance(mock(RenderCallbackManager.class));
@@ -352,20 +340,9 @@ public class PluginLifecycleTest
         bus.post(new PostClientTick());
         verify(map).setRelativeX(intThat(x -> x < -900));
         verify(map, never()).setHidden(anyBoolean());
-        verify(client, never()).setMinimapTileDrawer(any());
-        Plugin hd = mock(Plugin.class);
-        when(hd.getName()).thenReturn("HD Minimap");
-        bus.post(new PluginChanged(hd, true));
-        style[0] = ImmersiveUIConfig.MinimapStyle.OLED;
-        bus.post(new PostClientTick());
-        verify(client, never()).setMinimapTileDrawer(any());
-        bus.post(new PluginChanged(hd, false));
-        bus.post(new PostClientTick());
-        verify(client).setMinimapTileDrawer(any(TileFunction.class));
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL);
         when(client.isResized()).thenReturn(false);
         bus.post(new PostClientTick());
-        verify(client).setMinimapTileDrawer(null);
         verify(client).setMouseoverTextEnabled(true);
         for (int code : new int[]{KeyEvent.VK_H, KeyEvent.VK_C, KeyEvent.VK_M, KeyEvent.VK_R})
         {
@@ -380,9 +357,7 @@ public class PluginLifecycleTest
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
         when(client.isResized()).thenReturn(true);
         bus.post(new PostClientTick());
-        verify(client, times(2)).setMinimapTileDrawer(any(TileFunction.class));
         plugin.shutDown();
-        verify(client, times(2)).setMinimapTileDrawer(null);
         bus.unregister(plugin);
         verify(client, times(2)).setMouseoverTextEnabled(true);
         for (Overlay registered : overlay.getAllValues()) verify(overlays).remove(registered);

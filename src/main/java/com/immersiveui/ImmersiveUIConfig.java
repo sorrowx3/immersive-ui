@@ -38,17 +38,6 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum MinimapStyle
-    {
-        NATIVE("Native"), DARK("Dark"), OLED("OLED");
-
-        private final String label;
-
-        MinimapStyle(String label) { this.label = label; }
-
-        @Override public String toString() { return label; }
-    }
-
     enum FrameStyle { NATIVE, MINIMAL, HIDDEN }
     enum TabLayout { NATIVE, VERTICAL_LEFT, VERTICAL_RIGHT, FREE_MOVEMENT }
 
@@ -196,7 +185,7 @@ public interface ImmersiveUIConfig extends Config
         description = "Hiding this removes the area warning. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility multi() { return Visibility.NATIVE; }
 
-    @ConfigSection(name = "Minimap & buttons", description = "Choose the visibility, frame and terrain colours of the minimap, then the controls around it.",
+    @ConfigSection(name = "Minimap & buttons", description = "Choose the visibility and frame of the minimap, then the controls around it.",
         position = 2, closedByDefault = true)
     String map = "map";
 
@@ -208,45 +197,31 @@ public interface ImmersiveUIConfig extends Config
         description = "Resizable layouts only. Native keeps the game artwork. Minimal draws thin black rims. Hidden removes the frame.")
     default FrameStyle frame() { return FrameStyle.NATIVE; }
 
-    @ConfigItem(keyName = "minimapStyle", name = "Minimap style", section = map, position = 2,
-        description = "Dark shades the terrain. OLED turns open ground black and retains muted paths. Resizable layouts only. HD Minimap takes priority.")
-    default MinimapStyle minimapStyle() { return MinimapStyle.NATIVE; }
-
-    @ConfigItem(keyName = "terrainBrightness", name = "Terrain brightness (%)", section = map, position = 3,
-        description = "Brightness of Dark terrain or the remaining terrain details in OLED. Leaves icons and dots unchanged.")
-    @Range(min = 0, max = 100)
-    default int terrainBrightness() { return 40; }
-
-    @ConfigItem(keyName = "terrainSaturation", name = "Terrain saturation (%)", section = map, position = 4,
-        description = "Colour intensity for Dark and OLED terrain. Set to 0 for greyscale or 100 for original colours.")
-    @Range(min = 0, max = 100)
-    default int terrainSaturation() { return 65; }
-
-    @ConfigItem(keyName = "compass", name = "Compass", section = map, position = 5,
+    @ConfigItem(keyName = "compass", name = "Compass", section = map, position = 2,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility compass() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "xp", name = "XP button", section = map, position = 6,
+    @ConfigItem(keyName = "xp", name = "XP button", section = map, position = 3,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility xp() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "world", name = "World map", section = map, position = 7,
+    @ConfigItem(keyName = "world", name = "World map", section = map, position = 4,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility world() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "store", name = "Store", section = map, position = 8,
+    @ConfigItem(keyName = "store", name = "Store", section = map, position = 5,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility store() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "activity", name = "Activity adviser", section = map, position = 9,
+    @ConfigItem(keyName = "activity", name = "Activity adviser", section = map, position = 6,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility activity() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "wiki", name = "Wiki banner", section = map, position = 10,
+    @ConfigItem(keyName = "wiki", name = "Wiki banner", section = map, position = 7,
         description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
     default Visibility wiki() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "logoutX", name = "Logout X (Modern)", section = map, position = 11,
+    @ConfigItem(keyName = "logoutX", name = "Logout X (Modern)", section = map, position = 8,
         description = "Only affects the logout X beside the minimap in Resizable Modern. With panel hides it when the side panel closes. In combat shows it only while you fight.")
     default Visibility logoutX() { return Visibility.NATIVE; }
 

@@ -4,8 +4,6 @@
 
 A RuneLite plugin that hides and moves the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
 
-![Varrock shown with Dark terrain on the left and OLED terrain on the right](docs/media/minimap-styles.png)
-
 [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
 > **Need a control back?** Press **Ctrl + Shift + R** to restore the native interface. Press it again to resume Immersive UI with your saved settings.
@@ -16,7 +14,7 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 
 - **Hide distractions.** Hide the whole HUD with one shortcut and filter mouseover labels such as `Walk here`.
 - **Show controls only in combat.** Bring back the orbs, minimap, chat box, tabs or buttons when a fight starts.
-- **Simplify the map.** Darken the terrain, hide individual buttons and give the map and compass thin black rims.
+- **Simplify the map.** Hide individual buttons and give the map and compass thin black rims.
 - **Move orbs and tabs.** Dock the orbs or stack tabs vertically.
 - **Track resources.** Place four status bars around the inventory and give each its own glow threshold.
 - **Watch your character.** Stack status bars above your head, and track buffs and debuffs such as thralls, Vengeance, freezes and poison in two panels beside you or the side panel.
@@ -62,12 +60,6 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 With **Anchor** on **Side Panel**, **Row** puts the cells above the inventory and **Column** puts them beside it.
 
 ![Stone strip above Black cells, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
-
-**Minimap & buttons → Minimap style** starts on **Native**. Choose **Dark** to keep terrain detail or **OLED** for black ground and muted paths. Adjust terrain brightness and saturation independently of the icons. **HD Minimap** takes priority when enabled.
-
-In the [comparison above](docs/media/minimap-styles.png), **Dark** and **OLED** change only the terrain, keeping markers bright. OLED identifies paths by colour, so some details can disappear.
-
-See [Minimap terrain](docs/guide.md#minimap-terrain) for every setting.
 
 ## Layouts to try
 

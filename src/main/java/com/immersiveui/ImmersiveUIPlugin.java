@@ -17,22 +17,20 @@ import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
-import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
-import net.runelite.client.plugins.PluginManager;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.util.HotkeyListener;
 
 @PluginDescriptor(
     name = "Immersive UI",
     configName = "MinimalOsPlugin", // Preserve the enabled state in existing RuneLite profiles.
-    description = "Focus on the game with a minimal, customisable interface featuring dynamic HUD visibility, "
-        + "dark minimaps and fading chat.",
+    description = "Focus on the game with a minimal, customisable interface featuring dynamic HUD visibility "
+        + "and fading chat.",
     tags = {"oled", "minimal", "chat", "orbs", "resizable", "widgets", "interface"}
 )
 public class ImmersiveUIPlugin extends Plugin
@@ -40,7 +38,6 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private Client client;
     @Inject private ClientThread thread;
     @Inject private KeyManager keys;
-    @Inject private PluginManager plugins;
     @Inject private OverlayManager overlays;
     @Inject private ConfigManager settings;
     @Inject private ItemManager items;
@@ -48,8 +45,6 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private RenderCallbackManager visibility;
     @Inject private ImmersiveUIConfig config;
 
-    private static final String HD_MINIMAP = "HD Minimap";
-    private MinimapTerrain terrain;
     private GameHud hud;
     private ChatFeed feed;
     private HudOverlay overlay;
@@ -78,9 +73,6 @@ public class ImmersiveUIPlugin extends Plugin
     protected void startUp()
     {
         upgradeSettings();
-        terrain = new MinimapTerrain(client, config);
-        terrain.setHdMinimap(plugins.getPlugins().stream()
-            .anyMatch(p -> HD_MINIMAP.equals(p.getName()) && plugins.isPluginActive(p)));
         hud = new GameHud(client, config);
         feed = new ChatFeed(config, client::macroExpand);
         overlay = new HudOverlay(this, client, config, hud, feed);
@@ -108,7 +100,6 @@ public class ImmersiveUIPlugin extends Plugin
             paused = !paused;
             if (paused)
             {
-                terrain.stop();
                 nativeBar.show();
             }
             hud.suspend();
@@ -165,14 +156,12 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.remove(characterBars);
         overlays.remove(hitpointsBars);
         overlays.remove(overlay);
-        MinimapTerrain oldTerrain = terrain;
         GameHud previous = hud;
         NativeHealthBar oldBar = nativeBar;
         OrbGroupOverlay previousGroup = orbGroup;
         ChatFeed oldFeed = feed;
         thread.invoke(() ->
         {
-            oldTerrain.stop();
             previousGroup.saveOffset();
             previous.reset();
             oldBar.show();
@@ -192,7 +181,6 @@ public class ImmersiveUIPlugin extends Plugin
         resizable = true;
         if (paused) return;
         hud.update();
-        terrain.update(System.nanoTime());
         nativeBar.update(config.characterBars() && config.replaceBars());
     }
 
@@ -255,20 +243,12 @@ public class ImmersiveUIPlugin extends Plugin
     private void leaveLayout()
     {
         resizable = false;
-        terrain.stop();
         hud.reset();
         nativeBar.show();
         feed.clear();
         effects.reset();
         buffs.reset();
         paused = false;
-    }
-
-    @Subscribe
-    public void onPluginChanged(PluginChanged event)
-    {
-        if (running && HD_MINIMAP.equals(event.getPlugin().getName()))
-            terrain.setHdMinimap(event.isLoaded());
     }
 
     @Subscribe
