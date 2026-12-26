@@ -92,8 +92,7 @@ final class EffectPanels extends Overlay
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
         if (!config.panelIcons() && config.panelTimer() == EffectTimer.OFF) return null;
         // The preview shows outside combat too.
-        if (config.panelVisibility().hide(hud.sidePanelClosed(),
-            preview || hud.combat.visible(1 + Math.max(0, config.combatLinger())))) return null;
+        if (config.panelVisibility().hide(hud.sidePanelClosed(), preview || hud.fighting())) return null;
         Graphics2D g = (Graphics2D) graphics.create();
         try
         {

@@ -85,6 +85,12 @@ final class GameHud
             ? ToplevelPreEoc.SIDE_CONTAINER : ToplevelOsrsStretch.SIDE_CONTAINER));
     }
 
+    /** Whether the player fights, or stopped within the delay under General. */
+    boolean fighting()
+    {
+        return combat.visible(1 + Math.max(0, config.combatLinger()));
+    }
+
     /** Orbs and tabs that can sit next to the side panel. */
     List<Rectangle> besidePanel()
     {
@@ -151,7 +157,7 @@ final class GameHud
         }
         modern = mapWidgets == MapWidgets.MODERN;
         closed = panelClosed();
-        fighting = combat.visible(1 + Math.max(0, config.combatLinger()));
+        fighting = fighting();
         setMouseHidden(hidden || filterMouse());
         changes.begin();
         try

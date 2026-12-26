@@ -101,7 +101,7 @@ final class HitpointsBars extends Overlay
         double fraction = Math.min(1, ratio / (double) scale);
         LocalPoint tile = tile(location);
         Integer top = tops.get(tile);
-        int y = place.getY() - 4;
+        int y = place.getY() - 5;
         // Your own stack already leaves room for your bar.
         boolean mine = actor == client.getLocalPlayer();
         if (top != null && !mine) y = Math.min(y, top - CharacterBars.HEIGHT);

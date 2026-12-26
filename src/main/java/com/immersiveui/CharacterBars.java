@@ -2,17 +2,13 @@ package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.Meter;
 import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
-import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.geom.Area;
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -22,9 +18,7 @@ import net.runelite.api.Point;
 import net.runelite.api.Skill;
 import net.runelite.api.SkullIcon;
 import net.runelite.api.coords.LocalPoint;
-import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarPlayerID;
-import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -33,7 +27,7 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 /** Bars stacked above the player's own character. */
 final class CharacterBars extends Overlay
 {
-    static final int WIDTH = 54, HEIGHT = 12;
+    static final int WIDTH = 54, HEIGHT = 14;
     // The lowest bar that fits a number, and the lowest that fits the larger font.
     private static final int NUMBER = 10, LARGE = 18;
     // Height of a standing character. It does not change with equipment or animations.
@@ -45,30 +39,24 @@ final class CharacterBars extends Overlay
     private static final int HOLD = 17;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
-    // The game only turns the run icon orange, and the bars have no icons.
-    private static final Color STAMINA = new Color(0xc8691e);
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
     private final ImmersiveUIConfig config;
     private final GameHud hud;
-    private final StatusEffects effects;
-    private final GameSprites sprites;
-    private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
+    private final MeterColours colours;
     private int lift, liftFor, liftScale;
     // Icons that the panels leave room for, how far they raised the bars, and when they last showed.
     private int heldIcons, heldRaise, heldTick;
 
-    CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud,
-        StatusEffects effects, GameSprites sprites)
+    CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, MeterColours colours)
     {
         super(plugin);
         this.plugin = plugin;
         this.client = client;
         this.config = config;
         this.hud = hud;
-        this.effects = effects;
-        this.sprites = sprites;
+        this.colours = colours;
         // Above the game's own overhead bars, below every interface.
         setLayer(OverlayLayer.UNDER_WIDGETS);
         setPosition(OverlayPosition.DYNAMIC);
@@ -141,13 +129,7 @@ final class CharacterBars extends Overlay
 
     private boolean flicking()
     {
-        return config.characterFlick() == PrayerFlick.ALWAYS || config.characterFlick() == PrayerFlick.PRAYING && praying();
-    }
-
-    private boolean praying()
-    {
-        return client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE) != 0
-            || client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE_RUINOUS) != 0;
+        return config.characterFlick() == PrayerFlick.ALWAYS || config.characterFlick() == PrayerFlick.PRAYING && colours.praying();
     }
 
     // Starts at the left edge on each game tick and slows towards both ends, like RuneLite's own prayer flick helper.
@@ -162,7 +144,7 @@ final class CharacterBars extends Overlay
     private boolean shown()
     {
         return config.characterBars()
-            && (!config.characterCombat() || hud.combat.visible(1 + Math.max(0, config.combatLinger())));
+            && !config.characterVisibility().hide(hud.sidePanelClosed(), hud.fighting());
     }
 
     private int height(int bars)
@@ -296,82 +278,37 @@ final class CharacterBars extends Overlay
     private List<Bar> bars()
     {
         List<Bar> bars = new ArrayList<>(4);
-        boolean states = config.characterStates();
-        if (config.characterHp())
-        {
-            int sprite = -1;
-            Color fallback = null;
-            if (states && effects.active(Effect.VENOM))
-            {
-                sprite = SpriteID.OrbFiller.HITPOINTS_VENOM;
-                fallback = new Color(0x1c4530);
-            }
-            else if (states && effects.active(Effect.POISON))
-            {
-                sprite = SpriteID.OrbFiller.HITPOINTS_POISON;
-                fallback = new Color(0x13aa00);
-            }
-            else if (states && effects.active(Effect.DISEASE))
-            {
-                sprite = SpriteID.OrbFiller.HITPOINTS_DISEASE;
-                fallback = new Color(0xc5b54f);
-            }
-            bars.add(skill(Skill.HITPOINTS, Meter.HITPOINTS, fallback == null ? hitpointsColour() : colour(sprite, fallback)));
-        }
-        if (config.characterPrayer())
-        {
-            boolean on = states && praying();
-            bars.add(skill(Skill.PRAYER, Meter.PRAYER, on ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, new Color(0x6a69a5))
-                : colour(config.characterPrayerColor(), SpriteID.OrbFiller.PRAYER, new Color(0x3b2b58))));
-        }
+        if (config.characterHp()) bars.add(skill(Skill.HITPOINTS, Meter.HITPOINTS));
+        if (config.characterPrayer()) bars.add(skill(Skill.PRAYER, Meter.PRAYER));
         if (config.characterRun())
         {
-            boolean on = states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1;
-            Color colour = states && effects.stamina() ? STAMINA
-                : on ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, new Color(0xd2aa00))
-                : colour(config.characterRunColor(), SpriteID.OrbFiller.RUN, new Color(0x919185));
             int energy = client.getEnergy();
-            bars.add(new Bar(null, energy / 100, 100, energy / 10000.0, colour, false));
+            bars.add(new Bar(null, energy / 100, 100, energy / 10000.0, colours.of(Meter.RUN), false));
         }
         if (config.characterSpecial())
         {
-            boolean on = states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1;
             int energy = client.getVarpValue(VarPlayerID.SA_ENERGY);
-            bars.add(new Bar(null, energy / 10, 100, energy / 1000.0, on
-                ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, new Color(0x97a5a9))
-                : colour(config.characterSpecialColor(), SpriteID.OrbFiller.SPECIAL, new Color(0x279cb9)), false));
+            bars.add(new Bar(null, energy / 10, 100, energy / 1000.0, colours.of(Meter.SPECIAL), false));
         }
         return bars;
     }
 
-    private Bar skill(Skill skill, Meter meter, Color colour)
+    private Bar skill(Skill skill, Meter meter)
     {
         int value = client.getBoostedSkillLevel(skill), maximum = Math.max(1, client.getRealSkillLevel(skill));
         double fraction = value / (double) maximum;
-        return new Bar(meter, value, maximum, fraction, colour, fraction <= .25);
+        return new Bar(meter, value, maximum, fraction, colours.of(meter), fraction <= .25);
     }
 
     Color hitpointsColour()
     {
-        return colour(config.characterHpColor(), SpriteID.OrbFiller.HITPOINTS, new Color(0x980502));
+        return colours.hitpoints();
     }
 
     /** How solid the background of every bar is. */
     int backdrop()
     {
         return StatusCells.alpha(config.characterTransparency());
-    }
-
-    private Color colour(Color chosen, int id, Color fallback)
-    {
-        return chosen == null ? colour(id, fallback) : chosen;
-    }
-
-    // The fallbacks are the colours of the game's own orbs.
-    private Color colour(int id, Color fallback)
-    {
-        BufferedImage sprite = sprites.get(id);
-        return sprite == null ? fallback : colours.computeIfAbsent(sprite, StatusCells::meterColour);
     }
 
     static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)

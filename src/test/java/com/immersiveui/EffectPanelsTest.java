@@ -82,7 +82,7 @@ public class EffectPanelsTest
         sprite(SpriteID.LunarMagicOn.VENGEANCE_OTHER, Color.WHITE);
         sprite(SpriteID.MagicNecroOn.GREATER_CORRUPTION, new Color(200, 100, 50));
         hud = new GameHud(client, config);
-        bars = new CharacterBars(plugin, client, config, hud, effects, new GameSprites(client));
+        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, new GameSprites(client)));
         panels = new EffectPanels(plugin, client, config, hud, bars, effects, buffs, null, new GameSprites(client));
         tick(1);
     }

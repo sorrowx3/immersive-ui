@@ -73,14 +73,18 @@ public class ImmersiveUIPlugin extends Plugin
     protected void startUp()
     {
         upgradeSettings();
+        // The preview replaces your real effects, so it never outlasts a restart.
+        if ("true".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")))
+            settings.setConfiguration(ImmersiveUIConfig.GROUP, "panelPreview", false);
         hud = new GameHud(client, config);
         feed = new ChatFeed(config, client::macroExpand);
-        overlay = new HudOverlay(this, client, config, hud, feed);
         effects = new StatusEffects();
         buffs = new BuffTracker();
         nativeBar = new NativeHealthBar(client);
         GameSprites sprites = new GameSprites(client);
-        characterBars = new CharacterBars(this, client, config, hud, effects, sprites);
+        MeterColours colours = new MeterColours(client, config, effects, sprites);
+        overlay = new HudOverlay(this, client, config, hud, feed, colours);
+        characterBars = new CharacterBars(this, client, config, hud, colours);
         hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
         effectPanels = new EffectPanels(this, client, config, hud, characterBars, effects, buffs, items, sprites);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
@@ -267,6 +271,7 @@ public class ImmersiveUIPlugin extends Plugin
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
         upgradeOrbStyle(settings);
         BarSettings.upgrade(settings);
+        LayoutSettings.upgrade(settings);
         TabSettings.upgrade(settings);
         ChatSettings.upgrade(settings);
     }

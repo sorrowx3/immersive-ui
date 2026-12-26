@@ -61,7 +61,7 @@ public class OverlayTest
             public FrameStyle frame() { return style[0]; }
         };
         GameHud hud = new GameHud(client, config);
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         g.setBackground(new Color(0, true));
         for (int top : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
         {
@@ -176,7 +176,7 @@ public class OverlayTest
         message.setType(ChatMessageType.GAMEMESSAGE);
         message.setMessage("An example");
         feed.add(message, System.nanoTime());
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, feed);
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, feed, colours(config));
         overlay.render(g);
         assertTrue(new Color(image.getRGB(504, 400)).getRed() > 100);
         assertEquals(0, image.getRGB(540, 400));
@@ -206,7 +206,7 @@ public class OverlayTest
         when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(0);
         GameHud hud = new GameHud(client, config);
         hud.modern = true;
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         overlay.render(g);
         assertEquals(0, image.getRGB(499, 350));
         assertNotEquals(0, image.getRGB(700, 350));
@@ -233,11 +233,11 @@ public class OverlayTest
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(90);
         GameHud hud = new GameHud(client, config);
         hud.modern = true;
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         overlay.render(g);
         assertEquals(0, image.getRGB(504, 285) & 0xffffff);
-        assertEquals(config.hpColor().getRGB(), image.getRGB(504, 500));
-        assertEquals(config.prayerColor().getRGB(), image.getRGB(695, 285));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.HITPOINTS).getRGB(), image.getRGB(504, 500));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.PRAYER).getRGB(), image.getRGB(695, 285));
         assertEquals(0, image.getRGB(600, 500));
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         g.setBackground(new Color(0, true));
@@ -253,7 +253,8 @@ public class OverlayTest
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
             public boolean barsEnabled() { return true; }
-            public int hideAfterCombatDelay() { return 1; }
+            public BarVisibility barsVisibility() { return BarVisibility.IN_COMBAT; }
+            public int combatLinger() { return 0; }
         };
         Widget side = mock(Widget.class);
         when(side.getBounds()).thenReturn(new Rectangle(500, 250, 200, 300));
@@ -265,7 +266,7 @@ public class OverlayTest
         when(me.getInteracting()).thenReturn(target);
         GameHud hud = new GameHud(client, config);
         hud.modern = true;
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         overlay.render(g);
         assertEquals(0, image.getRGB(504, 300));
         when(client.getTickCount()).thenReturn(34);
@@ -307,7 +308,7 @@ public class OverlayTest
         when(client.getEnergy()).thenReturn(7500);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(500);
         GameHud hud = new GameHud(client, config);
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         for (Rectangle panel : List.of(new Rectangle(559, 265, 241, 335), new Rectangle(15, 20, 281, 365)))
         {
             Rectangle inner = new Rectangle(panel.x + 25, panel.y + 37, panel.width - 51, panel.height - 74);
@@ -317,10 +318,10 @@ public class OverlayTest
             g.clearRect(0, 0, 800, 600);
             overlay.render(g);
             int x = inner.x, y = inner.y, end = x + inner.width, bottom = y + inner.height;
-            assertEquals(config.hpColor().getRGB(), image.getRGB(x - 4, y + 120));
-            assertEquals(config.prayerColor().getRGB(), image.getRGB(end + 4, y + 120));
-            assertEquals(config.runColor().getRGB(), image.getRGB(x + 12, y + 4));
-            assertEquals(config.specialColor().getRGB(), image.getRGB(x + 12, bottom - 4));
+            assertEquals(colours(config).of(ImmersiveUIConfig.Meter.HITPOINTS).getRGB(), image.getRGB(x - 4, y + 120));
+            assertEquals(colours(config).of(ImmersiveUIConfig.Meter.PRAYER).getRGB(), image.getRGB(end + 4, y + 120));
+            assertEquals(colours(config).of(ImmersiveUIConfig.Meter.RUN).getRGB(), image.getRGB(x + 12, y + 4));
+            assertEquals(colours(config).of(ImmersiveUIConfig.Meter.SPECIAL).getRGB(), image.getRGB(x + 12, bottom - 4));
             assertEquals(0, image.getRGB(x, y + 120));
             assertEquals(0, image.getRGB(end - 1, y + 120));
             assertNotEquals(0, image.getRGB(x - 8, bottom - 1));
@@ -355,7 +356,7 @@ public class OverlayTest
         when(right.getBounds()).thenReturn(new Rectangle(312, 137, 26, 261));
         when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(95);
         when(client.getEnergy()).thenReturn(9500);
-        PanelBars bars = new PanelBars(client, config);
+        PanelBars bars = new PanelBars(client, config, colours(config));
         g.setBackground(new Color(0, true));
         for (int width : new int[]{26, 21})
         {
@@ -375,8 +376,8 @@ public class OverlayTest
                 assertEquals(0, image.getRGB(x, 136));
                 assertEquals(0, image.getRGB(x, 398));
             }
-            assertEquals(config.hpColor().getRGB(), image.getRGB((outer + inner) / 2 - 2, 250));
-            assertEquals(config.runColor().getRGB(), image.getRGB((outer + inner) / 2 + 2, 250));
+            assertEquals(colours(config).of(ImmersiveUIConfig.Meter.HITPOINTS).getRGB(), image.getRGB((outer + inner) / 2 - 2, 250));
+            assertEquals(colours(config).of(ImmersiveUIConfig.Meter.RUN).getRGB(), image.getRGB((outer + inner) / 2 + 2, 250));
             assertEquals(0, image.getRGB(160, 391));
             assertNotEquals(0, image.getRGB(160, 392));
         }
@@ -404,7 +405,7 @@ public class OverlayTest
         when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(90);
         when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(40);
         GameHud hud = new GameHud(client, config);
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         hud.hidden = true;
         overlay.render(g);
         assertNotEquals(0, image.getRGB(96, 330));
@@ -446,7 +447,7 @@ public class OverlayTest
         when(side.getSpriteTiling()).thenReturn(true);
         when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(99);
         when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(99);
-        PanelBars bars = new PanelBars(client, config);
+        PanelBars bars = new PanelBars(client, config, colours(config));
         for (Rectangle panel : List.of(new Rectangle(20, 11, 204, 275), new Rectangle(596, 325, 204, 275)))
         {
             Rectangle inside = new Rectangle(panel);
@@ -490,7 +491,7 @@ public class OverlayTest
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(96);
         when(client.getEnergy()).thenReturn(5000);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(750);
-        PanelBars bars = new PanelBars(client, config);
+        PanelBars bars = new PanelBars(client, config, colours(config));
         bars.draw(g, side, 800, 600, 0);
         assertEquals(new Rectangle(596, 324, 204, 276), side.getBounds());
         for (int y = 324; y < 600; y++)
@@ -502,11 +503,11 @@ public class OverlayTest
                 assertEquals(expected, image.getRGB(x, y) != 0);
             }
         }
-        assertEquals(config.hpColor().getRGB(), image.getRGB(600, 380));
-        assertEquals(config.prayerColor().getRGB(), image.getRGB(795, 380));
-        assertEquals(config.runColor().getRGB(), image.getRGB(697, 330));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.HITPOINTS).getRGB(), image.getRGB(600, 380));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.PRAYER).getRGB(), image.getRGB(795, 380));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.RUN).getRGB(), image.getRGB(697, 330));
         assertEquals(0, image.getRGB(698, 330) & 0xffffff);
-        assertEquals(config.specialColor().getRGB(), image.getRGB(742, 594));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.SPECIAL).getRGB(), image.getRGB(742, 594));
         assertEquals(0, image.getRGB(744, 594) & 0xffffff);
         when(side.getBounds()).thenReturn(new Rectangle(0, 0, 204, 276));
         bars.draw(g, side, 800, 600, 0);
@@ -551,16 +552,16 @@ public class OverlayTest
         when(side.getBounds()).thenReturn(new Rectangle(600, 320, 200, 280));
         when(client.getEnergy()).thenReturn(9000);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(500);
-        PanelBars bars = new PanelBars(client, config);
+        PanelBars bars = new PanelBars(client, config, colours(config));
         bars.draw(g, side, 800, 600, 0);
-        assertEquals(config.runColor().getRGB(), image.getRGB(796, 550));
-        assertEquals(config.specialColor().getRGB(), image.getRGB(788, 550));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.RUN).getRGB(), image.getRGB(796, 550));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.SPECIAL).getRGB(), image.getRGB(788, 550));
         assertEquals(0, image.getRGB(783, 550));
         when(client.getEnergy()).thenReturn(10000);
         g.setBackground(new Color(0, true));
         g.clearRect(0, 0, 800, 600);
         bars.draw(g, side, 800, 600, 0);
-        assertEquals(config.specialColor().getRGB(), image.getRGB(796, 550));
+        assertEquals(colours(config).of(ImmersiveUIConfig.Meter.SPECIAL).getRGB(), image.getRGB(796, 550));
         assertEquals(0, image.getRGB(788, 550));
     }
 
@@ -723,5 +724,10 @@ public class OverlayTest
         boolean found = false;
         for (int y = 0; y < 600; y++) for (int x = 0; x < 800; x++) found |= image.getRGB(x, y) == config.clanColor().getRGB();
         assertTrue(found);
+    }
+
+    private MeterColours colours(ImmersiveUIConfig config)
+    {
+        return new MeterColours(client, config, new StatusEffects(), new GameSprites(client));
     }
 }

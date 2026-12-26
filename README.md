@@ -25,7 +25,7 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 [Run the development build locally](#build-and-run), then try this compact layout.
 
 1. Choose a resizable layout in the game settings. In RuneLite, open the settings cog beside **Immersive UI**.
-2. Under **Status orbs**, set **Arrangement** to **Row** and **Anchor** to **Side panel**. Open your inventory to see the orbs above it.
+2. Under **Status orbs**, set **Arrangement** to **Row** and **Attach to** to **Side panel**. Open your inventory to see the orbs above it.
 3. Press **Ctrl + Shift + M** to hide the minimap and compass. The orbs stay visible.
 4. Press **Ctrl + Shift + C** to hide chat. New messages stay for seven seconds and fade over three.
 
@@ -40,32 +40,32 @@ For keyboard camera control, pair the plugin with RuneLite’s optional [Key Rem
 | **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
 | **Ctrl + Shift + R** | Suspend or resume Immersive UI. |
 
-Change or clear any binding under **Shortcuts**. Logging out or hopping worlds clears temporary visibility changes.
+Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
 
 ## Moving controls
 
 | Goal | How |
 | --- | --- |
-| Detach the orbs | Choose **Status orbs → Anchor → Free Movement** and Alt-drag the group from its current position. **Native** keeps the group with the minimap. |
+| Detach the orbs | Choose **Status orbs → Attach to → Free Movement** and Alt-drag the group from its current position. **Native** keeps the group with the minimap. |
 | Dock or reset the orbs | Drop them in a highlighted RuneLite snap zone to dock. Alt-right-click to reset. |
-| Follow the inventory | Choose **Side Panel** as the anchor. **Column** sits beside the inventory and other arrangements sit above it. Drag outside snap zones to adjust the offset. |
-| Move tab groups | Choose **Menu tabs → Arrangement → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
+| Follow the inventory | Set **Attach to** to **Side Panel**. **Column** sits beside the inventory and other arrangements sit above it. Drag outside snap zones to adjust the offset. |
+| Move tab groups | Choose **Side panel tabs → Arrangement → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
 
 ## Orbs and minimap
 
-**Status orbs → Orb style** defaults to **Native**. Choose **Stone strip** or **Black cells** to replace the orbs with rectangular cells that show each icon, value and level. They keep the game's own buttons, and a gold outline marks run, quick prayers or special attack while it is on. **Fill brightness (%)** starts at 100% and affects only the coloured fills. **Background transparency (%)** sets how see-through **Black cells** are.
+**Status orbs → Style** defaults to **Native**. Choose **Stone strip** or **Black cells** to replace the orbs with rectangular cells that show each icon, value and level. They keep the game's own buttons, and a gold outline marks run, quick prayers or special attack while it is on. **Fill brightness (%)** starts at 100% and affects only the coloured fills. **Background transparency (%)** sets how see-through **Black cells** are.
 
-With **Anchor** on **Side Panel**, **Row** puts the cells above the inventory and **Column** puts them beside it.
+With **Attach to** on **Side Panel**, **Row** puts the cells above the inventory and **Column** puts them beside it.
 
 ![Stone strip above Black cells, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
 
 ## Layouts to try
 
-- **Hide idle tabs.** Enable **Menu tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
+- **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
 - **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **General → Combat ends after**.
-- **Frame the inventory.** Enable **Side panel bars → Show status bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Breathing cycle](docs/guide.md#bar-glow) to four game ticks.
+- **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Pulse length](docs/guide.md#bar-glow) to four game ticks.
 
 ## Layout compatibility
 
@@ -75,7 +75,7 @@ See [Compatibility](docs/guide.md#compatibility) for the full table.
 
 ## Guide and support
 
-See the [settings guide](docs/guide.md) for individual visibility controls, [menu presets](docs/guide.md#menu-tabs), [bar placement](docs/guide.md#status-bars) and [chat filters](docs/guide.md#display-and-input).
+See the [settings guide](docs/guide.md) for individual visibility controls, [hiding tabs](docs/guide.md#side-panel-tabs), [bar placement](docs/guide.md#side-panel-bars) and [chat filters](docs/guide.md#display-and-input).
 
 If another plugin moves the same control, try disabling that feature in one plugin. When reporting an issue, include your RuneLite version, game layout, Stretched Mode setting and steps to reproduce it. Crop account details and private messages from screenshots.
 

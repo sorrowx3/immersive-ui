@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.BarVisibility;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -30,7 +31,7 @@ final class HudOverlay extends Overlay
     private final PanelBars bars;
     private final ImmersiveUIPlugin plugin;
 
-    HudOverlay(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, ChatFeed feed)
+    HudOverlay(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, ChatFeed feed, MeterColours colours)
     {
         super(plugin);
         this.plugin = plugin;
@@ -38,7 +39,7 @@ final class HudOverlay extends Overlay
         this.config = config;
         this.hud = hud;
         this.feed = feed;
-        bars = new PanelBars(client, config);
+        bars = new PanelBars(client, config, colours);
         setLayer(OverlayLayer.ABOVE_WIDGETS);
         setPosition(OverlayPosition.DYNAMIC);
         setPriority(PRIORITY_HIGH);
@@ -55,7 +56,7 @@ final class HudOverlay extends Overlay
             int cw = client.getCanvasWidth(), ch = client.getCanvasHeight();
             if (!hud.hidden && config.frame() == ImmersiveUIConfig.FrameStyle.MINIMAL) drawMapRims(g);
             if (!hud.hidden) hud.orbs.cells.draw(g);
-            if (config.barsEnabled() && hud.combat.visible(config.hideAfterCombatDelay()))
+            if (config.barsEnabled() && (config.barsVisibility() == BarVisibility.ALWAYS || hud.fighting()))
             {
                 Widget side = barPanel();
                 if (!hud.changes.hidden(side))

@@ -74,8 +74,8 @@ public class HitpointsBarsTest
         }
         when(other.getSkullIcon()).thenReturn(SkullIcon.NONE);
         when(npc.getId()).thenReturn(7);
-        own = new CharacterBars(plugin, client, config, new GameHud(client, config), new StatusEffects(),
-            new GameSprites(client));
+        own = new CharacterBars(plugin, client, config, new GameHud(client, config),
+            new MeterColours(client, config, new StatusEffects(), new GameSprites(client)));
         bars = new HitpointsBars(plugin, client, config, own, npcs, visibility);
     }
 

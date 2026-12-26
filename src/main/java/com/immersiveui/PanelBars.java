@@ -24,6 +24,7 @@ final class PanelBars
     private static final int PILLAR_INNER = 3, PILLAR_WIDTH = 20, CAP_TOP = 4, CAP_BOTTOM = 6;
     private final Client client;
     private final ImmersiveUIConfig config;
+    private final MeterColours colours;
     private final Bar[] bars = {
         new Bar(Meter.HITPOINTS), new Bar(Meter.PRAYER), new Bar(Meter.RUN), new Bar(Meter.SPECIAL)
     };
@@ -32,8 +33,9 @@ final class PanelBars
     private SpritePixels override;
     private Rectangle artwork;
 
-    PanelBars(Client client, ImmersiveUIConfig config)
+    PanelBars(Client client, ImmersiveUIConfig config, MeterColours colours)
     {
+        this.colours = colours;
         this.client = client;
         this.config = config;
     }
@@ -41,10 +43,10 @@ final class PanelBars
     void draw(Graphics2D g, Widget side, int cw, int ch, double tickPosition)
     {
         int thickness = Math.max(3, config.barWidth());
-        bars[0].set(config.hpEdge(), config.hpColor());
-        bars[1].set(config.prayerEdge(), config.prayerColor());
-        bars[2].set(config.runEdge(), config.runColor());
-        bars[3].set(config.specialEdge(), config.specialColor());
+        bars[0].set(config.hpEdge(), colours.of(Meter.HITPOINTS));
+        bars[1].set(config.prayerEdge(), colours.of(Meter.PRAYER));
+        bars[2].set(config.runEdge(), colours.of(Meter.RUN));
+        bars[3].set(config.specialEdge(), colours.of(Meter.SPECIAL));
         for (Bar bar : bars)
         {
             if (bar.edge == Edge.OFF) continue;

@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
@@ -58,11 +59,11 @@ public class CharacterBarsTest
         @Override public boolean characterSpecial() { return others; }
         @Override public boolean characterStates() { return states; }
         @Override public boolean characterFixed() { return fixed; }
-        @Override public boolean characterCombat() { return combat; }
+        @Override public PanelVisibility characterVisibility() { return combat ? PanelVisibility.IN_COMBAT : PanelVisibility.ALWAYS; }
         @Override public boolean characterText() { return text; }
         @Override public boolean replaceBars() { return replace; }
-        @Override public Color characterHpColor() { return hpColour; }
-        @Override public Color characterPrayerColor() { return prayerColour; }
+        @Override public Color hpColor() { return hpColour; }
+        @Override public Color prayerColor() { return prayerColour; }
         @Override public int characterTransparency() { return transparency; }
         @Override public boolean characterGlow() { return glow; }
         @Override public boolean glowEnabled() { return panelGlow; }
@@ -86,7 +87,7 @@ public class CharacterBarsTest
         when(client.getEnergy()).thenReturn(10000);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
         hud = new GameHud(client, config);
-        bars = new CharacterBars(plugin, client, config, hud, effects, new GameSprites(client));
+        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, new GameSprites(client)));
     }
 
     /** Stand the player in the middle of an 800 by 600 view. */
@@ -161,11 +162,11 @@ public class CharacterBarsTest
         assertEquals(400, all.x + all.width / 2);
         config.gap = 4;
         Rectangle spaced = draw();
-        assertEquals(4 * CharacterBars.HEIGHT + 3 * 3, spaced.height);
+        assertEquals(4 * config.tall + 3 * 3, spaced.height);
         assertEquals(all.y + all.height, spaced.y + spaced.height);
-        assertEquals(0, image.getRGB(400, spaced.y + CharacterBars.HEIGHT + 1));
+        assertEquals(0, image.getRGB(400, spaced.y + config.tall + 1));
         config.others = false;
-        assertEquals(CharacterBars.HEIGHT, draw().height);
+        assertEquals(config.tall, draw().height);
         config.show = false;
         assertNull(draw());
     }
@@ -425,7 +426,7 @@ public class CharacterBarsTest
         Rectangle area = draw();
         // Shared lines look like the rest.
         for (int y = 0; y < 4; y++)
-            assertEquals(StatusCells.EDGE.getRGB(), image.getRGB(area.x, area.y + y * (CharacterBars.HEIGHT - 1)));
+            assertEquals(StatusCells.EDGE.getRGB(), image.getRGB(area.x, area.y + y * (config.tall - 1)));
         assertFalse(solid(area, 12));
         when(player.getHealthRatio()).thenReturn(20);
         config.fixed = false;
@@ -462,7 +463,7 @@ public class CharacterBarsTest
     // Whether the empty special attack bar at the bottom has an opaque pixel in this column.
     private boolean solid(Rectangle area, int x)
     {
-        for (int y = 1; y < CharacterBars.HEIGHT; y++)
+        for (int y = 1; y < config.tall; y++)
             if (image.getRGB(area.x + x, area.y + area.height - y) >>> 24 == 255) return true;
         return false;
     }

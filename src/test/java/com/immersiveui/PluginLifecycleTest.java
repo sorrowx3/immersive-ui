@@ -72,9 +72,9 @@ public class PluginLifecycleTest
             assertNull(groups.put(item.getItem().keyName(), section));
         }
         assertEquals(sections, new HashSet<>(groups.values()));
-        assertEquals("controls", groups.get("toggleMinimap"));
-        assertEquals("controls", groups.get("includeCompass"));
-        assertEquals("controls", groups.get("includeMinimapButtons"));
+        assertEquals("general", groups.get("toggleMinimap"));
+        assertEquals("general", groups.get("includeCompass"));
+        assertEquals("general", groups.get("includeMinimapButtons"));
         assertEquals("map", groups.get("logoutX"));
         assertFalse(groups.containsKey("logout"));
         ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
@@ -113,7 +113,7 @@ public class PluginLifecycleTest
         for (String meter : new String[]{"hp", "prayer", "run", "special"})
         {
             assertEquals("bars", groups.get(meter + "Edge"));
-            assertEquals("bars", groups.get(meter + "Color"));
+            assertEquals("colours", groups.get(meter + "Color"));
             assertEquals("glow", groups.get(meter + "GlowMode"));
             assertEquals("glow", groups.get(meter + "GlowValue"));
         }
@@ -130,35 +130,43 @@ public class PluginLifecycleTest
             "gameColor", "requestColor", "nameColor", "notificationColor", "friendsColor", "guestColor",
             "groupColor", "broadcastColor", "examineColor", "gameColours"})
             assertEquals("chatColours", groups.get(key));
-        for (String key : new String[]{"xpTracker", "grave", "multi", "mouseText", "actions", "combatLinger"})
-            assertEquals("oled", groups.get(key));
-        for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
+        for (String key : new String[]{"xpTracker", "grave", "multi"}) assertEquals("map", groups.get(key));
+        for (String key : new String[]{"mouseText", "actions", "combatLinger"}) assertEquals("general", groups.get(key));
+        for (String key : new String[]{"glowEnabled", "characterGlow", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
-        assertEquals(21, groups.values().stream().filter("character"::equals).count());
-        assertEquals(3, groups.values().stream().filter("others"::equals).count());
-        assertEquals("controls", groups.get("includeOrbs"));
+        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
+        int[] sizes = {10, 12, 19, 10, 16, 7, 13, 16, 14, 15, 14};
+        assertEquals(12, sections.size());
+        for (int i = 0; i < order.length; i++)
+        {
+            String section = order[i];
+            assertEquals(section, sizes[i], groups.values().stream().filter(section::equals).count());
+        }
+        assertEquals("general", groups.get("includeOrbs"));
         assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
         assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText() || defaults.panelBackground());
         assertEquals(16, groups.values().stream().filter("panels"::equals).count());
-        assertEquals(8, groups.values().stream().filter("trackedBuffs"::equals).count());
-        assertEquals(6, groups.values().stream().filter("trackedDebuffs"::equals).count());
         assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());
         assertTrue(defaults.characterFixed() && defaults.characterText());
         assertTrue(defaults.replaceBars());
-        assertFalse(defaults.characterGlow());
+        assertTrue(defaults.glowEnabled() && defaults.characterGlow());
+        assertEquals(14, defaults.characterBarHeight());
+        assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
+        assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
+        assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
         assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
         // Unset colours follow the orbs.
-        assertNull(defaults.characterHpColor());
-        assertNull(defaults.characterPrayerColor());
-        assertNull(defaults.characterRunColor());
-        assertNull(defaults.characterSpecialColor());
+        assertNull(defaults.hpColor());
+        assertNull(defaults.prayerColor());
+        assertNull(defaults.runColor());
+        assertNull(defaults.specialColor());
         assertEquals(ImmersiveUIConfig.PrayerFlick.OFF, defaults.characterFlick());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));
         assertFalse(keys.contains("f12"));
         assertFalse(keys.contains("camera"));
         assertTrue(keys.contains("showTypingInput"));
-        assertTrue(keys.contains("hideAfterCombatDelay"));
+        assertFalse(keys.contains("hideAfterCombatDelay") || keys.contains("characterCombat") || keys.contains("characterHpColor"));
     }
 
     @Test
@@ -201,62 +209,50 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void sidePanelColoursMatchTheOrbsUnlessTheyWereChanged()
+    public void bothSetsOfBarsShareOneColourAfterUpgrading()
     {
-        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
         String group = ImmersiveUIConfig.GROUP;
         ConfigManager settings = mock(ConfigManager.class);
-        when(settings.getConfiguration(group, "orbPaletteImported")).thenReturn("true");
+        // An old default follows the orb, an overhead colour wins and a side panel colour stays.
         when(settings.getConfiguration(group, "hpColor", Color.class)).thenReturn(new Color(143, 6, 2));
+        when(settings.getConfiguration(group, "prayerColor", Color.class)).thenReturn(Color.PINK);
+        when(settings.getConfiguration(group, "characterPrayerColor", Color.class)).thenReturn(Color.CYAN);
         when(settings.getConfiguration(group, "runColor", Color.class)).thenReturn(Color.PINK);
-        BarSettings.upgrade(settings);
-        verify(settings).setConfiguration(group, "hpColor", defaults.hpColor());
+        when(settings.getConfiguration(group, "specialColor", Color.class)).thenReturn(new Color(237, 198, 54, 210));
+        LayoutSettings.upgrade(settings);
+        verify(settings).unsetConfiguration(group, "hpColor");
+        verify(settings).setConfiguration(group, "prayerColor", Color.CYAN);
         verify(settings, never()).setConfiguration(eq(group), eq("runColor"), any(Color.class));
-        verify(settings).setConfiguration(group, "orbColoursMatched", true);
-        when(settings.getConfiguration(group, "orbColoursMatched")).thenReturn("true");
-        BarSettings.upgrade(settings);
-        verify(settings, times(1)).setConfiguration(group, "hpColor", defaults.hpColor());
+        verify(settings, never()).unsetConfiguration(group, "runColor");
+        verify(settings).unsetConfiguration(group, "specialColor");
+        verify(settings).setConfiguration(group, "layoutImported", true);
     }
 
     @Test
-    public void upgradesLegacyAndCurrentDefaultBarColoursOnce()
+    public void combatChoicesAndOldDefaultsCarryOverOnce()
     {
-        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
-        Color green = new Color(63, 196, 120, 210);
-        Color gold = new Color(237, 198, 54, 210);
-        assertEquals(new Color(152, 5, 2), defaults.hpColor());
-        assertEquals(new Color(59, 43, 88), defaults.prayerColor());
-        assertEquals(new Color(210, 170, 0), defaults.runColor());
-        assertEquals(new Color(39, 156, 185), defaults.specialColor());
         String group = ImmersiveUIConfig.GROUP;
         ConfigManager settings = mock(ConfigManager.class);
-        when(settings.getConfiguration(group, "runColor", Color.class)).thenReturn(gold);
-        when(settings.getConfiguration(group, "specialColor", Color.class)).thenReturn(green);
-        BarSettings.upgrade(settings);
-        verify(settings).setConfiguration(group, "orbPaletteImported", true);
-        when(settings.getConfiguration(group, "orbPaletteImported")).thenReturn("true");
-        BarSettings.upgrade(settings);
-        verify(settings, times(1)).setConfiguration(group, "runColor", defaults.runColor());
-        verify(settings, times(1)).setConfiguration(group, "specialColor", defaults.specialColor());
+        when(settings.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("10");
+        when(settings.getConfiguration(group, "characterCombat")).thenReturn("true");
+        when(settings.getConfiguration(group, "characterBarHeight")).thenReturn("12");
+        when(settings.getConfiguration(group, "characterGlow")).thenReturn("false");
+        when(settings.getConfiguration(group, "panelVisibility")).thenReturn("WITH_PANEL");
+        LayoutSettings.upgrade(settings);
+        when(settings.getConfiguration(group, "layoutImported")).thenReturn("true");
+        LayoutSettings.upgrade(settings);
+        verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
+        verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
+        verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 14);
+        verify(settings, times(1)).setConfiguration(group, "characterGlow", true);
+        verify(settings, times(1)).setConfiguration(group, "panelVisibility", ImmersiveUIConfig.PanelVisibility.ALWAYS);
 
-        ConfigManager current = mock(ConfigManager.class);
-        when(current.getConfiguration(group, "barColoursSwapped")).thenReturn("true");
-        when(current.getConfiguration(group, "runColor", Color.class)).thenReturn(green);
-        when(current.getConfiguration(group, "specialColor", Color.class)).thenReturn(gold);
-        when(current.getConfiguration(group, "hpColor", Color.class)).thenReturn(new Color(205, 75, 70, 210));
-        when(current.getConfiguration(group, "prayerColor", Color.class)).thenReturn(new Color(87, 184, 209, 200));
-        BarSettings.upgrade(current);
-        verify(current).setConfiguration(group, "runColor", defaults.runColor());
-        verify(current).setConfiguration(group, "specialColor", defaults.specialColor());
-        verify(current).setConfiguration(group, "hpColor", defaults.hpColor());
-        verify(current, never()).setConfiguration(eq(group), eq("prayerColor"), any(Color.class));
-
-        ConfigManager custom = mock(ConfigManager.class);
-        when(custom.getConfiguration(group, "runColor", Color.class)).thenReturn(gold);
-        when(custom.getConfiguration(group, "specialColor", Color.class)).thenReturn(Color.PINK);
-        BarSettings.upgrade(custom);
-        verify(custom, never()).setConfiguration(eq(group), eq("runColor"), any(Color.class));
-        verify(custom, never()).setConfiguration(eq(group), eq("specialColor"), any(Color.class));
+        ConfigManager chosen = mock(ConfigManager.class);
+        when(chosen.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("0");
+        when(chosen.getConfiguration(group, "characterBarHeight")).thenReturn("20");
+        when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
+        LayoutSettings.upgrade(chosen);
+        verify(chosen, times(1)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test
@@ -316,6 +312,7 @@ public class PluginLifecycleTest
         KeyManager keys = mock(KeyManager.class);
         ConfigManager config = mock(ConfigManager.class);
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
+        when(config.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")).thenReturn("true");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
