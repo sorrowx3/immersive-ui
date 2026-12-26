@@ -39,12 +39,13 @@ final class LayoutSettings
         if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
     }
 
-    // The combat delay was in game ticks and started at 5. Keep any other choice, in seconds.
+    // The combat delay was in game ticks and started at 5. Keep any other choice, in seconds and within the range.
     private static void useSeconds(ConfigManager settings)
     {
         String ticks = settings.getConfiguration(GROUP, "combatLinger");
         if (ticks == null) return;
-        if (!"5".equals(ticks)) settings.setConfiguration(GROUP, "combatSeconds", (Integer.parseInt(ticks) * 3 + 4) / 5);
+        if (!"5".equals(ticks)) settings.setConfiguration(GROUP, "combatSeconds",
+            Math.max(ImmersiveUIConfig.MIN_COMBAT_SECONDS, (Integer.parseInt(ticks) * 3 + 4) / 5));
         settings.unsetConfiguration(GROUP, "combatLinger");
     }
 

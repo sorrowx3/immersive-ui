@@ -251,7 +251,7 @@ public class OverlayTest
 
 
     @Test
-    public void oneTickDelayKeepsBothBarsThroughCombatAndHidesOnNextIdleTick()
+    public void bothBarsStayThroughCombatAndAtLeastTenSecondsAfter()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
@@ -281,6 +281,13 @@ public class OverlayTest
         g.setBackground(new Color(0, true));
         g.clearRect(0, 0, 800, 600);
         when(me.getInteracting()).thenReturn(null);
+        // A saved delay below the minimum counts as ten seconds, which is 17 ticks.
+        when(client.getTickCount()).thenReturn(51);
+        hud.combat.sample(client);
+        overlay.render(g);
+        assertNotEquals(0, image.getRGB(504, 300));
+        g.clearRect(0, 0, 800, 600);
+        when(client.getTickCount()).thenReturn(52);
         hud.combat.sample(client);
         overlay.render(g);
         assertEquals(0, image.getRGB(504, 300));

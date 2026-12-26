@@ -102,7 +102,8 @@ final class GameHud
     boolean fighting()
     {
         // A tick lasts 0.6 seconds. Round up, so that the controls never hide early.
-        return combat.visible(1 + (Math.max(0, config.combatSeconds()) * 5 + 2) / 3);
+        // The range only limits new input, so a profile can still hold a shorter time.
+        return combat.visible(1 + (Math.max(ImmersiveUIConfig.MIN_COMBAT_SECONDS, config.combatSeconds()) * 5 + 2) / 3);
     }
 
     /** Orbs and tabs that can sit next to the side panel. */
