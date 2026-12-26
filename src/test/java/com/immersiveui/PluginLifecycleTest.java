@@ -74,7 +74,6 @@ public class PluginLifecycleTest
         }
         assertEquals(sections, new HashSet<>(groups.values()));
         assertEquals("controls", groups.get("toggleMinimap"));
-        assertEquals("controls", groups.get("includeOrbs"));
         assertEquals("controls", groups.get("includeCompass"));
         assertEquals("controls", groups.get("includeMinimapButtons"));
         assertEquals("map", groups.get("logoutX"));
@@ -94,14 +93,11 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.Layout.NATIVE, defaults.layout());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(100, defaults.orbBrightness());
-        assertEquals("oled", groups.get("orbBrightness"));
         assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
             ImmersiveUIConfig.Anchor.FREE_MOVEMENT, ImmersiveUIConfig.Anchor.SIDE_PANEL},
             ImmersiveUIConfig.Anchor.values());
-        assertEquals(ImmersiveUIConfig.OrbValues.ALWAYS, defaults.orbValues());
-        assertEquals(3, ImmersiveUIConfig.OrbValues.values().length);
-        assertEquals(2, ImmersiveUIConfig.OrbStyle.values().length);
+        assertEquals(3, ImmersiveUIConfig.OrbStyle.values().length);
         assertEquals("tabs", groups.get("tabPreset"));
         assertEquals("tabs", groups.get("closeTabGaps"));
         assertEquals("tabs", groups.get("hideTabsIdle"));
@@ -125,8 +121,8 @@ public class PluginLifecycleTest
             assertEquals("bars", groups.get(meter + "GlowValue"));
         }
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbValues", "layout", "order", "gap",
-            "keepSlots", "anchor", "offsetX", "offsetY"})
+        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbBrightness", "includeOrbs", "layout", "order", "gap",
+            "anchor"})
             assertEquals("orbs", groups.get(key));
         assertFalse(groups.containsKey("block"));
         for (String key : new String[]{"chatMode", "fadeChat", "onlyHidden", "showTypingInput", "game",
@@ -369,6 +365,26 @@ public class PluginLifecycleTest
         verify(client, times(2)).setMouseoverTextEnabled(true);
         for (Overlay registered : overlay.getAllValues()) verify(overlays).remove(registered);
         for (KeyListener registered : listener.getAllValues()) verify(keys).unregisterKeyListener(registered);
+    }
+
+    @Test
+    public void minimalOrbProfilesMoveToBlackCells()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String style : new String[]{"NATIVE", "STRIP", "MINIMAL", "MINIMAL_HOVER", "MINIMAL_ICON"})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "orbStyle")).thenReturn(style);
+            when(settings.getConfiguration(group, "orbValues")).thenReturn("NEVER");
+            ImmersiveUIPlugin.upgradeOrbStyle(settings);
+            if (style.startsWith("MINIMAL"))
+                verify(settings).setConfiguration(group, "orbStyle", ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+            else verify(settings, never()).setConfiguration(eq(group), eq("orbStyle"), any(Object.class));
+            verify(settings).unsetConfiguration(group, "orbValues");
+        }
+        ConfigManager fresh = mock(ConfigManager.class);
+        ImmersiveUIPlugin.upgradeOrbStyle(fresh);
+        verify(fresh, never()).unsetConfiguration(any(), any());
     }
 
     private static java.util.Map<String, Object> upgradeChat(Object... saved)

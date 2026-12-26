@@ -167,8 +167,7 @@ final class GameHud
             if (hideMap) hide(mapWidgets.minimap);
             if (hideMap || config.frame() != ImmersiveUIConfig.FrameStyle.NATIVE)
                 hide(mapWidgets.frame);
-            if (config.orbStyle() == ImmersiveUIConfig.OrbStyle.MINIMAL)
-                orbs.minimal.prepare(config.layout(), config.orbBrightness());
+            orbs.prepare(client.getWidget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER));
             map(hideMap);
         }
         finally
@@ -249,7 +248,7 @@ final class GameHud
             for (int id = first; id <= last; id++) hide(id);
         }
         int container = modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER;
-        if (config.layout() != ImmersiveUIConfig.Layout.NATIVE || orbs.freeMovement() || orbs.followsPanel())
+        if (orbs.arrangement() != ImmersiveUIConfig.Layout.NATIVE || orbs.freeMovement() || orbs.followsPanel())
         {
             orbs.position(client.getWidget(container));
         }

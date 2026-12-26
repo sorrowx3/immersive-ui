@@ -220,9 +220,20 @@ public class ImmersiveUIPlugin extends Plugin
         String anchor = settings.getConfiguration(ImmersiveUIConfig.GROUP, "anchor");
         if (anchor != null && anchor.matches("(TOP|BOTTOM)_(LEFT|CENTER|RIGHT)"))
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
+        upgradeOrbStyle(settings);
         BarSettings.upgrade(settings);
         TabSettings.upgrade(settings);
         ChatSettings.upgrade(settings);
+    }
+
+    // Black cells replace the round Minimal orbs and share their colours.
+    static void upgradeOrbStyle(ConfigManager settings)
+    {
+        String style = settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbStyle");
+        if (style != null && style.startsWith("MINIMAL"))
+            settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+        if (settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbValues") != null)
+            settings.unsetConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
     }
 
     @Subscribe
@@ -242,7 +253,7 @@ public class ImmersiveUIPlugin extends Plugin
                 {
                     hud.resetChat();
                 }
-                if ("anchor".equals(key) || "offsetX".equals(key) || "offsetY".equals(key))
+                if ("anchor".equals(key))
                 {
                     hud.orbs.setManualLocation(null);
                     if (orbGroup.getPreferredLocation() != null || orbGroup.getPreferredPosition() != null)

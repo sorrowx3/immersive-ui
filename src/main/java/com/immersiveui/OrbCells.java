@@ -1,7 +1,8 @@
 package com.immersiveui;
 
-import com.immersiveui.ImmersiveUIConfig.OrbValues;
+import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -9,19 +10,18 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.runelite.api.Client;
-import net.runelite.api.Point;
 import net.runelite.api.Skill;
 import net.runelite.api.SpritePixels;
 import net.runelite.api.gameval.InterfaceID.Orbs;
 import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.ui.FontManager;
 import net.runelite.client.util.Text;
 
-/** Reskin the existing orb widgets, retaining their native buttons and game actions. */
-final class MinimalOrbs
+/** Draw the orbs as rectangular cells, retaining their native buttons and game actions. */
+final class OrbCells
 {
-    private static final int FILL = 32;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
 
@@ -56,23 +56,13 @@ final class MinimalOrbs
     private final Map<Integer, BufferedImage> sprites = new HashMap<>();
     // Resource packs replace their sprite objects when they load or change.
     private final Map<SpritePixels, BufferedImage> packSprites = new WeakHashMap<>();
-    private final Map<BufferedImage, BufferedImage> fills = new WeakHashMap<>();
+    private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
     private OrbDigits digits;
     private int brightness;
-    private static final BufferedImage CURVED = disc(34);
-    private static final BufferedImage DETACHED = disc(36);
+    // Null while the game draws its own orbs.
+    private OrbStyle style;
 
-    private static BufferedImage disc(int size)
-    {
-        BufferedImage result = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < size; y++)
-            for (int x = 0; x < size; x++)
-                if (Math.hypot(x + .5 - size / 2, y + .5 - size / 2) <= size / 2)
-                    result.setRGB(x, y, Color.BLACK.getRGB());
-        return result;
-    }
-
-    MinimalOrbs(Client client, WidgetChanges changes)
+    OrbCells(Client client, WidgetChanges changes)
     {
         this.client = client;
         this.changes = changes;
@@ -80,7 +70,13 @@ final class MinimalOrbs
 
     void clear()
     {
+        style = null;
         faces.clear();
+    }
+
+    OrbStyle style()
+    {
+        return style;
     }
 
     boolean active(int id)
@@ -100,15 +96,12 @@ final class MinimalOrbs
         return button != null && (kind == Kind.HP || kind == Kind.SPECIAL || !changes.hidden(button));
     }
 
-    void prepare(ImmersiveUIConfig.Layout layout, int percent)
+    void prepare(ImmersiveUIConfig.Layout layout, int percent, OrbStyle style)
     {
-        if (brightness != percent)
-        {
-            brightness = Math.max(20, Math.min(100, percent));
-            fills.clear();
-        }
-        // The curved OSRS layout has centres just 34 pixels apart.
-        int size = layout == ImmersiveUIConfig.Layout.NATIVE ? 34 : 36;
+        this.style = style;
+        brightness = Math.max(20, Math.min(100, percent));
+        Dimension size = StatusCells.size(style, layout == ImmersiveUIConfig.Layout.COLUMN);
+        int width = size.width, height = size.height;
         for (Kind kind : Kind.values())
         {
             Widget root = client.getWidget(kind.root);
@@ -128,18 +121,18 @@ final class MinimalOrbs
             if (digits == null) digits = new OrbDigits(client, GOLD, LOW);
             Rectangle box = face.bounds;
             Rectangle original = changes.original(indicator);
-            int dx = size / 2 - original.x - original.width / 2;
-            int dy = size / 2 - original.y - original.height / 2;
+            int dx = width / 2 - original.x - original.width / 2;
+            int dy = height / 2 - original.y - original.height / 2;
             box.translate(-dx, -dy);
-            box.setSize(size, size);
+            box.setSize(width, height);
             changes.place(root, box);
-            Rectangle target = new Rectangle(0, 0, size, size);
+            Rectangle target = new Rectangle(0, 0, width, height);
             changes.place(frame, target);
             if (!changes.hidden(button)) changes.place(button, target);
             changes.transparent(frame);
             changes.transparent(text);
             // Keep the game indicators, empty masks and regen anchors together.
-            // The opaque disc covers these layers, including at zero energy.
+            // The opaque cell covers these layers, including at zero energy.
             move(indicator, dx, dy);
             move(icon, dx, dy);
             move(client.getWidget(kind.empty), dx, dy);
@@ -182,32 +175,6 @@ final class MinimalOrbs
         return changes.hidden(extra) ? null : extra;
     }
 
-    private BufferedImage fill(Widget widget)
-    {
-        BufferedImage source = sprite(widget);
-        return source == null ? null : fills.computeIfAbsent(source, key -> shade(key, brightness));
-    }
-
-    static BufferedImage shade(BufferedImage source, int percent)
-    {
-        BufferedImage result = new BufferedImage(FILL, FILL, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < FILL; ++y)
-        {
-            for (int x = 0; x < FILL; ++x)
-            {
-                double dx = x + .5 - FILL / 2, dy = y + .5 - FILL / 2;
-                if (dx * dx + dy * dy > FILL * FILL / 4) continue;
-                int rgb = source.getRGB((2 * x + 1) * source.getWidth() / (2 * FILL),
-                    (2 * y + 1) * source.getHeight() / (2 * FILL));
-                int r = ((rgb >> 16 & 255) * percent + 50) / 100;
-                int g = ((rgb >> 8 & 255) * percent + 50) / 100;
-                int b = ((rgb & 255) * percent + 50) / 100;
-                result.setRGB(x, y, (rgb & 0xff000000) | r << 16 | g << 8 | b);
-            }
-        }
-        return result;
-    }
-
     private double fraction(Kind kind)
     {
         if (kind == Kind.RUN) return client.getEnergy() / 10000.0;
@@ -216,62 +183,78 @@ final class MinimalOrbs
         return client.getBoostedSkillLevel(skill) / (double) Math.max(1, client.getRealSkillLevel(skill));
     }
 
-    static int level(double fraction)
-    {
-        if (fraction <= 0) return 0;
-        if (fraction >= 1) return FILL;
-        return Math.max(1, Math.min(FILL - 1, (int) Math.round(FILL * fraction)));
-    }
-
     private boolean unchanged(Widget part)
     {
         return client.getWidget(part.getId()) == part && !changes.hidden(part);
     }
 
-    void draw(Graphics2D g, OrbValues values)
+    void draw(Graphics2D g)
     {
         if (faces.isEmpty() || MapWidgets.current(client) == null) return;
-        Point mouse = values == OrbValues.ON_MOUSEOVER ? client.getMouseCanvasPosition() : null;
+        if (style == OrbStyle.STRIP) drawFrame(g);
         for (Face face : faces.values())
         {
             if (!face.current()) continue;
             Rectangle box = face.root.getBounds();
             if (box.isEmpty()) continue;
             double fraction = fraction(face.kind);
-            int x = box.x + box.width / 2, y = box.y + box.height / 2;
-            g.drawImage(face.bounds.width == 34 ? CURVED : DETACHED, box.x, box.y, null);
-            int top = FILL - level(fraction);
-            if (top < FILL)
-            {
-                drawFill(g, face.fill, x, y, top, FILL);
-                if (face.poison != null) drawFill(g, face.poison, x, y, top, FILL / 2);
-            }
-            // Use the same pixel centres as the disc, excluding the transparent corners.
-            boolean show = values == OrbValues.ALWAYS || mouse != null
-                && Math.hypot(mouse.getX() + .5 - x, mouse.getY() + .5 - y) <= face.bounds.width / 2;
-            int iconY = y - (show ? 5 : 0);
-            g.drawImage(face.icon, x - face.icon.getWidth() / 2, iconY - face.icon.getHeight() / 2, null);
-            if (!show) continue;
-            boolean low = (face.kind == Kind.HP || face.kind == Kind.PRAYER) && fraction <= .25;
-            if (digits.draw(g, face.text, x, y + 5, low)) continue;
-            g.setFont(FontManager.getRunescapeSmallFont());
-            int left = x - g.getFontMetrics().stringWidth(face.text) / 2;
-            int baseline = y + 13;
-            g.setColor(Color.BLACK);
-            g.drawString(face.text, left - 1, baseline);
-            g.drawString(face.text, left + 1, baseline);
-            g.drawString(face.text, left, baseline - 1);
-            g.drawString(face.text, left, baseline + 1);
-            g.setColor(low ? LOW : GOLD);
-            g.drawString(face.text, left, baseline);
+            if (style == OrbStyle.STRIP)
+                StatusCells.drawStone(g, box, face.icon, meterColour(face), fraction, on(face.kind));
+            else StatusCells.drawBlack(g, box, face.icon, meterColour(face), fraction, on(face.kind));
+            drawValue(g, face, fraction, StatusCells.valueX(box), StatusCells.valueTop(box));
         }
     }
 
-    private static void drawFill(Graphics2D g, BufferedImage image, int x, int y, int top, int width)
+    private void drawValue(Graphics2D g, Face face, double fraction, int x, int top)
     {
-        int left = x - FILL / 2;
-        g.drawImage(image, left, y - FILL / 2 + top, left + width, y + FILL / 2,
-            0, top, width, FILL, null);
+        boolean low = (face.kind == Kind.HP || face.kind == Kind.PRAYER) && fraction <= .25;
+        if (digits.draw(g, face.text, x, top, low)) return;
+        g.setFont(FontManager.getRunescapeSmallFont());
+        int left = x - g.getFontMetrics().stringWidth(face.text) / 2;
+        int baseline = top + 8;
+        g.setColor(Color.BLACK);
+        g.drawString(face.text, left - 1, baseline);
+        g.drawString(face.text, left + 1, baseline);
+        g.drawString(face.text, left, baseline - 1);
+        g.drawString(face.text, left, baseline + 1);
+        g.setColor(low ? LOW : GOLD);
+        g.drawString(face.text, left, baseline);
+    }
+
+    private void drawFrame(Graphics2D g)
+    {
+        Rectangle group = null;
+        for (Kind kind : Kind.values())
+        {
+            Widget root = client.getWidget(kind.root);
+            if (changes.hidden(root)) continue;
+            Face face = faces.get(kind.root);
+            // The frame is opaque, so leave it out if a native orb is inside it.
+            if (face == null || !face.current())
+            {
+                group = null;
+                break;
+            }
+            if (group == null) group = new Rectangle(root.getBounds());
+            else group.add(root.getBounds());
+        }
+        if (group != null && !group.isEmpty()) StatusCells.drawFrame(g, group);
+    }
+
+    // The game swaps the fill sprite for poison, disease and similar effects.
+    private Color meterColour(Face face)
+    {
+        BufferedImage source = face.poison == null ? face.fill : face.poison;
+        Color colour = colours.computeIfAbsent(source, StatusCells::meterColour);
+        return new Color(colour.getRed() * brightness / 100, colour.getGreen() * brightness / 100,
+            colour.getBlue() * brightness / 100);
+    }
+
+    private boolean on(Kind kind)
+    {
+        if (kind == Kind.PRAYER) return client.getVarbitValue(VarbitID.QUICKPRAYER_ACTIVE) == 1;
+        if (kind == Kind.RUN) return client.getVarpValue(VarPlayerID.OPTION_RUN) == 1;
+        return kind == Kind.SPECIAL && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1;
     }
 
     private final class Face
@@ -297,8 +280,8 @@ final class MinimalOrbs
             fillId = indicator.getSpriteId();
             poisonId = extra == null ? -1 : extra.getSpriteId();
             icon = sprite(iconWidget);
-            fill = fill(indicator);
-            poison = extra == null ? null : fill(extra);
+            fill = sprite(indicator);
+            poison = extra == null ? null : sprite(extra);
             bounds = changes.original(root);
             text = Text.removeTags(label.getText());
         }

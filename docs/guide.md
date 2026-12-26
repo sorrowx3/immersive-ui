@@ -17,7 +17,7 @@ For keyboard camera control, enable RuneLite’s [Key Remapping](https://github.
 | Toggle the HUD while keeping the side panel available | Ctrl + Shift + H |
 | Suspend Immersive UI and restore native controls, or resume | Ctrl + Shift + R |
 
-Open **Shortcuts** to change a binding or clear it to disable the shortcut. Under **Toggle minimap**, **Include compass** starts on. **Include status orbs** and **Include minimap buttons** start off. Each switch works independently. The buttons switch covers XP, world map, store, activity adviser, Wiki and the Modern logout X. Showing the map restores individual visibility settings and the orbs' saved position.
+Open **Shortcuts** to change a binding or clear it to disable the shortcut. Under **Toggle minimap**, **Include compass** starts on and **Include minimap buttons** starts off. To hide the orbs with the map too, turn on **Status orbs → Hide with map shortcut**. Each switch works independently. The buttons switch covers XP, world map, store, activity adviser, Wiki and the Modern logout X. Showing the map restores individual visibility settings and the orbs' saved position.
 
 **Ctrl + Shift + M** temporarily overrides the normal minimap setting, so it can also reveal a map hidden by **Hidden** or **With panel**. The native frame hides with the map in resizable layouts. In Minimal mode, each rim follows its own control. Fixed Classic keeps its native frame. Changing the minimap binding or normal visibility clears the override.
 
@@ -32,9 +32,9 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Section | What to change |
 | --- | --- |
 | Shortcuts | Four shortcuts and minimap companions |
-| Display | Combat delay, orb fill brightness, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
+| Display | Combat delay, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
 | Minimap & buttons | Terrain style, brightness, saturation and map, compass and button visibility |
-| Status orbs | Style, values, visibility, order, spacing and position |
+| Status orbs | Style, fill brightness, visibility, order, spacing and position |
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
 | Chat | Chat box, typing and message sources, then timing, placement and message colours |
@@ -72,14 +72,15 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 
 - In either resizable layout, under **Display → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. Its icons and fills use your resource pack’s artwork when one is active. The fill drains to black from the top. **Display → Orb fill brightness (%)** defaults to 100%. Lower it to as little as 20% to dim the coloured backgrounds independently of icons, numbers and status bars. Fixed Classic always uses the native style.
-- **Status orbs → Show values** controls the numbers on Minimal orbs. **Always** is the default. **On mouseover** reveals the number only on the orb under the pointer. **Never** hides all four numbers. Icons centre themselves whenever the numbers are hidden.
+- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars.
+- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. The cells keep the game's own buttons and menus.
+- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Anchor** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row, and **Gap** has no effect. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
-- **Anchor → Native** keeps the curve in its original position and centres custom arrangements below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
+- **Anchor → Native** keeps the curve in its original position and centres custom arrangements just below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
 - **Anchor → Free Movement** lets you Alt-drag the visible orbs as one group. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
-- **Anchor → Side Panel** centres the group above the inventory for any arrangement. Drag outside the snap zones to adjust the offset. Dropping into a snap zone takes priority over the panel. Alt-right-click returns the orbs to the panel. RuneLite saves the Free Movement position separately.
-- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden slots collapse unless reserved. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
+- **Anchor → Side Panel** places a **Column** beside the inventory and centres any other arrangement above it. The column sits on the left, or on the right if the left has no room. Drag outside the snap zones to adjust the offset. Dropping into a snap zone takes priority over the panel. Alt-right-click returns the orbs to the panel. RuneLite saves the Free Movement position separately.
+- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden orbs leave no gap. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
 - Under **Display**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
 
 ## Menu tabs
@@ -116,7 +117,7 @@ In **Resizable Classic** or **Resizable Modern**, enable **Status bars → Show 
 
 The default bar colours are independent of orb brightness. Hitpoints uses red, prayer uses purple, run energy uses gold and special attack uses cyan. Previous default colours update once per profile. Custom colours and opacity are preserved.
 
-At **Inset** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right fillers between the tab rows. Bars on the same edge divide the available width. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the filler is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
+At **Inset** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right pillars, leaving their caps uncovered. Bars on the same edge divide the width of the pillar. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the pillar is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
 
 Vertical bars fill upwards and span the full height. Horizontal bars fill from left to right between the vertical bars. Meters on the same edge stack inward in the order above. **Hide full bars** frees the space for the remaining meters.
 
@@ -146,7 +147,7 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 | --- | --- | --- |
 | HUD shortcut, minimap styles, orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
-| Status bars and glow | Panel edges | Vertical bars fit the side fillers |
+| Status bars and glow | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
 The RuneLite plugin sidebar and unrelated overlays keep their own settings.
@@ -171,4 +172,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 10. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.
 11. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 12. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
-13. With a resource pack active, choose Minimal orbs and check the icons and fills. Switch packs and check that they follow.
+13. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.

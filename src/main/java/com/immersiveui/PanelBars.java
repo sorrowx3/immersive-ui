@@ -18,6 +18,10 @@ import net.runelite.api.widgets.Widget;
 final class PanelBars
 {
     private static final Color TRACK = new Color(0, 0, 0, 205);
+    // The pillar inside the native 26 by 261 side artwork, measured from the
+    // inventory outwards. The caps above and below it stay uncovered.
+    private static final int FILLER_WIDTH = 26, FILLER_HEIGHT = 261;
+    private static final int PILLAR_INNER = 3, PILLAR_WIDTH = 20, CAP_TOP = 4, CAP_BOTTOM = 6;
     private final Client client;
     private final ImmersiveUIConfig config;
     private final Bar[] bars = {
@@ -45,6 +49,7 @@ final class PanelBars
         {
             if (bar.edge == Edge.OFF) continue;
             bar.thickness = thickness;
+            bar.pillar = false;
             sample(bar);
             if (config.hideFull() && bar.value >= bar.max) bar.edge = Edge.OFF;
         }
@@ -75,7 +80,15 @@ final class PanelBars
         // span the remaining distance without painting over them.
         for (Bar bar : bars)
         {
-            if (bar.vertical()) drawBar(g, bar, takeEdge(frame, bar.edge, bar.thickness), cw, ch, tickPosition);
+            if (!bar.vertical()) continue;
+            Rectangle strip = takeEdge(frame, bar.edge, bar.thickness);
+            if (bar.pillar)
+            {
+                int top = scale(CAP_TOP, strip.height, FILLER_HEIGHT);
+                strip.y += top;
+                strip.height -= top + scale(CAP_BOTTOM, strip.height, FILLER_HEIGHT);
+            }
+            drawBar(g, bar, strip, cw, ch, tickPosition);
         }
         for (Bar bar : bars)
         {
@@ -109,7 +122,7 @@ final class PanelBars
             ? frame.intersection(menu.getBounds()) : frame;
     }
 
-    // Return the outer edge of the occupied filler. If its artwork is unavailable,
+    // Return the outer edge of the occupied pillar. If its artwork is unavailable,
     // keep the configured thickness and anchor the tracks to the inventory.
     private int classicEdge(Rectangle content, Edge edge, int widgetId, int thickness)
     {
@@ -121,21 +134,29 @@ final class PanelBars
 
         Widget filler = client.getWidget(widgetId);
         Rectangle bounds = filler == null || filler.isHidden() ? null : filler.getBounds();
-        if (bounds == null || bounds.width < 3 * count || bounds.y > content.y
+        int pillar = bounds == null ? 0 : scale(PILLAR_WIDTH, bounds.width, FILLER_WIDTH);
+        if (bounds == null || pillar < 3 * count || bounds.y > content.y
             || bounds.y + bounds.height < content.y + content.height
             || bounds.x > boundary || bounds.x + bounds.width < boundary)
             return boundary + (left ? -1 : 1) * thickness * count;
 
-        // Split the whole strip, distributing spare pixels across the visible bars.
-        int remaining = bounds.width;
+        // Split the pillar, distributing spare pixels across the visible bars.
+        int remaining = pillar;
         for (Bar bar : bars)
         {
             if (bar.edge != edge) continue;
+            bar.pillar = true;
             bar.thickness = remaining / count;
             remaining -= bar.thickness;
             count--;
         }
-        return left ? bounds.x : bounds.x + bounds.width;
+        int inner = scale(PILLAR_INNER, bounds.width, FILLER_WIDTH);
+        return left ? bounds.x + bounds.width - inner - pillar : bounds.x + inner + pillar;
+    }
+
+    private static int scale(int value, int size, int nativeSize)
+    {
+        return Math.round(value * size / (float) nativeSize);
     }
 
     private Rectangle modernFrame(Widget side)
@@ -277,6 +298,7 @@ final class PanelBars
         final Meter meter;
         Edge edge;
         int thickness;
+        boolean pillar;
         Color color;
         double value;
         int max;
