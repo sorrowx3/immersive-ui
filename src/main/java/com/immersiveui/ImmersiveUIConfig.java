@@ -593,10 +593,10 @@ public interface ImmersiveUIConfig extends Config
         description = "Count in seconds or game ticks. Green is time left, yellow is about to end, grey is a cooldown and red is a debuff. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
-    @ConfigItem(keyName = "effectScale", name = "Icon scale", section = panels, position = 10,
-        description = "1 draws the game's icons at their original size. 2 and 3 enlarge them in whole pixels, so they stay sharp.")
-    @Range(min = 1, max = 3)
-    default int effectScale() { return 1; }
+    @ConfigItem(keyName = "panelSize", name = "Icon size (px)", section = panels, position = 10,
+        description = "The default makes each row about as tall as the bars above your character. The game's own icons are about 20 to 25 pixels.")
+    @Range(min = 10, max = 60)
+    default int panelSize() { return 14; }
 
     @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 11,
         description = "Turn a timer yellow this many seconds before it ends.")

@@ -179,7 +179,7 @@ Each entry is an icon with at most one number:
 | Red number | A debuff |
 | Question mark | Active, but the time is not known. This happens when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon scale** enlarges the icons two or three times. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. The icons come from the game and follow your resource pack.
 
 ### Panel position
 

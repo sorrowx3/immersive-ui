@@ -44,7 +44,7 @@ public class EffectPanelsTest
         boolean buffs = true, debuffs = true, icons = true, hide = true, combat, preview, teleblock = true;
         PanelPosition buffPosition = PanelPosition.CHARACTER_LEFT, debuffPosition = PanelPosition.CHARACTER_RIGHT;
         EffectTimer timer = EffectTimer.TICKS;
-        int scale = 1, distance;
+        int size = 14, distance;
 
         @Override public boolean buffPanel() { return buffs; }
         @Override public boolean debuffPanel() { return debuffs; }
@@ -56,7 +56,7 @@ public class EffectPanelsTest
         @Override public PanelPosition buffPosition() { return buffPosition; }
         @Override public PanelPosition debuffPosition() { return debuffPosition; }
         @Override public int debuffDistance() { return distance; }
-        @Override public int effectScale() { return scale; }
+        @Override public int panelSize() { return size; }
         @Override public boolean effectTeleblock() { return teleblock; }
     }
 
@@ -132,7 +132,7 @@ public class EffectPanelsTest
         tick(2);
         Rectangle right = draw();
         assertTrue(right.x >= 440);
-        assertEquals(27, right.height);
+        assertEquals(16, right.height);
         assertTrue(contains(Color.BLUE) && contains(HARM));
         when(player.getLogicalHeight()).thenReturn(320);
         assertEquals(right, draw());
@@ -141,14 +141,14 @@ public class EffectPanelsTest
         config.distance = 0;
         bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, 8);
         tick(3);
-        assertEquals(53, draw().height);
+        assertEquals(31, draw().height);
         config.debuffPosition = PanelPosition.CHARACTER_LEFT;
         Rectangle left = draw();
         assertTrue(left.x + left.width <= 360);
         // Level with the middle of the character.
         assertEquals(350, left.y + left.height / 2, 1);
-        config.scale = 2;
-        assertEquals(103, draw().height);
+        config.size = 48;
+        assertEquals(99, draw().height);
         config.debuffs = false;
         assertNull(draw());
     }
@@ -190,12 +190,12 @@ public class EffectPanelsTest
         config.debuffPosition = PanelPosition.CHARACTER_LEFT;
         Rectangle both = draw();
         assertEquals(0, both.x);
-        assertTrue(both.width > 27 + 27);
-        assertEquals(0, image.getRGB(28, both.y + 13));
+        assertTrue(both.width > 16 + 16);
+        assertEquals(0, image.getRGB(17, both.y + 8));
         config.buffPosition = config.debuffPosition = PanelPosition.CHARACTER_RIGHT;
         both = draw();
         assertEquals(800, both.x + both.width);
-        assertEquals(0, image.getRGB(800 - 29, both.y + 13));
+        assertEquals(0, image.getRGB(800 - 18, both.y + 8));
     }
 
     @Test
@@ -216,16 +216,16 @@ public class EffectPanelsTest
         bit(VarbitID.VENGEANCE_REBOUND, 1);
         bit(VarbitID.VENGEANCE_TIMELIMIT, 1);
         tick(2);
-        assertEquals(new Dimension(27, 27), draw().getSize());
+        assertEquals(new Dimension(16, 16), draw().getSize());
         assertTrue(contains(Color.RED));
         bit(VarbitID.VENGEANCE_REBOUND, 0);
         tick(3);
-        assertTrue(draw().width > 35);
+        assertTrue(draw().width > 24);
         assertTrue(contains(Color.WHITE) && contains(COOLDOWN));
         assertFalse(contains(Color.RED));
         bit(VarbitID.VENGEANCE_TIMELIMIT, 0);
         tick(52);
-        assertEquals(new Dimension(27, 27), draw().getSize());
+        assertEquals(new Dimension(16, 16), draw().getSize());
         assertTrue(contains(Color.WHITE));
         tick(52 + 17);
         assertNull(draw());
@@ -296,11 +296,11 @@ public class EffectPanelsTest
         tick(2);
         config.debuffPosition = PanelPosition.ABOVE;
         Rectangle above = draw();
-        assertEquals(new Dimension(53, 38), above.getSize());
+        assertEquals(new Dimension(39, 27), above.getSize());
         assertEquals(297, above.y + above.height);
         config.debuffPosition = PanelPosition.LEFT;
         Rectangle left = draw();
-        assertEquals(53, left.height);
+        assertEquals(31, left.height);
         assertEquals(300, left.y);
         assertTrue(left.x + left.width <= 497);
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
@@ -348,5 +348,21 @@ public class EffectPanelsTest
         BufferedImage trimmed = EffectPanels.trim(padded);
         assertEquals(20, trimmed.getWidth());
         assertEquals(21, trimmed.getHeight());
+    }
+
+    @Test
+    public void iconsShrinkWithoutDarkEdgesAndGrowInWholeSteps()
+    {
+        BufferedImage icon = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 2; y < 22; y++) for (int x = 2; x < 22; x++) if (x + y < 24) icon.setRGB(x, y, 0xff40c080);
+        BufferedImage small = EffectPanels.fit(icon, 14);
+        assertEquals(14, small.getWidth());
+        assertEquals(14, small.getHeight());
+        assertEquals(0xff40c080, small.getRGB(0, 0));
+        assertEquals(0, small.getRGB(13, 13));
+        for (int y = 0; y < 14; y++)
+            for (int x = 0; x < 14; x++) if (small.getRGB(x, y) != 0) assertEquals(0x40c080, small.getRGB(x, y) & 0xffffff);
+        assertEquals(20, EffectPanels.fit(icon, 30).getWidth());
+        assertEquals(40, EffectPanels.fit(icon, 45).getWidth());
     }
 }

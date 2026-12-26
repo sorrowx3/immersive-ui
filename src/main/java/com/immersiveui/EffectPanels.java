@@ -37,8 +37,6 @@ final class EffectPanels extends Overlay
     // The colours of the game's buff bar: red for harm, green for help and yellow for a warning.
     private static final Color HARM = new Color(0xdd0000), HELP = new Color(0x00bb00), ENDING = new Color(0xffdd00);
     private static final Color COOLDOWN = new Color(0xc8c8c8);
-    // Spell icons and hitsplats fit this box at their original size.
-    private static final int ICON = 25;
     private static final int TIME_HEIGHT = 12;
     private static final int GAP = 3;
     // One and a half tiles to each side of the player, so long weapons have room to swing.
@@ -62,7 +60,9 @@ final class EffectPanels extends Overlay
     private final BuffTracker buffs;
     private final ItemManager items;
     private final GameSprites sprites;
-    private final Map<BufferedImage, BufferedImage> dimmed = new WeakHashMap<>();
+    // Resized icons, bright and dimmed.
+    private final Map<BufferedImage, BufferedImage> icons = new WeakHashMap<>(), dimmed = new WeakHashMap<>();
+    private int iconSize;
     private boolean heartRequested;
     // Item images load in the background.
     private volatile BufferedImage heart;
@@ -136,7 +136,7 @@ final class EffectPanels extends Overlay
             {
                 int left = remaining(effect);
                 if (left != StatusEffects.INACTIVE)
-                    add(cells, sprites.get(effect.icon), time(left), config.panelIcons() ? HELP : effect.colour);
+                    add(cells, resized(sprites.get(effect.icon), false), time(left), config.panelIcons() ? HELP : effect.colour);
             }
         }
         return cells;
@@ -153,7 +153,7 @@ final class EffectPanels extends Overlay
             String text = effect == Effect.DISEASE ? null : effect != Effect.BURN ? time(left)
                 : config.panelTimer() == EffectTimer.OFF ? null : Integer.toString(config.panelPreview() ? 8 : effects.burnTotal());
             Color colour = left >= 0 && left <= ticks(config.panelWarning()) ? ENDING : config.panelIcons() ? HARM : effect.colour;
-            add(cells, sprites.get(effect.icon), text, colour);
+            add(cells, resized(sprites.get(effect.icon), false), text, colour);
         }
         return cells;
     }
@@ -202,11 +202,64 @@ final class EffectPanels extends Overlay
     {
         // The white skull of Vengeance Other stands for a spent Vengeance.
         if (buff == Buff.VENGEANCE)
-            return sprites.get(state == State.ACTIVE ? buff.icon : SpriteID.LunarMagicOn.VENGEANCE_OTHER);
+            return resized(sprites.get(state == State.ACTIVE ? buff.icon : SpriteID.LunarMagicOn.VENGEANCE_OTHER), false);
         BufferedImage icon = buff == Buff.HEART ? heart() : sprites.get(buff.icon);
         // Mark of Darkness has no cooldown. Dim it once it fades.
         boolean dim = state == State.COOLDOWN || state == State.READY && buff == Buff.MARK_OF_DARKNESS;
-        return dim && icon != null ? dimmed.computeIfAbsent(icon, EffectPanels::dim) : icon;
+        return resized(icon, dim);
+    }
+
+    private BufferedImage resized(BufferedImage icon, boolean dim)
+    {
+        int size = Math.max(10, Math.min(60, config.panelSize()));
+        if (size != iconSize)
+        {
+            icons.clear();
+            dimmed.clear();
+            iconSize = size;
+        }
+        if (icon == null) return null;
+        BufferedImage small = icons.computeIfAbsent(icon, key -> fit(key, size));
+        return dim ? dimmed.computeIfAbsent(icon, key -> dim(small)) : small;
+    }
+
+    /** The picture without its empty border, averaged down to the given size. Enlarging uses whole steps to stay sharp. */
+    static BufferedImage fit(BufferedImage image, int size)
+    {
+        BufferedImage source = trim(image);
+        if (source == null) return image;
+        int width = source.getWidth(), height = source.getHeight(), longest = Math.max(width, height);
+        double scale = size >= longest ? size / longest : size / (double) longest;
+        int w = Math.max(1, (int) Math.round(width * scale)), h = Math.max(1, (int) Math.round(height * scale));
+        BufferedImage result = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                result.setRGB(x, y, average(source, x * (double) width / w, y * (double) height / h,
+                    (x + 1.0) * width / w, (y + 1.0) * height / h));
+        return result;
+    }
+
+    // Each pixel counts for the part of it inside the area. Transparent ones add no colour.
+    private static int average(BufferedImage image, double left, double top, double right, double bottom)
+    {
+        double alpha = 0, red = 0, green = 0, blue = 0;
+        for (int y = (int) top; y < Math.min(image.getHeight(), Math.ceil(bottom)); y++)
+        {
+            for (int x = (int) left; x < Math.min(image.getWidth(), Math.ceil(right)); x++)
+            {
+                int rgb = image.getRGB(x, y);
+                double part = (Math.min(right, x + 1) - Math.max(left, x)) * (Math.min(bottom, y + 1) - Math.max(top, y))
+                    * (rgb >>> 24);
+                alpha += part;
+                red += part * (rgb >> 16 & 255);
+                green += part * (rgb >> 8 & 255);
+                blue += part * (rgb & 255);
+            }
+        }
+        if (alpha <= 0) return 0;
+        int opacity = (int) Math.round(alpha / ((right - left) * (bottom - top)));
+        return opacity << 24 | (int) Math.round(red / alpha) << 16 | (int) Math.round(green / alpha) << 8
+            | (int) Math.round(blue / alpha);
     }
 
     private BufferedImage heart()
@@ -215,12 +268,12 @@ final class EffectPanels extends Overlay
         {
             heartRequested = true;
             AsyncBufferedImage image = items.getImage(ItemID.IMBUED_HEART);
-            if (image != null) image.onLoaded(() -> heart = trim(image));
+            if (image != null) image.onLoaded(() -> heart = image);
         }
         return heart;
     }
 
-    // Item images are padded to the size of an inventory slot.
+    // Sprites and item images have empty borders of different sizes.
     static BufferedImage trim(BufferedImage image)
     {
         Rectangle used = null;
@@ -276,15 +329,14 @@ final class EffectPanels extends Overlay
         if (cells.isEmpty()) return null;
         // A panel above or below the side panel runs along it.
         boolean row = position == PanelPosition.ABOVE || position == PanelPosition.BELOW;
-        int scale = Math.max(1, Math.min(3, config.effectScale()));
         FontMetrics font = g.getFontMetrics();
         int iconWidth = 0, iconHeight = 0, timeWidth = 0;
         for (Cell cell : cells)
         {
             if (cell.icon != null)
             {
-                cell.iconWidth = Math.max(ICON, cell.icon.getWidth()) * scale + 2;
-                cell.iconHeight = Math.max(ICON, cell.icon.getHeight()) * scale + 2;
+                cell.iconWidth = Math.max(iconSize, cell.icon.getWidth()) + 2;
+                cell.iconHeight = Math.max(iconSize, cell.icon.getHeight()) + 2;
                 iconWidth = Math.max(iconWidth, cell.iconWidth);
                 iconHeight = Math.max(iconHeight, cell.iconHeight);
             }
@@ -313,7 +365,7 @@ final class EffectPanels extends Overlay
         int x = box.x, y = box.y;
         for (Cell cell : cells)
         {
-            cell.draw(g, x, y, scale, iconWidth, iconHeight, row);
+            cell.draw(g, x, y, iconWidth, iconHeight, row);
             if (row) x += cell.width - 1;
             else y += cell.height - 1;
         }
@@ -448,13 +500,12 @@ final class EffectPanels extends Overlay
             this.colour = colour;
         }
 
-        void draw(Graphics2D g, int x, int y, int scale, int columnWidth, int rowHeight, boolean row)
+        void draw(Graphics2D g, int x, int y, int columnWidth, int rowHeight, boolean row)
         {
             if (icon != null)
             {
-                // Whole-number scaling keeps every pixel of the sprite square and sharp.
-                int w = icon.getWidth() * scale, h = icon.getHeight() * scale;
-                g.drawImage(icon, x + ((row ? width : columnWidth) - w) / 2, y + ((row ? rowHeight : height) - h) / 2, w, h, null);
+                int w = icon.getWidth(), h = icon.getHeight();
+                g.drawImage(icon, x + ((row ? width : columnWidth) - w) / 2, y + ((row ? rowHeight : height) - h) / 2, null);
             }
             if (time == null) return;
             if (row) CharacterBars.drawText(g, time, x + (width - g.getFontMetrics().stringWidth(time) + 1) / 2, y + height - 1, colour);
