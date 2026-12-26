@@ -464,7 +464,7 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = overhead, position = 11,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
-    default int characterHeight() { return 0; }
+    default int characterHeight() { return 10; }
 
     @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 12,
         description = "Keep the bars at one height above your tile. When off, they follow the height of your character's model, including weapons and animations.")
@@ -615,7 +615,7 @@ public interface ImmersiveUIConfig extends Config
     default PanelSide buffSide() { return PanelSide.RIGHT; }
 
     @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 5,
-        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer, up to the edge of the side panel.")
+        description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer, and at the side panel they stop at its edge.")
     @Range(min = -400, max = 400)
     default int buffDistance() { return 0; }
 
@@ -628,7 +628,7 @@ public interface ImmersiveUIConfig extends Config
     default PanelSide debuffSide() { return PanelSide.RIGHT; }
 
     @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance (px)", section = panels, position = 8,
-        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer, up to the edge of the side panel.")
+        description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer, and at the side panel they stop at its edge.")
     @Range(min = -400, max = 400)
     default int debuffDistance() { return 0; }
 

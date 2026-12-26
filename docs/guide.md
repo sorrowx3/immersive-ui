@@ -118,7 +118,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 Enable **Overhead bars → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Set their size with **Width (px)** and **Height (px)**, 54 by 14 by default. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
-The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise (px)** moves the bars up or down in both modes, and starts at 10. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
 **Visibility** starts on **Always**. **With panel** hides your bars while the side panel is closed, and **In combat** shows them only while you fight.
 
@@ -195,11 +195,11 @@ Each panel has its own **attach to**, **side** and **distance** settings. Both s
 
 - **Attach to** chooses the **Side panel** or your **Character**.
 - **Side** offers the same four choices for both. **Left** and **Right** show a column. **Above** and **Below** show a row with each number under its icon.
-- **Distance (px)** moves a panel further away, or closer with a negative number. At the side panel it stops at the edge.
+- **Distance (px)** moves a panel further away, or closer with a negative number. At the side panel, a negative number closes the gap and stops at the edge.
 
 **Visibility** covers both panels. **Always** keeps them on screen, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight. It starts on **Always** and works the same beside your character.
 
-At the side panel, a panel touches the border. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
+At the side panel, a panel keeps the same gap as the status orbs: three pixels, or **Status orbs → Gap (px)** with **Stone strip** or **Black cells**. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
 
 Beside your character, columns are around its middle and stay close to the edge of your tile at any zoom. **Above** clears your bars and overhead icons, and **Below** starts under your tile. Raise the distance if a long weapon swings into a panel. Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them.
 
@@ -207,7 +207,7 @@ If the orbs are on the same side, they stay next to the side panel with the pane
 
 The panels are made to stay still:
 
-- The space for a number has a fixed width.
+- The space for a number has a fixed width. On the left of your character or the side panel, the icons are on the inside and the numbers on the outside, so the gap looks the same on both sides.
 - Columns start at a fixed height and grow downwards. Rows start at a fixed point and grow to the right. Beside your character, three entries are centred.
 - When an entry ends, the ones after it move up to close the gap.
 - **Above** your character stays raised for about ten seconds after an overhead prayer or skull goes away, so switching prayers does not move it.

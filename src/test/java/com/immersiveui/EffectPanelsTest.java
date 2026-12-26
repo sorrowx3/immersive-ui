@@ -52,7 +52,8 @@ public class EffectPanelsTest
         PanelVisibility visibility = PanelVisibility.ALWAYS;
         boolean bars, orbs;
         EffectTimer timer = EffectTimer.TICKS;
-        int size = 14, distance, transparency = 60;
+        int size = 14, distance, transparency = 60, gap = 3;
+        OrbStyle style = OrbStyle.NATIVE;
 
         @Override public boolean buffPanel() { return buffs; }
         @Override public boolean debuffPanel() { return debuffs; }
@@ -69,6 +70,8 @@ public class EffectPanelsTest
         @Override public PanelSide buffSide() { return buffSide; }
         @Override public PanelSide debuffSide() { return debuffSide; }
         @Override public int debuffDistance() { return distance; }
+        @Override public int gap() { return gap; }
+        @Override public OrbStyle orbStyle() { return style; }
         @Override public int panelSize() { return size; }
         @Override public boolean effectTeleblock() { return teleblock; }
     }
@@ -166,6 +169,40 @@ public class EffectPanelsTest
         assertEquals(99, draw().height);
         config.debuffs = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void iconsAreEquallyFarFromTheCharacterOnBothSides()
+    {
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        config.buffs = false;
+        int middle = CharacterBars.project(client, player, player.getLocalLocation(), CharacterBars.HEAD).getX();
+        for (boolean background : new boolean[]{true, false})
+        {
+            config.background = background;
+            for (EffectTimer timer : EffectTimer.values())
+            {
+                config.timer = timer;
+                tick(2);
+                config.debuffSide = PanelSide.RIGHT;
+                draw();
+                Rectangle right = area(Color.BLUE);
+                config.debuffSide = PanelSide.LEFT;
+                draw();
+                Rectangle left = area(Color.BLUE);
+                assertEquals(right.x - middle, middle - left.x - left.width);
+                if (timer == EffectTimer.OFF) continue;
+                assertTrue(area(HARM).x + area(HARM).width < left.x);
+                // The last digit stays put while the time runs.
+                int end = area(HARM).x + area(HARM).width;
+                bit(VarbitID.TELEBLOCK_CYCLES, 200);
+                tick(3);
+                draw();
+                assertEquals(end, area(HARM).x + area(HARM).width);
+                assertEquals(left, area(Color.BLUE));
+                bit(VarbitID.TELEBLOCK_CYCLES, 220);
+            }
+        }
     }
 
     @Test
@@ -407,15 +444,16 @@ public class EffectPanelsTest
         config.debuffSide = PanelSide.ABOVE;
         Rectangle above = draw();
         assertEquals(new Dimension(53, 27), above.getSize());
-        assertEquals(300, above.y + above.height);
+        // The same gap as the status orbs.
+        assertEquals(297, above.y + above.height);
         config.debuffSide = PanelSide.LEFT;
         Rectangle left = draw();
         assertEquals(31, left.height);
         assertEquals(300, left.y);
-        assertEquals(500, left.x + left.width);
+        assertEquals(497, left.x + left.width);
         // Never underneath the side panel.
         config.distance = -10;
-        assertEquals(left, draw());
+        assertEquals(left.x + 3, draw().x);
         config.distance = 0;
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         assertEquals(left, draw());
@@ -465,14 +503,19 @@ public class EffectPanelsTest
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         tick(2);
         Rectangle right = draw();
-        assertEquals(638, right.x);
+        assertEquals(641, right.x);
         assertEquals(237, right.y);
         config.debuffSide = PanelSide.LEFT;
         Rectangle left = draw();
-        assertEquals(403, left.x + left.width);
+        assertEquals(400, left.x + left.width);
         assertEquals(237, left.y);
+        // Black cells have their own gap, and the panels follow it.
+        config.style = ImmersiveUIConfig.OrbStyle.BLACK_CELLS;
+        config.gap = 9;
+        assertEquals(left.x - 6, draw().x);
+        config.style = ImmersiveUIConfig.OrbStyle.NATIVE;
         config.debuffSide = PanelSide.BELOW;
-        assertEquals(534, draw().y);
+        assertEquals(537, draw().y);
     }
 
     @Test
@@ -502,7 +545,7 @@ public class EffectPanelsTest
         // Another setting can hide them for good.
         hud.orbs.forgetOrbs();
         Rectangle free = draw();
-        assertEquals(490, free.x + free.width);
+        assertEquals(487, free.x + free.width);
     }
 
     @Test

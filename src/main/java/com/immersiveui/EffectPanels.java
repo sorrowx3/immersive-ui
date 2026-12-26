@@ -3,6 +3,7 @@ package com.immersiveui;
 import com.immersiveui.BuffTracker.Buff;
 import com.immersiveui.BuffTracker.State;
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
+import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import com.immersiveui.ImmersiveUIConfig.PanelAnchor;
 import com.immersiveui.ImmersiveUIConfig.PanelSide;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
@@ -104,8 +105,8 @@ final class EffectPanels extends Overlay
                 ? draw(g, debuffCells(), config.debuffAnchor(), config.debuffSide(), config.debuffDistance(), true, first) : null;
             if (preview)
             {
-                label(g, first, config.buffSide(), second);
-                label(g, second, config.debuffSide(), first);
+                label(g, first, config.buffAnchor(), config.buffSide(), second);
+                label(g, second, config.debuffAnchor(), config.debuffSide(), first);
             }
         }
         finally
@@ -360,13 +361,25 @@ final class EffectPanels extends Overlay
         if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, box.width, box.height, false,
             StatusCells.alpha(config.panelTransparency()));
         int x = box.x, y = box.y;
+        boolean mirrored = mirrored(box, anchor, position);
         for (Cell cell : cells)
         {
-            cell.draw(g, x, y, cellWidth, cellHeight, iconWidth, iconHeight, row);
+            cell.draw(g, x, y, cellWidth, cellHeight, iconWidth, iconHeight, row, mirrored);
             if (row) x += cellWidth - 1;
             else y += cellHeight - 1;
         }
         return box;
+    }
+
+    // A column on the left has its icons on the right. The space for the numbers is then on the outside on both sides,
+    // and the icons are equally far from the character or side panel.
+    private boolean mirrored(Rectangle box, PanelAnchor anchor, PanelSide position)
+    {
+        if (position == PanelSide.ABOVE || position == PanelSide.BELOW) return false;
+        if (anchor == PanelAnchor.CHARACTER) return position == PanelSide.LEFT;
+        // It can be on the opposite side for lack of room.
+        Rectangle side = hud.orbs.columnBorder();
+        return side != null && box.getCenterX() < side.getCenterX();
     }
 
     // Neighbouring cells share one line.
@@ -377,13 +390,14 @@ final class EffectPanels extends Overlay
     }
 
     // Outside the panel, on the side away from the side panel or character. Panels that touch share the outer label.
-    private void label(Graphics2D g, Rectangle box, PanelSide position, Rectangle other)
+    private void label(Graphics2D g, Rectangle box, PanelAnchor anchor, PanelSide position, Rectangle other)
     {
         if (box == null) return;
         String text = "Preview";
         boolean under = position == PanelSide.BELOW || box.y < TIME_HEIGHT;
-        Rectangle area = new Rectangle(box.x, under ? box.y + box.height : box.y - TIME_HEIGHT,
-            g.getFontMetrics().stringWidth(text) + 2, TIME_HEIGHT);
+        int width = g.getFontMetrics().stringWidth(text) + 2;
+        Rectangle area = new Rectangle(mirrored(box, anchor, position) ? box.x + box.width - width : box.x,
+            under ? box.y + box.height : box.y - TIME_HEIGHT, width, TIME_HEIGHT);
         if (other == null || !other.intersects(area)) CharacterBars.drawText(g, text, area.x + 1, area.y + 10, ENDING);
     }
 
@@ -398,8 +412,10 @@ final class EffectPanels extends Overlay
             if (side == null) return null;
             List<Rectangle> obstacles = hud.besidePanel();
             if (other != null) obstacles.add(other);
-            // Touch the border. The side panel would cover anything closer.
-            return beside(side, size, position, Math.max(0, distance), obstacles, canvas.width, canvas.height);
+            // As far away as the status orbs, whose cells have a setting for it. The side panel would cover anything
+            // closer than its border.
+            int gap = config.orbStyle() == OrbStyle.NATIVE ? GAP : config.gap();
+            return beside(side, size, position, Math.max(0, gap + distance), obstacles, canvas.width, canvas.height);
         }
         Player player = client.getLocalPlayer();
         LocalPoint location = player == null ? null : player.getLocalLocation();
@@ -528,14 +544,16 @@ final class EffectPanels extends Overlay
             this.colour = colour;
         }
 
-        void draw(Graphics2D g, int x, int y, int width, int height, int columnWidth, int rowHeight, boolean row)
+        void draw(Graphics2D g, int x, int y, int width, int height, int columnWidth, int rowHeight, boolean row,
+            boolean mirrored)
         {
             int space = row ? width : columnWidth, tall = row ? rowHeight : height;
-            if (icon != null) g.drawImage(icon, x + (space - icon.getWidth()) / 2, y + (tall - icon.getHeight()) / 2, null);
+            int left = mirrored ? x + width - columnWidth : x;
+            if (icon != null) g.drawImage(icon, left + (space - icon.getWidth()) / 2, y + (tall - icon.getHeight()) / 2, null);
             if (amount != null)
             {
                 // A shadow like the game's hits. A full outline would hide a small icon.
-                int textX = x + (space - g.getFontMetrics().stringWidth(amount) + 1) / 2, baseline = y + tall / 2 + 5;
+                int textX = left + (space - g.getFontMetrics().stringWidth(amount) + 1) / 2, baseline = y + tall / 2 + 5;
                 g.setColor(Color.BLACK);
                 g.drawString(amount, textX + 1, baseline + 1);
                 g.setColor(Color.WHITE);
@@ -548,6 +566,8 @@ final class EffectPanels extends Overlay
                 int wide = g.getFontMetrics().stringWidth(time.replaceAll("[0-9]", "0"));
                 CharacterBars.drawText(g, time, x + (width - wide + 1) / 2, y + height - 1, colour);
             }
+            else if (mirrored)
+                CharacterBars.drawText(g, time, left - 2 - g.getFontMetrics().stringWidth(time), y + height / 2 + 5, colour);
             else CharacterBars.drawText(g, time, x + columnWidth + 3, y + height / 2 + 5, colour);
         }
     }
