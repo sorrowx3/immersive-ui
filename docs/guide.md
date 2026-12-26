@@ -193,7 +193,7 @@ Set **Buffs position** and **Debuffs position** separately.
 - **Left of side panel** and **Right of side panel** show a column beside the inventory.
 - **Above side panel** and **Below side panel** show a row with each number under its icon.
 
-A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat. To test the setup, turn on **Preview (debug)**. It fills both panels with sample entries, marked Preview, even when the panels are switched off. The samples replace your real effects, so turn it off before you play.
+A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat. To test the setup, turn on **Preview (debug)**. It plays a loop of about a minute in both panels, marked Preview, even when the panels are switched off. Buffs and debuffs appear, count down, turn yellow, go on cooldown and leave, and the damage changes with each hit. Long effects are shortened. The example replaces your real effects, so turn it off before you play.
 
 ### Tracked buffs
 

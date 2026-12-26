@@ -275,7 +275,7 @@ public class EffectPanelsTest
     }
 
     @Test
-    public void previewShowsSamplesWithoutRealEffectsOrSwitches()
+    public void previewPlaysEveryStageWithoutRealEffectsOrSwitches()
     {
         config.buffs = config.debuffs = false;
         config.combat = true;
@@ -283,7 +283,14 @@ public class EffectPanelsTest
         config.preview = true;
         Rectangle both = draw();
         assertTrue(both.x < 360 && both.x + both.width > 440);
-        for (Color colour : new Color[]{Color.RED, Color.BLUE, HARM, HELP, ENDING, COOLDOWN}) assertTrue(contains(colour));
+        List<Color> missing = new ArrayList<>(List.of(Color.RED, Color.BLUE, HARM, HELP, ENDING, COOLDOWN));
+        for (int i = 0; i < PanelPreview.LOOP; i++)
+        {
+            tick(2 + i);
+            draw();
+            missing.removeIf(this::contains);
+        }
+        assertTrue(missing.isEmpty());
         config.preview = false;
         assertNull(draw());
     }

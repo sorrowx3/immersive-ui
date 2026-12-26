@@ -42,17 +42,6 @@ final class EffectPanels extends Overlay
     // One and a half tiles to each side of the player, so long weapons have room to swing.
     private static final int REACH = 192, MIN_REACH = 40;
 
-    // One of each state, for the preview.
-    private static final Map<Buff, Sample> BUFF_SAMPLES = Map.of(
-        Buff.THRALL, new Sample(State.ACTIVE, 95, false), Buff.VENGEANCE, new Sample(State.ACTIVE, 0, false),
-        Buff.DEATH_CHARGE, new Sample(State.COOLDOWN, 40, false), Buff.MARK_OF_DARKNESS, new Sample(State.ACTIVE, 5, true),
-        Buff.CORRUPTION, new Sample(State.READY, 0, false), Buff.WARD_OF_ARCEUUS, new Sample(State.ACTIVE, 65, false),
-        Buff.HEART, new Sample(State.COOLDOWN, 420, false));
-    private static final Map<Effect, Integer> DEBUFF_SAMPLES = Map.of(Effect.FREEZE, 26, Effect.TELEBLOCK, 320,
-        Effect.TELEBLOCK_IMMUNITY, 90, Effect.PRAYER_LOCK, 5, Effect.CORRUPTION, 30, Effect.VENOM, 15,
-        Effect.DISEASE, StatusEffects.UNTIMED, Effect.BURN, 28);
-    private static final Map<Effect, Integer> AMOUNT_SAMPLES = Map.of(Effect.CORRUPTION, 12, Effect.VENOM, 14, Effect.BURN, 8);
-
     private final ImmersiveUIPlugin plugin;
     private final Client client;
     private final ImmersiveUIConfig config;
@@ -61,6 +50,7 @@ final class EffectPanels extends Overlay
     private final BuffTracker buffs;
     private final ItemManager items;
     private final GameSprites sprites;
+    private final PanelPreview example = new PanelPreview();
     // Resized icons, bright and dimmed.
     private final Map<BufferedImage, BufferedImage> icons = new WeakHashMap<>(), dimmed = new WeakHashMap<>();
     private int iconSize;
@@ -88,6 +78,7 @@ final class EffectPanels extends Overlay
     public Dimension render(Graphics2D graphics)
     {
         boolean preview = config.panelPreview();
+        example.update(preview, client.getTickCount());
         if (!preview && !config.buffPanel() && !config.debuffPanel()) return null;
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
         if (!config.panelIcons() && config.panelTimer() == EffectTimer.OFF) return null;
@@ -116,15 +107,15 @@ final class EffectPanels extends Overlay
     private List<Cell> buffCells()
     {
         List<Cell> cells = new ArrayList<>();
-        int ready = ticks(config.panelReady());
+        boolean preview = config.panelPreview();
+        int ready = ticks(config.panelReady()), warning = ticks(config.panelWarning());
         for (Buff buff : Buff.values())
         {
-            Sample sample = config.panelPreview() ? BUFF_SAMPLES.get(buff) : null;
-            State state = !shown(buff) ? State.NONE : sample != null ? sample.state : buffs.state(buff, ready);
+            State state = !shown(buff) ? State.NONE : preview ? example.state(buff, ready) : buffs.state(buff, ready);
             if (state == State.NONE) continue;
             boolean active = state == State.ACTIVE;
-            int left = sample != null ? sample.left : buffs.remaining(buff);
-            boolean ending = sample != null ? sample.ending : buffs.ending(buff, ticks(config.panelWarning()));
+            int left = preview ? example.remaining(buff) : buffs.remaining(buff);
+            boolean ending = preview ? example.ending(buff, warning) : buffs.ending(buff, warning);
             // Vengeance lasts until something hits you.
             String time = state == State.READY || active && buff == Buff.VENGEANCE ? null : time(left);
             Color colour = !active ? COOLDOWN : ending ? ENDING
@@ -155,7 +146,7 @@ final class EffectPanels extends Overlay
             Color colour = left >= 0 && left <= ticks(config.panelWarning()) ? ENDING : config.panelIcons() ? HARM : effect.colour;
             add(cells, resized(sprites.get(effect.icon), false), text, colour);
             // Written on the hitsplat, like the hits in the game.
-            int amount = config.panelPreview() ? AMOUNT_SAMPLES.getOrDefault(effect, 0) : effects.amount(effect);
+            int amount = config.panelPreview() ? example.amount(effect) : effects.amount(effect);
             if (amount > 0 && text != null) cells.get(cells.size() - 1).amount = Integer.toString(amount);
         }
         return cells;
@@ -163,7 +154,7 @@ final class EffectPanels extends Overlay
 
     private int remaining(Effect effect)
     {
-        return config.panelPreview() ? DEBUFF_SAMPLES.getOrDefault(effect, StatusEffects.INACTIVE) : effects.remaining(effect);
+        return config.panelPreview() ? example.remaining(effect) : effects.remaining(effect);
     }
 
     private void add(List<Cell> cells, BufferedImage icon, String time, Color colour)
@@ -473,20 +464,6 @@ final class EffectPanels extends Overlay
                 break;
             default:
                 box.y = from.y + from.height + gap;
-        }
-    }
-
-    private static final class Sample
-    {
-        final State state;
-        final int left;
-        final boolean ending;
-
-        Sample(State state, int left, boolean ending)
-        {
-            this.state = state;
-            this.left = left;
-            this.ending = ending;
         }
     }
 

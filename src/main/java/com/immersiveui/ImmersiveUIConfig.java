@@ -613,7 +613,7 @@ public interface ImmersiveUIConfig extends Config
     default int panelReady() { return 10; }
 
     @ConfigItem(keyName = "panelPreview", name = "Preview (debug)", section = panels, position = 13,
-        description = "Show both panels with sample entries, marked Preview, to test their position, size and look. Samples ignore Show buffs, Show debuffs and Only in combat, and replace your real effects until you turn this off.")
+        description = "Play a loop of example buffs and debuffs, marked Preview, that appear, count down and change with each hit. It ignores Show buffs, Show debuffs and Only in combat, and replaces your real effects until you turn this off.")
     default boolean panelPreview() { return false; }
 
     @ConfigSection(name = "Tracked buffs", description = "Choose what the buffs panel includes.",
