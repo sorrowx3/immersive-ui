@@ -705,7 +705,7 @@ public class HudTest
     {
         BufferedImage pixel = new BufferedImage(3, 3, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = pixel.createGraphics();
-        StatusCells.drawBackdrop(g, 0, 0, 3, 3, false);
+        StatusCells.drawBackdrop(g, 0, 0, 3, 3, false, StatusCells.alpha(new ImmersiveUIConfig() {}.orbTransparency()));
         g.dispose();
         return pixel.getRGB(1, 1);
     }

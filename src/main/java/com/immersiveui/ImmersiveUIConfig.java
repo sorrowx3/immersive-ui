@@ -322,7 +322,7 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 7,
         description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
     @Range(min = 0, max = 100)
-    default int orbTransparency() { return 60; }
+    default int orbTransparency() { return 20; }
 
     @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit.",
         position = 3, closedByDefault = true)

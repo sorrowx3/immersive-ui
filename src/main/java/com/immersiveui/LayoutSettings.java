@@ -29,6 +29,7 @@ final class LayoutSettings
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
+        darkenOrbs(settings);
         chooseSide(settings);
         soften(settings);
         raiseInset(settings);
@@ -104,6 +105,15 @@ final class LayoutSettings
         if ("60".equals(settings.getConfiguration(GROUP, "panelTransparency")))
             settings.setConfiguration(GROUP, "panelTransparency", new ImmersiveUIConfig() {}.panelTransparency());
         settings.setConfiguration(GROUP, "transparencyImported", true);
+    }
+
+    // The background of the orbs started at 60%.
+    private static void darkenOrbs(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "orbBackgroundImported") != null) return;
+        if ("60".equals(settings.getConfiguration(GROUP, "orbTransparency")))
+            settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
+        settings.setConfiguration(GROUP, "orbBackgroundImported", true);
     }
 
     // Fixed position was on by default, and now starts off.
