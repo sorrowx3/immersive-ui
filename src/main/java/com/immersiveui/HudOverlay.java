@@ -28,6 +28,7 @@ final class HudOverlay extends Overlay
     private final ImmersiveUIConfig config;
     private final GameHud hud;
     private final ChatFeed feed;
+    private final MeterColours colours;
     private final PanelBars bars;
     private final ImmersiveUIPlugin plugin;
 
@@ -39,6 +40,7 @@ final class HudOverlay extends Overlay
         this.config = config;
         this.hud = hud;
         this.feed = feed;
+        this.colours = colours;
         bars = new PanelBars(client, config, colours);
         setLayer(OverlayLayer.ABOVE_WIDGETS);
         setPosition(OverlayPosition.DYNAMIC);
@@ -55,7 +57,7 @@ final class HudOverlay extends Overlay
         {
             int cw = client.getCanvasWidth(), ch = client.getCanvasHeight();
             if (!hud.hidden && config.frame() == ImmersiveUIConfig.FrameStyle.MINIMAL) drawMapRims(g);
-            if (!hud.hidden) hud.orbs.cells.draw(g);
+            if (!hud.hidden) hud.orbs.cells.draw(g, colours);
             if (config.barsEnabled() && (config.barsVisibility() == BarVisibility.ALWAYS || hud.fighting()))
             {
                 Widget side = barPanel();

@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Bar colours](#bar-colours) · [Bar effects](#bar-effects) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -37,7 +37,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Side panel tabs | Hiding a group, idle delay, combat visibility, side and 13 individual buttons |
 | Side panel bars | Which bars show and on which edge, when they show, numbers and size |
 | Overhead bars | Your own bars, their size and position, then the bars over monsters and other players |
-| Bar colours | One colour for each stat, state colours, prayer bar tick and overhead transparency |
+| Orb & bar colours | One colour for each orb and its bars, state colours, prayer bar tick and overhead transparency |
 | Bar effects | Glow or breathing for each set of bars, a threshold for each stat, then speed and strength |
 | Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
 | Tracked effects | A switch for each buff, then each debuff |
@@ -63,7 +63,7 @@ The minimap, compass, chat box and each tab and button have their own visibility
 
 - In either resizable layout, under **Minimap & indicators → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars. **Background transparency (%)** sets how much of the game shows through **Black cells**. It starts at 60%, like the overhead bars, which have their own setting. 0% is solid black and 100% has no background. Times that RuneLite's Prayer and Run Energy plugins write on an orb use the same font, and stay up while the game changes the number behind them.
+- **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness (%)** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency (%)** sets how much of the game shows through **Black cells**. It starts at 60%, like the overhead bars, which have their own setting. 0% is solid black and 100% has no background. Times that RuneLite's Prayer and Run Energy plugins write on an orb use the same font, and stay up while the game changes the number behind them.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **Gap (px)** sets the space between the cells and the inventory, starting at 3. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Attach to** offers the **Minimap**, the **Side panel** or **Free movement**. The minimap is the default. Profiles using the old screen-edge anchors switch to it.
@@ -137,24 +137,26 @@ Bars over other players have no number. Turn on **Opponent numbers** to show a p
 
 Custom HP Bar changes the same native bars, so turn it off while you use this option.
 
-**Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. A new tick starts when the line returns to the left edge. Choose **While praying** or **Always**, and set its colour under **Bar colours**. It needs **Prayer** to be on, starts off, and works like the helper in RuneLite's own Prayer plugin. It doesn't show which prayer to use or react to anything you fight.
+**Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. A new tick starts when the line returns to the left edge. Choose **While praying** or **Always**, and set its colour under **Orb & bar colours**. It needs **Prayer** to be on, starts off, and works like the helper in RuneLite's own Prayer plugin. It doesn't show which prayer to use or react to anything you fight.
 
-## Bar colours
+## Orb & bar colours
 
-Each stat has one colour, shared by the side panel bars and the overhead bars. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with the colours of the game's own orbs. While a setting has that colour, its bar also follows the orbs of your resource pack. Pick another colour to replace it, with its own opacity. To go back, right-click the setting's name and choose **Reset**. The hitpoints colour also applies to the bars over monsters and other players.
+Each stat has one colour, shared by its orb, side panel bar and overhead bar. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with muted versions of the game's orb colours, and you can pick any other colour and opacity. The hitpoints colour also applies to the bars over monsters and other players. **Native** orbs are drawn by the game and keep its colours.
 
-If an earlier version had different colours for the two sets of bars, the overhead colour is kept.
+If your resource pack has its own orbs, a setting left on its default uses the pack's colour. To go back to the default, right-click the setting's name and choose **Reset**.
+
+Profiles with the earlier, brighter defaults switch to the muted ones once. Colours you picked stay. If an earlier version had different colours for the two sets of bars, the overhead colour is kept.
 
 **Overhead transparency (%)** sets the background of the overhead bars, from 0%, solid black, to 100%, no background. It starts at 60%.
 
-**State colours** use the game's own orb colours, except for stamina, and take over from a colour you picked while the state lasts. Turn them off to always keep yours.
+**State colours** change the orbs and bars with your character. Turn them off to always keep one colour.
 
-| Bar | Changes for |
+| Stat | Changes for |
 | --- | --- |
-| Hitpoints | Poison, venom and disease |
-| Prayer | Any active prayer |
-| Run energy | Run switched on, and stamina in orange, like the run icon in the game |
-| Special attack | Special attack switched on |
+| Hitpoints | Poison, venom and disease, each with its own colour |
+| Prayer | Lighter during any active prayer |
+| Run energy | Lighter while run is on, and orange with stamina |
+| Special attack | Lighter while it is switched on, and darker while your weapon has none |
 
 ## Bar effects
 
