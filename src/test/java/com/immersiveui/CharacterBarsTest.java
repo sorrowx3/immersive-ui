@@ -50,7 +50,7 @@ public class CharacterBarsTest
         EffectPosition position = EffectPosition.BARS;
         EffectTimer timer = EffectTimer.OFF;
         EffectLayout layout = EffectLayout.COLUMN;
-        int size = 20;
+        int scale = 1;
 
         @Override public boolean characterBars() { return show; }
         @Override public boolean characterHp() { return hp; }
@@ -65,7 +65,7 @@ public class CharacterBarsTest
         @Override public boolean effectIcons() { return icons; }
         @Override public EffectTimer effectTimer() { return timer; }
         @Override public EffectLayout effectLayout() { return layout; }
-        @Override public int effectSize() { return size; }
+        @Override public int effectScale() { return scale; }
         @Override public boolean effectTeleblock() { return teleblock; }
         @Override public EffectPosition effectPosition() { return position; }
     }
@@ -264,10 +264,10 @@ public class CharacterBarsTest
         config.icons = true;
         Rectangle right = draw();
         assertTrue(right.x >= 440);
-        assertEquals(20, right.height);
-        config.size = 32;
-        assertEquals(32, draw().height);
-        config.size = 20;
+        assertEquals(27, right.height);
+        config.scale = 2;
+        assertEquals(52, draw().height);
+        config.scale = 1;
         when(player.getLogicalHeight()).thenReturn(320);
         assertEquals(right, draw());
         config.teleblock = false;
@@ -279,7 +279,7 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void rowsPlaceTimersUnderIconsAndTurnRedNearTheEnd()
+    public void rowsPlaceTimersUnderIconsAndTurnYellowNearTheEnd()
     {
         config.show = false;
         config.icons = true;
@@ -290,33 +290,39 @@ public class CharacterBarsTest
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(130);
         tick(0);
         Rectangle one = draw();
-        assertEquals(31, one.height);
-        assertFalse(contains(new Color(0xff5050)));
+        assertEquals(38, one.height);
+        assertFalse(contains(new Color(0xffdd00)));
         when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
         tick(25);
         Rectangle two = draw();
-        assertEquals(31, two.height);
-        assertEquals(39, two.width);
-        assertTrue(contains(new Color(0xff5050)));
+        assertEquals(38, two.height);
+        assertEquals(53, two.width);
+        assertTrue(contains(new Color(0xffdd00)));
     }
 
     @Test
-    public void immunityAddsAShieldToTheSpellIcon()
+    public void harmCountsInRedAndImmunityInGreenWithTheSameIcon()
     {
         config.show = false;
         config.icons = true;
+        config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
         sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
-        sprite(SpriteID.Hitmark._6, Color.CYAN);
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(150);
         tick(1);
         draw();
-        assertTrue(contains(Color.BLUE));
-        assertFalse(contains(Color.CYAN));
+        assertTrue(contains(Color.BLUE) && contains(new Color(0xdd0000)));
+        assertFalse(contains(new Color(0x00bb00)));
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(80);
         tick(2);
-        Rectangle area = draw();
-        assertEquals(Color.BLUE.getRGB(), image.getRGB(area.x + 4, area.y + 4));
-        assertEquals(Color.CYAN.getRGB(), image.getRGB(area.x + 15, area.y + 15));
+        draw();
+        assertTrue(contains(Color.BLUE) && contains(new Color(0x00bb00)));
+        assertFalse(contains(new Color(0xdd0000)));
+        tick(79);
+        draw();
+        assertTrue(contains(new Color(0x00bb00)));
+        assertFalse(contains(new Color(0xffdd00)));
+        config.timer = ImmersiveUIConfig.EffectTimer.OFF;
+        assertNull(draw());
     }
 
     private void sprite(int id, Color colour)
@@ -431,7 +437,7 @@ public class CharacterBarsTest
         assertNull(draw());
         config.timer = ImmersiveUIConfig.EffectTimer.SECONDS;
         assertEquals(12, draw().height);
-        assertFalse(contains(new Color(0xff5050)));
+        assertFalse(contains(new Color(0xffdd00)));
     }
 
     private void frozenMessage(ChatMessageType type)

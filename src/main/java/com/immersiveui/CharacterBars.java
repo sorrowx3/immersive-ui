@@ -10,7 +10,6 @@ import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -45,7 +44,10 @@ final class CharacterBars extends Overlay
     private static final int NATIVE_OFFSET = 15, NATIVE_BAR = 6, NATIVE_ICON = 25;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
-    private static final Color ENDING = new Color(0xff5050);
+    // The colours of the game's buff bar: red for harm, green for help and yellow for a warning.
+    private static final Color HARM = new Color(0xdd0000), HELP = new Color(0x00bb00), ENDING = new Color(0xffdd00);
+    // Spell icons and hitsplats fit this box at their original size.
+    private static final int ICON = 25;
     private static final int ENDING_TICKS = 5;
     private static final Color STAMINA = new Color(0xc8691e);
 
@@ -220,8 +222,7 @@ final class CharacterBars extends Overlay
             if (ticks == StatusEffects.INACTIVE || !shown(effect.group)) continue;
             String time = label(effect, ticks, config.effectTimer());
             BufferedImage icon = config.effectIcons() ? sprite(effects.icon(effect)) : null;
-            BufferedImage badge = effect.badge == StatusEffects.NO_BADGE ? null : sprite(effect.badge);
-            if (icon != null || time != null) cells.add(new Cell(effect, icon, badge, time, ticks >= 0 && ticks <= ENDING_TICKS));
+            if (icon != null || time != null) cells.add(new Cell(effect, icon, time, ticks >= 0 && ticks <= ENDING_TICKS));
         }
         return cells;
     }
@@ -231,7 +232,8 @@ final class CharacterBars extends Overlay
         switch (group)
         {
             case FREEZE: return config.effectFreeze();
-            case IMMUNITY: return config.effectImmunity();
+            // Only the timer's colour tells an immunity from the spell it follows.
+            case IMMUNITY: return config.effectImmunity() && config.effectTimer() != EffectTimer.OFF;
             case TELEBLOCK: return config.effectTeleblock();
             case PRAYER_LOCK: return config.effectPrayerLock();
             case CORRUPTION: return config.effectCorruption();
@@ -264,13 +266,19 @@ final class CharacterBars extends Overlay
         int bottom, boolean alone)
     {
         boolean row = config.effectLayout() == EffectLayout.ROW;
-        int size = Math.max(16, Math.min(40, config.effectSize()));
+        int scale = Math.max(1, Math.min(3, config.effectScale()));
         FontMetrics font = g.getFontMetrics();
-        int iconWidth = 0, timeWidth = 0;
+        int iconWidth = 0, rowHeight = 0, timeWidth = 0;
         boolean timed = false;
         for (Cell cell : cells)
         {
-            if (cell.icon != null) iconWidth = size;
+            if (cell.icon != null)
+            {
+                cell.iconWidth = Math.max(ICON, cell.icon.getWidth()) * scale + 2;
+                cell.iconHeight = Math.max(ICON, cell.icon.getHeight()) * scale + 2;
+                iconWidth = Math.max(iconWidth, cell.iconWidth);
+                rowHeight = Math.max(rowHeight, cell.iconHeight);
+            }
             if (cell.time == null) continue;
             timed = true;
             timeWidth = Math.max(timeWidth, font.stringWidth(cell.time) + 6);
@@ -279,11 +287,10 @@ final class CharacterBars extends Overlay
         int width = 1, height = 1;
         for (Cell cell : cells)
         {
-            int iconHeight = cell.icon == null ? 0 : size;
             if (row)
             {
-                cell.width = Math.max(iconHeight, cell.time == null ? 0 : font.stringWidth(cell.time) + 6);
-                cell.height = iconWidth + (timed ? HEIGHT - (iconWidth > 0 ? 1 : 0) : 0);
+                cell.width = Math.max(cell.iconWidth, cell.time == null ? 0 : font.stringWidth(cell.time) + 6);
+                cell.height = rowHeight + (timed ? HEIGHT - (rowHeight > 0 ? 1 : 0) : 0);
                 width += cell.width - 1;
                 height = cell.height;
             }
@@ -291,7 +298,7 @@ final class CharacterBars extends Overlay
             {
                 // An effect without a timer only needs the space for its icon.
                 cell.width = iconWidth + (cell.time == null ? 0 : timeWidth);
-                cell.height = Math.max(iconHeight, HEIGHT);
+                cell.height = Math.max(cell.iconHeight, HEIGHT);
                 width = iconWidth + timeWidth;
                 height += cell.height - 1;
             }
@@ -315,7 +322,7 @@ final class CharacterBars extends Overlay
         }
         for (Cell cell : cells)
         {
-            cell.draw(g, x, y, size, iconWidth, row);
+            cell.draw(g, x, y, scale, iconWidth, rowHeight, row);
             if (row) x += cell.width - 1;
             else y += cell.height - 1;
         }
@@ -378,50 +385,35 @@ final class CharacterBars extends Overlay
     private static final class Cell
     {
         final Effect effect;
-        final BufferedImage icon, badge;
+        final BufferedImage icon;
         final String time;
         final boolean ending;
-        int width, height;
+        int iconWidth, iconHeight, width, height;
 
-        Cell(Effect effect, BufferedImage icon, BufferedImage badge, String time, boolean ending)
+        Cell(Effect effect, BufferedImage icon, String time, boolean ending)
         {
             this.effect = effect;
             this.icon = icon;
-            this.badge = badge;
             this.time = time;
             this.ending = ending;
         }
 
-        void draw(Graphics2D g, int x, int y, int size, int iconWidth, boolean row)
+        void draw(Graphics2D g, int x, int y, int scale, int columnWidth, int rowHeight, boolean row)
         {
             g.setColor(Color.BLACK);
             g.fillRect(x, y, width, height);
             if (icon != null)
             {
-                int left = row ? x + (width - size) / 2 : x;
-                int box = size - 2;
-                drawIcon(g, icon, left + 1, y + 1, box);
-                if (badge != null)
-                {
-                    int small = (int) Math.round(box * .55);
-                    drawIcon(g, badge, left + 1 + box - small, y + 1 + box - small, small);
-                }
+                // Whole-number scaling keeps every pixel of the sprite square and sharp.
+                int w = icon.getWidth() * scale, h = icon.getHeight() * scale;
+                g.drawImage(icon, x + ((row ? width : columnWidth) - w) / 2, y + ((row ? rowHeight : height) - h) / 2, w, h, null);
             }
             if (time == null) return;
-            Color colour = ending ? ENDING : icon == null ? effect.colour : GOLD;
+            // Freeze immunity is shorter than the warning, so immunities always stay green.
+            Color colour = icon != null && effect.group == Group.IMMUNITY ? HELP
+                : ending ? ENDING : icon == null ? effect.colour : HARM;
             if (row) drawText(g, time, x + (width - g.getFontMetrics().stringWidth(time) + 1) / 2, y + height - 1, colour);
-            else drawText(g, time, x + iconWidth + 3, y + height / 2 + 5, colour);
-        }
-
-        private static void drawIcon(Graphics2D g, BufferedImage icon, int x, int y, int box)
-        {
-            int w = icon.getWidth(), h = icon.getHeight();
-            double scale = Math.min(box / (double) w, box / (double) h);
-            int width = (int) Math.round(w * scale), height = (int) Math.round(h * scale);
-            Object hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g.drawImage(icon, x + (box - width) / 2, y + (box - height) / 2, width, height, null);
-            if (hint != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, hint);
+            else drawText(g, time, x + columnWidth + 3, y + height / 2 + 5, colour);
         }
     }
 }

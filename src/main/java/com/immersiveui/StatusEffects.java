@@ -30,36 +30,31 @@ final class StatusEffects
     // Corruption drains prayer at this interval, or twice as fast from a caster with Mark of Darkness.
     private static final int DRAIN_TICKS = 10, FAST_DRAIN_TICKS = 5;
 
-    static final int NO_BADGE = -1;
-    // The shield from the hitsplat for damage to a target's shield.
-    private static final int SHIELD = SpriteID.Hitmark._6;
-
     /** Effects that share a setting. */
     enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, CORRUPTION, POISON, BURN }
 
-    // Restrictions come first, then damage.
+    // Restrictions come first, then damage. Damage uses the hitsplats, which are unnamed for disease and corruption.
     enum Effect
     {
-        FREEZE(Group.FREEZE, SpriteID.Magicon2.ICE_BARRAGE, NO_BADGE, 0x9ad4f0),
-        FREEZE_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.ICE_BARRAGE, SHIELD, 0xd8dde2),
-        TELEBLOCK(Group.TELEBLOCK, SpriteID.Magicon2.TELE_BLOCK, NO_BADGE, 0xc58be0),
-        TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.TELE_BLOCK, SHIELD, 0xa9a2b0),
-        PRAYER_LOCK(Group.PRAYER_LOCK, SpriteID.Prayeron.PROTECT_FROM_MELEE, SpriteID.Bankbuttons.PLACEHOLDERS_LOCK, 0xe58a8a),
-        CORRUPTION(Group.CORRUPTION, SpriteID.MagicNecroOn.GREATER_CORRUPTION, NO_BADGE, 0xc080d8),
-        POISON(Group.POISON, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, NO_BADGE, 0x4fc04f),
-        VENOM(Group.POISON, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, NO_BADGE, 0x3f9a78),
-        DISEASE(Group.POISON, SpriteID.Hitmark._3, NO_BADGE, 0xd0a53a),
-        BURN(Group.BURN, SpriteID.Hitmark.BURN_DAMAGE, NO_BADGE, 0xf08a3c);
+        FREEZE(Group.FREEZE, SpriteID.Magicon2.ICE_BARRAGE, 0x9ad4f0),
+        FREEZE_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.ICE_BARRAGE, 0xd8dde2),
+        TELEBLOCK(Group.TELEBLOCK, SpriteID.Magicon2.TELE_BLOCK, 0xc58be0),
+        TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.TELE_BLOCK, 0xa9a2b0),
+        PRAYER_LOCK(Group.PRAYER_LOCK, SpriteID.Prayeron.PROTECT_FROM_MELEE, 0xe58a8a),
+        CORRUPTION(Group.CORRUPTION, SpriteID.Hitmark._17, 0xc080d8),
+        POISON(Group.POISON, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, 0x4fc04f),
+        VENOM(Group.POISON, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, 0x3f9a78),
+        DISEASE(Group.POISON, SpriteID.Hitmark._3, 0xd0a53a),
+        BURN(Group.BURN, SpriteID.Hitmark.BURN_DAMAGE, 0xf08a3c);
 
         final Group group;
-        final int icon, badge;
+        final int icon;
         final Color colour;
 
-        Effect(Group group, int icon, int badge, int colour)
+        Effect(Group group, int icon, int colour)
         {
             this.group = group;
             this.icon = icon;
-            this.badge = badge;
             this.colour = new Color(colour);
         }
     }

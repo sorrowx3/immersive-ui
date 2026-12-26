@@ -521,7 +521,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean effectIcons() { return false; }
 
     @ConfigItem(keyName = "effectTimer", name = "Timers", section = effects, position = 1,
-        description = "Count down in seconds or game ticks. Works with or without the icons. Timers turn red for the last five ticks.")
+        description = "Count down in seconds or game ticks. Works with or without the icons. With icons on, harmful effects count in red and immunities in green. Harmful effects turn yellow for the last five ticks.")
     default EffectTimer effectTimer() { return EffectTimer.OFF; }
 
     @ConfigItem(keyName = "effectPosition", name = "Position", section = effects, position = 2,
@@ -532,17 +532,17 @@ public interface ImmersiveUIConfig extends Config
         description = "Column stacks the effects with timers beside the icons. Row lines them up with timers under the icons.")
     default EffectLayout effectLayout() { return EffectLayout.COLUMN; }
 
-    @ConfigItem(keyName = "effectSize", name = "Icon size (px)", section = effects, position = 4,
-        description = "Size of each effect icon, including its black border.")
-    @Range(min = 16, max = 40)
-    default int effectSize() { return 20; }
+    @ConfigItem(keyName = "effectScale", name = "Icon scale", section = effects, position = 4,
+        description = "1 draws the game's icons at their original size. 2 and 3 enlarge them in whole pixels, so they stay sharp.")
+    @Range(min = 1, max = 3)
+    default int effectScale() { return 1; }
 
     @ConfigItem(keyName = "effectFreeze", name = "Freezes and binds", section = effects, position = 5,
         description = "Show the spell that froze or bound you and the time until you can move.")
     default boolean effectFreeze() { return true; }
 
     @ConfigItem(keyName = "effectImmunity", name = "Freeze and teleblock immunity", section = effects, position = 6,
-        description = "Show the short time after a freeze or teleblock runs out when another cannot land.")
+        description = "Show the short time after a freeze or teleblock runs out when another cannot land. Uses the icon of the spell with a green timer, so it needs Timers.")
     default boolean effectImmunity() { return true; }
 
     @ConfigItem(keyName = "effectTeleblock", name = "Teleblock", section = effects, position = 7,

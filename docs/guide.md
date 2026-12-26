@@ -154,18 +154,18 @@ Enable **Above character → Show bars** to stack black cells above your own cha
 
 ## Status effects
 
-Turn on **Icons**, choose **Seconds** or **Ticks** under **Timers**, or use both. They work with or without the bars, and cover only your own character. Timers turn red for the last five game ticks. A timer without an icon takes the colour of its effect.
+Turn on **Icons**, choose **Seconds** or **Ticks** under **Timers**, or use both. They work with or without the bars, and cover only your own character. As on the game's buff bar, harmful effects count in red and immunities in green. Harmful effects turn yellow for the last five game ticks. A timer without an icon takes the colour of its effect.
 
-**Position** places the effects left or right of the bars, or fixes them left or right of your character. **Column** puts each timer beside its icon, and **Row** puts it underneath. **Icon size (px)** runs from 16 to 40.
+**Position** places the effects left or right of the bars, or fixes them left or right of your character. **Column** puts each timer beside its icon, and **Row** puts it underneath. Icons are the game's own sprites at their original size. **Icon scale** enlarges them two or three times.
 
 Each row below has its own switch. All start on.
 
 | Switch | What it shows |
 | --- | --- |
 | Freezes and binds | The spell that hit you and the time until you can move. Clears if you move sooner or die. |
-| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. A shield marks the spell icon. |
+| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. Uses the spell icon with a green timer, so it needs **Timers**. |
 | Teleblock | Time left |
-| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. A padlock marks the prayer icon. |
+| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
 | Corruption | Time left, then the prayer points the next drain takes and when. If you log in corrupted, the times start after the next drain. |
 | Poison, venom and disease | Time until the next poison or venom hit. Starts after the first hit if you log in poisoned. Disease has no timer. |
 | Burn | Total burn damage and the size of the next hit. The numbers show when **Timers** is on. |
