@@ -1,5 +1,8 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.Layout;
+import com.immersiveui.ImmersiveUIConfig.OrbStyle;
+import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
@@ -8,6 +11,8 @@ import java.util.Map;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InterfaceID.Orbs;
+import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
+import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
 import net.runelite.api.widgets.Widget;
 
 /** Keep native hit targets, numbers, menus and sprite replacements together. */
@@ -17,13 +22,21 @@ final class OrbLayout
         "hp", Orbs.ORB_HEALTH, "prayer", Orbs.ORB_PRAYER,
         "run", Orbs.ORB_RUNENERGY, "spec", Orbs.ORB_SPECENERGY);
 
+    // Space below the minimap for custom arrangements, or above the side panel.
+    private static final int MARGIN = 12;
+    // Height of the tab row above the inventory in Resizable Classic.
+    private static final int CLASSIC_TABS = 37;
+    // Space between the edge of Classic's tab rows and its inventory artwork.
+    private static final int CLASSIC_INSET = 3;
+
     private final Client client;
     private final ImmersiveUIConfig config;
     private final WidgetChanges changes;
     private final VerticalTabs tabs;
-    final MinimalOrbs minimal;
+    final OrbCells cells;
     final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
     private String lastOrder;
+    private Rectangle reserved, reservedSide;
     private List<String> order;
     private Widget activeMap;
     private Rectangle expandedMap;
@@ -38,15 +51,50 @@ final class OrbLayout
         this.config = config;
         this.changes = changes;
         this.tabs = tabs;
-        minimal = new MinimalOrbs(client, changes);
+        cells = new OrbCells(client, changes);
     }
 
     void clear()
     {
-        minimal.clear();
+        cells.clear();
+        tabs.orbBorder = 0;
         activeMap = null;
         group = null;
         freeGroup.clear();
+    }
+
+    // The curved game slots are closer together than rectangular cells.
+    Layout arrangement()
+    {
+        return cells.style() != null && config.layout() == Layout.NATIVE ? Layout.ROW : config.layout();
+    }
+
+    void prepare(Widget map)
+    {
+        // Without a movable path the orbs stay in their curved slots, where
+        // cells do not fit. They return with the saved layout.
+        if (config.orbStyle() == OrbStyle.NATIVE || path(map) == null) return;
+        cells.prepare(config.layout(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
+        tabs.orbBorder = border();
+    }
+
+    private int cellGap()
+    {
+        if (cells.style() == null) return config.gap();
+        return cells.style() == OrbStyle.STRIP ? 0 : 1;
+    }
+
+    // Positive leaves space beside the panel and negative overlaps its edge.
+    private int panelGap(int classicOverlap, boolean modern)
+    {
+        if (cells.style() == null) return MARGIN;
+        if (cells.style() == OrbStyle.BLACK_CELLS) return 2;
+        return modern ? -StatusCells.BORDER : -classicOverlap;
+    }
+
+    private int border()
+    {
+        return cells.style() == OrbStyle.STRIP ? StatusCells.BORDER : 0;
     }
 
     boolean freeMovement()
@@ -76,16 +124,48 @@ final class OrbLayout
         return config.anchor() == ImmersiveUIConfig.Anchor.SIDE_PANEL;
     }
 
+    /** The side panel on the canvas, even while it is closed. Classic includes its tab rows. */
+    Rectangle sidePanel()
+    {
+        return sidePanel(true);
+    }
+
+    /** The border that a column beside the side panel lines up with. */
+    Rectangle columnBorder()
+    {
+        Rectangle panel = sidePanel();
+        // Classic's tab rows stick out above, below and to the sides of the inventory.
+        if (panel != null && client.getTopLevelInterfaceId() != InterfaceID.TOPLEVEL_PRE_EOC) panel.grow(-CLASSIC_INSET, -CLASSIC_TABS);
+        return panel;
+    }
+
+    private Rectangle sidePanel(boolean outer)
+    {
+        boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
+        Widget side = client.getWidget(modern ? ToplevelPreEoc.SIDE_BACKGROUND : ToplevelOsrsStretch.SIDE_MENU);
+        if (side == null || side.getWidth() <= 0) return null;
+        if (modern && outer) side = PanelBars.panelFrame(side);
+        Rectangle panel = tabs.classicPanel();
+        return panel != null ? new Rectangle(panel)
+            : new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
+    }
+
     Point panelAnchor(Rectangle box)
     {
-        Widget side = client.getWidget(client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC
-            ? InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND : InterfaceID.ToplevelOsrsStretch.SIDE_MENU);
-        if (side == null || side.getWidth() <= 0) return null;
-        Rectangle panel = tabs.classicPanel();
-        Point anchor = panel == null ? origin(side) : panel.getLocation();
-        int width = panel == null ? side.getWidth() : panel.width;
-        anchor.translate((width - box.width) / 2 + config.offsetX(), -box.height - config.offsetY());
-        return anchor;
+        boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
+        // Cells line up with the outer frame. Orbs keep their distance from the background.
+        Rectangle panel = sidePanel(cells.style() != null);
+        if (panel == null) return null;
+        if (arrangement() != Layout.COLUMN)
+        {
+            // The strip shares Modern's border. Classic has rounded tabs there, so just touch them.
+            int gap = panelGap(1, modern);
+            return new Point(panel.x + (panel.width - box.width) / 2, panel.y - box.height - gap);
+        }
+        int gap = panelGap(CLASSIC_INSET, modern);
+        int x = panel.x - box.width - gap;
+        if (x < 0) x = panel.x + panel.width + gap;
+        return new Point(x, panel.y + (modern ? 0 : CLASSIC_TABS));
     }
 
     // Only the game renderer and hit testing need the expanded clipping bounds.
@@ -116,7 +196,33 @@ final class OrbLayout
 
     // Use the live canvas rectangles for the Alt outline. RuneLite can resolve a
     // new drag or snap position after the game has already drawn these widgets.
-    private Rectangle visibleOrbs()
+    /** The orbs beside the side panel. They keep their place while they are hidden for now, such as outside combat. */
+    Rectangle reservedOrbs()
+    {
+        Rectangle visible = visibleOrbs(), side = followsPanel() ? sidePanel() : null;
+        if (side == null)
+        {
+            forgetOrbs();
+            return visible;
+        }
+        if (visible != null)
+        {
+            reserved = visible;
+            reservedSide = side;
+        }
+        else if (reserved != null && !side.getSize().equals(reservedSide.getSize())) forgetOrbs();
+        if (reserved == null) return null;
+        Rectangle place = new Rectangle(reserved);
+        place.translate(side.x - reservedSide.x, side.y - reservedSide.y);
+        return place;
+    }
+
+    void forgetOrbs()
+    {
+        reserved = reservedSide = null;
+    }
+
+    Rectangle visibleOrbs()
     {
         Rectangle visible = null;
         for (int id : IDS.values())
@@ -128,6 +234,7 @@ final class OrbLayout
             if (visible == null) visible = new Rectangle(bounds);
             else visible.add(bounds);
         }
+        if (visible != null) visible.grow(border(), border());
         return visible;
     }
 
@@ -136,10 +243,9 @@ final class OrbLayout
         Widget map = path.get(path.size() - 1);
         Point point = origin(map.getParent());
         Rectangle bounds = changes.original(map);
-        if (config.layout() != ImmersiveUIConfig.Layout.NATIVE)
+        if (arrangement() != Layout.NATIVE)
         {
-            point.translate(bounds.x + (bounds.width - box.width) / 2 + config.offsetX(),
-                bounds.y + bounds.height + config.offsetY());
+            point.translate(bounds.x + (bounds.width - box.width) / 2, bounds.y + bounds.height + MARGIN);
             return point;
         }
 
@@ -164,7 +270,6 @@ final class OrbLayout
             order = HudMath.order(lastOrder);
         }
 
-        int count = 0;
         int width = 0;
         int height = 0;
         List<Widget> slots = new ArrayList<>(4);
@@ -173,34 +278,30 @@ final class OrbLayout
             Widget w = client.getWidget(IDS.get(name));
             if (!changes.hidden(w))
             {
-                Rectangle size = minimal.bounds(w);
+                Rectangle size = cells.bounds(w);
                 width = Math.max(width, size.width);
                 height = Math.max(height, size.height);
                 slots.add(w);
-                count++;
-            }
-            else if (config.keepSlots() && config.layout() != ImmersiveUIConfig.Layout.NATIVE)
-            {
-                slots.add(null);
             }
         }
-        if (count == 0) return;
+        if (slots.isEmpty()) return;
 
         int cw = client.getCanvasWidth();
         int ch = client.getCanvasHeight();
+        Layout layout = arrangement();
         List<Rectangle> targets = new ArrayList<>();
         Rectangle needed = null;
         for (int i = 0; i < slots.size(); i++)
         {
             Rectangle cell;
-            if (config.layout() == ImmersiveUIConfig.Layout.NATIVE)
+            if (layout == Layout.NATIVE)
             {
                 // Native + Free movement preserves the game's curved arrangement.
-                cell = minimal.bounds(slots.get(i));
+                cell = cells.bounds(slots.get(i));
             }
             else
             {
-                Point p = HudMath.slot(config.layout(), i, slots.size(), width, height, config.gap());
+                Point p = HudMath.slot(layout, i, slots.size(), width, height, cellGap());
                 cell = new Rectangle(p.x, p.y, width, height);
             }
             targets.add(cell);
@@ -210,17 +311,10 @@ final class OrbLayout
 
         // The client clips children at every ancestor. Enlarge just the path
         // from the map to the orbs, keeping other branches in canvas coordinates.
-        List<Widget> path = new ArrayList<>();
-        for (Widget w = root; w != null && path.size() < 6; w = w.getParent())
-        {
-            // Expanding a blocking ancestor would also block the gap to the map.
-            // The game owns click protection. Retry the saved layout next tick.
-            if (w.getNoClickThrough()) return;
-            path.add(w);
-            if (w == map) break;
-        }
-        if (path.get(path.size() - 1) != map) return;
+        List<Widget> path = path(map);
+        if (path == null) return;
 
+        needed.grow(border(), border());
         Point start = needed.getLocation();
         needed.setLocation(mapAnchor(path, needed));
         if (freeMovement())
@@ -271,13 +365,26 @@ final class OrbLayout
         for (int i = 0; i < slots.size(); i++)
         {
             Widget orb = slots.get(i);
-            if (orb == null) continue;
             Rectangle target = targets.get(i);
-            Rectangle r = minimal.bounds(orb);
+            Rectangle r = cells.bounds(orb);
             r.x = target.x - parent.x + (target.width - r.width) / 2;
             r.y = target.y - parent.y + (target.height - r.height) / 2;
             changes.place(orb, r);
         }
+    }
+
+    private List<Widget> path(Widget map)
+    {
+        List<Widget> path = new ArrayList<>();
+        for (Widget w = client.getWidget(Orbs.UNIVERSE); w != null && path.size() < 6; w = w.getParent())
+        {
+            // Expanding a blocking ancestor would also block the gap to the map.
+            // The game owns click protection. Retry the saved layout next tick.
+            if (w.getNoClickThrough()) return null;
+            path.add(w);
+            if (w == map) return path;
+        }
+        return null;
     }
 
     private void offsetOthers(Widget[] children, Widget next, int dx, int dy)

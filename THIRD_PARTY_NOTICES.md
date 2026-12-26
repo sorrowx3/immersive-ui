@@ -18,4 +18,4 @@ These dependencies are supplied separately from the plugin JAR.
 
 ## Old School RuneScape artwork
 
-The [minimap comparison](docs/media/minimap-styles.png) and [orb illustrations](docs/media/orb-values.png) use Old School RuneScape artwork © Jagex. The plugin reads game sprites from the client at runtime. The illustrations are included only in the documentation.
+The [orb illustrations](docs/media/orb-cells.png) use Old School RuneScape artwork © Jagex. The plugin reads game sprites from the client at runtime. The illustrations are included only in the documentation.
