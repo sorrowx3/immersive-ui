@@ -38,8 +38,8 @@ final class StatusEffects
     {
         FREEZE(Group.FREEZE, SpriteID.Magicon2.ICE_BARRAGE, 0x9ad4f0),
         FREEZE_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.ICE_BARRAGE, 0xd8dde2),
-        TELEBLOCK(Group.TELEBLOCK, SpriteID.Magicon2.TELE_BLOCK, 0xc58be0),
-        TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.TELE_BLOCK, 0xa9a2b0),
+        TELEBLOCK(Group.TELEBLOCK, SpriteID.PvpwIcons._3, 0xc58be0),
+        TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.PvpwIcons._3, 0xa9a2b0),
         PRAYER_LOCK(Group.PRAYER_LOCK, SpriteID.Prayeron.PROTECT_FROM_MELEE, 0xe58a8a),
         CORRUPTION(Group.CORRUPTION, SpriteID.Hitmark._17, 0xc080d8),
         POISON(Group.POISON, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, 0x4fc04f),
@@ -69,7 +69,7 @@ final class StatusEffects
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, hitKnown, stamina, disease;
     private int tick;
-    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, freezeIcon, iceAt = -1, iceTicks, iceIcon, prayerLockUntil = -1;
+    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, iceAt = -1, iceTicks, prayerLockUntil = -1;
     private int drainedAt = -1, drainInterval = DRAIN_TICKS;
     private WorldPoint location;
 
@@ -102,43 +102,41 @@ final class StatusEffects
             prayerLockUntil = now + PRAYER_LOCK_TICKS;
         }
         if (!"You have been frozen!".equals(text) || now < frozenUntil) return;
-        if (iceAt == now) freeze(now, iceTicks, iceIcon);
-        else freeze(now, 32, Effect.FREEZE.icon);
+        if (iceAt == now) freeze(now, iceTicks);
+        else freeze(now, 32);
     }
 
     void graphic(Client client, Player player)
     {
         int now = client.getTickCount();
         // Spells on the standard spellbook hold the player without a message.
-        if (player.hasSpotAnim(181)) bind(now, 8, SpriteID.Magicon2.BIND);
-        else if (player.hasSpotAnim(180)) bind(now, 16, SpriteID.Magicon2.SNARE);
-        else if (player.hasSpotAnim(179)) bind(now, 24, SpriteID.Magicon2.ENTANGLE);
-        else if (player.hasSpotAnim(361)) ice(now, 8, SpriteID.Magicon2.ICE_RUSH);
-        else if (player.hasSpotAnim(363)) ice(now, 16, SpriteID.Magicon2.ICE_BURST);
-        else if (player.hasSpotAnim(367)) ice(now, 24, SpriteID.Magicon2.ICE_BLITZ);
-        else if (player.hasSpotAnim(369)) ice(now, 32, SpriteID.Magicon2.ICE_BARRAGE);
+        if (player.hasSpotAnim(181)) bind(now, 8);
+        else if (player.hasSpotAnim(180)) bind(now, 16);
+        else if (player.hasSpotAnim(179)) bind(now, 24);
+        else if (player.hasSpotAnim(361)) ice(now, 8);
+        else if (player.hasSpotAnim(363)) ice(now, 16);
+        else if (player.hasSpotAnim(367)) ice(now, 24);
+        else if (player.hasSpotAnim(369)) ice(now, 32);
     }
 
     // A second spell cannot extend the first or land during the immunity after it.
-    private void bind(int now, int ticks, int icon)
+    private void bind(int now, int ticks)
     {
-        if (now >= frozenUntil + FREEZE_IMMUNITY_TICKS) freeze(now, ticks, icon);
+        if (now >= frozenUntil + FREEZE_IMMUNITY_TICKS) freeze(now, ticks);
     }
 
     // The message and graphic share a tick but can arrive in either order.
-    private void ice(int now, int ticks, int icon)
+    private void ice(int now, int ticks)
     {
         iceAt = now;
         iceTicks = ticks;
-        iceIcon = icon;
-        if (frozenAt == now) freeze(now, ticks, icon);
+        if (frozenAt == now) freeze(now, ticks);
     }
 
-    private void freeze(int now, int ticks, int icon)
+    private void freeze(int now, int ticks)
     {
         tick = frozenAt = now;
         frozenUntil = now + ticks;
-        freezeIcon = icon;
     }
 
     void sample(Client client)
@@ -252,12 +250,6 @@ final class StatusEffects
     boolean active(Effect effect)
     {
         return remaining(effect) != INACTIVE;
-    }
-
-    /** The sprite to draw. A freeze and the immunity after it use the icon of the spell. */
-    int icon(Effect effect)
-    {
-        return effect == Effect.FREEZE || effect == Effect.FREEZE_IMMUNITY ? freezeIcon : effect.icon;
     }
 
     /** Stamina only colours the run energy bar. */

@@ -221,7 +221,7 @@ final class CharacterBars extends Overlay
             int ticks = effects.remaining(effect);
             if (ticks == StatusEffects.INACTIVE || !shown(effect.group)) continue;
             String time = label(effect, ticks, config.effectTimer());
-            BufferedImage icon = config.effectIcons() ? sprite(effects.icon(effect)) : null;
+            BufferedImage icon = config.effectIcons() ? sprite(effect.icon) : null;
             if (icon != null || time != null) cells.add(new Cell(effect, icon, time, ticks >= 0 && ticks <= ENDING_TICKS));
         }
         return cells;
@@ -232,7 +232,7 @@ final class CharacterBars extends Overlay
         switch (group)
         {
             case FREEZE: return config.effectFreeze();
-            // Only the timer's colour tells an immunity from the spell it follows.
+            // Only the timer's colour tells an immunity from the effect it follows.
             case IMMUNITY: return config.effectImmunity() && config.effectTimer() != EffectTimer.OFF;
             case TELEBLOCK: return config.effectTeleblock();
             case PRAYER_LOCK: return config.effectPrayerLock();

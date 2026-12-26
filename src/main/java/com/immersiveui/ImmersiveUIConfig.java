@@ -538,11 +538,11 @@ public interface ImmersiveUIConfig extends Config
     default int effectScale() { return 1; }
 
     @ConfigItem(keyName = "effectFreeze", name = "Freezes and binds", section = effects, position = 5,
-        description = "Show the spell that froze or bound you and the time until you can move.")
+        description = "Show when you are frozen or bound and the time until you can move.")
     default boolean effectFreeze() { return true; }
 
     @ConfigItem(keyName = "effectImmunity", name = "Freeze and teleblock immunity", section = effects, position = 6,
-        description = "Show the short time after a freeze or teleblock runs out when another cannot land. Uses the icon of the spell with a green timer, so it needs Timers.")
+        description = "Show the short time after a freeze or teleblock runs out when another cannot land. Uses the freeze or teleblock icon with a green timer, so it needs Timers.")
     default boolean effectImmunity() { return true; }
 
     @ConfigItem(keyName = "effectTeleblock", name = "Teleblock", section = effects, position = 7,

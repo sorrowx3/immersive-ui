@@ -162,8 +162,8 @@ Each row below has its own switch. All start on.
 
 | Switch | What it shows |
 | --- | --- |
-| Freezes and binds | The spell that hit you and the time until you can move. Clears if you move sooner or die. |
-| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. Uses the spell icon with a green timer, so it needs **Timers**. |
+| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. Clears if you move sooner or die. |
+| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. Uses the freeze or teleblock icon with a green timer, so it needs **Timers**. |
 | Teleblock | Time left |
 | Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
 | Corruption | Time left, then the prayer points the next drain takes and when. If you log in corrupted, the times start after the next drain. |

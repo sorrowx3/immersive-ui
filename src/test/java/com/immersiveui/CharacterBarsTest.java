@@ -245,7 +245,7 @@ public class CharacterBarsTest
     @Test
     public void effectsSitBesideTheBarsOrTheCharacter()
     {
-        sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
+        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(220);
         tick(1);
         Rectangle stack = draw();
@@ -285,7 +285,7 @@ public class CharacterBarsTest
         config.icons = true;
         config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
         config.layout = ImmersiveUIConfig.EffectLayout.ROW;
-        sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
+        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
         sprite(SpriteID.Hitmark.BURN_DAMAGE, Color.ORANGE);
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(130);
         tick(0);
@@ -306,7 +306,7 @@ public class CharacterBarsTest
         config.show = false;
         config.icons = true;
         config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
-        sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
+        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(150);
         tick(1);
         draw();
@@ -462,7 +462,6 @@ public class CharacterBarsTest
         assertEquals(8, effects.remaining(Effect.FREEZE));
         tick(4);
         assertEquals(5, effects.remaining(Effect.FREEZE));
-        assertEquals(SpriteID.Magicon2.ICE_RUSH, effects.icon(Effect.FREEZE));
         assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
         when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
         tick(5);
@@ -475,7 +474,6 @@ public class CharacterBarsTest
         when(player.hasSpotAnim(367)).thenReturn(true);
         effects.graphic(client, player);
         assertEquals(24, effects.remaining(Effect.FREEZE));
-        assertEquals(SpriteID.Magicon2.ICE_BLITZ, effects.icon(Effect.FREEZE));
         tick(30);
         assertFalse(effects.active(Effect.FREEZE));
         assertEquals(5, effects.remaining(Effect.FREEZE_IMMUNITY));
@@ -487,7 +485,6 @@ public class CharacterBarsTest
         tick(35);
         assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
         effects.graphic(client, player);
-        assertEquals(SpriteID.Magicon2.ENTANGLE, effects.icon(Effect.FREEZE));
         tick(45);
         effects.graphic(client, player);
         assertEquals(14, effects.remaining(Effect.FREEZE));
