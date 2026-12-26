@@ -49,18 +49,18 @@ Change or clear any binding under **Shortcuts**. Logging out or hopping worlds c
 | --- | --- |
 | Detach the orbs | Choose **Status orbs → Anchor → Free Movement** and Alt-drag the group from its current position. **Native** keeps the group with the minimap. |
 | Dock or reset the orbs | Drop them in a highlighted RuneLite snap zone to dock. Alt-right-click to reset. |
-| Follow the inventory | Choose **Side Panel** as the anchor with any arrangement. Drag outside snap zones to adjust the offset. |
+| Follow the inventory | Choose **Side Panel** as the anchor. **Column** sits beside the inventory and other arrangements sit above it. Drag outside snap zones to adjust the offset. |
 | Move tab groups | Choose **Menu tabs → Arrangement → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
 
 ## Orbs and minimap
 
-**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The icons stay visible and follow your resource pack. **Fill brightness (%)** starts at 100% and affects only the coloured fills.
+**Status orbs → Orb style** defaults to **Native**. Choose **Stone strip** or **Black cells** to replace the orbs with rectangular cells that show each icon, value and level. They keep the game's own buttons, and a gold outline marks run, quick prayers or special attack while it is on. **Fill brightness (%)** starts at 100% and affects only the coloured fills.
 
-![Orb value modes with numbers on every orb, only on the hovered prayer orb, or on none](docs/media/orb-values.png)
+With **Anchor** on **Side Panel**, **Row** puts the cells above the inventory and **Column** puts them beside it.
 
-*The three **Show values** options, illustrated. **Always** is the default.*
+![Stone strip above Black cells, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
 
 **Minimap & buttons → Minimap style** starts on **Native**. Choose **Dark** to keep terrain detail or **OLED** for black ground and muted paths. Adjust terrain brightness and saturation independently of the icons. **HD Minimap** takes priority when enabled.
 

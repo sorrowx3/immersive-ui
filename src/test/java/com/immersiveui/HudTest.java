@@ -19,6 +19,7 @@ import net.runelite.api.Skill;
 import net.runelite.api.SpritePixels;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
+import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.Client;
 import net.runelite.api.Menu;
 import net.runelite.api.MenuEntry;
@@ -195,11 +196,11 @@ public class HudTest
             Orbs.SPECENERGY_INDICATOR, Orbs.SPECENERGY_ICON}
     };
 
-    private void useMinimalOrbs()
+    private void useBlackCells()
     {
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
-            public OrbStyle orbStyle() { return OrbStyle.MINIMAL; }
+            public OrbStyle orbStyle() { return OrbStyle.BLACK_CELLS; }
         });
     }
 
@@ -207,20 +208,21 @@ public class HudTest
     {
         hud.reset();
         widgets.clear();
-        useMinimalOrbs();
+        useBlackCells();
         SpritePixels graphic = mock(SpritePixels.class);
         BufferedImage sprite = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
         sprite.setRGB(0, 0, 0xffff00ff);
         when(graphic.toBufferedImage()).thenReturn(sprite);
         when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        widget(Orbs.UNIVERSE, widget(ToplevelPreEoc.MAP_CONTAINER, null, 0, 0, 211, 207), 0, 0, 207, 197);
         Widget root = widget(ids[0], null, 0, 0, 57, 34);
-        when(root.getBounds()).thenReturn(new Rectangle(0, 0, 34, 34));
+        when(root.getBounds()).thenReturn(new Rectangle(0, 0, 50, 32));
         for (int i = 1; i < ids.length; ++i) widget(ids[i], root, 0, 0, 26, 26);
         when(widgets.get(ids[3]).getText()).thenReturn("50");
     }
 
     @Test
-    public void minimalOrbsRejectMissingOrChangedSpritesBetweenLayoutAndDraw()
+    public void cellsRejectMissingOrChangedSpritesBetweenLayoutAndDraw()
     {
         for (int[] ids : ORB_PARTS)
         {
@@ -234,7 +236,7 @@ public class HudTest
                 when(part.getSpriteId()).thenReturn(-1);
                 assertEquals(0, orbCentre());
                 hud.update();
-                assertFalse(hud.orbs.minimal.active(ids[0]));
+                assertFalse(hud.orbs.cells.active(ids[0]));
                 when(part.getSpriteId()).thenReturn(102);
                 hud.update();
                 assertEquals(0xffff00ff, orbCentre());
@@ -256,7 +258,7 @@ public class HudTest
         when(extra.getSpriteId()).thenReturn(-1);
         assertEquals(0, orbCentre());
         hud.update();
-        assertFalse(hud.orbs.minimal.active(Orbs.ORB_HEALTH));
+        assertFalse(hud.orbs.cells.active(Orbs.ORB_HEALTH));
         extra.setHidden(true);
         hud.update();
         assertEquals(0xffff00ff, orbCentre());
@@ -265,7 +267,7 @@ public class HudTest
     }
 
     @Test
-    public void minimalOrbsRejectReplacedWidgetsEvenWithTheSameSprite()
+    public void cellsRejectReplacedWidgetsEvenWithTheSameSprite()
     {
         for (int[] ids : ORB_PARTS)
         {
@@ -281,7 +283,7 @@ public class HudTest
     }
 
     @Test
-    public void minimalOrbsRespectHiddenArtworkDuringLayoutAndDrawing()
+    public void cellsRespectHiddenArtworkDuringLayoutAndDrawing()
     {
         for (int[] ids : ORB_PARTS)
         {
@@ -292,13 +294,13 @@ public class HudTest
                 // These buttons can be hidden independently of the visible orb.
                 if (id == Orbs.HEALTHBUTTON || id == Orbs.SPECBUTTON) continue;
                 hud.update();
-                assertTrue(hud.orbs.minimal.active(ids[0]));
+                assertTrue(hud.orbs.cells.active(ids[0]));
                 assertEquals(0xffff00ff, orbCentre());
                 Widget part = widgets.get(id);
                 part.setHidden(true);
                 assertEquals(0, orbCentre());
                 hud.update();
-                assertFalse(hud.orbs.minimal.active(ids[0]));
+                assertFalse(hud.orbs.cells.active(ids[0]));
                 assertEquals(57, root.getWidth());
                 assertTrue(part.isSelfHidden());
                 part.setHidden(false);
@@ -307,86 +309,258 @@ public class HudTest
     }
 
     @Test
-    public void allFourOrbsRenderWhenCureAndSpecialAttackAreUnavailable()
+    public void allFourCellsRenderWhenCureAndSpecialAttackAreUnavailable()
     {
+        for (boolean modern : new boolean[]{true, false})
+        {
+            cellFixture(modern, ImmersiveUIConfig.Layout.COLUMN, ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+            Widget cure = widgets.get(Orbs.HEALTHBUTTON), special = widgets.get(Orbs.SPECBUTTON);
+            cure.setHidden(true);
+            special.setHidden(true);
+            hud.update();
+            BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = canvas.createGraphics();
+            hud.orbs.cells.draw(g);
+            g.dispose();
+            for (int[] ids : ORB_PARTS)
+            {
+                Rectangle cell = widgets.get(ids[0]).getBounds();
+                assertEquals(new java.awt.Dimension(36, 34), cell.getSize());
+                assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 18, cell.y + 11));
+            }
+            for (Widget button : new Widget[]{cure, special})
+            {
+                assertTrue(button.isSelfHidden());
+                assertEquals(50, button.getWidth());
+                button.setHidden(false);
+            }
+            hud.update();
+            assertEquals(36, cure.getWidth());
+            assertEquals(36, special.getWidth());
+            cure.setHidden(true);
+            hud.suspend();
+            assertEquals(50, cure.getWidth());
+            assertEquals(57, widgets.get(Orbs.ORB_SPECENERGY).getWidth());
+            assertTrue(cure.isSelfHidden());
+        }
+    }
+
+    private void stripFixture(boolean modern, ImmersiveUIConfig.Layout layout)
+    {
+        cellFixture(modern, layout, ImmersiveUIConfig.OrbStyle.STRIP);
+    }
+
+    private void cellFixture(boolean modern, ImmersiveUIConfig.Layout layout, ImmersiveUIConfig.OrbStyle style)
+    {
+        hud.reset();
+        widgets.clear();
+        when(client.getTopLevelInterfaceId()).thenReturn(modern
+            ? InterfaceID.TOPLEVEL_PRE_EOC : InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        BufferedImage fill = new BufferedImage(26, 26, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = fill.createGraphics();
+        g.setColor(Color.CYAN);
+        g.fillRect(0, 0, 26, 26);
+        g.dispose();
         SpritePixels graphic = mock(SpritePixels.class);
-        BufferedImage pixel = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-        pixel.setRGB(0, 0, Color.WHITE.getRGB());
-        when(graphic.toBufferedImage()).thenReturn(pixel);
+        when(graphic.toBufferedImage()).thenReturn(fill);
         when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{graphic});
+        Widget map = widget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER, null, 689, 0, 211, 207);
+        Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
         for (int i = 0; i < ORB_PARTS.length; i++)
         {
             int[] ids = ORB_PARTS[i];
-            Widget root = widget(ids[0], null, 0, i * 34, 57, 34);
-            when(root.getBounds()).thenAnswer(inv -> new Rectangle(root.getRelativeX(), root.getRelativeY(),
-                root.getWidth(), root.getHeight()));
+            Widget root = widget(ids[0], base, 0, 37 + i * 34, 57, 34);
+            when(root.getBounds()).thenAnswer(inv -> new Rectangle(OrbLayout.origin(root),
+                new java.awt.Dimension(root.getWidth(), root.getHeight())));
             widget(ids[1], root, 0, 0, 57, 34);
             widget(ids[2], root, 3, 5, 50, 26);
-            Widget text = widget(ids[3], root, 4, 16, 23, 13);
-            when(text.getText()).thenReturn("100");
+            when(widget(ids[3], root, 4, 16, 23, 13).getText()).thenReturn("50");
             widget(ids[4], root, 27, 4, 26, 26);
             widget(ids[5], root, 27, 4, 26, 26);
         }
-        Widget cure = widgets.get(Orbs.HEALTHBUTTON);
-        Widget special = widgets.get(Orbs.SPECBUTTON);
-        cure.setHidden(true);
-        special.setHidden(true);
-        hud.update();
-        for (int[] ids : ORB_PARTS)
+        if (modern)
         {
-            assertFalse(hud.orbs.minimal.active(ids[0]));
-            assertEquals(57, widgets.get(ids[0]).getWidth());
+            Widget frame = widget(ToplevelPreEoc.SIDE_CONTAINER, null, 600, 300, 204, 275);
+            Widget side = widget(ToplevelPreEoc.SIDE_BACKGROUND, frame, 1, 1, 202, 273);
+            when(side.getSpriteTiling()).thenReturn(true);
         }
-
-        useMinimalOrbs();
-        for (int mode : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
+        else widget(ToplevelOsrsStretch.SIDE_MENU, null, 600, 250, 241, 335);
+        hud = new GameHud(client, new ImmersiveUIConfig()
         {
-            when(client.getTopLevelInterfaceId()).thenReturn(mode);
-            hud.update();
-            BufferedImage canvas = new BufferedImage(60, 136, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = canvas.createGraphics();
-            try
+            public OrbStyle orbStyle() { return style; }
+            public Anchor anchor() { return Anchor.SIDE_PANEL; }
+            public Layout layout() { return layout; }
+        });
+        hud.update();
+    }
+
+    @Test
+    public void stripJoinsThePanelWithIdenticalCellsInBothLayouts()
+    {
+        for (boolean modern : new boolean[]{true, false})
+        {
+            for (ImmersiveUIConfig.Layout layout : new ImmersiveUIConfig.Layout[]{ImmersiveUIConfig.Layout.NATIVE,
+                ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.Layout.COLUMN})
             {
-                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
+                boolean column = layout == ImmersiveUIConfig.Layout.COLUMN;
+                stripFixture(modern, layout);
+                Rectangle expected = column ? new Rectangle(modern ? 558 : 555, modern ? 300 : 287, 48, 148)
+                    : new Rectangle(modern ? 600 : 618, modern ? 266 : 211, 204, 40);
+                assertEquals(expected, hud.orbs.groupBounds());
                 for (int i = 0; i < ORB_PARTS.length; i++)
                 {
-                    assertEquals(34, widgets.get(ORB_PARTS[i][0]).getWidth());
-                    assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, i * 34 + 17));
+                    Widget root = widgets.get(ORB_PARTS[i][0]);
+                    Rectangle cell = column ? new Rectangle(expected.x + 6, expected.y + 6 + i * 34, 36, 34)
+                        : new Rectangle(expected.x + 6 + i * 48, expected.y + 6, 48, 28);
+                    assertEquals(cell, root.getBounds());
+                    // The game's own button fills its cell and nothing else.
+                    Widget button = widgets.get(ORB_PARTS[i][2]);
+                    assertEquals(cell, new Rectangle(OrbLayout.origin(button),
+                        new java.awt.Dimension(button.getWidth(), button.getHeight())));
+                    assertTrue(cell.width <= 57 && cell.height <= 34);
                 }
-                for (Widget button : new Widget[]{cure, special})
-                {
-                    assertTrue(button.isSelfHidden());
-                    assertEquals(50, button.getWidth());
-                    button.setHidden(false);
-                }
-                hud.update();
-                assertEquals(34, cure.getWidth());
-                assertEquals(34, special.getWidth());
-                cure.setHidden(true);
-                special.setHidden(true);
-                hud.update();
-                assertEquals(50, cure.getWidth());
-                assertEquals(50, special.getWidth());
                 hud.suspend();
                 assertEquals(57, widgets.get(Orbs.ORB_HEALTH).getWidth());
-                assertEquals(57, widgets.get(Orbs.ORB_SPECENERGY).getWidth());
-                assertTrue(cure.isSelfHidden() && special.isSelfHidden());
-            }
-            finally
-            {
-                g.dispose();
+                assertEquals(new Point(689, 47), OrbLayout.origin(widgets.get(Orbs.ORB_HEALTH)));
             }
         }
     }
 
+    @Test
+    public void blackCellsKeepTheSameSizeAndSpacingInBothLayouts()
+    {
+        for (boolean modern : new boolean[]{true, false})
+        {
+            for (ImmersiveUIConfig.Layout layout : new ImmersiveUIConfig.Layout[]{ImmersiveUIConfig.Layout.NATIVE,
+                ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.Layout.COLUMN})
+            {
+                boolean column = layout == ImmersiveUIConfig.Layout.COLUMN;
+                cellFixture(modern, layout, ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+                Rectangle expected = column ? new Rectangle(562, modern ? 300 : 287, 36, 139)
+                    : new Rectangle(modern ? 600 : 619, modern ? 266 : 216, 203, 32);
+                assertEquals(expected, hud.orbs.groupBounds());
+                for (int i = 0; i < ORB_PARTS.length; i++)
+                {
+                    Rectangle cell = column ? new Rectangle(expected.x, expected.y + i * 35, 36, 34)
+                        : new Rectangle(expected.x + i * 51, expected.y, 50, 32);
+                    assertEquals(cell, widgets.get(ORB_PARTS[i][0]).getBounds());
+                    Widget button = widgets.get(ORB_PARTS[i][2]);
+                    assertEquals(cell, new Rectangle(OrbLayout.origin(button),
+                        new java.awt.Dimension(button.getWidth(), button.getHeight())));
+                }
+                hud.suspend();
+                assertEquals(57, widgets.get(Orbs.ORB_HEALTH).getWidth());
+            }
+        }
+    }
+
+    @Test
+    public void blackCellsFillWithColourWithoutAFrame()
+    {
+        cellFixture(true, ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+        when(client.getEnergy()).thenReturn(5000);
+        BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = canvas.createGraphics();
+        try
+        {
+            hud.orbs.cells.draw(g);
+            Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
+            int fill = new Color(0, 204, 204).getRGB();
+            assertEquals(fill, canvas.getRGB(run.x + 1, run.y + 1));
+            assertEquals(fill, canvas.getRGB(run.x + 24, run.y + 1));
+            assertEquals(Color.BLACK.getRGB(), canvas.getRGB(run.x + 25, run.y + 1));
+            assertEquals(0, canvas.getRGB(run.x - 1, run.y + 1));
+        }
+        finally
+        {
+            g.dispose();
+        }
+    }
+
+    @Test
+    public void stripColumnMovesToTheOtherSideWhenThePanelIsAtTheLeftEdge()
+    {
+        stripFixture(true, ImmersiveUIConfig.Layout.COLUMN);
+        widgets.get(ToplevelPreEoc.SIDE_CONTAINER).setRelativeX(10);
+        hud.update();
+        assertEquals(new Rectangle(208, 300, 48, 148), hud.orbs.groupBounds());
+    }
+
+    @Test
+    public void stripClosesUpAroundHiddenOrbs()
+    {
+        stripFixture(true, ImmersiveUIConfig.Layout.ROW);
+        widgets.get(Orbs.ORB_PRAYER).setHidden(true);
+        hud.update();
+        assertEquals(new Rectangle(624, 266, 156, 40), hud.orbs.groupBounds());
+        assertEquals(new Point(678, 272), OrbLayout.origin(widgets.get(Orbs.ORB_RUNENERGY)));
+    }
+
+    @Test
+    public void nativeOrbsReturnWhileTheMapBlocksMovement()
+    {
+        stripFixture(true, ImmersiveUIConfig.Layout.ROW);
+        assertEquals(ImmersiveUIConfig.OrbStyle.STRIP, hud.orbs.cells.style());
+        Widget map = widgets.get(ToplevelPreEoc.MAP_CONTAINER);
+        map.setNoClickThrough(true);
+        hud.update();
+        assertNull(hud.orbs.cells.style());
+        assertNull(hud.orbs.groupBounds());
+        assertEquals(new Rectangle(689, 47, 57, 34), widgets.get(Orbs.ORB_HEALTH).getBounds());
+        map.setNoClickThrough(false);
+        hud.update();
+        assertEquals(new Rectangle(600, 266, 204, 40), hud.orbs.groupBounds());
+    }
+
+    @Test
+    public void stripDrawsMetersAndMarksSwitchedOnResources()
+    {
+        stripFixture(true, ImmersiveUIConfig.Layout.ROW);
+        when(client.getEnergy()).thenReturn(5000);
+        BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = canvas.createGraphics();
+        try
+        {
+            Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
+            int meter = run.y + run.height - 4;
+            hud.orbs.cells.draw(g);
+            assertEquals(0xff000001, canvas.getRGB(600, 266));
+            assertEquals(Color.CYAN.getRGB(), canvas.getRGB(run.x + 3, meter));
+            assertEquals(Color.CYAN.getRGB(), canvas.getRGB(run.x + 23, meter));
+            assertNotEquals(Color.CYAN.getRGB(), canvas.getRGB(run.x + 24, meter));
+            int off = canvas.getRGB(run.x, run.y);
+            when(client.getVarpValue(VarPlayerID.OPTION_RUN)).thenReturn(1);
+            hud.orbs.cells.draw(g);
+            assertNotEquals(off, canvas.getRGB(run.x, run.y));
+            // Leave the opaque frame out if the game has taken one control back.
+            widgets.get(ORB_PARTS[0][5]).setHidden(true);
+            g.setBackground(new Color(0, true));
+            g.clearRect(0, 0, 900, 600);
+            hud.orbs.cells.draw(g);
+            assertEquals(0, canvas.getRGB(600, 266));
+            assertNotEquals(0, canvas.getRGB(run.x + 3, meter));
+        }
+        finally
+        {
+            g.dispose();
+        }
+    }
+
+    @Test
+    public void nativeOrbColumnSitsBesideThePanel()
+    {
+        cellFixture(true, ImmersiveUIConfig.Layout.COLUMN, ImmersiveUIConfig.OrbStyle.NATIVE);
+        assertEquals(new Rectangle(532, 301, 57, 145), hud.orbs.groupBounds());
+    }
+
     private int orbCentre()
     {
-        BufferedImage canvas = new BufferedImage(34, 34, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage canvas = new BufferedImage(50, 32, BufferedImage.TYPE_INT_ARGB);
         Graphics2D graphics = canvas.createGraphics();
         try
         {
-            hud.orbs.minimal.draw(graphics, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
-            return canvas.getRGB(17, 17);
+            hud.orbs.cells.draw(graphics);
+            return canvas.getRGB(13, 16);
         }
         finally
         {
@@ -395,90 +569,62 @@ public class HudTest
     }
 
     @Test
-    public void minimalOrbsFollowLiveFillsAndRestoreNativeControls()
+    public void cellsFollowBrightnessAndRestoreNativeControls()
     {
-        Widget hp = widget(Orbs.ORB_HEALTH, null, 10, 37, 57, 34);
-        when(hp.getBounds()).thenAnswer(i -> new Rectangle(OrbLayout.origin(hp).x, hp.getRelativeY(),
-            hp.getWidth(), hp.getHeight()));
-        Widget frame = widget(Orbs.HEALTH_BACKING, hp, 0, 0, 57, 34);
-        Widget button = widget(Orbs.HEALTHBUTTON, hp, 3, 5, 50, 26);
-        Widget text = widget(Orbs.HEALTH_TEXT, hp, 4, 16, 23, 13);
-        Widget fill = widget(Orbs.HEALTH_INDICATOR, hp, 27, 4, 26, 26);
-        Widget icon = widget(Orbs.ORB_HEALTH_HEART_ICON, hp, 27, 4, 26, 26);
-        int[] opacity = {10};
-        when(frame.getOpacity()).thenAnswer(i -> opacity[0]);
-        doAnswer(i -> { opacity[0] = i.getArgument(0); return null; }).when(frame).setOpacity(anyInt());
-        when(text.getText()).thenReturn("50");
-        when(fill.getSpriteId()).thenReturn(1060);
-        when(icon.getSpriteId()).thenReturn(1067);
-        when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(100);
-        when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(50);
-        int[] brightness = {72};
-        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.MINIMAL};
-        hud = new GameHud(client, new ImmersiveUIConfig()
+        for (boolean modern : new boolean[]{true, false})
         {
-            public OrbStyle orbStyle() { return style[0]; }
-            public int orbBrightness() { return brightness[0]; }
-        });
-        hud.update();
-        assertEquals(57, hp.getWidth()); // missing artwork
-        assertEquals(10, opacity[0]);
-        SpritePixels graphic = mock(SpritePixels.class);
-        BufferedImage swatch = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-        swatch.setRGB(0, 0, 0xffc60803);
-        when(graphic.toBufferedImage()).thenReturn(swatch);
-        when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{graphic});
-        for (int top : new int[]{InterfaceID.TOPLEVEL_PRE_EOC, InterfaceID.TOPLEVEL_OSRS_STRETCH})
-        {
-            when(client.getTopLevelInterfaceId()).thenReturn(top);
-            brightness[0] = 72;
-            for (int i = 0; i < 4; i++) hud.update();
-            assertEquals(new Rectangle(33, 37, 34, 34), hp.getBounds());
-            assertEquals(34, button.getWidth());
-            assertEquals(0, button.getRelativeX());
-            assertEquals(255, opacity[0]);
-            assertFalse(hidden(button));
-            assertEquals(new Point(37, 41), OrbLayout.origin(fill));
-            BufferedImage canvas = new BufferedImage(100, 100, BufferedImage.TYPE_INT_ARGB);
+            cellFixture(modern, ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+            hud.reset();
+            Widget hp = widgets.get(Orbs.ORB_HEALTH), frame = widgets.get(Orbs.HEALTH_BACKING);
+            Widget button = widgets.get(Orbs.HEALTHBUTTON);
+            int[] opacity = {10}, brightness = {100};
+            when(frame.getOpacity()).thenAnswer(i -> opacity[0]);
+            doAnswer(i -> { opacity[0] = i.getArgument(0); return null; }).when(frame).setOpacity(anyInt());
+            when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(100);
+            when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(50);
+            ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.BLACK_CELLS};
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public OrbStyle orbStyle() { return style[0]; }
+                public int orbBrightness() { return brightness[0]; }
+            });
+            BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g = canvas.createGraphics();
-            try
+            for (int percent : new int[]{100, 50})
             {
-                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL);
-                assertEquals(Color.BLACK.getRGB(), canvas.getRGB(50, 43));
-                assertEquals(0xff8f0602, canvas.getRGB(50, 55));
-                assertEquals(0xffc60803, canvas.getRGB(50, 49)); // icon retains full colour
-                brightness[0] = 100;
-                hud.update();
-                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL);
-                assertEquals(0xffc60803, canvas.getRGB(50, 55));
+                brightness[0] = percent;
+                for (int i = 0; i < 3; i++) hud.update();
+                Rectangle cell = hp.getBounds();
+                assertEquals(new java.awt.Dimension(50, 32), cell.getSize());
+                assertEquals(50, button.getWidth());
+                assertEquals(0, button.getRelativeX());
+                assertEquals(255, opacity[0]);
+                assertFalse(hidden(button));
+                hud.orbs.cells.draw(g);
+                int level = percent == 100 ? 204 : 101;
+                assertEquals(new Color(0, level, level).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
+                assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 13, cell.y + 16)); // icon keeps its colour
+                assertEquals(Color.BLACK.getRGB(), canvas.getRGB(cell.x + 40, cell.y + 1));
             }
-            finally
-            {
-                g.dispose();
-            }
+            g.dispose();
+            style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
+            hud.update();
+            assertEquals(57, hp.getWidth());
+            assertEquals(10, opacity[0]);
+            style[0] = ImmersiveUIConfig.OrbStyle.BLACK_CELLS;
+            hud.update();
+            assertEquals(50, hp.getWidth());
             when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL);
             hud.update();
-            assertEquals(new Rectangle(10, 37, 57, 34), hp.getBounds());
+            assertEquals(57, hp.getWidth());
             assertEquals(10, opacity[0]);
             assertEquals(3, button.getRelativeX());
-            assertEquals(50, button.getWidth());
-            assertFalse(hud.orbs.minimal.active(Orbs.ORB_HEALTH));
+            assertFalse(hud.orbs.cells.active(Orbs.ORB_HEALTH));
         }
-        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_PRE_EOC);
-        hud.update();
-        style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
-        hud.update();
-        assertEquals(57, hp.getWidth());
-        assertEquals(10, opacity[0]);
-        style[0] = ImmersiveUIConfig.OrbStyle.MINIMAL;
-        hud.update();
-        hud.suspend();
-        assertEquals(57, hp.getWidth());
-        assertEquals(10, opacity[0]);
     }
 
     @Test
-    public void detachedMinimalOrbsUseCompactSlotsAndRecoverAfterToggles()
+    public void detachedCellsRecoverAfterToggles()
     {
         Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
         Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
@@ -497,7 +643,7 @@ public class HudTest
         SpritePixels graphic = mock(SpritePixels.class);
         when(graphic.toBufferedImage()).thenReturn(new BufferedImage(26, 26, BufferedImage.TYPE_INT_ARGB));
         when(client.getSprites(any(), eq(0), eq(0))).thenReturn(new SpritePixels[]{graphic});
-        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.MINIMAL};
+        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.BLACK_CELLS};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
             public Anchor anchor() { return Anchor.SIDE_PANEL; }
@@ -509,17 +655,17 @@ public class HudTest
         for (int i = 0; i < 3; ++i)
         {
             hud.update();
-            assertEquals(new Rectangle(30, 100, 75, 36), hud.orbs.groupBounds());
+            assertEquals(new Rectangle(30, 100, 101, 32), hud.orbs.groupBounds());
             assertEquals(new Point(30, 100), OrbLayout.origin(hp));
-            assertEquals(new Point(69, 100), OrbLayout.origin(prayer));
+            assertEquals(new Point(81, 100), OrbLayout.origin(prayer));
         }
         hud.toggleMinimap();
         hud.update();
         assertNull(hud.orbs.groupBounds());
-        assertFalse(hud.orbs.minimal.active(Orbs.ORB_PRAYER));
+        assertFalse(hud.orbs.cells.active(Orbs.ORB_PRAYER));
         hud.toggleMinimap();
         hud.update();
-        assertEquals(new Rectangle(30, 100, 75, 36), hud.orbs.groupBounds());
+        assertEquals(new Rectangle(30, 100, 101, 32), hud.orbs.groupBounds());
         style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
         hud.update();
         assertEquals(new Rectangle(30, 100, 117, 34), hud.orbs.groupBounds());
@@ -529,67 +675,14 @@ public class HudTest
     }
 
     @Test
-    public void minimalValuesFollowTheHoveredDiscWithoutWaitingForATick()
+    public void metersReserveEmptyAndFullForTrueEndpoints()
     {
-        useMinimalOrbs();
-        Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34);
-        Widget prayer = widget(Orbs.ORB_PRAYER, null, 0, 34, 57, 34);
-        for (Widget root : new Widget[]{hp, prayer})
-        {
-            boolean first = root == hp;
-            when(root.getBounds()).thenReturn(new Rectangle(23, first ? 0 : 34, 34, 34));
-            widget(first ? Orbs.HEALTH_BACKING : Orbs.PRAYER_BACKING, root, 0, 0, 57, 34);
-            widget(first ? Orbs.HEALTHBUTTON : Orbs.PRAYERBUTTON, root, 3, 5, 50, 26);
-            widget(first ? Orbs.HEALTH_INDICATOR : Orbs.PRAYER_INDICATOR, root, 27, 4, 26, 26);
-            widget(first ? Orbs.ORB_HEALTH_HEART_ICON : Orbs.PRAYER_ICON, root, 27, 4, 26, 26);
-            Widget text = widget(first ? Orbs.HEALTH_TEXT : Orbs.PRAYER_TEXT, root, 4, 16, 23, 13);
-            when(text.getText()).thenReturn("42");
-        }
-        BufferedImage pixel = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
-        pixel.setRGB(0, 0, Color.WHITE.getRGB());
-        SpritePixels graphic = mock(SpritePixels.class);
-        when(graphic.toBufferedImage()).thenReturn(pixel);
-        when(client.getSprites(any(), eq(0), eq(0))).thenReturn(new SpritePixels[]{graphic});
-        hud.update();
-        BufferedImage canvas = new BufferedImage(80, 68, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = canvas.createGraphics();
-        try
-        {
-            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(40, 17));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL);
-            int[] shown = canvas.getRGB(23, 0, 34, 34, null, 0, 34);
-            assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, 12));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
-            int[] hidden = canvas.getRGB(23, 0, 34, 34, null, 0, 34);
-            assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, 17));
-            for (int y = 22; y < 30; y++)
-                for (int x = 33; x < 47; x++) assertEquals(Color.BLACK.getRGB(), canvas.getRGB(x, y));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
-            assertArrayEquals(shown, canvas.getRGB(23, 0, 34, 34, null, 0, 34));
-            assertArrayEquals(hidden, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
-            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(40, 51));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
-            assertArrayEquals(hidden, canvas.getRGB(23, 0, 34, 34, null, 0, 34));
-            assertArrayEquals(shown, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
-            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(23, 34));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
-            assertArrayEquals(hidden, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
-        }
-        finally
-        {
-            g.dispose();
-        }
-    }
-
-    @Test
-    public void minimalFillReservesEmptyAndFullForTrueEndpoints()
-    {
-        assertEquals(0, MinimalOrbs.level(0));
-        assertEquals(1, MinimalOrbs.level(.001));
-        assertEquals(16, MinimalOrbs.level(.5));
-        assertEquals(31, MinimalOrbs.level(.999));
-        assertEquals(32, MinimalOrbs.level(1));
-        assertEquals(32, MinimalOrbs.level(1.25));
+        assertEquals(0, StatusCells.level(0, 32));
+        assertEquals(1, StatusCells.level(.001, 32));
+        assertEquals(16, StatusCells.level(.5, 32));
+        assertEquals(31, StatusCells.level(.999, 32));
+        assertEquals(32, StatusCells.level(1, 32));
+        assertEquals(32, StatusCells.level(1.25, 32));
     }
 
     @Test
@@ -2009,7 +2102,7 @@ public class HudTest
     }
 
     @Test
-    public void minimalOrbsUseResourcePackSpritesAndFollowChanges()
+    public void cellsUseResourcePackSpritesAndFollowChanges()
     {
         prepareTestOrb(ORB_PARTS[1]);
         Widget fill = widgets.get(Orbs.PRAYER_INDICATOR), icon = widgets.get(Orbs.PRAYER_ICON);
@@ -2020,16 +2113,16 @@ public class HudTest
         Map<Integer, SpritePixels> pack = new HashMap<>(), byWidget = new HashMap<>();
         when(client.getSpriteOverrides()).thenReturn(pack);
         when(client.getWidgetSpriteOverrides()).thenReturn(byWidget);
-        assertEquals(0xffff00ff, orbPixel());
+        assertEquals(0xffcc00cc, orbPixel());
         pack.put(7, solid(0xff00ff00));
-        assertEquals(0xff00ff00, orbPixel());
+        assertEquals(0xff00cc00, orbPixel());
         pack.put(7, solid(0xff0000ff));
-        assertEquals(0xff0000ff, orbPixel());
+        assertEquals(0xff0000cc, orbPixel());
         byWidget.put(Orbs.PRAYER_INDICATOR, solid(0xffffff00));
-        assertEquals(0xffffff00, orbPixel());
+        assertEquals(0xffcccc00, orbPixel());
         pack.clear();
         byWidget.clear();
-        assertEquals(0xffff00ff, orbPixel());
+        assertEquals(0xffcc00cc, orbPixel());
     }
 
     private static SpritePixels solid(int rgb)
@@ -2046,8 +2139,8 @@ public class HudTest
         BufferedImage image = new BufferedImage(60, 60, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         hud.update();
-        hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
+        hud.orbs.cells.draw(g);
         g.dispose();
-        return image.getRGB(10, 25);
+        return image.getRGB(1, 1);
     }
 }

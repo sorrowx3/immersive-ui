@@ -29,7 +29,7 @@ public interface ImmersiveUIConfig extends Config
 
     enum OrbStyle
     {
-        NATIVE("Native"), MINIMAL("Minimal"), MINIMAL_HOVER("Minimal, value on hover"), MINIMAL_ICON("Minimal, no value");
+        NATIVE("Native"), STRIP("Stone strip"), BLACK_CELLS("Black cells");
 
         private final String label;
 
@@ -201,11 +201,11 @@ public interface ImmersiveUIConfig extends Config
     String orbs = "orbs";
 
     @ConfigItem(keyName = "orbStyle", name = "Orb style", section = orbs, position = 0,
-        description = "Minimal shows the original icons and values on black orbs with coloured fills. The other Minimal styles show the value only under your cursor, or never. Resizable layouts only.")
+        description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells fill with colour. Both keep the game's buttons. Resizable layouts only.")
     default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
     @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 1,
-        description = "Brightness of the Minimal orb fills. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
+        description = "Brightness of the Stone strip meters and Black cells. 100% uses the original colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
@@ -230,7 +230,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean includeOrbs() { return false; }
 
     @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 7,
-        description = "Choose the curved game layout, a row, a column or two rows. Anchor controls where the group sits.")
+        description = "Choose the curved game layout, a row, a column or two rows. Anchor controls where the group sits. Stone strip and Black cells show Native as a row.")
     default Layout layout() { return Layout.NATIVE; }
 
     @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 8,
@@ -238,12 +238,12 @@ public interface ImmersiveUIConfig extends Config
     default String order() { return "hp, prayer, run, spec"; }
 
     @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 9,
-        description = "Extra space between neighbouring orbs.")
+        description = "Extra space between neighbouring Native orbs. Has no effect on Stone strip or Black cells.")
     @Range(min = 0, max = 60)
     default int gap() { return 3; }
 
     @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 10,
-        description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory. Alt-right-click resets placement.")
+        description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory, with a column beside it and other arrangements above. Alt-right-click resets placement.")
     default Anchor anchor() { return Anchor.NATIVE; }
 
     @ConfigSection(name = "Menu tabs", description = "Choose placement, automatic visibility and individual tab settings.",
@@ -386,7 +386,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean values() { return false; }
 
     @ConfigItem(keyName = "barWidth", name = "Thickness (px)", section = bars, position = 12,
-        description = "Sets bar thickness in Modern and for horizontal bars in Classic. Vertical Classic bars share the width of each side filler when available.")
+        description = "Sets bar thickness in Modern and for horizontal bars in Classic. Vertical Classic bars share the width of each side pillar when available.")
     @Range(min = 3, max = 30)
     default int barWidth() { return 8; }
 

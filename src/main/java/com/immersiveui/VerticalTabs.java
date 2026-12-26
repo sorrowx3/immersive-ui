@@ -29,6 +29,8 @@ final class VerticalTabs
     final FreeGroupOverlay.Placement socialTabs = new FreeGroupOverlay.Placement(false);
     private boolean right, modern, free, nativeClassicBounds;
     private int width;
+    // Artwork around the orb widgets that the tabs should also clear.
+    int orbBorder;
 
     VerticalTabs(Client client, WidgetChanges visibility)
     {
@@ -215,7 +217,10 @@ final class VerticalTabs
         for (int id : OrbLayout.IDS.values())
         {
             Widget orb = client.getWidget(id);
-            if (!visibility.hidden(orb)) edge = avoid(edge, height, bounds(orb));
+            if (visibility.hidden(orb)) continue;
+            Rectangle box = bounds(orb);
+            box.grow(orbBorder, orbBorder);
+            edge = avoid(edge, height, box);
         }
         return Math.max(width * 2, edge);
     }

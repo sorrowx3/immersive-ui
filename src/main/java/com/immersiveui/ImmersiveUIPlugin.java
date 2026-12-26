@@ -220,25 +220,20 @@ public class ImmersiveUIPlugin extends Plugin
         String anchor = settings.getConfiguration(ImmersiveUIConfig.GROUP, "anchor");
         if (anchor != null && anchor.matches("(TOP|BOTTOM)_(LEFT|CENTER|RIGHT)"))
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
-        upgradeOrbValues(settings);
+        upgradeOrbStyle(settings);
         BarSettings.upgrade(settings);
         TabSettings.upgrade(settings);
         ChatSettings.upgrade(settings);
     }
 
-    // Show values used to be a separate setting that only affected Minimal orbs.
-    static void upgradeOrbValues(ConfigManager settings)
+    // Black cells replace the round Minimal orbs and share their colours.
+    static void upgradeOrbStyle(ConfigManager settings)
     {
-        String values = settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
-        if (values == null) return;
-        if ("MINIMAL".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbStyle")))
-        {
-            if ("ON_MOUSEOVER".equals(values))
-                settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
-            else if ("NEVER".equals(values))
-                settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
-        }
-        settings.unsetConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
+        String style = settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbStyle");
+        if (style != null && style.startsWith("MINIMAL"))
+            settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+        if (settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbValues") != null)
+            settings.unsetConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
     }
 
     @Subscribe
