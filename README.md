@@ -2,7 +2,9 @@
 
 **Less interface. More immersion.**
 
-A RuneLite plugin that hides and moves the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
+A minimalist, utilitarian RuneLite interface for PvM, how and when you want it. Keep your hitpoints, prayer, buffs and debuffs in view during a fight, and hide the rest until you need it. It's made to be used with hotkeys, and you can customise it to your liking.
+
+Works in **Resizable Modern** and **Resizable Classic**.
 
 [Features](#features) · [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
