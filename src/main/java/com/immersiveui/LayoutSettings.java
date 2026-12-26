@@ -24,6 +24,16 @@ final class LayoutSettings
     {
         regroup(settings);
         chooseEffects(settings);
+        followModel(settings);
+    }
+
+    // Fixed position was on by default, and now starts off.
+    private static void followModel(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "positionImported") != null) return;
+        if ("true".equals(settings.getConfiguration(GROUP, "characterFixed")))
+            settings.setConfiguration(GROUP, "characterFixed", new ImmersiveUIConfig() {}.characterFixed());
+        settings.setConfiguration(GROUP, "positionImported", true);
     }
 
     // Each set of bars had a glow switch. The overhead one was on by default, and now starts off.

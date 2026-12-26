@@ -467,8 +467,8 @@ public interface ImmersiveUIConfig extends Config
     default int characterHeight() { return 0; }
 
     @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 12,
-        description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
-    default boolean characterFixed() { return true; }
+        description = "Keep the bars at one height above your tile. When off, they follow the height of your character's model, including weapons and animations.")
+    default boolean characterFixed() { return false; }
 
     @ConfigItem(keyName = "replaceBars", name = "Replace everyone's bars", section = overhead, position = 13,
         description = "Replace the game's hitpoints bars over you, other players and monsters with this style while Show bars is on. Turn off to keep the native bars over everyone else.")
