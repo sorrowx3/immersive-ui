@@ -86,11 +86,9 @@ Run these commands from the repository root with **JDK 17** and the included Gra
 | Platform | Build and test | Start the developer client |
 | --- | --- | --- |
 | Windows PowerShell | `.\gradlew.bat build` | `.\gradlew.bat --no-daemon run` |
-| macOS or Linux | `./gradlew build` | `./gradlew --no-daemon run` |
+| macOS or Linux | `sh ./gradlew build` | `sh ./gradlew --no-daemon run` |
 
-On Windows you can also double-click [Start Immersive UI.bat](Start%20Immersive%20UI.bat) in the project folder. Keep its terminal open while you play. For Jagex accounts, see [RuneLite’s login guide](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts).
-
-You can also open the [settings preview](docs/settings-preview.html) locally.
+Keep the terminal open while the developer client is running. For Jagex accounts, see [RuneLite’s login guide](https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts).
 
 ## Licence and credits
 

@@ -2,7 +2,7 @@
 
 [Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Bar colours and glow](#bar-colours) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
-Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile. To explore the controls without changing the game, open [settings-preview.html](settings-preview.html) locally in a browser.
+Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
 Immersive UI works in **Resizable Modern** and **Resizable Classic**. Switching to Fixed Classic restores the native interface, clears temporary toggles and releases all four shortcuts. Your profile settings stay saved.
 
@@ -256,7 +256,7 @@ The RuneLite plugin sidebar and unrelated overlays keep their own settings.
 
 ## Testing
 
-See [Build and run](../README.md#build-and-run) for the development client. The Windows launcher starts a fresh Gradle process. Its optional `--check` argument runs the client with `--help` in offline mode and requires the dependencies to be cached.
+See [Build and run](../README.md#build-and-run) for the development client.
 
 To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both the build and run tasks. RuneLite updates can change widget IDs. The automated tests use a simulated client and offscreen graphics.
 
