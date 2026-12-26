@@ -166,7 +166,9 @@ Each row below has its own switch. All start on.
 | Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
 | Teleblock | Time left |
 | Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
+| Corruption | Time left, then the prayer points the next drain takes and when. If you log in corrupted, the times start after the next drain. |
 | Poison, venom and disease | Time until the next poison or venom hit. Starts after the first hit if you log in poisoned. Disease has no timer. |
+| Burn | Total burn damage and the size of the next hit. The numbers show when **Timers** is on. |
 | Antipoison and anti-venom | Time left |
 | Antifire | Time left on antifire and super antifire |
 | Stamina | Time left |

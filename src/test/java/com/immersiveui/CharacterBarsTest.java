@@ -384,6 +384,45 @@ public class CharacterBarsTest
         assertFalse(effects.active(Effect.POISON));
     }
 
+    @Test
+    public void corruptionLearnsItsDrainIntervalAndBurnShowsDamage()
+    {
+        when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(3);
+        when(client.getVarbitValue(VarbitID.CORRUPTION_BASE_DAMAGE)).thenReturn(2);
+        tick(1);
+        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.CORRUPTION));
+        when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(3);
+        tick(2);
+        assertFalse(effects.active(Effect.CORRUPTION));
+
+        when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(0);
+        tick(10);
+        assertEquals(30, effects.remaining(Effect.CORRUPTION));
+        assertEquals(2, effects.drain());
+        tick(14);
+        assertEquals(26, effects.remaining(Effect.CORRUPTION));
+        assertEquals(6, effects.nextDrain());
+        when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(1);
+        tick(15);
+        assertEquals(10, effects.remaining(Effect.CORRUPTION));
+        assertEquals(5, effects.nextDrain());
+        assertEquals(4, effects.drain());
+
+        when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(0);
+        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
+        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE)).thenReturn(2);
+        tick(16);
+        assertFalse(effects.active(Effect.CORRUPTION));
+        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
+        assertEquals(8, effects.burnTotal());
+        assertEquals(2, effects.burnHit());
+        config.show = false;
+        assertNull(draw());
+        config.timer = ImmersiveUIConfig.EffectTimer.SECONDS;
+        assertEquals(12, draw().height);
+        assertFalse(contains(new Color(0xff5050)));
+    }
+
     private void frozenMessage(ChatMessageType type)
     {
         ChatMessage message = new ChatMessage();

@@ -30,8 +30,11 @@ final class StatusEffects
     // Sever, the dragon scimitar special attack, blocks protection prayers for five seconds.
     private static final int PRAYER_LOCK_TICKS = 8;
 
+    // Corruption drains prayer at this interval, or twice as fast from a caster with Mark of Darkness.
+    private static final int DRAIN_TICKS = 10, FAST_DRAIN_TICKS = 5;
+
     /** Effects that share a setting. */
-    enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, POISON, ANTIPOISON, ANTIFIRE, STAMINA, DIVINE, REGENERATION }
+    enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, CORRUPTION, POISON, BURN, ANTIPOISON, ANTIFIRE, STAMINA, DIVINE, REGENERATION }
 
     // Restrictions come first, then damage, then potions.
     enum Effect
@@ -41,9 +44,11 @@ final class StatusEffects
         TELEBLOCK(Group.TELEBLOCK, false, SpriteID.Magicon2.TELE_BLOCK, 0xc58be0),
         TELEBLOCK_IMMUNITY(Group.IMMUNITY, false, SpriteID.Magicoff2.TELE_BLOCK, 0xa9a2b0),
         PRAYER_LOCK(Group.PRAYER_LOCK, false, SpriteID.Prayeroff.PROTECT_FROM_MELEE_DISABLED, 0xe58a8a),
+        CORRUPTION(Group.CORRUPTION, false, SpriteID.MagicNecroOn.GREATER_CORRUPTION, 0xc080d8),
         POISON(Group.POISON, false, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, 0x4fc04f),
         VENOM(Group.POISON, false, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, 0x3f9a78),
         DISEASE(Group.POISON, false, SpriteID.OrbIcon.HITPOINTS, 0xd0a53a),
+        BURN(Group.BURN, false, SpriteID.Hitmark.BURN_DAMAGE, 0xf08a3c),
         ANTIPOISON(Group.ANTIPOISON, true, ItemID._4DOSEANTIPOISON, 0x9fdc6a),
         ANTIVENOM(Group.ANTIPOISON, true, ItemID.ANTIVENOM4, 0x7fc8b0),
         ANTIFIRE(Group.ANTIFIRE, true, ItemID._4DOSE1ANTIDRAGON, 0xc99af0),
@@ -75,24 +80,29 @@ final class StatusEffects
     }
 
     private static final int POISON_VALUE = 0, STAMINA = 1, ANTIFIRE = 2, SUPER = 3, TELEBLOCK = 4, COMBAT = 5, BASTION = 6,
-        BATTLEMAGE = 7, ATTACK = 8, STRENGTH = 9, DEFENCE = 10, RANGING = 11, MAGIC = 12, PRAYER = 13, REMEDY = 14;
+        BATTLEMAGE = 7, ATTACK = 8, STRENGTH = 9, DEFENCE = 10, RANGING = 11, MAGIC = 12, PRAYER = 13, REMEDY = 14,
+        BURN_TOTAL = 15, BURN_HIT = 16, DRAINS_DONE = 17, DRAINS = 18, DRAIN_BASE = 19;
     // The varbit behind each counter above. Poison is a varp.
     private static final int[] VARBITS = {-1, VarbitID.STAMINA_DURATION, VarbitID.ANTIFIRE_POTION, VarbitID.SUPER_ANTIFIRE_POTION,
         VarbitID.TELEBLOCK_CYCLES, VarbitID.DIVINECOMBAT_POTION_TIME, VarbitID.DIVINEBASTION_POTION_TIME,
         VarbitID.DIVINEBATTLEMAGE_POTION_TIME, VarbitID.DIVINEATTACK_POTION_TIME, VarbitID.DIVINESTRENGTH_POTION_TIME,
         VarbitID.DIVINEDEFENCE_POTION_TIME, VarbitID.DIVINERANGE_POTION_TIME, VarbitID.DIVINEMAGIC_POTION_TIME,
-        VarbitID.PRAYER_REGENERATION_POTION_TIMER, VarbitID.STATRENEWAL_POTION_TIMER};
+        VarbitID.PRAYER_REGENERATION_POTION_TIMER, VarbitID.STATRENEWAL_POTION_TIMER,
+        VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE,
+        VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS, VarbitID.CORRUPTION_BASE_DAMAGE};
     private final int[] values = new int[VARBITS.length];
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, hitKnown, stamina, disease;
     private int tick;
     private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, freezeIcon, iceAt = -1, iceTicks, iceIcon, prayerLockUntil = -1;
+    private int drainedAt = -1, drainInterval = DRAIN_TICKS;
     private WorldPoint location;
 
     void reset()
     {
         sampled = hitKnown = stamina = disease = false;
         Arrays.fill(values, 0);
+        drainedAt = -1;
         death();
         location = null;
     }
@@ -170,10 +180,57 @@ final class StatusEffects
         int poison = values[POISON_VALUE];
         // The time of the last hit is unknown when logging in while poisoned.
         if (sampled && poison != before) hitKnown = true;
+        int done = values[DRAINS_DONE];
+        boolean corrupted = corrupted();
         for (int i = STAMINA; i < VARBITS.length; i++) update(i, client.getVarbitValue(VARBITS[i]));
+        trackDrains(corrupted, done);
         stamina = client.getVarbitValue(VarbitID.STAMINA_ACTIVE) == 1;
         disease = client.getVarpValue(VarPlayerID.DISEASE) > 0;
         sampled = true;
+    }
+
+    // The time of the last drain is unknown when logging in while corrupted.
+    private void trackDrains(boolean corrupted, int done)
+    {
+        if (!corrupted()) drainedAt = -1;
+        else if (sampled && (!corrupted || values[DRAINS_DONE] < done))
+        {
+            drainedAt = tick;
+            drainInterval = DRAIN_TICKS;
+        }
+        else if (sampled && values[DRAINS_DONE] > done)
+        {
+            // Allow for a tick or two of drift around the faster interval.
+            if (drainedAt >= 0) drainInterval = tick - drainedAt <= FAST_DRAIN_TICKS + 2 ? FAST_DRAIN_TICKS : DRAIN_TICKS;
+            drainedAt = tick;
+        }
+    }
+
+    private boolean corrupted()
+    {
+        return values[DRAINS_DONE] < values[DRAINS];
+    }
+
+    /** Ticks until corruption next drains prayer. Only valid while its remaining time is known. */
+    int nextDrain()
+    {
+        return Math.max(0, drainedAt + drainInterval - tick);
+    }
+
+    /** Prayer points the next drain takes. Each drain takes the base amount more than the one before. */
+    int drain()
+    {
+        return values[DRAIN_BASE] * (values[DRAINS_DONE] + 1);
+    }
+
+    int burnTotal()
+    {
+        return values[BURN_TOTAL];
+    }
+
+    int burnHit()
+    {
+        return values[BURN_HIT];
     }
 
     private void update(int index, int value)
@@ -194,6 +251,12 @@ final class StatusEffects
             case FREEZE_IMMUNITY:
                 int immune = frozenUntil + FREEZE_IMMUNITY_TICKS - tick;
                 return tick >= frozenUntil && immune > 0 ? immune : INACTIVE;
+            case CORRUPTION:
+                if (!corrupted()) return INACTIVE;
+                return drainedAt < 0 ? UNTIMED
+                    : nextDrain() + (values[DRAINS] - values[DRAINS_DONE] - 1) * drainInterval;
+            case BURN:
+                return values[BURN_TOTAL] > 0 ? UNTIMED : INACTIVE;
             case POISON:
                 return poison > 0 && poison < VENOM ? nextHit() : INACTIVE;
             case VENOM:

@@ -222,10 +222,10 @@ final class CharacterBars extends Overlay
         {
             int ticks = effects.remaining(effect);
             if (ticks == StatusEffects.INACTIVE || !shown(effect.group)) continue;
-            String time = ticks == StatusEffects.UNTIMED ? null : time(ticks, config.effectTimer());
+            String time = label(effect, ticks, config.effectTimer());
             Image icon = !config.effectIcons() ? null
                 : effect.item ? items.apply(effects.icon(effect)) : sprite(effects.icon(effect));
-            if (icon != null || time != null) cells.add(new Cell(effect, icon, time, ticks <= ENDING_TICKS));
+            if (icon != null || time != null) cells.add(new Cell(effect, icon, time, ticks >= 0 && ticks <= ENDING_TICKS));
         }
         return cells;
     }
@@ -238,13 +238,26 @@ final class CharacterBars extends Overlay
             case IMMUNITY: return config.effectImmunity();
             case TELEBLOCK: return config.effectTeleblock();
             case PRAYER_LOCK: return config.effectPrayerLock();
+            case CORRUPTION: return config.effectCorruption();
             case POISON: return config.effectPoison();
+            case BURN: return config.effectBurn();
             case ANTIPOISON: return config.effectAntipoison();
             case ANTIFIRE: return config.effectAntifire();
             case STAMINA: return config.effectStamina();
             case DIVINE: return config.effectDivine();
             default: return config.effectRegeneration();
         }
+    }
+
+    private String label(Effect effect, int ticks, EffectTimer unit)
+    {
+        if (unit == EffectTimer.OFF) return null;
+        if (effect == Effect.BURN)
+            return effects.burnTotal() + (effects.burnHit() > 0 ? ", next " + effects.burnHit() : "");
+        String drain = effect == Effect.CORRUPTION ? "-" + effects.drain() : null;
+        if (ticks == StatusEffects.UNTIMED) return drain;
+        String time = time(ticks, unit);
+        return drain == null ? time : time + ", " + drain + " in " + time(effects.nextDrain(), unit);
     }
 
     static String time(int ticks, EffectTimer unit)

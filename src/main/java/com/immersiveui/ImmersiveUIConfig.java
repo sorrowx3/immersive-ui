@@ -553,27 +553,35 @@ public interface ImmersiveUIConfig extends Config
         description = "Show how long a dragon scimitar special attack blocks your protection prayers.")
     default boolean effectPrayerLock() { return true; }
 
-    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = effects, position = 9,
+    @ConfigItem(keyName = "effectCorruption", name = "Corruption", section = effects, position = 9,
+        description = "Show the time left, the prayer points the next drain takes and when it lands.")
+    default boolean effectCorruption() { return true; }
+
+    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = effects, position = 10,
         description = "Poison and venom count down to the next hit. Disease has no timer.")
     default boolean effectPoison() { return true; }
 
-    @ConfigItem(keyName = "effectAntipoison", name = "Antipoison and anti-venom", section = effects, position = 10,
+    @ConfigItem(keyName = "effectBurn", name = "Burn", section = effects, position = 11,
+        description = "Show the total burn damage and the size of the next hit.")
+    default boolean effectBurn() { return true; }
+
+    @ConfigItem(keyName = "effectAntipoison", name = "Antipoison and anti-venom", section = effects, position = 12,
         description = "Show how long you are protected from poison or venom.")
     default boolean effectAntipoison() { return true; }
 
-    @ConfigItem(keyName = "effectAntifire", name = "Antifire", section = effects, position = 11,
+    @ConfigItem(keyName = "effectAntifire", name = "Antifire", section = effects, position = 13,
         description = "Show antifire and super antifire potions.")
     default boolean effectAntifire() { return true; }
 
-    @ConfigItem(keyName = "effectStamina", name = "Stamina", section = effects, position = 12,
+    @ConfigItem(keyName = "effectStamina", name = "Stamina", section = effects, position = 14,
         description = "Show stamina potions.")
     default boolean effectStamina() { return true; }
 
-    @ConfigItem(keyName = "effectDivine", name = "Divine potions", section = effects, position = 13,
+    @ConfigItem(keyName = "effectDivine", name = "Divine potions", section = effects, position = 15,
         description = "Show divine combat, ranging, magic, bastion and battlemage potions.")
     default boolean effectDivine() { return true; }
 
-    @ConfigItem(keyName = "effectRegeneration", name = "Regeneration potions", section = effects, position = 14,
+    @ConfigItem(keyName = "effectRegeneration", name = "Regeneration potions", section = effects, position = 16,
         description = "Show prayer regeneration potions and Menaphite remedies.")
     default boolean effectRegeneration() { return true; }
 
