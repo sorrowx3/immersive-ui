@@ -92,7 +92,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.OrbSide.NATIVE, defaults.orbSide());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(100, defaults.orbBrightness());
-        assertEquals(20, defaults.orbTransparency());
+        assertEquals(40, defaults.orbTransparency());
         assertEquals("orbs", groups.get("orbTransparency"));
         assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
@@ -165,7 +165,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
-        assertEquals(40, defaults.characterTransparency());
+        assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
         assertEquals(MeterColours.HITPOINTS, defaults.hpColor());
         assertEquals(MeterColours.PRAYER, defaults.prayerColor());
         assertEquals(MeterColours.RUN, defaults.runColor());
@@ -306,7 +306,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "orbTransparency")).thenReturn(old[0]);
             when(settings.getConfiguration(group, "orbBackgroundImported")).thenReturn(old[1]);
             LayoutSettings.upgrade(settings);
-            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 20);
+            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 40);
         }
     }
 
@@ -421,8 +421,22 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the ten markers.
-        verify(chosen, times(10)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the eleven markers.
+        verify(chosen, times(11)).setConfiguration(eq(group), anyString(), any(Object.class));
+    }
+
+    @Test
+    public void theOldOrbBackgroundCarriesOverOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"20", null}, {"35", null}, {"20", "true"}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "orbTransparency")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "orbsLightened")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings, times("20".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 40);
+        }
     }
 
     @Test

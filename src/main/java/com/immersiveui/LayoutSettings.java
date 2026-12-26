@@ -31,6 +31,7 @@ final class LayoutSettings
         followModel(settings);
         lighten(settings);
         darkenOrbs(settings);
+        lightenOrbs(settings);
         darkenOverhead(settings);
         chooseSide(settings);
         soften(settings);
@@ -117,6 +118,15 @@ final class LayoutSettings
         if ("60".equals(settings.getConfiguration(GROUP, "orbTransparency")))
             settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
         settings.setConfiguration(GROUP, "orbBackgroundImported", true);
+    }
+
+    // It then started at 20%, darker than the overhead bars.
+    private static void lightenOrbs(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "orbsLightened") != null) return;
+        if ("20".equals(settings.getConfiguration(GROUP, "orbTransparency")))
+            settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
+        settings.setConfiguration(GROUP, "orbsLightened", true);
     }
 
     // The background of the overhead bars started at 60%.
