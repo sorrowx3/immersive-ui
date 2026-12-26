@@ -139,6 +139,31 @@ public class OverlayTest
     }
 
     @Test
+    public void messagesFadeInWhileTheHudIsHidden()
+    {
+        boolean[] fading = {true};
+        ImmersiveUIConfig config = new ImmersiveUIConfig()
+        {
+            public boolean fadeChat() { return fading[0]; }
+        };
+        GameHud hud = new GameHud(client, config);
+        hud.hidden = hud.chatHidden = true;
+        ChatFeed feed = new ChatFeed(config);
+        ChatMessage message = new ChatMessage();
+        message.setMessage("Hello");
+        message.setType(ChatMessageType.GAMEMESSAGE);
+        feed.add(message, System.nanoTime());
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, feed, colours(config));
+        overlay.render(g);
+        assertTrue(image.getRGB(15, 555) != 0);
+        g.setBackground(new Color(0, true));
+        g.clearRect(0, 0, 800, 600);
+        fading[0] = false;
+        overlay.render(g);
+        assertEquals(0, image.getRGB(15, 555));
+    }
+
+    @Test
     public void draftIsDrawnWithFadingMessagesOff()
     {
         boolean[] typing = {true};
@@ -182,7 +207,7 @@ public class OverlayTest
     }
 
     @Test
-    public void panelOnlyKeepsBarsWithoutShowingChat()
+    public void hidingTheHudKeepsBarsAndFadingMessages()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
@@ -206,7 +231,7 @@ public class OverlayTest
         assertTrue(new Color(image.getRGB(504, 400)).getRed() > 100);
         assertEquals(0, image.getRGB(540, 400));
         assertEquals(0, image.getRGB(25, 25));
-        assertEquals(0, image.getRGB(15, 555));
+        assertNotEquals(0, image.getRGB(15, 555));
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         g.setBackground(new Color(0, true));
         g.clearRect(0, 0, 800, 600);

@@ -67,7 +67,6 @@ final class HudOverlay extends Overlay
                     bars.draw(g, side, cw, ch, hud.glow.position(client));
                 }
             }
-            if (hud.hidden) return null;
             g.setFont(FontManager.getRunescapeFont());
             String draft = hud.typingLine();
             feed.render(g, System.nanoTime(), cw, ch,

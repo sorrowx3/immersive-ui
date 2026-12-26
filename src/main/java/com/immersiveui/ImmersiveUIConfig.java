@@ -231,7 +231,7 @@ public interface ImmersiveUIConfig extends Config
     default String actions() { return "Walk here"; }
 
     @ConfigItem(keyName = "toggleHud", name = "Hide HUD shortcut", section = general, position = 4,
-        description = "Hide HUD controls while keeping the side panel, its tabs and bars, and the overhead bars available. Press again to restore.")
+        description = "Hide HUD controls while keeping the side panel, its tabs and bars, the overhead bars, fading messages and your typing line available. Press again to restore.")
     default Keybind toggleHud() { return new Keybind(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
     @ConfigItem(keyName = "includeBuffs", name = "HUD shortcut hides buffs", section = general, position = 5,
