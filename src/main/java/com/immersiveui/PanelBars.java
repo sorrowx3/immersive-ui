@@ -18,7 +18,8 @@ import net.runelite.api.widgets.Widget;
 /** Draw against the current panel artwork, including when it moves or touches a canvas edge. */
 final class PanelBars
 {
-    private static final Color TRACK = new Color(0, 0, 0, 205);
+    // Leaves 40% of the panel visible, like the overhead bars start with.
+    private static final Color TRACK = new Color(0, 0, 0, StatusCells.alpha(40));
     // The pillar inside the native 26 by 261 side artwork, measured from the
     // inventory outwards. The caps above and below it stay uncovered.
     private static final int FILLER_WIDTH = 26, FILLER_HEIGHT = 261;
