@@ -4,25 +4,81 @@
 
 A RuneLite plugin that hides and moves the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
 
-[Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
+[Features](#features) · [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
 > **Need a control back?** Press **Ctrl + Shift + R** to restore the native interface. Press it again to resume Immersive UI with your saved settings.
 
 > **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding only the chat box also leaves the game's split private chat on screen. Turn that off in the game settings, or press **Ctrl + Shift + H** to hide it with the rest of the HUD.
 
-## What you can do
+## Features
 
-- **Hide distractions.** Hide the whole HUD with one shortcut and filter mouseover labels such as `Walk here`.
-- **Show controls only in combat.** Bring back the orbs, minimap, chat box, tabs or buttons when a fight starts.
-- **Simplify the map.** Hide individual buttons and give the map and compass thin black rims.
-- **Move orbs and tabs.** Dock the orbs or stack tabs vertically.
-- **Track resources.** Place four status bars around the inventory and give each its own glow threshold.
-- **Watch your character.** Stack status bars above your head, and track buffs and debuffs such as thralls, Vengeance, freezes and poison in two panels beside you or the side panel.
-- **Fade chat.** Choose the channels, give each its own colour, keep the colours the game uses inside messages and set how long they stay.
+The pictures are illustrations, not screenshots. Apart from the simplified layouts below, they are drawn with the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
+
+### Hide, show and move the interface
+
+![Four simplified layouts: the native one, one with the minimap and chat hidden, one with the HUD hidden, and one with the orbs above the side panel and the tabs in a column on the left](docs/media/layouts.png)
+
+- **Shortcuts** hide the minimap, the chat box or the whole HUD, or restore the native interface. See [Shortcuts](#shortcuts).
+- **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
+- **Combat controls** appear when a fight starts and stay for five game ticks after it ends. Change the delay under **General → Combat ends after**.
+- **Side panel tabs** can hide as a group or when you are idle, stack on the left or right, or split into two groups that you can drag.
+- **Map and compass frame** can keep the game's artwork, change to thin black rims or disappear.
+- **Mouseover text** in the top left can hide the actions you list, such as `Walk here`, or all of them.
+
+### Status orbs
+
+![Stone strip and Black cells as rows and as columns, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
+
+- Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
+- A gold outline marks run, quick prayers or special attack while it is on.
+- Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
+- Set their order, spacing, fill brightness and the transparency of **Black cells**.
+
+### Side panel bars
+
+![The default hitpoints and prayer bars on the left, and a panel with four bars, Stone strip, buffs and debuffs on the right](docs/media/side-panel.png)
+
+- Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
+- Show them always or only in combat, add numbers, or hide the bars that are full.
+
+### Overhead bars
+
+![Four bars above a character, with buffs on the left and debuffs on the right, next to examples of hitpoints bars over monsters and another player](docs/media/overhead.png)
+
+- Stack your own bars above your character with **Overhead bars → Show bars**. Hitpoints and prayer start on. Run energy and special attack are optional.
+- The hitpoints bars over monsters and other players change to the same style. Turn off **Replace everyone's bars** to keep the native ones.
+- Monsters can show hitpoints or a percentage. The hitpoints of larger monsters are usually an estimate.
+- Each stat has one colour for the overhead and side panel bars. **State colours** change it for poison, active prayers, run, stamina and special attack.
+
+### Bar effects
+
+![Animation of a low hitpoints bar glowing, another one breathing, and a line sweeping across a prayer bar](docs/media/bar-effects.gif)
+
+- **Glow** or **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with **Glow** below 10%, and the overhead bars start with no effect.
+- **Overhead bars → Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. It never shows which prayer to use.
+
+### Buffs and debuffs
+
+Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**. The pictures above show them in both places.
+
+| Panel | What it tracks |
+| --- | --- |
+| Buffs | Thrall, Vengeance, Death Charge, Mark of Darkness, Corruption cooldown, Ward of Arceuus, heart cooldown, and freeze and teleblock immunity |
+| Debuffs | Freezes and binds, teleblock, Corruption, poison, venom, disease and burn |
+
+Green numbers count down a buff, red ones a debuff and grey ones a cooldown. They turn yellow when an effect is about to end. White numbers on an icon show the damage to come, or the prayer drain for Corruption. **Preview** plays an example of every effect so you can place the panels.
+
+### Fading chat
+
+![Chat messages in different colours above a line being typed, with the two oldest messages fading out](docs/media/chat.png)
+
+- With the chat box hidden, new messages stay for seven seconds and fade over three.
+- Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
+- What you type appears below the messages, in the colour of the channel it will go to.
 
 ## Getting started
 
-[Run the development build locally](#build-and-run), then try this compact layout.
+Install **Immersive UI** from RuneLite's Plugin Hub if it is listed there, or [run the development build](#build-and-run). Then try this compact layout.
 
 1. Choose a resizable layout in the game settings. In RuneLite, open the settings cog beside **Immersive UI**.
 2. Under **Status orbs**, set **Attach to** to **Side panel** and **Side** to **Above**. Open your inventory to see the orbs above it.
@@ -52,14 +108,6 @@ Change or clear any binding under **General**. Logging out or hopping worlds cle
 | Move tab groups | Choose **Side panel tabs → Side → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
-
-## Orbs and minimap
-
-**Status orbs → Style** defaults to **Native**. Choose **Stone strip** or **Black cells** to replace the orbs with rectangular cells that show each icon, value and level. They keep the game's own buttons, and a gold outline marks run, quick prayers or special attack while it is on. **Fill brightness (%)** starts at 100% and affects only the coloured fills. **Background transparency (%)** sets how see-through **Black cells** are.
-
-With **Attach to** on **Side panel**, **Side** puts the cells above or below the inventory in a row, or beside it in a column.
-
-![Stone strip above Black cells, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
 
 ## Layouts to try
 
