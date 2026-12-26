@@ -21,8 +21,7 @@ import net.runelite.client.util.Text;
 
 final class GameHud
 {
-    // The game's own handler for its chat tabs, and the view it uses while none is open.
-    private static final int CHAT_TAB_SCRIPT = 175;
+    // The view the game uses while no chat tab is open.
     private static final int CHAT_CLOSED = 1337;
 
     private final Client client;
@@ -42,7 +41,6 @@ final class GameHud
     // Null follows the profile. A manual choice stays stable across panel and combat changes.
     private Boolean chatChoice;
     private Boolean minimapHidden;
-    private int chatTab;
     private int mode;
     boolean chatHidden;
     boolean hidden;
@@ -58,15 +56,8 @@ final class GameHud
 
     void toggleChat()
     {
-        boolean normal = config.chatMode().hide(panelClosed(), fighting);
-        if (client.getVarcIntValue(VarClientID.CHAT_VIEW) != CHAT_CLOSED)
-        {
-            chatChoice = toggle(chatChoice, normal);
-            return;
-        }
-        // The game has collapsed the chat box, so there is nothing for us to reveal until a tab opens.
-        chatChoice = normal ? Boolean.FALSE : null;
-        client.runScript(CHAT_TAB_SCRIPT, 1, chatTab);
+        // Only the player opens a chat tab. The Plugin Hub does not allow running the game's scripts to do it.
+        chatChoice = toggle(chatChoice, config.chatMode().hide(panelClosed(), fighting));
     }
 
     void resetChat()
@@ -189,7 +180,6 @@ final class GameHud
             Widget line = client.getWidget(Chatbox.INPUT);
             if (locked(line)) enterToChat = true;
             int view = client.getVarcIntValue(VarClientID.CHAT_VIEW);
-            if (view >= 0 && view <= 6) chatTab = view;
             boolean hideChat = (chatChoice == null ? config.chatMode().hide(closed, fighting) : chatChoice)
                 && !prompt && (config.showTypingInput() || input == null || input.isEmpty());
             // Leave the universe and its key listener alive for typing and dialogs.
