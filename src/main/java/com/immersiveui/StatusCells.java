@@ -150,7 +150,7 @@ final class StatusCells
 
     static Color darken(Color colour)
     {
-        return new Color(colour.getRed() * 4 / 5, colour.getGreen() * 4 / 5, colour.getBlue() * 4 / 5);
+        return new Color(colour.getRed() * 4 / 5, colour.getGreen() * 4 / 5, colour.getBlue() * 4 / 5, colour.getAlpha());
     }
 
     // Reserve an empty or full meter for a truly empty or full resource.

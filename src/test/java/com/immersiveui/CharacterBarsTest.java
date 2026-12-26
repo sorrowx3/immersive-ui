@@ -181,11 +181,19 @@ public class CharacterBarsTest
         config.glow = true;
         config.panelGlow = false;
         Rectangle halo = draw();
-        assertEquals(plain.x - 3, halo.x);
-        assertEquals(plain.width + 6, halo.width);
+        assertEquals(plain.x - 4, halo.x);
+        assertEquals(plain.width + 8, halo.width);
         // The other bars keep their colours.
         for (int y = plain.y; y < plain.y + 11; y++)
             for (int x = plain.x; x < plain.x + plain.width; x++) assertEquals(steady.getRGB(x, y), image.getRGB(x, y));
+
+        // Between ticks the low bar's own fill fades too.
+        int bright = image.getRGB(plain.x + 2, plain.y + 14);
+        when(client.getGameCycle()).thenReturn(0);
+        hud.glow.sample(client);
+        when(client.getGameCycle()).thenReturn(15);
+        draw();
+        assertNotEquals(bright, image.getRGB(plain.x + 2, plain.y + 14));
 
         // Low run energy never glows here.
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(60);

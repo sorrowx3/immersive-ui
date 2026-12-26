@@ -128,7 +128,12 @@ final class CharacterBars extends Overlay
                 for (int j = 0; j < bars.size(); j++) outside.subtract(new Area(new Rectangle(x, y + j * step, width, tall)));
                 halo.clip(outside);
             }
-            bar.colour = BarGlow.draw(halo, config, bar.colour, position, x, y + i * step, width, tall);
+            // The fills are too dark to see as a thin halo, so it uses the same hue at full brightness.
+            Color fill = bar.colour;
+            float[] hue = Color.RGBtoHSB(fill.getRed(), fill.getGreen(), fill.getBlue(), null);
+            Color pulse = BarGlow.draw(halo, config, Color.getHSBColor(hue[0], hue[1], 1), position,
+                x - 1, y + i * step - 1, width + 2, tall + 2);
+            bar.colour = new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), pulse.getAlpha());
         }
         if (halo != null) halo.dispose();
     }
