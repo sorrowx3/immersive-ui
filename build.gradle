@@ -56,7 +56,7 @@ tasks.register('sourceZip', Zip) {
     from('gradle') { into 'gradle' }
     from('docs') { into 'docs' }
     from 'icon.png'
-    from 'gradlew.bat', 'build.gradle', 'settings.gradle',
+    from 'gradlew.bat', 'Start Immersive UI.bat', 'build.gradle', 'settings.gradle',
         'runelite-plugin.properties', 'icon.png', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md', '.gitignore'
     from('gradlew') { filePermissions { unix('rwxr-xr-x') } }
 }

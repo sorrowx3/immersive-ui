@@ -163,7 +163,7 @@ public interface ImmersiveUIConfig extends Config
     default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
     @ConfigItem(keyName = "toggleChat", name = "Chat shortcut", section = general, position = 5,
-        description = "Show or hide the chat box. Input prompts take priority.")
+        description = "Show or hide the chat box. Also opens it if you closed it with a chat tab. Input prompts take priority.")
     default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
     @ConfigItem(keyName = "toggleMinimap", name = "Minimap shortcut", section = general, position = 6,

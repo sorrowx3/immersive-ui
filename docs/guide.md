@@ -2,7 +2,7 @@
 
 [Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Bar colours and glow](#bar-colours) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
-Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
+Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile. To explore the controls without changing the game, open [settings-preview.html](settings-preview.html) locally in a browser.
 
 Immersive UI works in **Resizable Modern** and **Resizable Classic**. Switching to Fixed Classic restores the native interface, clears temporary toggles and releases all four shortcuts. Your profile settings stay saved.
 
@@ -23,7 +23,7 @@ Open **General** to change a binding or clear it to disable the shortcut. **Mini
 
 **Ctrl + Shift + H** hides the minimap, orbs, chat and other HUD controls. The side panel and inventory stay in place. Tabs and attached bars follow their usual visibility settings, and a closed panel stays closed. Game prompts remain available. Press the shortcut again to restore the HUD.
 
-If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle overrides your configured visibility until you press it again or change **Chat → Chat box**. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
+If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle overrides your configured visibility until you press it again or change **Chat → Chat box**. If you closed the chat box by clicking its tab, the shortcut reopens the last tab you used. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
 
 ## Finding settings
 
@@ -256,7 +256,7 @@ The RuneLite plugin sidebar and unrelated overlays keep their own settings.
 
 ## Testing
 
-See [Build and run](../README.md#build-and-run) for the development client.
+See [Build and run](../README.md#build-and-run) for the development client. The Windows launcher starts a fresh Gradle process. Its optional `--check` argument runs the client with `--help` in offline mode and requires the dependencies to be cached.
 
 To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both the build and run tasks. RuneLite updates can change widget IDs. The automated tests use a simulated client and offscreen graphics.
 
@@ -266,7 +266,7 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 2. Try all three frame styles and check that Fixed Classic keeps its original frame. Drag the map and orbs separately and drop the orbs into a snap zone using **Free movement**. Reset the orbs, choose **Side panel**, then move the panel. Check the orb menus, click targets and the space between the orbs and the minimap. Switch weapons and verify that the special attack orb never displays artwork the game has removed.
 3. Switch between both vertical arrangements and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
 4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a glow threshold.
-5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority.
+5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority. Then close chat by clicking its open tab and check that the chat shortcut reopens it with one press.
 6. Try each minimap inclusion switch separately. Press **Ctrl + Shift + H** with the panel open, then closed. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Restore the HUD, then suspend the plugin and check the original controls.
 7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
 8. In Resizable Classic, try both vertical arrangements and free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.
