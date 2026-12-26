@@ -86,6 +86,8 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.FrameStyle.NATIVE, defaults.frame());
         assertEquals(3, ImmersiveUIConfig.FrameStyle.values().length);
         assertFalse(defaults.includeMinimapButtons());
+        assertTrue(defaults.includeBuffs());
+        assertEquals("general", groups.get("includeBuffs"));
         assertEquals(Visibility.NATIVE, defaults.logoutX());
         assertEquals(ImmersiveUIConfig.OrbSide.NATIVE, defaults.orbSide());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
@@ -139,7 +141,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {11, 12, 19, 10, 17, 6, 14, 17, 13, 15, 14};
+        int[] sizes = {12, 12, 19, 10, 17, 6, 14, 17, 13, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {

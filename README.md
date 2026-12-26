@@ -18,7 +18,7 @@ It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** ke
 | --- | --- |
 | **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
 | **Ctrl + Shift + C** | Toggle the chat box, or open it if you closed it with a chat tab. Game prompts take priority. |
-| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
+| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs, attached bars and overhead bars keep their usual visibility. |
 | **Ctrl + Shift + R** | Return to the native interface. Press it again to resume with your saved settings. |
 
 Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.

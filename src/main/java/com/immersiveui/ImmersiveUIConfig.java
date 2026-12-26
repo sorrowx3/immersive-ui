@@ -231,30 +231,34 @@ public interface ImmersiveUIConfig extends Config
     default String actions() { return "Walk here"; }
 
     @ConfigItem(keyName = "toggleHud", name = "Hide HUD shortcut", section = general, position = 4,
-        description = "Hide HUD controls while keeping the side panel, its tabs and status bars available. Press again to restore.")
+        description = "Hide HUD controls while keeping the side panel, its tabs and bars, and the overhead bars available. Press again to restore.")
     default Keybind toggleHud() { return new Keybind(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "pauseKey", name = "Native layout shortcut", section = general, position = 5,
+    @ConfigItem(keyName = "includeBuffs", name = "HUD shortcut hides buffs", section = general, position = 5,
+        description = "Also hide the buff and debuff panels with the Hide HUD shortcut. Showing the HUD restores their own visibility.")
+    default boolean includeBuffs() { return true; }
+
+    @ConfigItem(keyName = "pauseKey", name = "Native layout shortcut", section = general, position = 6,
         description = "Suspend every Immersive UI feature except this shortcut. Press again to resume.")
     default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "toggleChat", name = "Chat shortcut", section = general, position = 6,
+    @ConfigItem(keyName = "toggleChat", name = "Chat shortcut", section = general, position = 7,
         description = "Show or hide the chat box. Also opens it if you closed it with a chat tab. Input prompts take priority.")
     default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "toggleMinimap", name = "Minimap shortcut", section = general, position = 7,
+    @ConfigItem(keyName = "toggleMinimap", name = "Minimap shortcut", section = general, position = 8,
         description = "Hide or show the minimap without changing saved visibility. Clear the binding to disable it.")
     default Keybind toggleMinimap() { return new Keybind(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "includeCompass", name = "Minimap shortcut hides compass", section = general, position = 8,
+    @ConfigItem(keyName = "includeCompass", name = "Minimap shortcut hides compass", section = general, position = 9,
         description = "Hide the compass when the shortcut hides the map. Showing the map restores the normal compass setting.")
     default boolean includeCompass() { return true; }
 
-    @ConfigItem(keyName = "includeMinimapButtons", name = "Minimap shortcut hides buttons", section = general, position = 9,
+    @ConfigItem(keyName = "includeMinimapButtons", name = "Minimap shortcut hides buttons", section = general, position = 10,
         description = "Also hide the XP button, world map, store, activity adviser, Wiki banner and Modern logout X with the minimap shortcut. Showing the map restores their individual settings.")
     default boolean includeMinimapButtons() { return false; }
 
-    @ConfigItem(keyName = "includeOrbs", name = "Minimap shortcut hides orbs", section = general, position = 10,
+    @ConfigItem(keyName = "includeOrbs", name = "Minimap shortcut hides orbs", section = general, position = 11,
         description = "Also hide the status orbs with the minimap shortcut. Showing the map restores their own visibility.")
     default boolean includeOrbs() { return false; }
 
