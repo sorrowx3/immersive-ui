@@ -102,7 +102,8 @@ final class StatusEffects
         if (type != ChatMessageType.GAMEMESSAGE && type != ChatMessageType.SPAM) return;
         String text = Text.removeTags(event.getMessage());
         int now = client.getTickCount();
-        if (text.contains("protection prayers have been disabled"))
+        // Only from another player's dragon scimitar. The rules do not allow timers for boss mechanics.
+        if (CombatTimer.pvp(client) && text.contains("protection prayers have been disabled"))
         {
             tick = now;
             prayerLockUntil = now + PRAYER_LOCK_TICKS;

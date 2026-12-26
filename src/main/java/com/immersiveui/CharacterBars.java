@@ -300,6 +300,11 @@ final class CharacterBars extends Overlay
         return new Bar(meter, value, maximum, fraction, colours.of(meter), fraction <= .25);
     }
 
+    boolean opponent(Actor actor)
+    {
+        return hud.combat.opponent(actor);
+    }
+
     Color hitpointsColour()
     {
         return colours.hitpoints();

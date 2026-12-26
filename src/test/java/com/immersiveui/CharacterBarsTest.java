@@ -479,6 +479,10 @@ public class CharacterBarsTest
         ChatMessage message = new ChatMessage();
         message.setType(ChatMessageType.GAMEMESSAGE);
         message.setMessage("Your protection prayers have been disabled!");
+        // A monster with the same message never starts it.
+        effects.message(client, message);
+        assertFalse(effects.active(Effect.PRAYER_LOCK));
+        when(client.getVarbitValue(VarbitID.PVP_AREA_CLIENT)).thenReturn(1);
         effects.message(client, message);
         assertEquals(8, effects.remaining(Effect.PRAYER_LOCK));
         tick(9);

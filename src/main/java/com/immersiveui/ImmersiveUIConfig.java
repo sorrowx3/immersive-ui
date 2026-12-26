@@ -477,11 +477,11 @@ public interface ImmersiveUIConfig extends Config
     default boolean replaceBars() { return true; }
 
     @ConfigItem(keyName = "replaceText", name = "Monster numbers", section = overhead, position = 14,
-        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Monsters without a known maximum show a percentage, and so do other players if Player numbers is on.")
+        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Monsters without a known maximum show a percentage, and so does the player you target if Opponent numbers is on.")
     default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
 
-    @ConfigItem(keyName = "playerText", name = "Player numbers", section = overhead, position = 15,
-        description = "Show how full their bar is as a percentage over other players. Without it, their bars have no number.")
+    @ConfigItem(keyName = "playerText", name = "Opponent numbers", section = overhead, position = 15,
+        description = "Show how full the bar is as a percentage over the player you target, and for five seconds after. Bars over all other players have no number.")
     default boolean playerText() { return false; }
 
     @ConfigSection(name = "Bar colours", description = "Colours for the side panel bars and the overhead bars.",
@@ -704,7 +704,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean effectTeleblock() { return true; }
 
     @ConfigItem(keyName = "effectPrayerLock", name = "Prayer lock", section = tracked, position = 10,
-        description = "Show how long a dragon scimitar special attack blocks your protection prayers.")
+        description = "Show how long a dragon scimitar special attack blocks your protection prayers. PvP areas only.")
     default boolean effectPrayerLock() { return true; }
 
     @ConfigItem(keyName = "effectCorruption", name = "Corruption on you", section = tracked, position = 11,

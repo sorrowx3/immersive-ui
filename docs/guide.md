@@ -130,7 +130,7 @@ Enable **Overhead bars → Show bars** to stack cells above your own character, 
 - A boss with the game's own boss bar shows its exact hitpoints.
 - Monsters without a known maximum show a percentage of the bar.
 
-Bars over other players have no number at first. Turn on **Player numbers** to show a percentage. Players are never looked up on the hiscores.
+Bars over other players have no number. Turn on **Opponent numbers** to show a percentage over the player you target, and for five seconds after. Players are never looked up on the hiscores.
 
 Custom HP Bar changes the same native bars, so turn it off while you use this option.
 
@@ -227,7 +227,7 @@ The game does not send the time left on thralls, Mark of Darkness or Ward of Arc
 | --- | --- |
 | Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you, so it can run short if the caster's equipment makes freezes last longer. Clears if you move sooner or die. |
 | Teleblock | Time left |
-| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
+| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. It only starts in PvP areas. |
 | Corruption on you | How long an opponent's Corruption keeps draining your prayer, with the prayer points it will still take on the icon. |
 | Poison, venom and disease | Time until the next poison or venom hit, with its damage on the icon. Disease has no number. |
 | Burn | Time until the last burn ends, with the damage left from all of them on the icon. |

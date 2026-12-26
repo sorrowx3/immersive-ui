@@ -37,6 +37,7 @@ public class HitpointsBarsTest
     private final ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
     private HitpointsBars bars;
     private CharacterBars own;
+    private GameHud hud;
     private BufferedImage image;
 
     private static final class Settings implements ImmersiveUIConfig
@@ -74,7 +75,8 @@ public class HitpointsBarsTest
         }
         when(other.getSkullIcon()).thenReturn(SkullIcon.NONE);
         when(npc.getId()).thenReturn(7);
-        own = new CharacterBars(plugin, client, config, new GameHud(client, config),
+        hud = new GameHud(client, config);
+        own = new CharacterBars(plugin, client, config, hud,
             new MeterColours(client, config, new StatusEffects(), new GameSprites(client)));
         bars = new HitpointsBars(plugin, client, config, own, npcs, visibility);
     }
@@ -215,10 +217,23 @@ public class HitpointsBarsTest
     }
 
     @Test
-    public void otherPlayersShowAPercentageOrNoNumber()
+    public void onlyYourOpponentShowsAPercentage()
     {
         health(other, 15, 30);
+        BufferedImage none = shown(HitpointsText.PERCENT);
+        assertTrue(same(none, shown(HitpointsText.OFF)));
+        when(client.getTickCount()).thenReturn(10);
         when(player.getInteracting()).thenReturn(other);
+        hud.combat.sample(client);
+        when(player.getInteracting()).thenReturn(null);
+        when(client.getTickCount()).thenReturn(17);
+        hud.combat.sample(client);
+        assertFalse(same(none, shown(HitpointsText.PERCENT)));
+        when(client.getTickCount()).thenReturn(18);
+        hud.combat.sample(client);
+        assertTrue(same(none, shown(HitpointsText.PERCENT)));
+        when(player.getInteracting()).thenReturn(other);
+        hud.combat.sample(client);
         BufferedImage percent = shown(HitpointsText.PERCENT);
         assertTrue(same(percent, shown(HitpointsText.HITPOINTS)));
         BufferedImage off = shown(HitpointsText.OFF);
