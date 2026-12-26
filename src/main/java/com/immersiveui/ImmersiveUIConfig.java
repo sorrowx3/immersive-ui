@@ -526,13 +526,13 @@ public interface ImmersiveUIConfig extends Config
         description = "Width of your bars.")
     @Range(min = 32, max = 200)
     @Units(Units.PIXELS)
-    default int characterWidth() { return 54; }
+    default int characterWidth() { return CharacterBars.WIDTH; }
 
     @ConfigItem(keyName = "characterBarHeight", name = "Height", section = overhead, position = 9,
         description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     @Units(Units.PIXELS)
-    default int characterBarHeight() { return 14; }
+    default int characterBarHeight() { return CharacterBars.HEIGHT; }
 
     @ConfigItem(keyName = "characterGap", name = "Gap", section = overhead, position = 10,
         description = "Space between the stacked bars. At zero they share a border.")
@@ -707,7 +707,7 @@ public interface ImmersiveUIConfig extends Config
     default int debuffDistance() { return 0; }
 
     @ConfigItem(keyName = "panelSize", name = "Icon size", section = panels, position = 9,
-        description = "The default is about the size of the game's own icons, which are 20 to 25 pixels. At 14, each row is about as tall as the bars above your character.")
+        description = "The default is about the size of the game's own icons, which are 20 to 25 pixels. At 12, each row is about as tall as the bars above your character.")
     @Range(min = 10, max = 60)
     @Units(Units.PIXELS)
     default int panelSize() { return 20; }

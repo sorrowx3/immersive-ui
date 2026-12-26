@@ -27,7 +27,8 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 /** Bars stacked above the player's own character. */
 final class CharacterBars extends Overlay
 {
-    static final int WIDTH = 54, HEIGHT = 14;
+    // The lowest height that leaves a clear pixel between a number and the border. The game's own bars are 30 by 5.
+    static final int WIDTH = 40, HEIGHT = 12;
     // The lowest bar that fits a number, and the lowest that fits the larger font.
     private static final int NUMBER = 10, LARGE = 18;
     // Height of a standing character. It does not change with equipment or animations.

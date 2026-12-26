@@ -26,6 +26,7 @@ final class LayoutSettings
     static void upgrade(ConfigManager settings)
     {
         regroup(settings);
+        shrinkOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
@@ -127,6 +128,18 @@ final class LayoutSettings
         settings.setConfiguration(GROUP, "overheadBackgroundImported", true);
     }
 
+    // The overhead bars started at 54 by 14.
+    private static void shrinkOverhead(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "overheadSizeImported") != null) return;
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        if ("54".equals(settings.getConfiguration(GROUP, "characterWidth")))
+            settings.setConfiguration(GROUP, "characterWidth", defaults.characterWidth());
+        if ("14".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
+            settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
+        settings.setConfiguration(GROUP, "overheadSizeImported", true);
+    }
+
     // Fixed position was on by default, and now starts off.
     private static void followModel(ConfigManager settings)
     {
@@ -164,11 +177,8 @@ final class LayoutSettings
             settings.setConfiguration(GROUP, "characterVisibility", PanelVisibility.IN_COMBAT);
         settings.unsetConfiguration(GROUP, "characterCombat");
 
-        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
-        if ("12".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
-            settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
         if (PanelVisibility.WITH_PANEL.name().equals(settings.getConfiguration(GROUP, "panelVisibility")))
-            settings.setConfiguration(GROUP, "panelVisibility", defaults.panelVisibility());
+            settings.setConfiguration(GROUP, "panelVisibility", new ImmersiveUIConfig() {}.panelVisibility());
         settings.setConfiguration(GROUP, "layoutImported", true);
     }
 

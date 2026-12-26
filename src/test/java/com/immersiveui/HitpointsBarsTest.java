@@ -123,9 +123,9 @@ public class HitpointsBarsTest
         assertEquals(CharacterBars.WIDTH, monster.width);
         assertEquals(200, monster.x + monster.width / 2);
         health(npc, 50, 100);
-        assertEquals(124, draw().width);
+        assertEquals(110, draw().width);
         health(npc, 500, 1000);
-        assertEquals(184, draw().width);
+        assertEquals(170, draw().width);
         health(npc, -1, 30);
         health(other, 15, 30);
         Rectangle person = draw();
