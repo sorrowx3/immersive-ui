@@ -230,14 +230,14 @@ Each has its own switch under **Tracked effects**. All start on.
 | Heart cooldown | The cooldown that the Imbued and Saturated hearts share. |
 | Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
 
-Times for Mark of Darkness and Ward of Arceuus come from the game's own buff bar, which does not need to be showing. Until the game sends one, the time is worked out from your Magic level when you cast. Thrall times are always worked out this way, except after you log in. After you log out or hop worlds, thrall, Death Charge and cooldown times carry on if the game says they are still running. Mark of Darkness and Ward of Arceuus return only if the game sends their times again.
+Times for thralls, Mark of Darkness and Ward of Arceuus are worked out from your Magic level when you cast. After you log out or hop worlds, thrall, Death Charge and cooldown times carry on if the game says they are still running. Mark of Darkness and Ward of Arceuus do not come back, because the game does not say whether they are still running. Mark of Darkness shows again for its last six seconds, when the game warns that it is running out.
 
 | Debuff | What it shows |
 | --- | --- |
-| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time comes from the game's own buff bar, which does not need to be showing. If the game sends none, it is the standard length for the spell that hit you. Clears if you move sooner or die. |
+| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you. Clears if you move sooner or die. |
 | Teleblock | Time left |
 | Corruption on you | How long an opponent's Corruption keeps draining your prayer, with the prayer points it will still take on the icon. |
-| Poison, venom and disease | Time until the next poison or venom hit, with its damage on the icon. Disease has no number. |
+| Poison, venom and disease | Time until the next poison or venom hit, with its damage on the icon. If you log in while poisoned, the time appears after the first hit. Disease has no number. |
 | Burn | Time until the last burn ends, with the damage left from all of them on the icon. |
 
 RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice.
