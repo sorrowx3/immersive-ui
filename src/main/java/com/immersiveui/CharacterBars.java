@@ -1,10 +1,13 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.Meter;
+import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
@@ -91,10 +94,12 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
+            if (config.characterGlow()) glow(g, bars, x, y, width, tall, step);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
                 bars.get(i).draw(g, x, y, width, tall, i > 0 && step < tall, covered, config.characterText());
+                if (bars.get(i).meter == Meter.PRAYER && flicking()) drawFlick(g, x, y, width, tall);
                 y += step;
             }
         }
@@ -103,6 +108,49 @@ final class CharacterBars extends Overlay
             g.dispose();
         }
         return null;
+    }
+
+    // Halos first, and only around the bars, so that one bar never tints another.
+    private void glow(Graphics2D g, List<Bar> bars, int x, int y, int width, int tall, int step)
+    {
+        Graphics2D halo = null;
+        double position = hud.glow.position(client);
+        for (int i = 0; i < bars.size(); i++)
+        {
+            Bar bar = bars.get(i);
+            if (bar.meter == null || !BarGlow.reached(config, bar.meter, bar.value, bar.maximum)) continue;
+            if (halo == null)
+            {
+                halo = (Graphics2D) g.create();
+                Rectangle around = new Rectangle(x, y, width, height(bars.size()));
+                around.grow(BarGlow.MAX_RADIUS, BarGlow.MAX_RADIUS);
+                Area outside = new Area(around);
+                for (int j = 0; j < bars.size(); j++) outside.subtract(new Area(new Rectangle(x, y + j * step, width, tall)));
+                halo.clip(outside);
+            }
+            bar.colour = BarGlow.draw(halo, config, bar.colour, position, x, y + i * step, width, tall);
+        }
+        if (halo != null) halo.dispose();
+    }
+
+    private boolean flicking()
+    {
+        return config.characterFlick() == PrayerFlick.ALWAYS || config.characterFlick() == PrayerFlick.PRAYING && praying();
+    }
+
+    private boolean praying()
+    {
+        return client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE) != 0
+            || client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE_RUINOUS) != 0;
+    }
+
+    // Starts at the left edge on each game tick and slows towards both ends, like RuneLite's own prayer flick helper.
+    private void drawFlick(Graphics2D g, int x, int y, int width, int tall)
+    {
+        int line = Math.max(1, tall / NUMBER), travel = width - 2 - line;
+        double done = (1 - Math.cos(hud.glow.tick(client) * Math.PI)) / 2;
+        g.setColor(config.characterFlickColor());
+        g.fillRect(x + 1 + (int) Math.round(done * travel), y + 1, line, tall - 2);
     }
 
     private boolean shown()
@@ -262,13 +310,12 @@ final class CharacterBars extends Overlay
                 sprite = SpriteID.OrbFiller.HITPOINTS_DISEASE;
                 fallback = new Color(0xb08a2a);
             }
-            bars.add(skill(Skill.HITPOINTS, fallback == null ? hitpointsColour() : colour(sprite, fallback)));
+            bars.add(skill(Skill.HITPOINTS, Meter.HITPOINTS, fallback == null ? hitpointsColour() : colour(sprite, fallback)));
         }
         if (config.characterPrayer())
         {
-            boolean on = states && (client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE) != 0
-                || client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE_RUINOUS) != 0);
-            bars.add(skill(Skill.PRAYER, on ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, new Color(0x4aa0b8))
+            boolean on = states && praying();
+            bars.add(skill(Skill.PRAYER, Meter.PRAYER, on ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, new Color(0x4aa0b8))
                 : colour(SpriteID.OrbFiller.PRAYER, new Color(0x5c4896))));
         }
         if (config.characterRun())
@@ -278,24 +325,24 @@ final class CharacterBars extends Overlay
                 : on ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, new Color(0xbe960a))
                 : colour(SpriteID.OrbFiller.RUN, new Color(0x8a7434));
             int energy = client.getEnergy();
-            bars.add(new Bar(energy / 100, energy / 10000.0, colour, false));
+            bars.add(new Bar(null, energy / 100, 100, energy / 10000.0, colour, false));
         }
         if (config.characterSpecial())
         {
             boolean on = states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1;
             int energy = client.getVarpValue(VarPlayerID.SA_ENERGY);
-            bars.add(new Bar(energy / 10, energy / 1000.0, on
+            bars.add(new Bar(null, energy / 10, 100, energy / 1000.0, on
                 ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, new Color(0x5fb44a))
                 : colour(SpriteID.OrbFiller.SPECIAL, new Color(0x30829b)), false));
         }
         return bars;
     }
 
-    private Bar skill(Skill skill, Color colour)
+    private Bar skill(Skill skill, Meter meter, Color colour)
     {
-        int value = client.getBoostedSkillLevel(skill);
-        double fraction = value / (double) Math.max(1, client.getRealSkillLevel(skill));
-        return new Bar(value, fraction, colour, fraction <= .25);
+        int value = client.getBoostedSkillLevel(skill), maximum = Math.max(1, client.getRealSkillLevel(skill));
+        double fraction = value / (double) maximum;
+        return new Bar(meter, value, maximum, fraction, colour, fraction <= .25);
     }
 
     Color hitpointsColour()
@@ -333,13 +380,17 @@ final class CharacterBars extends Overlay
 
     private static final class Bar
     {
-        final int value;
+        // Set for the bars that can glow.
+        final Meter meter;
+        final int value, maximum;
         final double fraction;
-        final Color colour;
+        Color colour;
         final boolean low;
 
-        Bar(int value, double fraction, Color colour, boolean low)
+        Bar(Meter meter, int value, int maximum, double fraction, Color colour, boolean low)
         {
+            this.meter = meter;
+            this.maximum = maximum;
             this.value = value;
             this.fraction = fraction;
             this.colour = colour;

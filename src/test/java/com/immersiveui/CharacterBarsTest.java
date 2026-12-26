@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -45,6 +46,8 @@ public class CharacterBarsTest
         int width = 54, tall = 12;
         boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, replace;
         int gap, height;
+        boolean glow, panelGlow = true;
+        PrayerFlick flick = PrayerFlick.OFF;
 
         @Override public boolean characterBars() { return show; }
         @Override public boolean characterHp() { return hp; }
@@ -56,6 +59,10 @@ public class CharacterBarsTest
         @Override public boolean characterCombat() { return combat; }
         @Override public boolean characterText() { return text; }
         @Override public boolean replaceBars() { return replace; }
+        @Override public boolean characterGlow() { return glow; }
+        @Override public boolean glowEnabled() { return panelGlow; }
+        @Override public PrayerFlick characterFlick() { return flick; }
+        @Override public Color characterFlickColor() { return Color.MAGENTA; }
         @Override public int characterGap() { return gap; }
         @Override public int characterWidth() { return width; }
         @Override public int characterBarHeight() { return tall; }
@@ -156,6 +163,77 @@ public class CharacterBarsTest
         assertEquals(CharacterBars.HEIGHT, draw().height);
         config.show = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void lowHitpointsAndPrayerGlowAroundTheStackOnly()
+    {
+        Rectangle plain = draw();
+        // Full bars, then a low one with the option off.
+        config.glow = true;
+        assertEquals(plain, draw());
+        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(5);
+        config.glow = false;
+        assertEquals(plain, draw());
+        BufferedImage steady = image;
+
+        // The side panel bars have their own switch.
+        config.glow = true;
+        config.panelGlow = false;
+        Rectangle halo = draw();
+        assertEquals(plain.x - 3, halo.x);
+        assertEquals(plain.width + 6, halo.width);
+        // The other bars keep their colours.
+        for (int y = plain.y; y < plain.y + 11; y++)
+            for (int x = plain.x; x < plain.x + plain.width; x++) assertEquals(steady.getRGB(x, y), image.getRGB(x, y));
+
+        // Low run energy never glows here.
+        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(60);
+        when(client.getEnergy()).thenReturn(0);
+        assertEquals(plain, draw());
+    }
+
+    @Test
+    public void prayerFlickLineCrossesThePrayerBarOncePerTick()
+    {
+        Rectangle area = draw();
+        assertEquals(-1, flick(area));
+        config.flick = PrayerFlick.PRAYING;
+        assertEquals(-1, flick(area));
+        when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(1);
+        when(client.getGameCycle()).thenReturn(100);
+        hud.glow.sample(client);
+        assertEquals(1, flick(area));
+        when(client.getGameCycle()).thenReturn(115);
+        assertEquals(27, flick(area), 1);
+        // It waits at the end when the next tick is late.
+        when(client.getGameCycle()).thenReturn(130);
+        assertEquals(52, flick(area));
+        when(client.getGameCycle()).thenReturn(140);
+        assertEquals(52, flick(area));
+        hud.glow.sample(client);
+        assertEquals(1, flick(area));
+        when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(0);
+        assertEquals(-1, flick(area));
+        config.flick = PrayerFlick.ALWAYS;
+        assertEquals(1, flick(area));
+    }
+
+    // Where the line is in the second bar, or -1. No other bar may have one.
+    private int flick(Rectangle area)
+    {
+        draw();
+        int found = -1;
+        for (int y = area.y; y < area.y + area.height; y++)
+        {
+            for (int x = area.x; x < area.x + area.width; x++)
+            {
+                if (image.getRGB(x, y) != Color.MAGENTA.getRGB()) continue;
+                assertTrue(y > area.y + 11 && y < area.y + 22);
+                found = x - area.x;
+            }
+        }
+        return found;
     }
 
     @Test

@@ -38,7 +38,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Side panel bars | Meter positions, values, size, when they hide, and colours |
 | Bar glow | Pulse timing, strength and a threshold for each meter |
-| Above character | Which bars show, their size, gap, position and state colours |
+| Above character | Which bars show, their size, gap, position, state colours, glow and prayer bar tick |
 | Other hitpoints bars | The bars over monsters and other players, and their numbers |
 | Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
 | Tracked buffs | A switch for each buff |
@@ -126,6 +126,8 @@ By default, visible bars pulse in their own colour below 10%. Under **Bar glow**
 
 Set **Halo width** to zero to pulse only the fill. The rules follow the meter when you swap sides. A glow never forces a hidden bar to appear.
 
+**Enable bar glow** is for the side panel bars. To use the same rules on hitpoints and prayer above your character, turn on **Above character → Glow**. It works on its own, so either set of bars can glow without the other.
+
 ## Above character
 
 Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Set their size with **Width (px)** and **Height (px)**, 54 by 12 by default. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Show numbers** starts on. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
@@ -154,6 +156,8 @@ Custom HP Bar changes the same native bars, so turn it off while you use this op
 | Special attack | Special attack switched on |
 
 **Only in combat** hides the bars outside combat, using the **Combat ends after** delay under **General**.
+
+**Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. A new tick starts when the line returns to the left edge. Choose **While praying** or **Always**, and set its **Tick colour**. It needs **Prayer** to be on, starts off, and works like the helper in RuneLite's own Prayer plugin. It doesn't show which prayer to use or react to anything you fight.
 
 ## Buffs and debuffs
 

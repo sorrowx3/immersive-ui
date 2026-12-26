@@ -71,6 +71,17 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
+    enum PrayerFlick
+    {
+        OFF("Off"), PRAYING("While praying"), ALWAYS("Always");
+
+        private final String label;
+
+        PrayerFlick(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
     enum PanelAnchor
     {
         SIDE_PANEL("Side panel"), CHARACTER("Character");
@@ -425,12 +436,12 @@ public interface ImmersiveUIConfig extends Config
     @Alpha
     default Color specialColor() { return new Color(48, 122, 143); }
 
-    @ConfigSection(name = "Bar glow", description = "Pulse the side panel bars when a value passes its threshold.",
+    @ConfigSection(name = "Bar glow", description = "Pulse your status bars when a value passes its threshold.",
         position = 6, closedByDefault = true)
     String glow = "glow";
 
     @ConfigItem(keyName = "glowEnabled", name = "Enable bar glow", section = glow, position = 0,
-        description = "Pulse visible status bars when a threshold is reached. Each meter can also be turned off separately.")
+        description = "Pulse the side panel bars when a threshold is reached. Each meter can also be turned off separately. The bars above your character have their own switch.")
     default boolean glowEnabled() { return true; }
 
     @ConfigItem(keyName = "glowCycleTicks", name = "Breathing cycle", section = glow, position = 1,
@@ -521,26 +532,39 @@ public interface ImmersiveUIConfig extends Config
         description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
     default boolean characterStates() { return true; }
 
-    @ConfigItem(keyName = "characterWidth", name = "Width (px)", section = character, position = 8,
+    @ConfigItem(keyName = "characterGlow", name = "Glow", section = character, position = 8,
+        description = "Pulse your hitpoints and prayer bars at the thresholds under Bar glow, which also sets the timing and strength.")
+    default boolean characterGlow() { return false; }
+
+    @ConfigItem(keyName = "characterFlick", name = "Prayer bar tick", section = character, position = 9,
+        description = "Sweep a line across your prayer bar once per game tick, to time prayer flicks. It never shows which prayer to use.")
+    default PrayerFlick characterFlick() { return PrayerFlick.OFF; }
+
+    @ConfigItem(keyName = "characterFlickColor", name = "Tick colour", section = character, position = 10,
+        description = "Colour and opacity of the Prayer bar tick line.")
+    @Alpha
+    default Color characterFlickColor() { return Color.WHITE; }
+
+    @ConfigItem(keyName = "characterWidth", name = "Width (px)", section = character, position = 11,
         description = "Width of your bars.")
     @Range(min = 32, max = 200)
     default int characterWidth() { return 54; }
 
-    @ConfigItem(keyName = "characterBarHeight", name = "Height (px)", section = character, position = 9,
+    @ConfigItem(keyName = "characterBarHeight", name = "Height (px)", section = character, position = 12,
         description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     default int characterBarHeight() { return 12; }
 
-    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 10,
+    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 13,
         description = "Space between the stacked bars. At zero they share a border.")
     @Range(min = 0, max = 20)
     default int characterGap() { return 0; }
 
-    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 11,
+    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 14,
         description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
     default boolean characterFixed() { return true; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = character, position = 12,
+    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = character, position = 15,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     default int characterHeight() { return 0; }
