@@ -168,7 +168,7 @@ Custom HP Bar changes the same native bars, so turn it off while you use this op
 
 Two panels track your own character. **Buffs** holds your spells, heart and immunities. **Debuffs** holds what is harming or restricting you. Turn on **Show buffs**, **Show debuffs** or both under **Buffs & debuffs**. They work with or without the bars. If you used the earlier **Status effects** section, turn the panels on here, because its icon, timer and position choices do not carry over.
 
-Each entry is an icon with at most one number:
+Each entry is an icon with at most one number beside it. Debuffs that hurt you also show an amount on the icon:
 
 | Look | Meaning |
 | --- | --- |
@@ -177,6 +177,7 @@ Each entry is an icon with at most one number:
 | Grey number, dark icon | Cooldown |
 | Bright buff icon without a number | Ready again. **Keep when ready (s)** sets how long it stays, ten seconds by default. |
 | Red number | A debuff |
+| White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
 **Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. The icons come from the game and follow your resource pack.
@@ -215,9 +216,9 @@ The game does not send the time left on thralls, Mark of Darkness or Ward of Arc
 | Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you, so it can run short if the caster's equipment makes freezes last longer. Clears if you move sooner or die. |
 | Teleblock | Time left |
 | Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
-| Corruption | How long an opponent's Corruption keeps draining your prayer. |
-| Poison, venom and disease | Time until the next poison or venom hit. Disease has no number. |
-| Burn | The burn damage left, instead of a time. |
+| Corruption | How long an opponent's Corruption keeps draining your prayer, with the prayer points it will still take on the icon. |
+| Poison, venom and disease | Time until the next poison or venom hit, with its damage on the icon. Disease has no number. |
+| Burn | Time until the last burn ends, with the damage left from all of them on the icon. |
 
 RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice.
 

@@ -50,7 +50,8 @@ final class EffectPanels extends Overlay
         Buff.HEART, new Sample(State.COOLDOWN, 420, false));
     private static final Map<Effect, Integer> DEBUFF_SAMPLES = Map.of(Effect.FREEZE, 26, Effect.TELEBLOCK, 320,
         Effect.TELEBLOCK_IMMUNITY, 90, Effect.PRAYER_LOCK, 5, Effect.CORRUPTION, 30, Effect.VENOM, 15,
-        Effect.DISEASE, StatusEffects.UNTIMED, Effect.BURN, StatusEffects.UNTIMED);
+        Effect.DISEASE, StatusEffects.UNTIMED, Effect.BURN, 28);
+    private static final Map<Effect, Integer> AMOUNT_SAMPLES = Map.of(Effect.CORRUPTION, 12, Effect.VENOM, 14, Effect.BURN, 8);
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
@@ -149,11 +150,13 @@ final class EffectPanels extends Overlay
         {
             int left = shown(effect) ? remaining(effect) : StatusEffects.INACTIVE;
             if (left == StatusEffects.INACTIVE) continue;
-            // Burn shows its remaining damage. Disease has nothing to count.
-            String text = effect == Effect.DISEASE ? null : effect != Effect.BURN ? time(left)
-                : config.panelTimer() == EffectTimer.OFF ? null : Integer.toString(config.panelPreview() ? 8 : effects.burnTotal());
+            // Disease has nothing to count.
+            String text = effect == Effect.DISEASE ? null : time(left);
             Color colour = left >= 0 && left <= ticks(config.panelWarning()) ? ENDING : config.panelIcons() ? HARM : effect.colour;
             add(cells, resized(sprites.get(effect.icon), false), text, colour);
+            // Written on the hitsplat, like the hits in the game.
+            int amount = config.panelPreview() ? AMOUNT_SAMPLES.getOrDefault(effect, 0) : effects.amount(effect);
+            if (amount > 0 && text != null) cells.get(cells.size() - 1).amount = Integer.toString(amount);
         }
         return cells;
     }
@@ -333,10 +336,11 @@ final class EffectPanels extends Overlay
         int iconWidth = 0, iconHeight = 0, timeWidth = 0;
         for (Cell cell : cells)
         {
-            if (cell.icon != null)
+            if (cell.icon != null || cell.amount != null)
             {
-                cell.iconWidth = Math.max(iconSize, cell.icon.getWidth()) + 2;
-                cell.iconHeight = Math.max(iconSize, cell.icon.getHeight()) + 2;
+                // Without icons, the amount takes their place.
+                cell.iconWidth = cell.icon == null ? font.stringWidth(cell.amount) + 6 : Math.max(iconSize, cell.icon.getWidth()) + 2;
+                cell.iconHeight = cell.icon == null ? TIME_HEIGHT : Math.max(iconSize, cell.icon.getHeight()) + 2;
                 iconWidth = Math.max(iconWidth, cell.iconWidth);
                 iconHeight = Math.max(iconHeight, cell.iconHeight);
             }
@@ -491,6 +495,7 @@ final class EffectPanels extends Overlay
         final BufferedImage icon;
         final String time;
         final Color colour;
+        String amount;
         int iconWidth, iconHeight, width, height;
 
         Cell(BufferedImage icon, String time, Color colour)
@@ -502,10 +507,16 @@ final class EffectPanels extends Overlay
 
         void draw(Graphics2D g, int x, int y, int columnWidth, int rowHeight, boolean row)
         {
-            if (icon != null)
+            int space = row ? width : columnWidth, tall = row ? rowHeight : height;
+            if (icon != null) g.drawImage(icon, x + (space - icon.getWidth()) / 2, y + (tall - icon.getHeight()) / 2, null);
+            if (amount != null)
             {
-                int w = icon.getWidth(), h = icon.getHeight();
-                g.drawImage(icon, x + ((row ? width : columnWidth) - w) / 2, y + ((row ? rowHeight : height) - h) / 2, null);
+                // A shadow like the game's hits. A full outline would hide a small icon.
+                int textX = x + (space - g.getFontMetrics().stringWidth(amount) + 1) / 2, baseline = y + tall / 2 + 5;
+                g.setColor(Color.BLACK);
+                g.drawString(amount, textX + 1, baseline + 1);
+                g.setColor(Color.WHITE);
+                g.drawString(amount, textX, baseline);
             }
             if (time == null) return;
             if (row) CharacterBars.drawText(g, time, x + (width - g.getFontMetrics().stringWidth(time) + 1) / 2, y + height - 1, colour);

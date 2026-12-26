@@ -590,7 +590,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean panelIcons() { return true; }
 
     @ConfigItem(keyName = "panelTimer", name = "Timers", section = panels, position = 9,
-        description = "Count in seconds or game ticks. Green is time left, yellow is about to end, grey is a cooldown and red is a debuff. A question mark means the time is not known, such as after logging in.")
+        description = "Count in seconds or game ticks. Green is time left, yellow is about to end, grey is a cooldown and red is a debuff. White on a debuff's icon is the damage or prayer drain to come. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
     @ConfigItem(keyName = "panelSize", name = "Icon size (px)", section = panels, position = 10,

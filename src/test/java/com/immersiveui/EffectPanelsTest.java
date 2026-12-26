@@ -15,6 +15,7 @@ import net.runelite.api.SpritePixels;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
 import org.junit.Before;
@@ -251,6 +252,26 @@ public class EffectPanelsTest
         assertEquals(12, draw().height);
         config.timer = EffectTimer.OFF;
         assertNull(draw());
+    }
+
+    @Test
+    public void theNextVenomHitIsWhiteOnItsIconOrInItsPlace()
+    {
+        sprite(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, Color.BLUE);
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_003);
+        tick(2);
+        Rectangle area = draw();
+        assertEquals(16, area.height);
+        assertTrue(contains(Color.BLUE) && contains(Color.WHITE) && contains(HARM));
+        config.icons = false;
+        assertEquals(12, draw().height);
+        assertTrue(contains(StatusEffects.Effect.VENOM.colour) && contains(Color.WHITE));
+        assertFalse(contains(Color.BLUE));
+        config.icons = true;
+        config.timer = EffectTimer.OFF;
+        draw();
+        assertTrue(contains(Color.BLUE));
+        assertFalse(contains(Color.WHITE));
     }
 
     @Test

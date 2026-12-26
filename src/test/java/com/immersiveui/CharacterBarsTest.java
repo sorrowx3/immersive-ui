@@ -350,20 +350,69 @@ public class CharacterBarsTest
         assertFalse(effects.active(Effect.CORRUPTION));
 
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(0);
+        when(client.getVarbitValue(VarbitID.CORRUPTION_BASE_DAMAGE)).thenReturn(2);
         tick(10);
+        assertEquals(12, effects.amount(Effect.CORRUPTION));
         assertEquals(30, effects.remaining(Effect.CORRUPTION));
         tick(14);
         assertEquals(26, effects.remaining(Effect.CORRUPTION));
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(1);
         tick(15);
         assertEquals(10, effects.remaining(Effect.CORRUPTION));
+        assertEquals(10, effects.amount(Effect.CORRUPTION));
 
         when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(0);
         when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
         tick(16);
         assertFalse(effects.active(Effect.CORRUPTION));
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
-        assertEquals(8, effects.burnTotal());
+        assertEquals(8, effects.amount(Effect.BURN));
+    }
+
+    private void burn(int tick, int total, int burns)
+    {
+        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(total);
+        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE)).thenReturn(burns);
+        tick(tick);
+    }
+
+    @Test
+    public void burnTimeFollowsTheLongestOfOverlappingBurns()
+    {
+        burn(1, 0, 0);
+        burn(2, 10, 1);
+        assertEquals(40, effects.remaining(Effect.BURN));
+        burn(6, 9, 1);
+        burn(8, 9, 1);
+        assertEquals(34, effects.remaining(Effect.BURN));
+        // A second burn of ten joins the nine left of the first.
+        burn(9, 19, 2);
+        assertEquals(37, effects.remaining(Effect.BURN));
+        assertEquals(19, effects.amount(Effect.BURN));
+        for (int hit = 1; hit <= 9; hit++) burn(6 + 4 * hit, 19 - 2 * hit, hit == 9 ? 1 : 2);
+        assertEquals(4, effects.remaining(Effect.BURN));
+        burn(46, 0, 0);
+        assertFalse(effects.active(Effect.BURN));
+
+        // After login, overlapping burns can share the damage in several ways.
+        effects.reset();
+        burn(50, 12, 2);
+        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
+        burn(54, 3, 1);
+        assertEquals(12, effects.remaining(Effect.BURN));
+    }
+
+    @Test
+    public void poisonAndVenomKnowTheirNextHit()
+    {
+        int[][] hits = {{0, 0}, {-40, 0}, {1, 1}, {5, 1}, {6, 2}, {30, 6},
+            {1_000_000, 6}, {1_000_001, 8}, {1_000_007, 20}, {1_000_050, 20}};
+        for (int[] hit : hits)
+        {
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(hit[0]);
+            tick(1);
+            assertEquals(hit[1], effects.amount(hit[0] < 1_000_000 ? Effect.POISON : Effect.VENOM));
+        }
     }
 
     private void frozenMessage(ChatMessageType type)

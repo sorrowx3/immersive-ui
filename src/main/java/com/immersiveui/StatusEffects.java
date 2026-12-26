@@ -18,7 +18,7 @@ final class StatusEffects
     static final int INACTIVE = -2, UNTIMED = -1;
     // Poison and venom hit at this interval.
     private static final int POISON_TICKS = 30;
-    private static final int VENOM = 1_000_000;
+    private static final int VENOM = 1_000_000, MAX_VENOM_DAMAGE = 20;
     // The game keeps counting for this long after a teleblock ends, while a new one cannot land.
     private static final int TELEBLOCK_COOLDOWN = 100;
 
@@ -29,6 +29,8 @@ final class StatusEffects
 
     // Corruption drains prayer at this interval, or twice as fast from a caster with Mark of Darkness.
     private static final int DRAIN_TICKS = 10, FAST_DRAIN_TICKS = 5;
+    // Every active burn deals one damage at this interval.
+    private static final int BURN_TICKS = 4;
 
     /** Effects that share a setting. */
     enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, CORRUPTION, POISON, BURN }
@@ -59,11 +61,12 @@ final class StatusEffects
         }
     }
 
-    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, DRAINS_DONE = 3, DRAINS = 4;
+    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, DRAINS_DONE = 3, DRAINS = 4, BURNS = 5, DRAIN_BASE = 6;
     // The varbit behind each counter above. Poison is a varp.
     private static final int[] VARBITS = {-1, VarbitID.TELEBLOCK_CYCLES,
         VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL,
-        VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS};
+        VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS,
+        VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE, VarbitID.CORRUPTION_BASE_DAMAGE};
     private final int[] values = new int[VARBITS.length];
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, hitKnown, stamina, disease;
@@ -71,6 +74,8 @@ final class StatusEffects
     private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, prayerLockUntil = -1;
     private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity;
     private int drainedAt = -1, drainInterval = DRAIN_TICKS;
+    // Hits left of the longest burn, or zero when unknown, and the tick of the last hit.
+    private int burnHits, burnedAt;
     private WorldPoint location;
 
     void reset()
@@ -78,6 +83,7 @@ final class StatusEffects
         sampled = hitKnown = stamina = disease = false;
         Arrays.fill(values, 0);
         drainedAt = -1;
+        burnHits = 0;
         death();
         location = null;
     }
@@ -163,9 +169,11 @@ final class StatusEffects
         // The time of the last hit is unknown when logging in while poisoned.
         if (sampled && poison != before) hitKnown = true;
         int done = values[DRAINS_DONE];
+        int burn = values[BURN_TOTAL];
         boolean corrupted = corrupted();
         for (int i = TELEBLOCK; i < VARBITS.length; i++) update(i, client.getVarbitValue(VARBITS[i]));
         trackDrains(corrupted, done);
+        trackBurn(burn);
         stamina = client.getVarbitValue(VarbitID.STAMINA_ACTIVE) == 1;
         disease = client.getVarpValue(VarPlayerID.DISEASE) > 0;
         sampled = true;
@@ -188,6 +196,36 @@ final class StatusEffects
         }
     }
 
+    // Burns overlap and end separately. The game only sends the damage left of all of them and how many there are.
+    private void trackBurn(int before)
+    {
+        int total = values[BURN_TOTAL];
+        if (total <= 0) burnHits = 0;
+        else if (sampled && total > before)
+        {
+            if (before <= 0) burnedAt = tick;
+            // Without the older burn, only a lone one is certain.
+            if (before <= 0 || burnHits > 0) burnHits = Math.max(burnHits, total - before);
+        }
+        else if (sampled && total < before)
+        {
+            burnedAt = tick;
+            if (burnHits > 0) burnHits--;
+        }
+    }
+
+    private int burnTime()
+    {
+        int total = values[BURN_TOTAL], burns = values[BURNS];
+        if (total <= 0) return INACTIVE;
+        if (burns <= 0) return UNTIMED;
+        // Each of the other burns has at least one damage left, and none has more than the longest.
+        int least = (total + burns - 1) / burns, most = Math.max(least, total - burns + 1);
+        if (burnHits == 0 && least != most) return UNTIMED;
+        int hits = Math.max(least, Math.min(most, burnHits));
+        return (hits - 1) * BURN_TICKS + Math.max(0, burnedAt + BURN_TICKS - tick);
+    }
+
     private boolean corrupted()
     {
         return values[DRAINS_DONE] < values[DRAINS];
@@ -199,10 +237,33 @@ final class StatusEffects
         return Math.max(0, drainedAt + drainInterval - tick);
     }
 
-    /** Damage the burn has left to deal. */
-    int burnTotal()
+    /** What the effect takes by the end of its time: hitpoints, or prayer points for corruption. Zero for other effects. */
+    int amount(Effect effect)
     {
-        return values[BURN_TOTAL];
+        switch (effect)
+        {
+            case POISON:
+            case VENOM:
+                return poisonDamage();
+            case BURN:
+                return values[BURN_TOTAL];
+            case CORRUPTION:
+                // Each drain takes the base amount more than the one before.
+                int drains = 0;
+                for (int i = values[DRAINS_DONE] + 1; i <= values[DRAINS]; i++) drains += i;
+                return drains * values[DRAIN_BASE];
+            default:
+                return 0;
+        }
+    }
+
+    // Damage of the next hit.
+    private int poisonDamage()
+    {
+        int value = values[POISON_VALUE];
+        // Venom starts at 6 and rises by 2 with each hit. Poison falls by 1 after every fifth hit.
+        if (value >= VENOM) return Math.min(MAX_VENOM_DAMAGE, 6 + 2 * Math.min(MAX_VENOM_DAMAGE, value - VENOM));
+        return value > 0 ? (value + 4) / 5 : 0;
     }
 
     private void update(int index, int value)
@@ -228,7 +289,7 @@ final class StatusEffects
                 return drainedAt < 0 ? UNTIMED
                     : nextDrain() + (values[DRAINS] - values[DRAINS_DONE] - 1) * drainInterval;
             case BURN:
-                return values[BURN_TOTAL] > 0 ? UNTIMED : INACTIVE;
+                return burnTime();
             case POISON:
                 return poison > 0 && poison < VENOM ? nextHit() : INACTIVE;
             case VENOM:
