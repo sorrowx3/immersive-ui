@@ -203,6 +203,25 @@ public class CharacterBarsTest
     }
 
     @Test
+    public void theDefaultColourFollowsAResourcePack()
+    {
+        config.hpColour = MeterColours.HITPOINTS;
+        Rectangle area = draw();
+        assertEquals(MeterColours.HITPOINTS.getRGB(), image.getRGB(area.x + 2, area.y + 2));
+        BufferedImage orb = new BufferedImage(26, 26, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < 26; y++) for (int x = 0; x < 26; x++) orb.setRGB(x, y, Color.MAGENTA.getRGB());
+        net.runelite.api.SpritePixels pixels = mock(net.runelite.api.SpritePixels.class);
+        when(pixels.toBufferedImage()).thenReturn(orb);
+        when(client.getSprites(any(), eq(net.runelite.api.gameval.SpriteID.OrbFiller.HITPOINTS), eq(0)))
+            .thenReturn(new net.runelite.api.SpritePixels[]{pixels});
+        draw();
+        assertEquals(Color.MAGENTA.getRGB(), image.getRGB(area.x + 2, area.y + 2));
+        config.hpColour = Color.GREEN;
+        draw();
+        assertEquals(Color.GREEN.getRGB(), image.getRGB(area.x + 2, area.y + 2));
+    }
+
+    @Test
     public void barsUseChosenColoursAndBackgroundTransparency()
     {
         Rectangle area = draw();

@@ -14,6 +14,9 @@ import net.runelite.api.gameval.VarbitID;
 /** One colour for each stat, shared by the side panel bars and the overhead bars. */
 final class MeterColours
 {
+    // The game's own orbs. A setting with one of these follows the orb, and so a resource pack.
+    static final Color HITPOINTS = new Color(0x980502), PRAYER = new Color(0x3b2b58), RUN = new Color(0x919185),
+        SPECIAL = new Color(0x279cb9);
     // The game only turns the run icon orange, and the bars have no icons.
     private static final Color STAMINA = new Color(0xc8691e);
 
@@ -44,23 +47,23 @@ final class MeterColours
                 return hitpoints();
             case PRAYER:
                 return states && praying() ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, 0x6a69a5)
-                    : colour(config.prayerColor(), SpriteID.OrbFiller.PRAYER, 0x3b2b58);
+                    : colour(config.prayerColor(), SpriteID.OrbFiller.PRAYER, PRAYER);
             case RUN:
                 if (states && effects.stamina()) return STAMINA;
                 return states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1
                     ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, 0xd2aa00)
-                    : colour(config.runColor(), SpriteID.OrbFiller.RUN, 0x919185);
+                    : colour(config.runColor(), SpriteID.OrbFiller.RUN, RUN);
             default:
                 return states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1
                     ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, 0x97a5a9)
-                    : colour(config.specialColor(), SpriteID.OrbFiller.SPECIAL, 0x279cb9);
+                    : colour(config.specialColor(), SpriteID.OrbFiller.SPECIAL, SPECIAL);
         }
     }
 
     /** Hitpoints without poison, venom or disease, for the bars over everyone else. */
     Color hitpoints()
     {
-        return colour(config.hpColor(), SpriteID.OrbFiller.HITPOINTS, 0x980502);
+        return colour(config.hpColor(), SpriteID.OrbFiller.HITPOINTS, HITPOINTS);
     }
 
     boolean praying()
@@ -69,9 +72,9 @@ final class MeterColours
             || client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE_RUINOUS) != 0;
     }
 
-    private Color colour(Color chosen, int id, int fallback)
+    private Color colour(Color chosen, int id, Color usual)
     {
-        return chosen == null ? colour(id, fallback) : chosen;
+        return chosen == null || chosen.equals(usual) ? colour(id, usual.getRGB()) : chosen;
     }
 
     // The fallbacks are the colours of the game's own orbs.
