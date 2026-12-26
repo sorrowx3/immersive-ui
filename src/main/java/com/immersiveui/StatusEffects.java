@@ -23,7 +23,7 @@ final class StatusEffects
     private static final int TELEBLOCK_COOLDOWN = 100;
 
     // A new freeze cannot land for this long after one runs out.
-    private static final int FREEZE_IMMUNITY_TICKS = 5;
+    private static final int FREEZE_IMMUNITY_TICKS = 5, GRASP_IMMUNITY_TICKS = 2;
     // Sever, the dragon scimitar special attack, blocks protection prayers for five seconds.
     private static final int PRAYER_LOCK_TICKS = 8;
 
@@ -68,7 +68,8 @@ final class StatusEffects
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, hitKnown, stamina, disease;
     private int tick;
-    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, iceAt = -1, iceTicks, prayerLockUntil = -1;
+    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, prayerLockUntil = -1;
+    private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity;
     private int drainedAt = -1, drainInterval = DRAIN_TICKS;
     private WorldPoint location;
 
@@ -84,11 +85,11 @@ final class StatusEffects
     /** The game clears its own counters. These timers need clearing here. */
     void death()
     {
-        frozenAt = iceAt = prayerLockUntil = -1;
+        frozenAt = hitAt = prayerLockUntil = -1;
         frozenUntil = -FREEZE_IMMUNITY_TICKS;
     }
 
-    /** The message confirms an ice spell froze the player. Its graphic alone also appears during freeze immunity. */
+    /** The message confirms a hit froze the player. Its graphic alone also appears without a freeze. */
     void message(Client client, ChatMessage event)
     {
         ChatMessageType type = event.getType();
@@ -101,8 +102,9 @@ final class StatusEffects
             prayerLockUntil = now + PRAYER_LOCK_TICKS;
         }
         if (!"You have been frozen!".equals(text) || now < frozenUntil) return;
-        if (iceAt == now) freeze(now, iceTicks);
-        else freeze(now, 32);
+        // Without a known graphic, assume the longest freeze.
+        if (hitAt == now) freeze(now, hitTicks, hitImmunity);
+        else freeze(now, 32, FREEZE_IMMUNITY_TICKS);
     }
 
     void graphic(Client client, Player player)
@@ -112,28 +114,36 @@ final class StatusEffects
         if (player.hasSpotAnim(181)) bind(now, 8);
         else if (player.hasSpotAnim(180)) bind(now, 16);
         else if (player.hasSpotAnim(179)) bind(now, 24);
-        else if (player.hasSpotAnim(361)) ice(now, 8);
-        else if (player.hasSpotAnim(363)) ice(now, 16);
-        else if (player.hasSpotAnim(367)) ice(now, 24);
-        else if (player.hasSpotAnim(369)) ice(now, 32);
+        else if (player.hasSpotAnim(361)) hit(now, 8, FREEZE_IMMUNITY_TICKS);
+        else if (player.hasSpotAnim(363)) hit(now, 16, FREEZE_IMMUNITY_TICKS);
+        else if (player.hasSpotAnim(367)) hit(now, 24, FREEZE_IMMUNITY_TICKS);
+        else if (player.hasSpotAnim(369)) hit(now, 32, FREEZE_IMMUNITY_TICKS);
+        // Ghostly, Skeletal and Undead Grasp.
+        else if (player.hasSpotAnim(1857)) hit(now, 2, GRASP_IMMUNITY_TICKS);
+        else if (player.hasSpotAnim(1860)) hit(now, 3, GRASP_IMMUNITY_TICKS);
+        else if (player.hasSpotAnim(1863)) hit(now, 4, GRASP_IMMUNITY_TICKS);
+        // The abyssal tentacle's special attack.
+        else if (player.hasSpotAnim(341)) hit(now, 8, FREEZE_IMMUNITY_TICKS);
     }
 
     // A second spell cannot extend the first or land during the immunity after it.
     private void bind(int now, int ticks)
     {
-        if (now >= frozenUntil + FREEZE_IMMUNITY_TICKS) freeze(now, ticks);
+        if (now >= frozenUntil + immunityTicks) freeze(now, ticks, FREEZE_IMMUNITY_TICKS);
     }
 
     // The message and graphic share a tick but can arrive in either order.
-    private void ice(int now, int ticks)
+    private void hit(int now, int ticks, int immunity)
     {
-        iceAt = now;
-        iceTicks = ticks;
-        if (frozenAt == now) freeze(now, ticks);
+        hitAt = now;
+        hitTicks = ticks;
+        hitImmunity = immunity;
+        if (frozenAt == now) freeze(now, ticks, immunity);
     }
 
-    private void freeze(int now, int ticks)
+    private void freeze(int now, int ticks, int immunity)
     {
+        immunityTicks = immunity;
         tick = frozenAt = now;
         frozenUntil = now + ticks;
     }
@@ -211,7 +221,7 @@ final class StatusEffects
             case FREEZE:
                 return frozenUntil > tick ? frozenUntil - tick : INACTIVE;
             case FREEZE_IMMUNITY:
-                int immune = frozenUntil + FREEZE_IMMUNITY_TICKS - tick;
+                int immune = frozenUntil + immunityTicks - tick;
                 return tick >= frozenUntil && immune > 0 ? immune : INACTIVE;
             case CORRUPTION:
                 if (!corrupted()) return INACTIVE;

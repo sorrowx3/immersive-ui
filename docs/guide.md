@@ -177,7 +177,7 @@ Each entry is an icon with at most one number:
 | Grey number, dark icon | Cooldown |
 | Bright buff icon without a number | Ready again. **Keep when ready (s)** sets how long it stays, ten seconds by default. |
 | Red number | A debuff |
-| Question mark | Active, but the time is not known. This happens when you log in part-way through. |
+| Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
 **Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. The icons come from the game and follow your resource pack.
 
@@ -197,7 +197,7 @@ Each has its own switch. All start on.
 
 | Buff | What it shows |
 | --- | --- |
-| Thrall | Time left, then the cooldown. Recasting restarts the time. |
+| Thrall | Time left, including the moment it takes to appear, then the cooldown. Recasting restarts the time. |
 | Vengeance | A red skull without a number while active. A white skull once it is spent, with the cooldown until you can cast it again. |
 | Death Charge | Time left, then the cooldown once it is used or runs out. |
 | Mark of Darkness | Time left. The number turns yellow at the game's warning message, and the icon darkens when it fades. |
@@ -206,13 +206,13 @@ Each has its own switch. All start on.
 | Heart | The cooldown that the Imbued and Saturated hearts share. |
 | Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
 
-The game does not send the time left on thralls, Mark of Darkness or Ward of Arceuus, so these are worked out from your Magic level when you cast.
+The game does not send the time left on thralls, Mark of Darkness or Ward of Arceuus, so these are worked out from your Magic level when you cast. After you log out or hop worlds, thrall, Death Charge and cooldown times carry on if the game says they are still running. Mark of Darkness and Ward of Arceuus clear, because the game does not say whether they are still active.
 
 ### Tracked debuffs
 
 | Debuff | What it shows |
 | --- | --- |
-| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. Clears if you move sooner or die. |
+| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you, so it can run short if the caster's equipment makes freezes last longer. Clears if you move sooner or die. |
 | Teleblock | Time left |
 | Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
 | Corruption | How long an opponent's Corruption keeps draining your prayer. |

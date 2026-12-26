@@ -420,4 +420,25 @@ public class CharacterBarsTest
         tick(46);
         assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
     }
+
+    @Test
+    public void graspAndTentacleFreezesUseTheirOwnLengths()
+    {
+        int[][] hits = {{1857, 2, 2}, {1860, 3, 2}, {1863, 4, 2}, {341, 8, 5}};
+        int now = 10;
+        for (int[] hit : hits)
+        {
+            when(player.hasSpotAnim(hit[0])).thenReturn(true);
+            tick(now);
+            effects.graphic(client, player);
+            assertFalse(effects.active(Effect.FREEZE));
+            frozenMessage(ChatMessageType.GAMEMESSAGE);
+            assertEquals(hit[1], effects.remaining(Effect.FREEZE));
+            tick(now + hit[1]);
+            assertFalse(effects.active(Effect.FREEZE));
+            assertEquals(hit[2], effects.remaining(Effect.FREEZE_IMMUNITY));
+            when(player.hasSpotAnim(hit[0])).thenReturn(false);
+            now += 20;
+        }
+    }
 }

@@ -71,7 +71,7 @@ public class BuffTrackerTest
         bit(VarbitID.ARCEUUS_RESURRECTION_COOLDOWN, 1);
         message(cast);
         tick(2);
-        check(Buff.THRALL, State.ACTIVE, 98);
+        check(Buff.THRALL, State.ACTIVE, 102);
         bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 1);
         tick(20);
         assertFalse(buffs.ending(Buff.THRALL, 8));
@@ -79,19 +79,19 @@ public class BuffTrackerTest
         message(cast);
         bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 0);
         tick(21);
-        check(Buff.THRALL, State.ACTIVE, 98);
+        check(Buff.THRALL, State.ACTIVE, 102);
         bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 1);
-        tick(111);
+        tick(115);
         assertTrue(buffs.ending(Buff.THRALL, 8));
         bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 0);
         bit(VarbitID.ARCEUUS_RESURRECTION_COOLDOWN, 0);
-        tick(119);
+        tick(123);
         check(Buff.THRALL, State.READY, BuffTracker.UNKNOWN);
-        tick(119 + READY);
+        tick(123 + READY);
         check(Buff.THRALL, State.NONE, BuffTracker.UNKNOWN);
         bit(VarbitID.CA_TIER_STATUS_MASTER, 2);
         message(cast);
-        check(Buff.THRALL, State.ACTIVE, 198);
+        check(Buff.THRALL, State.ACTIVE, 202);
     }
 
     @Test
@@ -164,6 +164,48 @@ public class BuffTrackerTest
         // Without the message that ends it, the estimate does.
         tick(47);
         check(Buff.WARD_OF_ARCEUUS, State.COOLDOWN, 5);
+    }
+
+    private void castThrallThenLogOut()
+    {
+        bit(VarbitID.ARCEUUS_RESURRECTION_COOLDOWN, 1);
+        bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 1);
+        message("You resurrect a superior skeletal thrall.");
+        message("You have placed a Mark of Darkness upon yourself.");
+        tick(5);
+        buffs.hold();
+        buffs.reset();
+        // Later states of the same logout have nothing new to keep.
+        buffs.hold();
+        buffs.reset();
+    }
+
+    @Test
+    public void runningTimesReturnAfterLoginWhenTheGameStillReportsThem()
+    {
+        castThrallThenLogOut();
+        tick(6);
+        check(Buff.THRALL, State.ACTIVE, 98);
+        // The game does not report the mark, so it may be gone.
+        check(Buff.MARK_OF_DARKNESS, State.NONE, BuffTracker.UNKNOWN);
+        bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 0);
+        tick(7);
+        check(Buff.THRALL, State.COOLDOWN, 15);
+    }
+
+    @Test
+    public void loggedOutTimesAreDroppedForAnEndedEffectOrAnotherAccount()
+    {
+        castThrallThenLogOut();
+        bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 0);
+        bit(VarbitID.ARCEUUS_RESURRECTION_COOLDOWN, 0);
+        tick(6);
+        check(Buff.THRALL, State.NONE, BuffTracker.UNKNOWN);
+
+        castThrallThenLogOut();
+        when(client.getAccountHash()).thenReturn(7L);
+        tick(7);
+        check(Buff.THRALL, State.ACTIVE, BuffTracker.UNKNOWN);
     }
 
     @Test

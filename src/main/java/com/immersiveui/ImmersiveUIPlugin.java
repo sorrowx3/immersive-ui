@@ -248,6 +248,7 @@ public class ImmersiveUIPlugin extends Plugin
             nativeBar.sceneLoaded();
             return;
         }
+        if (event.getGameState() == GameState.HOPPING || event.getGameState() == GameState.LOGIN_SCREEN) buffs.hold();
         leaveLayout();
     }
 

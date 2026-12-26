@@ -24,6 +24,8 @@ final class BuffTracker
     // The flag of a new thrall or charge can arrive a few ticks after the cast.
     private static final int CAST_DELAY = 5;
     private static final int DEATH_CHARGE_TICKS = 100;
+    // The time a thrall takes to appear comes on top of the time it lasts.
+    private static final int THRALL_SPAWN_TICKS = 4;
     // The heart's counter drops once every ten ticks.
     private static final int HEART_STEP = 10;
 
@@ -59,6 +61,10 @@ final class BuffTracker
     private final int[] cooldownValue = new int[COUNT], castAt = new int[COUNT], endedAt = new int[COUNT];
     private int tick, charges;
     private boolean sampled, markFading;
+    // The ends of timers that were running at the last logout or world hop, and whose they were.
+    private int[] heldActive, heldCooldown;
+    private int heldAt;
+    private long account, heldAccount;
 
     BuffTracker()
     {
@@ -71,6 +77,26 @@ final class BuffTracker
         Arrays.fill(cooldownValue, 0);
         charges = 0;
         sampled = markFading = false;
+    }
+
+    /**
+     * Keeps the running times through a logout or world hop. Game ticks stop meanwhile, so the ends stay valid.
+     * They return only for effects and cooldowns that the game still reports after logging in.
+     */
+    void hold()
+    {
+        if (!sampled) return;
+        heldActive = activeUntil.clone();
+        heldCooldown = cooldownUntil.clone();
+        heldAt = tick;
+        heldAccount = account;
+    }
+
+    private int held(int[] times, Buff buff)
+    {
+        if (sampled || times == null || account != heldAccount || tick < heldAt) return NO_END;
+        int until = times[buff.ordinal()];
+        return until > tick ? until : NO_END;
     }
 
     /** The game clears its own flags. These timers need clearing here. */
@@ -90,7 +116,8 @@ final class BuffTracker
         {
             // A thrall lasts a tick for each Magic level, or two after the Master combat achievements.
             int level = client.getBoostedSkillLevel(Skill.MAGIC);
-            cast(Buff.THRALL, client.getVarbitValue(VarbitID.CA_TIER_STATUS_MASTER) == 2 ? 2 * level : level);
+            cast(Buff.THRALL, THRALL_SPAWN_TICKS
+                + (client.getVarbitValue(VarbitID.CA_TIER_STATUS_MASTER) == 2 ? 2 * level : level));
         }
         else if (text.endsWith("Your defence against Arceuus magic has been strengthened."))
             cast(Buff.WARD_OF_ARCEUUS, client.getRealSkillLevel(Skill.MAGIC));
@@ -137,6 +164,7 @@ final class BuffTracker
     void sample(Client client)
     {
         tick = client.getTickCount();
+        account = client.getAccountHash();
         for (Buff buff : Buff.values()) if (buff.cooldownFlag >= 0) cooldown(buff, client.getVarbitValue(buff.cooldownFlag));
         flag(Buff.THRALL, client.getVarbitValue(VarbitID.ARCEUUS_RESURRECTION_ACTIVE) > 0);
         flag(Buff.VENGEANCE, client.getVarbitValue(VarbitID.VENGEANCE_REBOUND) > 0);
@@ -149,6 +177,7 @@ final class BuffTracker
         expire(Buff.WARD_OF_ARCEUUS);
         expire(Buff.MARK_OF_DARKNESS);
         sampled = true;
+        heldActive = heldCooldown = null;
     }
 
     private void cooldown(Buff buff, int value)
@@ -157,7 +186,8 @@ final class BuffTracker
         if (value == cooldownValue[i] && sampled) return;
         if (value > 0)
         {
-            cooldownUntil[i] = buff == Buff.HEART ? tick + value * HEART_STEP : sampled ? tick + buff.cooldownTicks : NO_END;
+            cooldownUntil[i] = buff == Buff.HEART ? tick + value * HEART_STEP
+                : sampled ? tick + buff.cooldownTicks : held(heldCooldown, buff);
         }
         else
         {
@@ -170,7 +200,7 @@ final class BuffTracker
     private void flag(Buff buff, boolean on)
     {
         int i = buff.ordinal();
-        if (on && activeUntil[i] == NONE) activeUntil[i] = NO_END;
+        if (on && activeUntil[i] == NONE) activeUntil[i] = held(heldActive, buff);
         // Recasting can briefly clear the flag of the old thrall.
         else if (!on && (castAt[i] == NONE || tick > castAt[i] + CAST_DELAY || buff == Buff.DEATH_CHARGE)) end(buff);
     }
