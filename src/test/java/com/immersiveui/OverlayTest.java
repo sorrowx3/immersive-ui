@@ -345,7 +345,7 @@ public class OverlayTest
             public Color runColor() { return Color.YELLOW; }
             public int barWidth() { return 6; }
             public boolean values() { return false; }
-            public boolean glowEnabled() { return false; }
+            public BarEffect panelEffect() { return BarEffect.OFF; }
             public boolean hideFull() { return false; }
         };
         Widget left = mock(Widget.class), right = mock(Widget.class), content = mock(Widget.class);
@@ -438,7 +438,7 @@ public class OverlayTest
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
-            public boolean glowEnabled() { return false; }
+            public BarEffect panelEffect() { return BarEffect.OFF; }
             public Edge specialEdge() { return Edge.BOTTOM; }
         };
         Widget side = mock(Widget.class), parent = mock(Widget.class);
@@ -472,7 +472,7 @@ public class OverlayTest
         {
             public Edge runEdge() { return Edge.TOP; }
             public Edge specialEdge() { return Edge.BOTTOM; }
-            public boolean glowEnabled() { return false; }
+            public BarEffect panelEffect() { return BarEffect.OFF; }
         };
         Widget side = mock(Widget.class);
         when(side.getSpriteId()).thenReturn(42);

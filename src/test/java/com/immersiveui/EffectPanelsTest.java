@@ -52,11 +52,12 @@ public class EffectPanelsTest
         PanelVisibility visibility = PanelVisibility.ALWAYS;
         boolean bars, orbs;
         EffectTimer timer = EffectTimer.TICKS;
-        int size = 14, distance;
+        int size = 14, distance, transparency = 60;
 
         @Override public boolean buffPanel() { return buffs; }
         @Override public boolean debuffPanel() { return debuffs; }
         @Override public boolean panelBackground() { return background; }
+        @Override public int panelTransparency() { return transparency; }
         @Override public boolean panelIcons() { return icons; }
         @Override public PanelVisibility panelVisibility() { return visibility; }
         @Override public boolean characterBars() { return bars; }
@@ -262,8 +263,14 @@ public class EffectPanelsTest
         tick(2);
         Rectangle with = draw();
         BufferedImage before = image;
+        config.transparency = 0;
+        assertEquals(with, draw());
+        assertEquals(255, image.getRGB(with.x + 1, with.y + 1) >>> 24);
+        config.transparency = 100;
+        Rectangle clear = draw();
         config.background = false;
         Rectangle without = draw();
+        assertEquals(clear, without);
         assertTrue(with.contains(without) && !with.equals(without));
         assertTrue(contains(Color.BLUE) && contains(HARM));
         for (int y = 0; y < 600; y++)

@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.Meter;
 import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
 import java.awt.Color;
@@ -83,7 +84,8 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            if (config.characterGlow()) glow(g, bars, x, y, width, tall, step);
+            if (config.overheadEffect() == BarEffect.GLOW) glow(g, bars, x, y, width, tall, step);
+            if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
@@ -107,7 +109,7 @@ final class CharacterBars extends Overlay
         for (int i = 0; i < bars.size(); i++)
         {
             Bar bar = bars.get(i);
-            if (bar.meter == null || !BarGlow.reached(config, bar.meter, bar.value, bar.maximum)) continue;
+            if (!triggered(bar)) continue;
             if (halo == null)
             {
                 halo = (Graphics2D) g.create();
@@ -117,14 +119,23 @@ final class CharacterBars extends Overlay
                 for (int j = 0; j < bars.size(); j++) outside.subtract(new Area(new Rectangle(x, y + j * step, width, tall)));
                 halo.clip(outside);
             }
-            // The fills are too dark to see as a thin halo, so it uses the same hue at full brightness.
             Color fill = bar.colour;
-            float[] hue = Color.RGBtoHSB(fill.getRed(), fill.getGreen(), fill.getBlue(), null);
-            Color pulse = BarGlow.draw(halo, config, Color.getHSBColor(hue[0], hue[1], 1), position,
+            Color pulse = BarGlow.draw(halo, config, BarGlow.vivid(fill), position,
                 x - 1, y + i * step - 1, width + 2, tall + 2);
             bar.colour = new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), fill.getAlpha() * pulse.getAlpha() / 255);
         }
         if (halo != null) halo.dispose();
+    }
+
+    private void breathe(List<Bar> bars)
+    {
+        double position = hud.glow.position(client);
+        for (Bar bar : bars) if (triggered(bar)) bar.tint = BarGlow.breath(config, bar.colour, position);
+    }
+
+    private boolean triggered(Bar bar)
+    {
+        return bar.meter != null && BarGlow.reached(config, bar.meter, bar.value, bar.maximum);
     }
 
     private boolean flicking()
@@ -327,12 +338,17 @@ final class CharacterBars extends Overlay
         g.drawString(text, x, baseline);
     }
 
-    static void drawBar(Graphics2D g, int x, int y, int width, int height, double fraction, Color colour, String text, boolean low,
-        boolean joined, int backdrop)
+    static void drawBar(Graphics2D g, int x, int y, int width, int height, double fraction, Color colour, Color tint, String text,
+        boolean low, boolean joined, int backdrop)
     {
         StatusCells.drawBackdrop(g, x, y, width, height, joined, backdrop);
         g.setColor(colour);
         g.fillRect(x + 1, y + 1, StatusCells.level(fraction, width - 2), height - 2);
+        if (tint != null)
+        {
+            g.setColor(tint);
+            g.fillRect(x + 1, y + 1, width - 2, height - 2);
+        }
         if (text == null || height < NUMBER) return;
         boolean large = height >= LARGE;
         // Digits stand on a line three pixels above the baseline of either font.
@@ -343,11 +359,11 @@ final class CharacterBars extends Overlay
 
     private static final class Bar
     {
-        // Set for the bars that can glow.
+        // Set for the bars that can glow or breathe.
         final Meter meter;
         final int value, maximum;
         final double fraction;
-        Color colour;
+        Color colour, tint;
         final boolean low;
 
         Bar(Meter meter, int value, int maximum, double fraction, Color colour, boolean low)
@@ -370,7 +386,8 @@ final class CharacterBars extends Overlay
                 g.setColor(StatusCells.STONE);
                 g.fill(covered.intersection(cell));
             }
-            drawBar(g, x, y, width, height, fraction, colour, number ? Integer.toString(value) : null, low, joined, backdrop);
+            drawBar(g, x, y, width, height, fraction, colour, tint, number ? Integer.toString(value) : null, low,
+                joined, backdrop);
         }
     }
 }

@@ -357,7 +357,8 @@ final class EffectPanels extends Overlay
         Rectangle box = place(size(cells.size(), cellWidth, cellHeight, row), size(CENTRED, cellWidth, cellHeight, row),
             anchor, position, distance, other);
         if (box == null || cells.isEmpty()) return box;
-        if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, box.width, box.height, false);
+        if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, box.width, box.height, false,
+            StatusCells.alpha(config.panelTransparency()));
         int x = box.x, y = box.y;
         for (Cell cell : cells)
         {

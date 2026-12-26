@@ -2,6 +2,7 @@ package com.immersiveui;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
+import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.GlowMode;
 import com.immersiveui.ImmersiveUIConfig.Meter;
 import net.runelite.api.Client;
@@ -45,10 +46,10 @@ final class BarGlow
 
     static boolean active(ImmersiveUIConfig config, Meter meter, double value, int maximum)
     {
-        return config.glowEnabled() && reached(config, meter, value, maximum);
+        return config.panelEffect() != BarEffect.OFF && reached(config, meter, value, maximum);
     }
 
-    /** Whether a meter passed its threshold, for bars with their own glow switch. */
+    /** Whether a meter passed its threshold, for bars with their own choice of effect. */
     static boolean reached(ImmersiveUIConfig config, Meter meter, double value, int maximum)
     {
         if (config.glowStrength() <= 0 || maximum <= 0) return false;
@@ -106,6 +107,20 @@ final class BarGlow
             g.drawRect(x - i, y - i, width + 2 * i - 1, height + 2 * i - 1);
         }
         return scale(color, 1.0 - amount * (1.0 - light));
+    }
+
+    /** The tint that breathing lays over a whole bar, so that it also shows on one that is almost empty. */
+    static Color breath(ImmersiveUIConfig config, Color color, double tickPosition)
+    {
+        double amount = Math.min(1, Math.max(0, config.glowStrength() / 100.0));
+        return scale(vivid(color), amount * phase(tickPosition, config.breathTicks()));
+    }
+
+    /** The same hue at full brightness, for fills that are too dark to see as light. */
+    static Color vivid(Color color)
+    {
+        float[] hue = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
+        return Color.getHSBColor(hue[0], hue[1], 1);
     }
 
     private static Color scale(Color color, double factor)

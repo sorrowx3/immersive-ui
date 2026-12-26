@@ -132,10 +132,10 @@ public class PluginLifecycleTest
             assertEquals("chatColours", groups.get(key));
         for (String key : new String[]{"xpTracker", "grave", "multi"}) assertEquals("map", groups.get(key));
         for (String key : new String[]{"mouseText", "actions", "combatLinger"}) assertEquals("general", groups.get(key));
-        for (String key : new String[]{"glowEnabled", "characterGlow", "glowStrength", "glowCycleTicks", "glowRadius"})
+        for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 16, 7, 13, 16, 14, 15, 14};
+        int[] sizes = {10, 12, 19, 10, 16, 7, 14, 17, 14, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -145,11 +145,14 @@ public class PluginLifecycleTest
         assertEquals("general", groups.get("includeOrbs"));
         assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
         assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText() || defaults.panelBackground());
-        assertEquals(16, groups.values().stream().filter("panels"::equals).count());
+        assertEquals(17, groups.values().stream().filter("panels"::equals).count());
         assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());
         assertTrue(defaults.characterFixed() && defaults.characterText());
         assertTrue(defaults.replaceBars());
-        assertTrue(defaults.glowEnabled() && defaults.characterGlow());
+        assertEquals(ImmersiveUIConfig.BarEffect.GLOW, defaults.panelEffect());
+        assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
+        assertEquals(20, defaults.panelSize());
+        assertEquals(defaults.orbTransparency(), defaults.panelTransparency());
         assertEquals(14, defaults.characterBarHeight());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
@@ -236,23 +239,30 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("10");
         when(settings.getConfiguration(group, "characterCombat")).thenReturn("true");
         when(settings.getConfiguration(group, "characterBarHeight")).thenReturn("12");
-        when(settings.getConfiguration(group, "characterGlow")).thenReturn("false");
+        when(settings.getConfiguration(group, "glowEnabled")).thenReturn("false");
+        when(settings.getConfiguration(group, "panelSize")).thenReturn("14");
         when(settings.getConfiguration(group, "panelVisibility")).thenReturn("WITH_PANEL");
         LayoutSettings.upgrade(settings);
         when(settings.getConfiguration(group, "layoutImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "effectsImported")).thenReturn("true");
         LayoutSettings.upgrade(settings);
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 14);
-        verify(settings, times(1)).setConfiguration(group, "characterGlow", true);
+        verify(settings, times(1)).setConfiguration(group, "panelEffect", ImmersiveUIConfig.BarEffect.OFF);
+        verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
+        verify(settings, times(1)).setConfiguration(group, "panelSize", 20);
         verify(settings, times(1)).setConfiguration(group, "panelVisibility", ImmersiveUIConfig.PanelVisibility.ALWAYS);
 
         ConfigManager chosen = mock(ConfigManager.class);
         when(chosen.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("0");
         when(chosen.getConfiguration(group, "characterBarHeight")).thenReturn("20");
+        when(chosen.getConfiguration(group, "glowEnabled")).thenReturn("true");
+        when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        verify(chosen, times(1)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the two markers.
+        verify(chosen, times(2)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test

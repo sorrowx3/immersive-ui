@@ -50,7 +50,7 @@ public class BarGlowTest
         assertTrue(BarGlow.active(config, Meter.HITPOINTS, 1, 99));
         assertFalse(BarGlow.active(new ImmersiveUIConfig()
         {
-            public boolean glowEnabled() { return false; }
+            public BarEffect panelEffect() { return BarEffect.OFF; }
         }, Meter.HITPOINTS, 0, 99));
         assertFalse(BarGlow.active(new ImmersiveUIConfig()
         {
@@ -84,6 +84,18 @@ public class BarGlowTest
         assertEquals(14, glow.position(client), 0);
         glow.reset();
         assertEquals(0, glow.position(client), 0);
+    }
+
+    @Test
+    public void breathingTintsInTheSameHueAndFadesAway()
+    {
+        ImmersiveUIConfig config = new ImmersiveUIConfig() {};
+        Color peak = BarGlow.breath(config, new Color(152, 5, 2), 0);
+        assertEquals(89, peak.getAlpha());
+        assertEquals(255, peak.getRed());
+        assertEquals(45, BarGlow.breath(config, Color.RED, 1).getAlpha());
+        assertEquals(0, BarGlow.breath(config, Color.RED, 2).getAlpha());
+        assertEquals(89, BarGlow.breath(config, Color.RED, 4).getAlpha());
     }
 
     @Test

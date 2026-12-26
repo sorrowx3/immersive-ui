@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.Edge;
 import com.immersiveui.ImmersiveUIConfig.Meter;
 import java.awt.Color;
@@ -268,7 +269,8 @@ final class PanelBars
         g.setColor(TRACK);
         g.fillRect(r.x, r.y, r.width, r.height);
         Color color = bar.color;
-        if (BarGlow.active(config, bar.meter, bar.value, bar.max))
+        boolean active = BarGlow.active(config, bar.meter, bar.value, bar.max);
+        if (active && config.panelEffect() == BarEffect.GLOW)
             color = BarGlow.draw(g, config, color, tickPosition, r.x, r.y, r.width, r.height);
         g.setColor(color);
         double fraction = Math.max(0, Math.min(1, bar.value / bar.max));
@@ -281,6 +283,11 @@ final class PanelBars
         {
             int fill = (int) Math.round((r.width - 2) * fraction);
             g.fillRect(r.x + 1, r.y + 1, fill, r.height - 2);
+        }
+        if (active && config.panelEffect() == BarEffect.BREATHING)
+        {
+            g.setColor(BarGlow.breath(config, bar.color, tickPosition));
+            g.fillRect(r.x + 1, r.y + 1, r.width - 2, r.height - 2);
         }
         if (!config.values()) return;
         String text = Integer.toString((int) bar.value);

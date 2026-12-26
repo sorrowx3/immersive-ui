@@ -1,5 +1,6 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
 import com.immersiveui.StatusEffects.Effect;
@@ -48,7 +49,7 @@ public class CharacterBarsTest
         int width = 54, tall = 12;
         boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, replace;
         int gap, height;
-        boolean glow, panelGlow = true;
+        BarEffect effect = BarEffect.OFF, panelEffect = BarEffect.GLOW;
         PrayerFlick flick = PrayerFlick.OFF;
         Color hpColour, prayerColour;
         int transparency = 60;
@@ -66,8 +67,8 @@ public class CharacterBarsTest
         @Override public Color hpColor() { return hpColour; }
         @Override public Color prayerColor() { return prayerColour; }
         @Override public int characterTransparency() { return transparency; }
-        @Override public boolean characterGlow() { return glow; }
-        @Override public boolean glowEnabled() { return panelGlow; }
+        @Override public BarEffect overheadEffect() { return effect; }
+        @Override public BarEffect panelEffect() { return panelEffect; }
         @Override public PrayerFlick characterFlick() { return flick; }
         @Override public Color characterFlickColor() { return Color.MAGENTA; }
         @Override public int characterGap() { return gap; }
@@ -181,7 +182,7 @@ public class CharacterBarsTest
             {
                 BufferedImage bar = new BufferedImage(60, 50, BufferedImage.TYPE_INT_ARGB);
                 Graphics2D g = bar.createGraphics();
-                CharacterBars.drawBar(g, 3, 4, 54, height, 0, Color.RED, text, false, false, 0);
+                CharacterBars.drawBar(g, 3, 4, 54, height, 0, Color.RED, null, text, false, false, 0);
                 g.dispose();
                 Rectangle digits = null;
                 for (int y = 0; y < 50; y++)
@@ -243,16 +244,16 @@ public class CharacterBarsTest
     {
         Rectangle plain = draw();
         // Full bars, then a low one with the option off.
-        config.glow = true;
+        config.effect = BarEffect.GLOW;
         assertEquals(plain, draw());
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(5);
-        config.glow = false;
+        config.effect = BarEffect.OFF;
         assertEquals(plain, draw());
         BufferedImage steady = image;
 
-        // The side panel bars have their own switch.
-        config.glow = true;
-        config.panelGlow = false;
+        // The side panel bars have their own choice.
+        config.effect = BarEffect.GLOW;
+        config.panelEffect = BarEffect.OFF;
         Rectangle halo = draw();
         assertEquals(plain.x - 4, halo.x);
         assertEquals(plain.width + 8, halo.width);
@@ -272,6 +273,37 @@ public class CharacterBarsTest
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(60);
         when(client.getEnergy()).thenReturn(0);
         assertEquals(plain, draw());
+    }
+
+    @Test
+    public void breathingTintsTheWholeLowBarWithoutAHalo()
+    {
+        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(5);
+        Rectangle plain = draw();
+        BufferedImage steady = image;
+        config.effect = BarEffect.BREATHING;
+        when(client.getTickCount()).thenReturn(4);
+        when(client.getGameCycle()).thenReturn(0);
+        hud.glow.sample(client);
+        assertEquals(plain, draw());
+        int changed = 0;
+        for (int y = plain.y; y < plain.y + plain.height; y++)
+        {
+            for (int x = plain.x; x < plain.x + plain.width; x++)
+            {
+                if (steady.getRGB(x, y) == image.getRGB(x, y)) continue;
+                changed++;
+                assertTrue(y > plain.y + 11 && x > plain.x && x < plain.x + plain.width - 1);
+            }
+        }
+        // The empty part too, but not the number.
+        assertTrue(changed > 52 * 10 / 2);
+        // Halfway through a breath the bar looks as usual.
+        when(client.getTickCount()).thenReturn(6);
+        hud.glow.sample(client);
+        draw();
+        for (int y = plain.y; y < plain.y + plain.height; y++)
+            for (int x = plain.x; x < plain.x + plain.width; x++) assertEquals(steady.getRGB(x, y), image.getRGB(x, y));
     }
 
     @Test

@@ -28,8 +28,9 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 /** Draws the game's hitpoints bars over players and monsters as cells, in the place and for the time that the game shows them. */
 final class HitpointsBars extends Overlay
 {
-    // The game's bars are 30 to 160 pixels wide. The smallest gets room for its number.
-    private static final int MIN_WIDTH = 34, MAX_WIDTH = 160;
+    // The game's bars are 5 pixels tall and 30 to 160 wide. These are taller, so the extra width keeps the smallest
+    // from looking stubby and as wide as the bars above your own character start.
+    private static final int MIN_WIDTH = 30, MAX_WIDTH = 160, EXTRA_WIDTH = CharacterBars.WIDTH - MIN_WIDTH;
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
@@ -97,7 +98,7 @@ final class HitpointsBars extends Overlay
         if (ratio < 0 || scale <= 0 || location == null || !visibility.addEntity(actor, true)) return;
         Point place = CharacterBars.overhead(client, actor, location);
         if (place == null) return;
-        int width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, scale));
+        int width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, scale)) + EXTRA_WIDTH;
         double fraction = Math.min(1, ratio / (double) scale);
         LocalPoint tile = tile(location);
         Integer top = tops.get(tile);
@@ -107,7 +108,7 @@ final class HitpointsBars extends Overlay
         if (top != null && !mine) y = Math.min(y, top - CharacterBars.HEIGHT);
         int clear = y - icons(actor) * CharacterBars.NATIVE_ICON;
         tops.put(tile, top == null ? clear : Math.min(top, clear));
-        CharacterBars.drawBar(g, place.getX() - width / 2, y, width, CharacterBars.HEIGHT, fraction, own.hitpointsColour(),
+        CharacterBars.drawBar(g, place.getX() - width / 2, y, width, CharacterBars.HEIGHT, fraction, own.hitpointsColour(), null,
             text(actor, ratio, scale), fraction <= .25, false, own.backdrop());
     }
 
