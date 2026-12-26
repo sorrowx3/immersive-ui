@@ -12,17 +12,17 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 
 ## Features
 
-<img src="docs/media/in-game.png" width="692" alt="In-game screenshot of a character with overhead bars, buffs and debuffs, next to a side panel with Black cells above it and bars on its left and right">
+<img src="docs/media/in-game.png" width="692" alt="Recoloured screenshot of a character with overhead bars, buffs and debuffs, next to a side panel with Black cells above it and bars on its left and right">
 
-*In game: overhead bars with buffs and debuffs beside the character, and Black cells above a side panel with two bars. **Preview** is on, so the effects are examples.*
+*Recoloured: overhead bars with buffs and debuffs beside the character, and Black cells above a side panel with two bars. **Preview** is on, so the effects are examples.*
 
-Pictures marked *In game* are screenshots. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
+Pictures marked *In game* are screenshots. Those marked *Recoloured* are screenshots with the orbs and bars changed to the current default colours. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
-<img src="docs/media/views.jpg" width="618" alt="Three in-game screenshots: the minimap and side panel showing, the minimap hidden, and the side panel closed with the orbs hidden too">
+<img src="docs/media/views.jpg" width="618" alt="Three recoloured screenshots: the minimap and side panel showing, the minimap hidden, and the side panel closed with the orbs hidden too">
 
-*In game: the minimap and side panel, then with the minimap hidden, then with the side panel closed. The orbs are on **With panel**, so they hide with it.*
+*Recoloured: the minimap and side panel, then with the minimap hidden, then with the side panel closed. The orbs are on **With panel**, so they hide with it.*
 
 - **Shortcuts** hide the minimap, the chat box or the whole HUD, or restore the native interface. See [Shortcuts](#shortcuts).
 - **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
@@ -48,9 +48,9 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are scree
 
 ### Side panel bars
 
-<img src="docs/media/side-panel-bars.png" width="324" alt="In-game screenshot of the prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+<img src="docs/media/side-panel-bars.png" width="324" alt="Recoloured screenshot of the prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
 
-*In game, with all four bars and Black cells above the panel.*
+*Recoloured, with all four bars and Black cells above the panel.*
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
@@ -66,22 +66,23 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are scree
 - Monsters can show hitpoints or a percentage. The hitpoints of larger monsters are usually an estimate.
 - Set the width, height and gap of your bars, and raise them or keep them at a fixed height.
 
-### Bar colours
+### Orb & bar colours
 
-<img src="docs/media/state-colours.png" width="471" alt="The hitpoints bar in its usual red, then green for poison, dark green for venom and yellow for disease. The prayer bar is lighter with a prayer active, the run bar is yellow with run on and orange with stamina, and the special attack bar is grey when switched on">
+<img src="docs/media/state-colours.png" width="471" alt="The usual colour of each bar, with its state colours beside it: poison, venom and disease for hitpoints, an active prayer, run on and stamina for run energy, and special attack switched on or missing">
 
-*Illustration: the usual colour of each bar on the left, and its **State colours** beside it.*
+*Illustration: the default colour of each stat on the left, and its **State colours** beside it.*
 
-- **State colours** change your bars, at the side panel and overhead, while a state lasts. They start on.
+- Pick one colour and opacity for each stat. Its bars use it, and so does its orb in **Stone strip** or **Black cells**. **Native** orbs keep the game's colours.
+- The defaults are muted versions of the game's orb colours. If your resource pack has its own orbs, a setting left on its default uses the pack's colour.
+- **State colours** change the colour while a state lasts. They start on.
 
-| Bar | Usual | Changes to |
+| Stat | Default | Changes to |
 | --- | --- | --- |
 | Hitpoints | Red | Green for poison, dark green for venom and yellow for disease |
-| Prayer | Dark purple | Light purple while a prayer is active |
-| Run energy | Grey | Yellow with run on, and orange with stamina |
-| Special attack | Blue | Light grey while it is switched on |
+| Prayer | Purple | Lighter while a prayer is active |
+| Run energy | Dark yellow | Lighter while run is on, and orange with stamina |
+| Special attack | Blue | Lighter while it is switched on, and darker while your weapon has none |
 
-- Pick your own colour and opacity for each stat. The usual colours match the game's orbs, and follow your resource pack.
 - **Overhead transparency (%)** sets how much of the game shows through behind the overhead bars.
 
 ### Bar effects
@@ -95,9 +96,9 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are scree
 
 ### Buffs and debuffs
 
-<img src="docs/media/character-in-game.png" width="358" alt="In-game screenshot of a character with overhead bars, buffs on the left and debuffs on the right"> <img src="docs/media/side-panel-in-game.png" width="442" alt="In-game screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
+<img src="docs/media/character-in-game.png" width="358" alt="Recoloured screenshot of a character with overhead bars, buffs on the left and debuffs on the right"> <img src="docs/media/side-panel-in-game.png" width="442" alt="Recoloured screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
 
-*In game, with **Preview** on: beside your character, and on the right of the side panel.*
+*Recoloured, with **Preview** on: beside your character, and on the right of the side panel.*
 
 Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**.
 
