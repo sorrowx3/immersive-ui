@@ -12,9 +12,9 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 
 ## Features
 
-![In-game screenshot with thin black rims on the minimap and compass, hitpoints and prayer bars above the character, and Black cells and bars around the inventory](docs/media/in-game.jpg)
+<img src="docs/media/in-game.png" width="692" alt="In-game screenshot of a character with overhead bars, buffs and debuffs, next to a side panel with Black cells above it and bars on its left and right">
 
-*In game: thin black rims on the map and compass, overhead bars, and Black cells above a side panel with two bars. The chat box, tabs and other buttons are hidden.*
+*In game: overhead bars with buffs and debuffs beside the character, and Black cells above a side panel with two bars. **Preview** is on, so the effects are examples.*
 
 The other pictures are illustrations unless they say they are from the game. Apart from the simplified layouts below, they are drawn with the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
 
@@ -29,6 +29,10 @@ The other pictures are illustrations unless they say they are from the game. Apa
 - **Map and compass frame** can keep the game's artwork, change to thin black rims or disappear.
 - **Mouseover text** in the top left can hide the actions you list, such as `Walk here`, or all of them.
 
+<img src="docs/media/minimap-rims.png" width="184" alt="In-game screenshot of the minimap and compass with thin black rims">
+
+*In game, with **Map & compass frame** on **Minimal** and the buttons around the map hidden.*
+
 ### Status orbs
 
 ![Stone strip and Black cells as rows and as columns, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
@@ -40,7 +44,7 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Side panel bars
 
-<img src="docs/media/side-panel-bars.png" width="366" alt="In-game screenshot of the prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+<img src="docs/media/side-panel-bars.png" width="324" alt="In-game screenshot of the prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
 
 *In game, with all four bars and Black cells above the panel.*
 
@@ -65,7 +69,7 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Buffs and debuffs
 
-<img src="docs/media/character-in-game.png" width="380" alt="In-game screenshot of a character with overhead bars, buffs on the left and debuffs on the right"> <img src="docs/media/side-panel-in-game.png" width="425" alt="In-game screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
+<img src="docs/media/character-in-game.png" width="358" alt="In-game screenshot of a character with overhead bars, buffs on the left and debuffs on the right"> <img src="docs/media/side-panel-in-game.png" width="442" alt="In-game screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
 
 *In game, with **Preview** on: beside your character, and on the right of the side panel.*
 
