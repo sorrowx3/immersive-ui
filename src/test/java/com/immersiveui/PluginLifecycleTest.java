@@ -117,8 +117,10 @@ public class PluginLifecycleTest
             assertEquals("glow", groups.get(meter + "GlowMode"));
             assertEquals("glow", groups.get(meter + "GlowValue"));
         }
+        assertEquals("general", groups.get("orbInset"));
+        assertEquals("overhead", groups.get("characterTransparency"));
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap", "orbInset",
+        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap",
             "anchor"})
             assertEquals("orbs", groups.get(key));
         for (String key : new String[]{"block", "hp", "prayer", "runOrb", "spec"}) assertFalse(groups.containsKey(key));
@@ -135,7 +137,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 16, 7, 14, 17, 13, 15, 14};
+        int[] sizes = {11, 12, 19, 10, 17, 6, 14, 17, 13, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {
