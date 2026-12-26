@@ -25,7 +25,6 @@ import net.runelite.client.config.ConfigSectionDescriptor;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.PluginChanged;
-import net.runelite.client.game.ItemManager;
 import net.runelite.client.input.KeyListener;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
@@ -137,7 +136,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
         assertEquals(10, groups.values().stream().filter("character"::equals).count());
-        assertEquals(17, groups.values().stream().filter("effects"::equals).count());
+        assertEquals(12, groups.values().stream().filter("effects"::equals).count());
         assertFalse(defaults.characterBars() || defaults.effectIcons());
         assertEquals(ImmersiveUIConfig.EffectTimer.OFF, defaults.effectTimer());
         assertTrue(defaults.characterFixed());
@@ -306,7 +305,6 @@ public class PluginLifecycleTest
             binder.bind(PluginManager.class).toInstance(mock(PluginManager.class));
             binder.bind(ConfigManager.class).toInstance(config);
             binder.bind(OverlayManager.class).toInstance(overlays);
-            binder.bind(ItemManager.class).toInstance(mock(ItemManager.class));
             binder.bind(ImmersiveUIPlugin.class).toInstance(plugin);
             binder.install(plugin);
         });

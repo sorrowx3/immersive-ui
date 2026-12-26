@@ -13,6 +13,7 @@ import net.runelite.api.HeadIcon;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.SkullIcon;
+import net.runelite.api.SpritePixels;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
@@ -25,6 +26,8 @@ import org.junit.Before;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
@@ -42,7 +45,7 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, icons, stamina = true;
+        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, icons, teleblock = true;
         int gap, height;
         EffectPosition position = EffectPosition.BARS;
         EffectTimer timer = EffectTimer.OFF;
@@ -63,7 +66,7 @@ public class CharacterBarsTest
         @Override public EffectTimer effectTimer() { return timer; }
         @Override public EffectLayout effectLayout() { return layout; }
         @Override public int effectSize() { return size; }
-        @Override public boolean effectStamina() { return stamina; }
+        @Override public boolean effectTeleblock() { return teleblock; }
         @Override public EffectPosition effectPosition() { return position; }
     }
 
@@ -111,8 +114,7 @@ public class CharacterBarsTest
         when(client.getEnergy()).thenReturn(10000);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
         hud = new GameHud(client, config);
-        bars = new CharacterBars(plugin, client, config, hud, effects,
-            id -> new BufferedImage(36, 32, BufferedImage.TYPE_INT_ARGB));
+        bars = new CharacterBars(plugin, client, config, hud, effects);
     }
 
     private Rectangle draw()
@@ -243,8 +245,8 @@ public class CharacterBarsTest
     @Test
     public void effectsSitBesideTheBarsOrTheCharacter()
     {
-        when(client.getVarbitValue(VarbitID.STAMINA_ACTIVE)).thenReturn(1);
-        when(client.getVarbitValue(VarbitID.STAMINA_DURATION)).thenReturn(12);
+        sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(220);
         tick(1);
         Rectangle stack = draw();
         config.timer = ImmersiveUIConfig.EffectTimer.SECONDS;
@@ -268,10 +270,10 @@ public class CharacterBarsTest
         config.size = 20;
         when(player.getLogicalHeight()).thenReturn(320);
         assertEquals(right, draw());
-        config.stamina = false;
+        config.teleblock = false;
         assertNull(draw());
-        config.stamina = true;
-        when(client.getVarbitValue(VarbitID.STAMINA_ACTIVE)).thenReturn(0);
+        config.teleblock = true;
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(0);
         tick(2);
         assertNull(draw());
     }
@@ -283,17 +285,50 @@ public class CharacterBarsTest
         config.icons = true;
         config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
         config.layout = ImmersiveUIConfig.EffectLayout.ROW;
-        when(client.getVarbitValue(VarbitID.ANTIFIRE_POTION)).thenReturn(1);
+        sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
+        sprite(SpriteID.Hitmark.BURN_DAMAGE, Color.ORANGE);
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(130);
         tick(0);
         Rectangle one = draw();
         assertEquals(31, one.height);
         assertFalse(contains(new Color(0xff5050)));
-        when(client.getVarbitValue(VarbitID.SUPER_ANTIFIRE_POTION)).thenReturn(2);
+        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
         tick(25);
         Rectangle two = draw();
         assertEquals(31, two.height);
         assertEquals(39, two.width);
         assertTrue(contains(new Color(0xff5050)));
+    }
+
+    @Test
+    public void immunityAddsAShieldToTheSpellIcon()
+    {
+        config.show = false;
+        config.icons = true;
+        sprite(SpriteID.Magicon2.TELE_BLOCK, Color.BLUE);
+        sprite(SpriteID.Hitmark._6, Color.CYAN);
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(150);
+        tick(1);
+        draw();
+        assertTrue(contains(Color.BLUE));
+        assertFalse(contains(Color.CYAN));
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(80);
+        tick(2);
+        Rectangle area = draw();
+        assertEquals(Color.BLUE.getRGB(), image.getRGB(area.x + 4, area.y + 4));
+        assertEquals(Color.CYAN.getRGB(), image.getRGB(area.x + 15, area.y + 15));
+    }
+
+    private void sprite(int id, Color colour)
+    {
+        BufferedImage picture = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = picture.createGraphics();
+        g.setColor(colour);
+        g.fillRect(0, 0, 24, 24);
+        g.dispose();
+        SpritePixels pixels = mock(SpritePixels.class);
+        when(pixels.toBufferedImage()).thenReturn(picture);
+        when(client.getSprites(any(), eq(id), eq(0))).thenReturn(new SpritePixels[]{pixels});
     }
 
     private boolean contains(Color colour)
@@ -304,22 +339,10 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void divinePotionsHideTheirPartsAndLocksExpire()
+    public void teleblockImmunityAndPrayerLockExpire()
     {
-        when(client.getVarbitValue(VarbitID.DIVINECOMBAT_POTION_TIME)).thenReturn(500);
-        when(client.getVarbitValue(VarbitID.DIVINEATTACK_POTION_TIME)).thenReturn(500);
-        when(client.getVarbitValue(VarbitID.DIVINESTRENGTH_POTION_TIME)).thenReturn(500);
-        when(client.getVarbitValue(VarbitID.DIVINEDEFENCE_POTION_TIME)).thenReturn(500);
-        when(client.getVarbitValue(VarbitID.DIVINERANGE_POTION_TIME)).thenReturn(200);
-        when(client.getVarbitValue(VarbitID.PRAYER_REGENERATION_POTION_TIMER)).thenReturn(3);
-        when(client.getVarbitValue(VarbitID.STATRENEWAL_POTION_TIMER)).thenReturn(2);
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(60);
         tick(1);
-        assertEquals(500, effects.remaining(Effect.DIVINE_COMBAT));
-        assertFalse(effects.active(Effect.DIVINE_ATTACK) || effects.active(Effect.DIVINE_STRENGTH) || effects.active(Effect.DIVINE_DEFENCE));
-        assertEquals(200, effects.remaining(Effect.DIVINE_RANGING));
-        assertEquals(36, effects.remaining(Effect.PRAYER_REGENERATION));
-        assertEquals(50, effects.remaining(Effect.MENAPHITE_REMEDY));
         assertFalse(effects.active(Effect.TELEBLOCK));
         assertEquals(60, effects.remaining(Effect.TELEBLOCK_IMMUNITY));
 
@@ -335,28 +358,16 @@ public class CharacterBarsTest
     @Test
     public void countersBecomeRemainingTicks()
     {
-        when(client.getVarbitValue(VarbitID.STAMINA_ACTIVE)).thenReturn(1);
-        when(client.getVarbitValue(VarbitID.STAMINA_DURATION)).thenReturn(12);
-        when(client.getVarbitValue(VarbitID.ANTIFIRE_POTION)).thenReturn(4);
-        when(client.getVarbitValue(VarbitID.SUPER_ANTIFIRE_POTION)).thenReturn(3);
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(150);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(-40);
         tick(10);
-        assertEquals(120, effects.remaining(Effect.STAMINA));
-        assertEquals(120, effects.remaining(Effect.ANTIFIRE));
-        assertEquals(60, effects.remaining(Effect.SUPER_ANTIFIRE));
         assertEquals(50, effects.remaining(Effect.TELEBLOCK));
-        assertEquals(60, effects.remaining(Effect.ANTIVENOM));
-        assertFalse(effects.active(Effect.ANTIPOISON) || effects.active(Effect.POISON) || effects.active(Effect.DISEASE));
+        assertFalse(effects.active(Effect.POISON) || effects.active(Effect.VENOM) || effects.active(Effect.DISEASE));
         tick(14);
-        assertEquals(116, effects.remaining(Effect.STAMINA));
-        when(client.getVarbitValue(VarbitID.STAMINA_DURATION)).thenReturn(11);
+        assertEquals(46, effects.remaining(Effect.TELEBLOCK));
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(100);
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(-2);
         tick(20);
-        assertEquals(110, effects.remaining(Effect.STAMINA));
-        assertFalse(effects.active(Effect.TELEBLOCK) || effects.active(Effect.ANTIVENOM));
-        assertEquals(60, effects.remaining(Effect.ANTIPOISON));
+        assertFalse(effects.active(Effect.TELEBLOCK));
         effects.reset();
         for (Effect effect : Effect.values()) assertFalse(effects.active(effect));
         assertEquals("1:12", CharacterBars.time(120, ImmersiveUIConfig.EffectTimer.SECONDS));

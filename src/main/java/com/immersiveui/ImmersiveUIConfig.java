@@ -565,26 +565,6 @@ public interface ImmersiveUIConfig extends Config
         description = "Show the total burn damage and the size of the next hit.")
     default boolean effectBurn() { return true; }
 
-    @ConfigItem(keyName = "effectAntipoison", name = "Antipoison and anti-venom", section = effects, position = 12,
-        description = "Show how long you are protected from poison or venom.")
-    default boolean effectAntipoison() { return true; }
-
-    @ConfigItem(keyName = "effectAntifire", name = "Antifire", section = effects, position = 13,
-        description = "Show antifire and super antifire potions.")
-    default boolean effectAntifire() { return true; }
-
-    @ConfigItem(keyName = "effectStamina", name = "Stamina", section = effects, position = 14,
-        description = "Show stamina potions.")
-    default boolean effectStamina() { return true; }
-
-    @ConfigItem(keyName = "effectDivine", name = "Divine potions", section = effects, position = 15,
-        description = "Show divine combat, ranging, magic, bastion and battlemage potions.")
-    default boolean effectDivine() { return true; }
-
-    @ConfigItem(keyName = "effectRegeneration", name = "Regeneration potions", section = effects, position = 16,
-        description = "Show prayer regeneration potions and Menaphite remedies.")
-    default boolean effectRegeneration() { return true; }
-
     @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
         position = 8, closedByDefault = true)
     String chat = "chat";

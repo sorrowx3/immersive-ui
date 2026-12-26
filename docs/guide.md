@@ -163,17 +163,12 @@ Each row below has its own switch. All start on.
 | Switch | What it shows |
 | --- | --- |
 | Freezes and binds | The spell that hit you and the time until you can move. Clears if you move sooner or die. |
-| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
+| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. A shield marks the spell icon. |
 | Teleblock | Time left |
-| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
+| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. A padlock marks the prayer icon. |
 | Corruption | Time left, then the prayer points the next drain takes and when. If you log in corrupted, the times start after the next drain. |
 | Poison, venom and disease | Time until the next poison or venom hit. Starts after the first hit if you log in poisoned. Disease has no timer. |
 | Burn | Total burn damage and the size of the next hit. The numbers show when **Timers** is on. |
-| Antipoison and anti-venom | Time left |
-| Antifire | Time left on antifire and super antifire |
-| Stamina | Time left |
-| Divine potions | Time left. A combined potion shows once instead of once per stat. |
-| Regeneration potions | Time left on prayer regeneration and Menaphite remedy |
 
 RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice.
 
@@ -218,4 +213,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 11. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 12. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 13. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-14. Enable **Above character → Show bars**, then **Status effects → Icons** and **Timers**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Drink a stamina potion, get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Try every effect position in a column and a row while zooming and rotating the camera.
+14. Enable **Above character → Show bars**, then **Status effects → Icons** and **Timers**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Try every effect position in a column and a row while zooming and rotating the camera.

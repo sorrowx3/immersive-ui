@@ -18,7 +18,6 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.ProfileChanged;
-import net.runelite.client.game.ItemManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -41,7 +40,6 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private PluginManager plugins;
     @Inject private OverlayManager overlays;
     @Inject private ConfigManager settings;
-    @Inject private ItemManager items;
     @Inject private ImmersiveUIConfig config;
 
     private static final String HD_MINIMAP = "HD Minimap";
@@ -77,7 +75,7 @@ public class ImmersiveUIPlugin extends Plugin
         feed = new ChatFeed(config, client::macroExpand);
         overlay = new HudOverlay(this, client, config, hud, feed);
         effects = new StatusEffects();
-        characterBars = new CharacterBars(this, client, config, hud, effects, items::getImage);
+        characterBars = new CharacterBars(this, client, config, hud, effects);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.
         freeGroups = new FreeGroupOverlay[]{

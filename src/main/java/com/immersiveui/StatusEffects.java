@@ -7,7 +7,6 @@ import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
-import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
@@ -17,11 +16,9 @@ import net.runelite.client.util.Text;
 final class StatusEffects
 {
     static final int INACTIVE = -2, UNTIMED = -1;
-    // Poison and venom hit at this interval, and one step of protection lasts as long.
+    // Poison and venom hit at this interval.
     private static final int POISON_TICKS = 30;
     private static final int VENOM = 1_000_000;
-    // Lower values mean immunity to venom as well as poison.
-    private static final int VENOM_IMMUNITY = -38;
     // The game keeps counting for this long after a teleblock ends, while a new one cannot land.
     private static final int TELEBLOCK_COOLDOWN = 100;
 
@@ -33,61 +30,44 @@ final class StatusEffects
     // Corruption drains prayer at this interval, or twice as fast from a caster with Mark of Darkness.
     private static final int DRAIN_TICKS = 10, FAST_DRAIN_TICKS = 5;
 
-    /** Effects that share a setting. */
-    enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, CORRUPTION, POISON, BURN, ANTIPOISON, ANTIFIRE, STAMINA, DIVINE, REGENERATION }
+    static final int NO_BADGE = -1;
+    // The shield from the hitsplat for damage to a target's shield.
+    private static final int SHIELD = SpriteID.Hitmark._6;
 
-    // Restrictions come first, then damage, then potions.
+    /** Effects that share a setting. */
+    enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, CORRUPTION, POISON, BURN }
+
+    // Restrictions come first, then damage.
     enum Effect
     {
-        FREEZE(Group.FREEZE, false, SpriteID.Magicon2.ICE_BARRAGE, 0x9ad4f0),
-        FREEZE_IMMUNITY(Group.IMMUNITY, false, SpriteID.COMBAT_SHIELD, 0xd8dde2),
-        TELEBLOCK(Group.TELEBLOCK, false, SpriteID.Magicon2.TELE_BLOCK, 0xc58be0),
-        TELEBLOCK_IMMUNITY(Group.IMMUNITY, false, SpriteID.Magicoff2.TELE_BLOCK, 0xa9a2b0),
-        PRAYER_LOCK(Group.PRAYER_LOCK, false, SpriteID.Prayeroff.PROTECT_FROM_MELEE_DISABLED, 0xe58a8a),
-        CORRUPTION(Group.CORRUPTION, false, SpriteID.MagicNecroOn.GREATER_CORRUPTION, 0xc080d8),
-        POISON(Group.POISON, false, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, 0x4fc04f),
-        VENOM(Group.POISON, false, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, 0x3f9a78),
-        DISEASE(Group.POISON, false, SpriteID.OrbIcon.HITPOINTS, 0xd0a53a),
-        BURN(Group.BURN, false, SpriteID.Hitmark.BURN_DAMAGE, 0xf08a3c),
-        ANTIPOISON(Group.ANTIPOISON, true, ItemID._4DOSEANTIPOISON, 0x9fdc6a),
-        ANTIVENOM(Group.ANTIPOISON, true, ItemID.ANTIVENOM4, 0x7fc8b0),
-        ANTIFIRE(Group.ANTIFIRE, true, ItemID._4DOSE1ANTIDRAGON, 0xc99af0),
-        SUPER_ANTIFIRE(Group.ANTIFIRE, true, ItemID._4DOSE3ANTIDRAGON, 0xf08ac0),
-        STAMINA(Group.STAMINA, true, ItemID._4DOSESTAMINA, 0xe09a5a),
-        DIVINE_COMBAT(Group.DIVINE, true, ItemID._4DOSEDIVINECOMBAT, 0x8fc46a),
-        DIVINE_BASTION(Group.DIVINE, true, ItemID._4DOSEDIVINEBASTION, 0xe0a070),
-        DIVINE_BATTLEMAGE(Group.DIVINE, true, ItemID._4DOSEDIVINEBATTLEMAGE, 0xb79af0),
-        DIVINE_ATTACK(Group.DIVINE, true, ItemID._4DOSEDIVINEATTACK, 0x7fb0f0),
-        DIVINE_STRENGTH(Group.DIVINE, true, ItemID._4DOSEDIVINESTRENGTH, 0xf0f0f0),
-        DIVINE_DEFENCE(Group.DIVINE, true, ItemID._4DOSEDIVINEDEFENCE, 0xe0d070),
-        DIVINE_RANGING(Group.DIVINE, true, ItemID._4DOSEDIVINERANGE, 0x7fd0e0),
-        DIVINE_MAGIC(Group.DIVINE, true, ItemID._4DOSEDIVINEMAGIC, 0xe0b8a0),
-        PRAYER_REGENERATION(Group.REGENERATION, true, ItemID._4DOSE1PRAYER_REGENERATION, 0x70e0c8),
-        MENAPHITE_REMEDY(Group.REGENERATION, true, ItemID._4DOSESTATRENEWAL, 0xe0a0b8);
+        FREEZE(Group.FREEZE, SpriteID.Magicon2.ICE_BARRAGE, NO_BADGE, 0x9ad4f0),
+        FREEZE_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.ICE_BARRAGE, SHIELD, 0xd8dde2),
+        TELEBLOCK(Group.TELEBLOCK, SpriteID.Magicon2.TELE_BLOCK, NO_BADGE, 0xc58be0),
+        TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.TELE_BLOCK, SHIELD, 0xa9a2b0),
+        PRAYER_LOCK(Group.PRAYER_LOCK, SpriteID.Prayeron.PROTECT_FROM_MELEE, SpriteID.Bankbuttons.PLACEHOLDERS_LOCK, 0xe58a8a),
+        CORRUPTION(Group.CORRUPTION, SpriteID.MagicNecroOn.GREATER_CORRUPTION, NO_BADGE, 0xc080d8),
+        POISON(Group.POISON, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, NO_BADGE, 0x4fc04f),
+        VENOM(Group.POISON, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, NO_BADGE, 0x3f9a78),
+        DISEASE(Group.POISON, SpriteID.Hitmark._3, NO_BADGE, 0xd0a53a),
+        BURN(Group.BURN, SpriteID.Hitmark.BURN_DAMAGE, NO_BADGE, 0xf08a3c);
 
         final Group group;
-        final boolean item;
-        final int icon;
+        final int icon, badge;
         final Color colour;
 
-        Effect(Group group, boolean item, int icon, int colour)
+        Effect(Group group, int icon, int badge, int colour)
         {
             this.group = group;
-            this.item = item;
             this.icon = icon;
+            this.badge = badge;
             this.colour = new Color(colour);
         }
     }
 
-    private static final int POISON_VALUE = 0, STAMINA = 1, ANTIFIRE = 2, SUPER = 3, TELEBLOCK = 4, COMBAT = 5, BASTION = 6,
-        BATTLEMAGE = 7, ATTACK = 8, STRENGTH = 9, DEFENCE = 10, RANGING = 11, MAGIC = 12, PRAYER = 13, REMEDY = 14,
-        BURN_TOTAL = 15, BURN_HIT = 16, DRAINS_DONE = 17, DRAINS = 18, DRAIN_BASE = 19;
+    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, BURN_HIT = 3, DRAINS_DONE = 4, DRAINS = 5,
+        DRAIN_BASE = 6;
     // The varbit behind each counter above. Poison is a varp.
-    private static final int[] VARBITS = {-1, VarbitID.STAMINA_DURATION, VarbitID.ANTIFIRE_POTION, VarbitID.SUPER_ANTIFIRE_POTION,
-        VarbitID.TELEBLOCK_CYCLES, VarbitID.DIVINECOMBAT_POTION_TIME, VarbitID.DIVINEBASTION_POTION_TIME,
-        VarbitID.DIVINEBATTLEMAGE_POTION_TIME, VarbitID.DIVINEATTACK_POTION_TIME, VarbitID.DIVINESTRENGTH_POTION_TIME,
-        VarbitID.DIVINEDEFENCE_POTION_TIME, VarbitID.DIVINERANGE_POTION_TIME, VarbitID.DIVINEMAGIC_POTION_TIME,
-        VarbitID.PRAYER_REGENERATION_POTION_TIMER, VarbitID.STATRENEWAL_POTION_TIMER,
+    private static final int[] VARBITS = {-1, VarbitID.TELEBLOCK_CYCLES,
         VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE,
         VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS, VarbitID.CORRUPTION_BASE_DAMAGE};
     private final int[] values = new int[VARBITS.length];
@@ -182,7 +162,7 @@ final class StatusEffects
         if (sampled && poison != before) hitKnown = true;
         int done = values[DRAINS_DONE];
         boolean corrupted = corrupted();
-        for (int i = STAMINA; i < VARBITS.length; i++) update(i, client.getVarbitValue(VARBITS[i]));
+        for (int i = TELEBLOCK; i < VARBITS.length; i++) update(i, client.getVarbitValue(VARBITS[i]));
         trackDrains(corrupted, done);
         stamina = client.getVarbitValue(VarbitID.STAMINA_ACTIVE) == 1;
         disease = client.getVarpValue(VarPlayerID.DISEASE) > 0;
@@ -264,42 +244,11 @@ final class StatusEffects
             case DISEASE:
                 return disease ? UNTIMED : INACTIVE;
             case TELEBLOCK:
-                return countdown(TELEBLOCK, values[TELEBLOCK] - TELEBLOCK_COOLDOWN, 1);
+                return countdown(TELEBLOCK, values[TELEBLOCK] - TELEBLOCK_COOLDOWN);
             case TELEBLOCK_IMMUNITY:
-                return values[TELEBLOCK] <= TELEBLOCK_COOLDOWN ? countdown(TELEBLOCK, values[TELEBLOCK], 1) : INACTIVE;
+                return values[TELEBLOCK] <= TELEBLOCK_COOLDOWN ? countdown(TELEBLOCK, values[TELEBLOCK]) : INACTIVE;
             case PRAYER_LOCK:
                 return prayerLockUntil > tick ? prayerLockUntil - tick : INACTIVE;
-            case STAMINA:
-                if (!stamina) return INACTIVE;
-                return values[STAMINA] > 0 ? countdown(STAMINA, values[STAMINA], 10) : UNTIMED;
-            case ANTIFIRE:
-                return countdown(ANTIFIRE, values[ANTIFIRE], 30);
-            case SUPER_ANTIFIRE:
-                return countdown(SUPER, values[SUPER], 20);
-            case ANTIPOISON:
-                return poison >= VENOM_IMMUNITY ? countdown(POISON_VALUE, -poison, POISON_TICKS) : INACTIVE;
-            case ANTIVENOM:
-                return countdown(POISON_VALUE, VENOM_IMMUNITY - poison, POISON_TICKS);
-            case DIVINE_COMBAT:
-                return countdown(COMBAT, values[COMBAT], 1);
-            case DIVINE_BASTION:
-                return countdown(BASTION, values[BASTION], 1);
-            case DIVINE_BATTLEMAGE:
-                return countdown(BATTLEMAGE, values[BATTLEMAGE], 1);
-            case DIVINE_ATTACK:
-                return divine(ATTACK, COMBAT);
-            case DIVINE_STRENGTH:
-                return divine(STRENGTH, COMBAT);
-            case DIVINE_DEFENCE:
-                return divine(DEFENCE, COMBAT, BASTION, BATTLEMAGE);
-            case DIVINE_RANGING:
-                return divine(RANGING, BASTION);
-            case DIVINE_MAGIC:
-                return divine(MAGIC, BATTLEMAGE);
-            case PRAYER_REGENERATION:
-                return countdown(PRAYER, values[PRAYER], 12);
-            case MENAPHITE_REMEDY:
-                return countdown(REMEDY, values[REMEDY], 25);
             default:
                 return INACTIVE;
         }
@@ -310,10 +259,16 @@ final class StatusEffects
         return remaining(effect) != INACTIVE;
     }
 
-    /** The sprite or item to draw. A freeze uses the icon of the spell that caused it. */
+    /** The sprite to draw. A freeze and the immunity after it use the icon of the spell. */
     int icon(Effect effect)
     {
-        return effect == Effect.FREEZE ? freezeIcon : effect.icon;
+        return effect == Effect.FREEZE || effect == Effect.FREEZE_IMMUNITY ? freezeIcon : effect.icon;
+    }
+
+    /** Stamina only colours the run energy bar. */
+    boolean stamina()
+    {
+        return stamina;
     }
 
     private int nextHit()
@@ -321,17 +276,10 @@ final class StatusEffects
         return hitKnown ? POISON_TICKS - elapsed(POISON_VALUE) % POISON_TICKS : UNTIMED;
     }
 
-    // A combined potion also runs the counters of its single potions. Show those only when they outlast it.
-    private int divine(int index, int... combined)
+    // Fill in the ticks since the counter last changed.
+    private int countdown(int index, int ticks)
     {
-        for (int other : combined) if (values[index] <= values[other]) return INACTIVE;
-        return countdown(index, values[index], 1);
-    }
-
-    // Counters can drop once per step. Fill in the ticks since the last drop.
-    private int countdown(int index, int steps, int length)
-    {
-        return steps <= 0 ? INACTIVE : Math.max(0, steps * length - elapsed(index));
+        return ticks <= 0 ? INACTIVE : Math.max(0, ticks - elapsed(index));
     }
 
     private int elapsed(int index)

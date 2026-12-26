@@ -9,7 +9,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
-import java.awt.Image;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -18,7 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.function.IntFunction;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
@@ -56,7 +54,6 @@ final class CharacterBars extends Overlay
     private final ImmersiveUIConfig config;
     private final GameHud hud;
     private final StatusEffects effects;
-    private final IntFunction<? extends Image> items;
     private final Map<Integer, BufferedImage> sprites = new HashMap<>();
     // Resource packs replace their sprite objects when they load or change.
     private final Map<SpritePixels, BufferedImage> packSprites = new WeakHashMap<>();
@@ -64,7 +61,7 @@ final class CharacterBars extends Overlay
     private int lift, liftFor, liftScale;
 
     CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud,
-        StatusEffects effects, IntFunction<? extends Image> items)
+        StatusEffects effects)
     {
         super(plugin);
         this.plugin = plugin;
@@ -72,7 +69,6 @@ final class CharacterBars extends Overlay
         this.config = config;
         this.hud = hud;
         this.effects = effects;
-        this.items = items;
         // Above the game's own overhead bars, below every interface.
         setLayer(OverlayLayer.UNDER_WIDGETS);
         setPosition(OverlayPosition.DYNAMIC);
@@ -191,7 +187,7 @@ final class CharacterBars extends Overlay
         if (config.characterRun())
         {
             boolean on = states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1;
-            Color colour = states && effects.active(Effect.STAMINA) ? STAMINA
+            Color colour = states && effects.stamina() ? STAMINA
                 : on ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, new Color(0xbe960a))
                 : colour(SpriteID.OrbFiller.RUN, new Color(0x8a7434));
             int energy = client.getEnergy();
@@ -223,9 +219,9 @@ final class CharacterBars extends Overlay
             int ticks = effects.remaining(effect);
             if (ticks == StatusEffects.INACTIVE || !shown(effect.group)) continue;
             String time = label(effect, ticks, config.effectTimer());
-            Image icon = !config.effectIcons() ? null
-                : effect.item ? items.apply(effects.icon(effect)) : sprite(effects.icon(effect));
-            if (icon != null || time != null) cells.add(new Cell(effect, icon, time, ticks >= 0 && ticks <= ENDING_TICKS));
+            BufferedImage icon = config.effectIcons() ? sprite(effects.icon(effect)) : null;
+            BufferedImage badge = effect.badge == StatusEffects.NO_BADGE ? null : sprite(effect.badge);
+            if (icon != null || time != null) cells.add(new Cell(effect, icon, badge, time, ticks >= 0 && ticks <= ENDING_TICKS));
         }
         return cells;
     }
@@ -240,12 +236,7 @@ final class CharacterBars extends Overlay
             case PRAYER_LOCK: return config.effectPrayerLock();
             case CORRUPTION: return config.effectCorruption();
             case POISON: return config.effectPoison();
-            case BURN: return config.effectBurn();
-            case ANTIPOISON: return config.effectAntipoison();
-            case ANTIFIRE: return config.effectAntifire();
-            case STAMINA: return config.effectStamina();
-            case DIVINE: return config.effectDivine();
-            default: return config.effectRegeneration();
+            default: return config.effectBurn();
         }
     }
 
@@ -387,15 +378,16 @@ final class CharacterBars extends Overlay
     private static final class Cell
     {
         final Effect effect;
-        final Image icon;
+        final BufferedImage icon, badge;
         final String time;
         final boolean ending;
         int width, height;
 
-        Cell(Effect effect, Image icon, String time, boolean ending)
+        Cell(Effect effect, BufferedImage icon, BufferedImage badge, String time, boolean ending)
         {
             this.effect = effect;
             this.icon = icon;
+            this.badge = badge;
             this.time = time;
             this.ending = ending;
         }
@@ -407,13 +399,13 @@ final class CharacterBars extends Overlay
             if (icon != null)
             {
                 int left = row ? x + (width - size) / 2 : x;
-                if (effect == Effect.DISEASE)
+                int box = size - 2;
+                drawIcon(g, icon, left + 1, y + 1, box);
+                if (badge != null)
                 {
-                    // The heart is the hitpoints icon, so the cell carries the colour.
-                    g.setColor(StatusCells.darken(effect.colour));
-                    g.fillRect(left + 1, y + 1, size - 2, size - 2);
+                    int small = (int) Math.round(box * .55);
+                    drawIcon(g, badge, left + 1 + box - small, y + 1 + box - small, small);
                 }
-                drawIcon(g, left + 1, y + 1, size - 2);
             }
             if (time == null) return;
             Color colour = ending ? ENDING : icon == null ? effect.colour : GOLD;
@@ -421,10 +413,9 @@ final class CharacterBars extends Overlay
             else drawText(g, time, x + iconWidth + 3, y + height / 2 + 5, colour);
         }
 
-        private void drawIcon(Graphics2D g, int x, int y, int box)
+        private static void drawIcon(Graphics2D g, BufferedImage icon, int x, int y, int box)
         {
-            int w = icon.getWidth(null), h = icon.getHeight(null);
-            if (w <= 0 || h <= 0) return;
+            int w = icon.getWidth(), h = icon.getHeight();
             double scale = Math.min(box / (double) w, box / (double) h);
             int width = (int) Math.round(w * scale), height = (int) Math.round(h * scale);
             Object hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
