@@ -390,6 +390,7 @@ public class HudTest
         {
             public OrbStyle orbStyle() { return style; }
             public Anchor anchor() { return Anchor.SIDE_PANEL; }
+            public int orbInset() { return style == OrbStyle.NATIVE ? 12 : 3; }
             public OrbSide orbSide() { return layout; }
         });
         hud.update();
@@ -511,7 +512,7 @@ public class HudTest
     }
 
     @Test
-    public void gapSettingSpacesCellsFromThePanelOnly()
+    public void insetSpacesTheOrbsFromThePanel()
     {
         stripFixture(true, ImmersiveUIConfig.OrbSide.ABOVE);
         for (int space : new int[]{0, 3, 10})
@@ -523,7 +524,7 @@ public class HudTest
                 public OrbStyle orbStyle() { return OrbStyle.STRIP; }
                 public Anchor anchor() { return Anchor.SIDE_PANEL; }
                 public OrbSide orbSide() { return layout; }
-                public int gap() { return space; }
+                public int orbInset() { return space; }
             });
             hud.update();
             assertEquals(layout == ImmersiveUIConfig.OrbSide.ABOVE ? new Rectangle(600, 260 - space, 204, 40)
@@ -2090,6 +2091,7 @@ public class HudTest
         {
             public OrbSide orbSide() { return OrbSide.ABOVE; }
             public Anchor anchor() { return Anchor.SIDE_PANEL; }
+            public int orbInset() { return 12; }
         });
         hud.update();
         OrbGroupOverlay handle = new OrbGroupOverlay(new ImmersiveUIPlugin(), hud.orbs, mock(ConfigManager.class));
@@ -2123,6 +2125,7 @@ public class HudTest
         {
             public OrbSide orbSide() { return OrbSide.ABOVE; }
             public Anchor anchor() { return Anchor.SIDE_PANEL; }
+            public int orbInset() { return 12; }
         };
         hud = new GameHud(client, config);
         hud.update();
@@ -2203,6 +2206,7 @@ public class HudTest
         {
             public OrbSide orbSide() { return OrbSide.ABOVE; }
             public Anchor anchor() { return Anchor.SIDE_PANEL; }
+            public int orbInset() { return 12; }
         });
         hud.update();
         assertEquals(new Point(642, 274), OrbLayout.origin(hp));
