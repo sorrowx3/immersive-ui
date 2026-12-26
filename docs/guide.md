@@ -141,9 +141,17 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 
 Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Hitpoints, prayer, run energy and special attack each have a switch. **Show numbers** starts on. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
-**Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. The bars cover the game's own hitpoints bar where they meet. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+**Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
-**Hide native bar** removes the game's own hitpoints bar while **Show bars** is on. It starts off, because the game uses the same small bar for other players and many monsters, so theirs disappear too. Larger monsters keep their wider bars. Custom HP Bar can hide native bars as well, so use this option in only one of the two plugins.
+**Replace native bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
+
+**Others' numbers** can show **Hitpoints**, **Percent** or nothing. The game sends how full a bar is, not the hitpoints:
+
+- Monsters show hitpoints worked out from RuneLite's list of maximums. The number is exact for small monsters and an estimate for larger ones. In raids, where monsters scale with the team, it can be further off.
+- A boss with the game's own boss bar shows its exact hitpoints.
+- Other players, and monsters without a known maximum, show a percentage.
+
+Custom HP Bar changes the same native bars, so turn it off while you use this option.
 
 **State colours** use the game's own orb colours.
 
@@ -227,7 +235,7 @@ RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn the
 | --- | --- | --- |
 | HUD shortcut, minimap styles, orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
-| Bars above your character, and buffs and debuffs | Yes | Yes |
+| Bars above characters and monsters, and buffs and debuffs | Yes | Yes |
 | Status bars and glow | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 

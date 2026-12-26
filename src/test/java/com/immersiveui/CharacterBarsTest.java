@@ -42,7 +42,7 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, hideNative;
+        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, replace;
         int gap, height;
 
         @Override public boolean characterBars() { return show; }
@@ -54,7 +54,7 @@ public class CharacterBarsTest
         @Override public boolean characterFixed() { return fixed; }
         @Override public boolean characterCombat() { return combat; }
         @Override public boolean characterText() { return text; }
-        @Override public boolean characterHideNative() { return hideNative; }
+        @Override public boolean replaceBars() { return replace; }
         @Override public int characterGap() { return gap; }
         @Override public int characterHeight() { return height; }
     }
@@ -252,10 +252,10 @@ public class CharacterBarsTest
         assertTrue(solid(area, 12));
         assertFalse(solid(area, 10));
         // Nothing to cover while the game's bar is hidden.
-        config.hideNative = true;
+        config.replace = true;
         assertEquals(area, draw());
         assertFalse(solid(area, 12));
-        config.hideNative = false;
+        config.replace = false;
         config.hp = false;
         area = draw();
         assertFalse(solid(area, 12));

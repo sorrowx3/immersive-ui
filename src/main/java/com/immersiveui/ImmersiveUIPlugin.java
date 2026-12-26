@@ -12,6 +12,7 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.GraphicChanged;
 import net.runelite.api.events.PostClientTick;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.callback.RenderCallbackManager;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.Subscribe;
@@ -19,6 +20,7 @@ import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.NPCManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -42,6 +44,8 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private OverlayManager overlays;
     @Inject private ConfigManager settings;
     @Inject private ItemManager items;
+    @Inject private NPCManager npcs;
+    @Inject private RenderCallbackManager visibility;
     @Inject private ImmersiveUIConfig config;
 
     private static final String HD_MINIMAP = "HD Minimap";
@@ -53,6 +57,7 @@ public class ImmersiveUIPlugin extends Plugin
     private BuffTracker buffs;
     private NativeHealthBar nativeBar;
     private CharacterBars characterBars;
+    private HitpointsBars hitpointsBars;
     private EffectPanels effectPanels;
     private OrbGroupOverlay orbGroup;
     private FreeGroupOverlay[] freeGroups;
@@ -84,6 +89,7 @@ public class ImmersiveUIPlugin extends Plugin
         nativeBar = new NativeHealthBar(client);
         GameSprites sprites = new GameSprites(client);
         characterBars = new CharacterBars(this, client, config, hud, effects, sprites);
+        hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
         effectPanels = new EffectPanels(this, client, config, hud, effects, buffs, items, sprites);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.
@@ -116,6 +122,7 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.add(orbGroup);
         for (FreeGroupOverlay group : freeGroups) overlays.add(group);
         overlays.add(overlay);
+        overlays.add(hitpointsBars);
         overlays.add(characterBars);
         overlays.add(effectPanels);
     }
@@ -156,6 +163,7 @@ public class ImmersiveUIPlugin extends Plugin
         keys.unregisterKeyListener(hudKey);
         overlays.remove(effectPanels);
         overlays.remove(characterBars);
+        overlays.remove(hitpointsBars);
         overlays.remove(overlay);
         MinimapTerrain oldTerrain = terrain;
         GameHud previous = hud;
@@ -185,7 +193,7 @@ public class ImmersiveUIPlugin extends Plugin
         if (paused) return;
         hud.update();
         terrain.update(System.nanoTime());
-        nativeBar.update(config.characterBars() && config.characterHideNative());
+        nativeBar.update(config.characterBars() && config.replaceBars());
     }
 
     @Subscribe

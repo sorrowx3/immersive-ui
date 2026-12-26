@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Perspective;
@@ -85,7 +86,7 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = top.getX() - WIDTH / 2, y = bottom - height;
-            Rectangle covered = config.characterHp() && !config.characterHideNative() ? nativeBar(player, location) : null;
+            Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
                 bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT, covered, config.characterText());
@@ -110,27 +111,39 @@ final class CharacterBars extends Overlay
         return project(client, player, location, height);
     }
 
-    static Point project(Client client, Player player, LocalPoint location, int height)
+    static Point project(Client client, Actor actor, LocalPoint location, int height)
     {
-        int ground = Perspective.getFootprintTileHeight(client, location, player.getWorldView().getPlane(), player.getFootprintSize());
-        return Perspective.localToCanvas(client, player.getWorldView().getId(), location.getX(), location.getY(), ground - height);
+        int ground = Perspective.getFootprintTileHeight(client, location, actor.getWorldView().getPlane(), actor.getFootprintSize());
+        return Perspective.localToCanvas(client, actor.getWorldView().getId(), location.getX(), location.getY(), ground - height);
+    }
+
+    /** The middle of the game's own hitpoints bar. */
+    static Point overhead(Client client, Actor actor, LocalPoint location)
+    {
+        return project(client, actor, location, actor.getLogicalHeight() + actor.getAnimationHeightOffset() + NATIVE_OFFSET);
+    }
+
+    /** Whether the stack above the player includes hitpoints right now. */
+    boolean showsHitpoints()
+    {
+        return config.characterBars() && config.characterHp()
+            && (!config.characterCombat() || hud.combat.visible(1 + Math.max(0, config.combatLinger())));
     }
 
     // Where the game draws its own hitpoints bar, or null while it shows none.
     private Rectangle nativeBar(Player player, LocalPoint location)
     {
         if (player.getHealthRatio() < 0) return null;
-        Point centre = project(player, location, player.getLogicalHeight() + player.getAnimationHeightOffset() + NATIVE_OFFSET);
+        Point centre = overhead(client, player, location);
         return centre == null ? null : new Rectangle(centre.getX() - 16, centre.getY() - 4, 32, 8);
     }
 
     private int bottom(Player player, LocalPoint location, int head, int height)
     {
-        int model = player.getLogicalHeight() + player.getAnimationHeightOffset();
-        Point overhead = project(player, location, model + NATIVE_OFFSET);
+        Point overhead = overhead(client, player, location);
         int anchor = overhead == null ? head : overhead.getY();
         // The stack covers the game's hitpoints bar when it shows the same value.
-        int reserve = config.characterHp() || config.characterHideNative() || player.getHealthRatio() < 0 ? 0 : NATIVE_BAR;
+        int reserve = config.characterHp() || player.getHealthRatio() < 0 ? 0 : NATIVE_BAR;
         if (player.getOverheadIcon() != null) reserve += NATIVE_ICON;
         if (player.getSkullIcon() != SkullIcon.NONE) reserve += NATIVE_ICON;
         int adjust = config.characterHeight();
@@ -157,8 +170,8 @@ final class CharacterBars extends Overlay
         boolean states = config.characterStates();
         if (config.characterHp())
         {
-            int sprite = SpriteID.OrbFiller.HITPOINTS;
-            Color fallback = new Color(0xb01810);
+            int sprite = -1;
+            Color fallback = null;
             if (states && effects.active(Effect.VENOM))
             {
                 sprite = SpriteID.OrbFiller.HITPOINTS_VENOM;
@@ -174,7 +187,7 @@ final class CharacterBars extends Overlay
                 sprite = SpriteID.OrbFiller.HITPOINTS_DISEASE;
                 fallback = new Color(0xb08a2a);
             }
-            bars.add(skill(Skill.HITPOINTS, colour(sprite, fallback)));
+            bars.add(skill(Skill.HITPOINTS, fallback == null ? hitpointsColour() : colour(sprite, fallback)));
         }
         if (config.characterPrayer())
         {
@@ -210,6 +223,11 @@ final class CharacterBars extends Overlay
         return new Bar(value, fraction, colour, fraction <= .25);
     }
 
+    Color hitpointsColour()
+    {
+        return colour(SpriteID.OrbFiller.HITPOINTS, new Color(0xb01810));
+    }
+
     private Color colour(int id, Color fallback)
     {
         BufferedImage sprite = sprites.get(id);
@@ -225,6 +243,14 @@ final class CharacterBars extends Overlay
         g.drawString(text, x, baseline + 1);
         g.setColor(colour);
         g.drawString(text, x, baseline);
+    }
+
+    static void drawBar(Graphics2D g, int x, int y, int width, double fraction, Color colour, String text, boolean low, boolean joined)
+    {
+        StatusCells.drawBackdrop(g, x, y, width, HEIGHT, joined);
+        g.setColor(StatusCells.darken(colour));
+        g.fillRect(x + 1, y + 1, StatusCells.level(fraction, width - 2), HEIGHT - 2);
+        if (text != null) drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, y + 11, low ? LOW : GOLD);
     }
 
     private static final class Bar
@@ -252,12 +278,7 @@ final class CharacterBars extends Overlay
                 g.setColor(StatusCells.STONE);
                 g.fill(covered.intersection(cell));
             }
-            StatusCells.drawBackdrop(g, x, y, WIDTH, HEIGHT, joined);
-            g.setColor(StatusCells.darken(colour));
-            g.fillRect(x + 1, y + 1, StatusCells.level(fraction, WIDTH - 2), HEIGHT - 2);
-            if (!number) return;
-            String text = Integer.toString(value);
-            drawText(g, text, x + (WIDTH - g.getFontMetrics().stringWidth(text) + 1) / 2, y + 11, low ? LOW : GOLD);
+            drawBar(g, x, y, WIDTH, fraction, colour, number ? Integer.toString(value) : null, low, joined);
         }
     }
 }
