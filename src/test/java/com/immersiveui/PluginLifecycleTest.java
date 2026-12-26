@@ -134,7 +134,7 @@ public class PluginLifecycleTest
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
-        assertEquals(16, groups.values().stream().filter("character"::equals).count());
+        assertEquals(21, groups.values().stream().filter("character"::equals).count());
         assertEquals(3, groups.values().stream().filter("others"::equals).count());
         assertEquals("controls", groups.get("includeOrbs"));
         assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
@@ -146,6 +146,12 @@ public class PluginLifecycleTest
         assertTrue(defaults.characterFixed() && defaults.characterText());
         assertTrue(defaults.replaceBars());
         assertFalse(defaults.characterGlow());
+        assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
+        // Unset colours follow the orbs.
+        assertNull(defaults.characterHpColor());
+        assertNull(defaults.characterPrayerColor());
+        assertNull(defaults.characterRunColor());
+        assertNull(defaults.characterSpecialColor());
         assertEquals(ImmersiveUIConfig.PrayerFlick.OFF, defaults.characterFlick());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));

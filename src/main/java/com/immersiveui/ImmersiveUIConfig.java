@@ -532,39 +532,64 @@ public interface ImmersiveUIConfig extends Config
         description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
     default boolean characterStates() { return true; }
 
-    @ConfigItem(keyName = "characterGlow", name = "Glow", section = character, position = 8,
+    @ConfigItem(keyName = "characterHpColor", name = "Hitpoints colour", section = character, position = 8,
+        description = "Colour and opacity of your hitpoints bar, and of the other hitpoints bars. Until you pick one it matches the hitpoints orb. Right-click the name to reset it.")
+    @Alpha
+    default Color characterHpColor() { return null; }
+
+    @ConfigItem(keyName = "characterPrayerColor", name = "Prayer colour", section = character, position = 9,
+        description = "Colour and opacity of your prayer bar. Until you pick one it matches the prayer orb. Right-click the name to reset it.")
+    @Alpha
+    default Color characterPrayerColor() { return null; }
+
+    @ConfigItem(keyName = "characterRunColor", name = "Run energy colour", section = character, position = 10,
+        description = "Colour and opacity of your run energy bar. Until you pick one it matches the run energy orb. Right-click the name to reset it.")
+    @Alpha
+    default Color characterRunColor() { return null; }
+
+    @ConfigItem(keyName = "characterSpecialColor", name = "Special attack colour", section = character, position = 11,
+        description = "Colour and opacity of your special attack bar. Until you pick one it matches the special attack orb. Right-click the name to reset it.")
+    @Alpha
+    default Color characterSpecialColor() { return null; }
+
+    @ConfigItem(keyName = "characterTransparency", name = "Background transparency (%)", section = character, position = 12,
+        description = "How much of the game shows through the black background of your bars and the other hitpoints bars. 0% is solid black and 100% has no background. Fills and numbers are unaffected.")
+    @Range(min = 0, max = 100)
+    default int characterTransparency() { return 60; }
+
+    @ConfigItem(keyName = "characterGlow", name = "Glow", section = character, position = 13,
         description = "Pulse your hitpoints and prayer bars at the thresholds under Bar glow, which also sets the timing and strength.")
     default boolean characterGlow() { return false; }
 
-    @ConfigItem(keyName = "characterFlick", name = "Prayer bar tick", section = character, position = 9,
+    @ConfigItem(keyName = "characterFlick", name = "Prayer bar tick", section = character, position = 14,
         description = "Sweep a line across your prayer bar once per game tick, to time prayer flicks. It never shows which prayer to use.")
     default PrayerFlick characterFlick() { return PrayerFlick.OFF; }
 
-    @ConfigItem(keyName = "characterFlickColor", name = "Tick colour", section = character, position = 10,
+    @ConfigItem(keyName = "characterFlickColor", name = "Tick colour", section = character, position = 15,
         description = "Colour and opacity of the Prayer bar tick line.")
     @Alpha
     default Color characterFlickColor() { return Color.WHITE; }
 
-    @ConfigItem(keyName = "characterWidth", name = "Width (px)", section = character, position = 11,
+    @ConfigItem(keyName = "characterWidth", name = "Width (px)", section = character, position = 16,
         description = "Width of your bars.")
     @Range(min = 32, max = 200)
     default int characterWidth() { return 54; }
 
-    @ConfigItem(keyName = "characterBarHeight", name = "Height (px)", section = character, position = 12,
+    @ConfigItem(keyName = "characterBarHeight", name = "Height (px)", section = character, position = 17,
         description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     default int characterBarHeight() { return 12; }
 
-    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 13,
+    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 18,
         description = "Space between the stacked bars. At zero they share a border.")
     @Range(min = 0, max = 20)
     default int characterGap() { return 0; }
 
-    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 14,
+    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 19,
         description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
     default boolean characterFixed() { return true; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = character, position = 15,
+    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = character, position = 20,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     default int characterHeight() { return 0; }

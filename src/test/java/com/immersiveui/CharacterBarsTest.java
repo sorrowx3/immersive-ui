@@ -48,6 +48,8 @@ public class CharacterBarsTest
         int gap, height;
         boolean glow, panelGlow = true;
         PrayerFlick flick = PrayerFlick.OFF;
+        Color hpColour, prayerColour;
+        int transparency = 60;
 
         @Override public boolean characterBars() { return show; }
         @Override public boolean characterHp() { return hp; }
@@ -59,6 +61,9 @@ public class CharacterBarsTest
         @Override public boolean characterCombat() { return combat; }
         @Override public boolean characterText() { return text; }
         @Override public boolean replaceBars() { return replace; }
+        @Override public Color characterHpColor() { return hpColour; }
+        @Override public Color characterPrayerColor() { return prayerColour; }
+        @Override public int characterTransparency() { return transparency; }
         @Override public boolean characterGlow() { return glow; }
         @Override public boolean glowEnabled() { return panelGlow; }
         @Override public PrayerFlick characterFlick() { return flick; }
@@ -163,6 +168,43 @@ public class CharacterBarsTest
         assertEquals(CharacterBars.HEIGHT, draw().height);
         config.show = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void barsUseChosenColoursAndBackgroundTransparency()
+    {
+        Rectangle area = draw();
+        int hp = area.y + 5, prayer = hp + 11, x = area.x + 3;
+        int run = image.getRGB(x, prayer + 11);
+        config.hpColour = Color.GREEN;
+        config.prayerColour = Color.PINK;
+        draw();
+        assertEquals(Color.GREEN.getRGB(), image.getRGB(x, hp));
+        assertEquals(Color.PINK.getRGB(), image.getRGB(x, prayer));
+        assertEquals(run, image.getRGB(x, prayer + 11));
+        // State colours still take over, unless they are off.
+        when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(1);
+        draw();
+        assertNotEquals(Color.PINK.getRGB(), image.getRGB(x, prayer));
+        config.states = false;
+        draw();
+        assertEquals(Color.PINK.getRGB(), image.getRGB(x, prayer));
+
+        when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(0);
+        config.text = false;
+        draw();
+        assertEquals(102, new Color(image.getRGB(x, hp), true).getAlpha());
+        config.transparency = 0;
+        draw();
+        assertEquals(BLACK, image.getRGB(x, hp));
+        config.transparency = 100;
+        draw();
+        assertEquals(0, image.getRGB(x, hp));
+        assertEquals(0, image.getRGB(area.x, hp));
+        // The fill has its own opacity.
+        config.prayerColour = new Color(255, 0, 0, 100);
+        draw();
+        assertEquals(100, new Color(image.getRGB(x, prayer), true).getAlpha(), 1);
     }
 
     @Test

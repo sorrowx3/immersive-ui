@@ -45,7 +45,7 @@ final class CharacterBars extends Overlay
     private static final int HOLD = 17;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
-    private static final Color STAMINA = new Color(0xc8691e);
+    private static final Color STAMINA = StatusCells.darken(new Color(0xc8691e));
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
@@ -98,7 +98,7 @@ final class CharacterBars extends Overlay
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
-                bars.get(i).draw(g, x, y, width, tall, i > 0 && step < tall, covered, config.characterText());
+                bars.get(i).draw(g, x, y, width, tall, i > 0 && step < tall, covered, config.characterText(), backdrop());
                 if (bars.get(i).meter == Meter.PRAYER && flicking()) drawFlick(g, x, y, width, tall);
                 y += step;
             }
@@ -133,7 +133,7 @@ final class CharacterBars extends Overlay
             float[] hue = Color.RGBtoHSB(fill.getRed(), fill.getGreen(), fill.getBlue(), null);
             Color pulse = BarGlow.draw(halo, config, Color.getHSBColor(hue[0], hue[1], 1), position,
                 x - 1, y + i * step - 1, width + 2, tall + 2);
-            bar.colour = new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), pulse.getAlpha());
+            bar.colour = new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), fill.getAlpha() * pulse.getAlpha() / 255);
         }
         if (halo != null) halo.dispose();
     }
@@ -321,14 +321,14 @@ final class CharacterBars extends Overlay
         {
             boolean on = states && praying();
             bars.add(skill(Skill.PRAYER, Meter.PRAYER, on ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, new Color(0x4aa0b8))
-                : colour(SpriteID.OrbFiller.PRAYER, new Color(0x5c4896))));
+                : colour(config.characterPrayerColor(), SpriteID.OrbFiller.PRAYER, new Color(0x5c4896))));
         }
         if (config.characterRun())
         {
             boolean on = states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1;
             Color colour = states && effects.stamina() ? STAMINA
                 : on ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, new Color(0xbe960a))
-                : colour(SpriteID.OrbFiller.RUN, new Color(0x8a7434));
+                : colour(config.characterRunColor(), SpriteID.OrbFiller.RUN, new Color(0x8a7434));
             int energy = client.getEnergy();
             bars.add(new Bar(null, energy / 100, 100, energy / 10000.0, colour, false));
         }
@@ -338,7 +338,7 @@ final class CharacterBars extends Overlay
             int energy = client.getVarpValue(VarPlayerID.SA_ENERGY);
             bars.add(new Bar(null, energy / 10, 100, energy / 1000.0, on
                 ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, new Color(0x5fb44a))
-                : colour(SpriteID.OrbFiller.SPECIAL, new Color(0x30829b)), false));
+                : colour(config.characterSpecialColor(), SpriteID.OrbFiller.SPECIAL, new Color(0x30829b)), false));
         }
         return bars;
     }
@@ -352,13 +352,26 @@ final class CharacterBars extends Overlay
 
     Color hitpointsColour()
     {
-        return colour(SpriteID.OrbFiller.HITPOINTS, new Color(0xb01810));
+        return colour(config.characterHpColor(), SpriteID.OrbFiller.HITPOINTS, new Color(0xb01810));
     }
 
+    /** How solid the background of every bar is. */
+    int backdrop()
+    {
+        return StatusCells.alpha(config.characterTransparency());
+    }
+
+    // A chosen colour shows exactly as it was picked.
+    private Color colour(Color chosen, int id, Color fallback)
+    {
+        return chosen == null ? colour(id, fallback) : chosen;
+    }
+
+    // Orb colours are darkened, as in the Black cells orbs, so the number stands out.
     private Color colour(int id, Color fallback)
     {
         BufferedImage sprite = sprites.get(id);
-        return sprite == null ? fallback : colours.computeIfAbsent(sprite, StatusCells::meterColour);
+        return StatusCells.darken(sprite == null ? fallback : colours.computeIfAbsent(sprite, StatusCells::meterColour));
     }
 
     static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)
@@ -372,10 +385,11 @@ final class CharacterBars extends Overlay
         g.drawString(text, x, baseline);
     }
 
-    static void drawBar(Graphics2D g, int x, int y, int width, int height, double fraction, Color colour, String text, boolean low, boolean joined)
+    static void drawBar(Graphics2D g, int x, int y, int width, int height, double fraction, Color colour, String text, boolean low,
+        boolean joined, int backdrop)
     {
-        StatusCells.drawBackdrop(g, x, y, width, height, joined);
-        g.setColor(StatusCells.darken(colour));
+        StatusCells.drawBackdrop(g, x, y, width, height, joined, backdrop);
+        g.setColor(colour);
         g.fillRect(x + 1, y + 1, StatusCells.level(fraction, width - 2), height - 2);
         if (text == null || height < NUMBER) return;
         boolean large = height >= LARGE;
@@ -402,7 +416,7 @@ final class CharacterBars extends Overlay
             this.low = low;
         }
 
-        void draw(Graphics2D g, int x, int y, int width, int height, boolean joined, Rectangle covered, boolean number)
+        void draw(Graphics2D g, int x, int y, int width, int height, boolean joined, Rectangle covered, boolean number, int backdrop)
         {
             // Hide the game's own bar, which would show through.
             int shared = joined ? 1 : 0;
@@ -412,7 +426,7 @@ final class CharacterBars extends Overlay
                 g.setColor(StatusCells.STONE);
                 g.fill(covered.intersection(cell));
             }
-            drawBar(g, x, y, width, height, fraction, colour, number ? Integer.toString(value) : null, low, joined);
+            drawBar(g, x, y, width, height, fraction, colour, number ? Integer.toString(value) : null, low, joined, backdrop);
         }
     }
 }

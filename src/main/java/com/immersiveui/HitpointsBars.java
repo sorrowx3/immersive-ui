@@ -108,7 +108,7 @@ final class HitpointsBars extends Overlay
         int clear = y - icons(actor) * CharacterBars.NATIVE_ICON;
         tops.put(tile, top == null ? clear : Math.min(top, clear));
         CharacterBars.drawBar(g, place.getX() - width / 2, y, width, CharacterBars.HEIGHT, fraction, own.hitpointsColour(),
-            text(actor, ratio, scale), fraction <= .25, false);
+            text(actor, ratio, scale), fraction <= .25, false, own.backdrop());
     }
 
     private static LocalPoint tile(LocalPoint location)

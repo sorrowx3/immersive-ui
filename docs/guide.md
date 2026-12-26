@@ -38,7 +38,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Side panel bars | Meter positions, values, size, when they hide, and colours |
 | Bar glow | Pulse timing, strength and a threshold for each meter |
-| Above character | Which bars show, their size, gap, position, state colours, glow and prayer bar tick |
+| Above character | Which bars show, their size, gap, position, colours, background transparency, state colours, glow and prayer bar tick |
 | Other hitpoints bars | The bars over monsters and other players, and their numbers |
 | Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
 | Tracked buffs | A switch for each buff |
@@ -65,7 +65,7 @@ The minimap, compass, chat box and each orb, tab and button have their own visib
 
 - In either resizable layout, under **Minimap & buttons → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars. **Background transparency (%)** sets how much of the game shows through **Black cells**. It starts at 60%, like the bars above your character and the effect panels. 0% is solid black and 100% has no background. Times that RuneLite's Prayer and Run Energy plugins write on an orb use the same font, and stay up while the game changes the number behind them.
+- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars. **Background transparency (%)** sets how much of the game shows through **Black cells**. It starts at 60%, like the bars above your character and the effect panels. The bars above your character have their own setting. 0% is solid black and 100% has no background. Times that RuneLite's Prayer and Run Energy plugins write on an orb use the same font, and stay up while the game changes the number behind them.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Anchor** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row, and **Gap** has no effect. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
@@ -146,7 +146,9 @@ Bars over other players have no number at first. Turn on **Numbers on players** 
 
 Custom HP Bar changes the same native bars, so turn it off while you use this option.
 
-**State colours** use the game's own orb colours.
+**Hitpoints colour**, **Prayer colour**, **Run energy colour** and **Special attack colour** start unset, so each bar matches its orb. Pick a colour to replace it, with its own opacity. To go back, right-click the setting's name and choose **Reset**. **Background transparency (%)** goes from 0%, solid black, to 100%, no background, and starts at 60%. The hitpoints colour and the transparency also apply to **Other hitpoints bars**.
+
+**State colours** use the game's own orb colours, and take over from a colour you picked while the state lasts. Turn them off to always keep yours.
 
 | Bar | Changes for |
 | --- | --- |

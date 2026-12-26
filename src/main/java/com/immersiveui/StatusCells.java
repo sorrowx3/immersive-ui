@@ -101,7 +101,7 @@ final class StatusCells
         drawBackdrop(g, x, y, w, h, joined, BACKDROP);
     }
 
-    private static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined, int alpha)
+    static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined, int alpha)
     {
         g.setColor(new Color(0, 0, 0, alpha));
         g.fillRect(x + 1, y + 1, w - 2, h - 2);
