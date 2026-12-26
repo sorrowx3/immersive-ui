@@ -12,10 +12,12 @@ import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.util.Text;
 
-/** The player's own spells and heart. The game only sends on and off flags for most of them, so this keeps the time. */
+/** The player's own spells and heart. The game's flags only say on or off for most of them, so this keeps the time. */
 final class BuffTracker
 {
     /** The time left is not known, usually after logging in. */
@@ -26,8 +28,12 @@ final class BuffTracker
     private static final int DEATH_CHARGE_TICKS = 100;
     // The time a thrall takes to appear comes on top of the time it lasts.
     private static final int THRALL_SPAWN_TICKS = 4;
+    // The game's buff bar takes this much off the time a thrall lasts.
+    private static final int THRALL_BAR_TICKS = 3;
     // The heart's counter drops once every ten ticks.
     private static final int HEART_STEP = 10;
+    // The longest Mark of Darkness, with the purging staff. A longer time is left over from another world's clock.
+    private static final int MAX_TICKS = 1500;
 
     enum State { ACTIVE, COOLDOWN, READY, NONE }
 
@@ -59,6 +65,8 @@ final class BuffTracker
     // Ticks at which each effect or cooldown ends. NO_END marks one without a known end.
     private final int[] activeUntil = new int[COUNT], cooldownUntil = new int[COUNT];
     private final int[] cooldownValue = new int[COUNT], castAt = new int[COUNT], endedAt = new int[COUNT];
+    // The end last read from the game's buff bar, on the world's own clock.
+    private final int[] gameEnd = new int[COUNT];
     private int tick, charges;
     private boolean sampled, markFading;
     // The ends of timers that were running at the last logout or world hop, and whose they were.
@@ -75,6 +83,7 @@ final class BuffTracker
     {
         for (int[] times : new int[][]{activeUntil, cooldownUntil, castAt, endedAt}) Arrays.fill(times, NONE);
         Arrays.fill(cooldownValue, 0);
+        Arrays.fill(gameEnd, 0);
         charges = 0;
         sampled = markFading = false;
     }
@@ -173,11 +182,37 @@ final class BuffTracker
         if (sampled && charge > charges) cast(Buff.DEATH_CHARGE, DEATH_CHARGE_TICKS);
         charges = charge;
         flag(Buff.DEATH_CHARGE, charge > 0);
+        gameTimes(client);
         // These have no flag. The message that ends them can be a little later than the estimate.
         expire(Buff.WARD_OF_ARCEUUS);
         expire(Buff.MARK_OF_DARKNESS);
         sampled = true;
         heldActive = heldCooldown = null;
+    }
+
+    /** The client keeps the times for the game's own buff bar, even while the bar is hidden. They replace the estimates. */
+    private void gameTimes(Client client)
+    {
+        int clock = client.getVarpValue(VarPlayerID.MAP_CLOCK);
+        gameTime(Buff.MARK_OF_DARKNESS, clock, client.getVarcIntValue(VarClientID.BUFF_MARK_OF_DARKNESS_START),
+            client.getVarcIntValue(VarClientID.BUFF_MARK_OF_DARKNESS_DURATION));
+        gameTime(Buff.WARD_OF_ARCEUUS, clock, client.getVarcIntValue(VarClientID.BUFF_WARD_OF_ARCEUUS_ACTIVE_START),
+            client.getRealSkillLevel(Skill.MAGIC));
+        // The time of the cast is closer for a thrall, so this only fills in one that is missing after logging in.
+        if (activeUntil[Buff.THRALL.ordinal()] == NO_END)
+            gameTime(Buff.THRALL, clock, client.getVarcIntValue(VarClientID.BUFF_RESURRECTION_ACTIVE_START),
+                client.getVarcIntValue(VarClientID.BUFF_RESURRECTION_ACTIVE_DURATION) - THRALL_BAR_TICKS);
+    }
+
+    // Only a new time counts. The game can leave the old one in place after the effect ends early.
+    private void gameTime(Buff buff, int clock, int start, int duration)
+    {
+        int i = buff.ordinal(), end = start + duration, left = end - clock;
+        if (start <= 0 || end == gameEnd[i]) return;
+        gameEnd[i] = end;
+        if (left <= 0 || left > MAX_TICKS) return;
+        activeUntil[i] = tick + left;
+        if (buff == Buff.MARK_OF_DARKNESS) markFading = false;
     }
 
     private void cooldown(Buff buff, int value)

@@ -11,6 +11,8 @@ import net.runelite.api.Skill;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Before;
 import org.junit.Test;
@@ -164,6 +166,55 @@ public class BuffTrackerTest
         // Without the message that ends it, the estimate does.
         tick(47);
         check(Buff.WARD_OF_ARCEUUS, State.COOLDOWN, 5);
+    }
+
+    private void clock(int clock)
+    {
+        when(client.getVarpValue(VarPlayerID.MAP_CLOCK)).thenReturn(clock);
+    }
+
+    private void game(int variable, int value)
+    {
+        when(client.getVarcIntValue(variable)).thenReturn(value);
+    }
+
+    @Test
+    public void timesFromTheBuffBarReplaceTheEstimatesOnce()
+    {
+        clock(5000);
+        message("You have placed a Mark of Darkness upon yourself.");
+        game(VarClientID.BUFF_MARK_OF_DARKNESS_START, 5000);
+        game(VarClientID.BUFF_MARK_OF_DARKNESS_DURATION, 300);
+        tick(2);
+        check(Buff.MARK_OF_DARKNESS, State.ACTIVE, 300);
+        clock(5010);
+        tick(12);
+        check(Buff.MARK_OF_DARKNESS, State.ACTIVE, 290);
+        // The old time stays behind after a death and must not bring the mark back.
+        buffs.death();
+        tick(13);
+        check(Buff.MARK_OF_DARKNESS, State.READY, BuffTracker.UNKNOWN);
+        // A time from another world's clock.
+        game(VarClientID.BUFF_MARK_OF_DARKNESS_START, 900000);
+        tick(14);
+        check(Buff.MARK_OF_DARKNESS, State.READY, BuffTracker.UNKNOWN);
+    }
+
+    @Test
+    public void timesFromTheBuffBarFillInAfterLogin()
+    {
+        buffs.reset();
+        clock(5000);
+        game(VarClientID.BUFF_MARK_OF_DARKNESS_START, 5000);
+        game(VarClientID.BUFF_MARK_OF_DARKNESS_DURATION, 120);
+        game(VarClientID.BUFF_WARD_OF_ARCEUUS_ACTIVE_START, 4960);
+        game(VarClientID.BUFF_RESURRECTION_ACTIVE_START, 4980);
+        game(VarClientID.BUFF_RESURRECTION_ACTIVE_DURATION, 99);
+        bit(VarbitID.ARCEUUS_RESURRECTION_ACTIVE, 1);
+        tick(3);
+        check(Buff.MARK_OF_DARKNESS, State.ACTIVE, 120);
+        check(Buff.WARD_OF_ARCEUUS, State.ACTIVE, 50);
+        check(Buff.THRALL, State.ACTIVE, 76);
     }
 
     private void castThrallThenLogOut()

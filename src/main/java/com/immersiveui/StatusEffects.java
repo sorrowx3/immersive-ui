@@ -8,6 +8,7 @@ import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.util.Text;
@@ -24,6 +25,8 @@ final class StatusEffects
 
     // A new freeze cannot land for this long after one runs out.
     private static final int FREEZE_IMMUNITY_TICKS = 5, GRASP_IMMUNITY_TICKS = 2;
+    // No freeze lasts this long. A longer time is left over from another world's clock.
+    private static final int MAX_FREEZE_TICKS = 100;
     // Sever, the dragon scimitar special attack, blocks protection prayers for five seconds.
     private static final int PRAYER_LOCK_TICKS = 8;
 
@@ -72,7 +75,7 @@ final class StatusEffects
     private boolean sampled, hitKnown, stamina, disease;
     private int tick;
     private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, prayerLockUntil = -1;
-    private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity;
+    private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity, gameFreeze;
     private int drainedAt = -1, drainInterval = DRAIN_TICKS;
     // Hits left of the longest burn, or zero when unknown, and the tick of the last hit.
     private int burnHits, burnedAt;
@@ -83,7 +86,7 @@ final class StatusEffects
         sampled = hitKnown = stamina = disease = false;
         Arrays.fill(values, 0);
         drainedAt = -1;
-        burnHits = 0;
+        burnHits = gameFreeze = 0;
         death();
         location = null;
     }
@@ -164,6 +167,7 @@ final class StatusEffects
         if (tick != frozenAt && tick < frozenUntil && current != null && !current.equals(location))
             frozenUntil = -FREEZE_IMMUNITY_TICKS;
         location = current;
+        gameFreeze(client);
         int before = values[POISON_VALUE];
         update(POISON_VALUE, client.getVarpValue(VarPlayerID.POISON));
         int poison = values[POISON_VALUE];
@@ -178,6 +182,19 @@ final class StatusEffects
         stamina = client.getVarbitValue(VarbitID.STAMINA_ACTIVE) == 1;
         disease = client.getVarpValue(VarPlayerID.DISEASE) > 0;
         sampled = true;
+    }
+
+    /**
+     * The client keeps the end of a freeze for the game's own buff bar, even while the bar is hidden. It replaces the
+     * standard length. Only a new end counts, because the old one stays in place after a freeze ends early.
+     */
+    private void gameFreeze(Client client)
+    {
+        int end = client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME);
+        if (end == gameFreeze) return;
+        gameFreeze = end;
+        int left = end - client.getVarpValue(VarPlayerID.MAP_CLOCK);
+        if (left > 0 && left <= MAX_FREEZE_TICKS) freeze(tick, left, frozenUntil > tick ? immunityTicks : FREEZE_IMMUNITY_TICKS);
     }
 
     // The time of the last drain is unknown when logging in while corrupted.

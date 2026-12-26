@@ -21,6 +21,7 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Before;
@@ -653,6 +654,37 @@ public class CharacterBarsTest
         assertEquals(14, effects.remaining(Effect.FREEZE));
         effects.death();
         tick(46);
+        assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
+    }
+
+    @Test
+    public void freezeTimeFromTheBuffBarReplacesTheStandardLength()
+    {
+        when(player.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 0));
+        tick(1);
+        when(player.hasSpotAnim(1863)).thenReturn(true);
+        effects.graphic(client, player);
+        frozenMessage(ChatMessageType.GAMEMESSAGE);
+        when(client.getVarpValue(VarPlayerID.MAP_CLOCK)).thenReturn(700);
+        when(client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME)).thenReturn(706);
+        tick(1);
+        assertEquals(6, effects.remaining(Effect.FREEZE));
+        when(client.getVarpValue(VarPlayerID.MAP_CLOCK)).thenReturn(706);
+        tick(7);
+        assertFalse(effects.active(Effect.FREEZE));
+        assertEquals(2, effects.remaining(Effect.FREEZE_IMMUNITY));
+        // The time left behind by an ended freeze does not start another, and nor does one from another world.
+        tick(20);
+        when(client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME)).thenReturn(90000);
+        tick(21);
+        assertFalse(effects.active(Effect.FREEZE));
+        // A freeze without a message or graphic, ended early by moving.
+        when(client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME)).thenReturn(716);
+        tick(22);
+        assertEquals(10, effects.remaining(Effect.FREEZE));
+        when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
+        tick(23);
+        tick(24);
         assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
     }
 

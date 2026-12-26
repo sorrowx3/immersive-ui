@@ -221,11 +221,11 @@ Each has its own switch under **Tracked effects**. All start on.
 | Heart cooldown | The cooldown that the Imbued and Saturated hearts share. |
 | Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
 
-The game does not send the time left on thralls, Mark of Darkness or Ward of Arceuus, so these are worked out from your Magic level when you cast. After you log out or hop worlds, thrall, Death Charge and cooldown times carry on if the game says they are still running. Mark of Darkness and Ward of Arceuus clear, because the game does not say whether they are still active.
+Times for Mark of Darkness and Ward of Arceuus come from the game's own buff bar, which does not need to be showing. Until the game sends one, the time is worked out from your Magic level when you cast. Thrall times are always worked out this way, except after you log in. After you log out or hop worlds, thrall, Death Charge and cooldown times carry on if the game says they are still running. Mark of Darkness and Ward of Arceuus return only if the game sends their times again.
 
 | Debuff | What it shows |
 | --- | --- |
-| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you, so it can run short if the caster's equipment makes freezes last longer. Clears if you move sooner or die. |
+| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time comes from the game's own buff bar, which does not need to be showing. If the game sends none, it is the standard length for the spell that hit you. Clears if you move sooner or die. |
 | Teleblock | Time left |
 | Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. It only starts in PvP areas. |
 | Corruption on you | How long an opponent's Corruption keeps draining your prayer, with the prayer points it will still take on the icon. |
