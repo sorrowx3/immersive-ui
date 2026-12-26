@@ -64,7 +64,25 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are scree
 - Stack your own bars above your character with **Overhead bars → Show bars**. Hitpoints and prayer start on. Run energy and special attack are optional.
 - The hitpoints bars over monsters and other players change to the same style. Turn off **Replace everyone's bars** to keep the native ones.
 - Monsters can show hitpoints or a percentage. The hitpoints of larger monsters are usually an estimate.
-- Each stat has one colour for the overhead and side panel bars. **State colours** change it for poison, active prayers, run, stamina and special attack.
+- Set the width, height and gap of your bars, and raise them or keep them at a fixed height.
+
+### Bar colours
+
+<img src="docs/media/state-colours.png" width="471" alt="The hitpoints bar in its usual red, then green for poison, dark green for venom and yellow for disease. The prayer bar is lighter with a prayer active, the run bar is yellow with run on and orange with stamina, and the special attack bar is grey when switched on">
+
+*Illustration: the usual colour of each bar on the left, and its **State colours** beside it.*
+
+- **State colours** change your bars, at the side panel and overhead, while a state lasts. They start on.
+
+| Bar | Usual | Changes to |
+| --- | --- | --- |
+| Hitpoints | Red | Green for poison, dark green for venom and yellow for disease |
+| Prayer | Dark purple | Light purple while a prayer is active |
+| Run energy | Grey | Yellow with run on, and orange with stamina |
+| Special attack | Blue | Light grey while it is switched on |
+
+- Pick your own colour and opacity for each stat. The usual colours match the game's orbs, and follow your resource pack.
+- **Overhead transparency (%)** sets how much of the game shows through behind the overhead bars.
 
 ### Bar effects
 
@@ -89,6 +107,10 @@ Two panels track your own effects, at the side panel or beside your character. T
 | Debuffs | Freezes and binds, teleblock, Corruption, poison, venom, disease and burn |
 
 Green numbers count down a buff, red ones a debuff and grey ones a cooldown. They turn yellow when an effect is about to end. White numbers on an icon show the damage to come, or the prayer drain for Corruption. **Preview** plays an example of every effect so you can place the panels.
+
+- Attach each panel to the side panel or your character, on the left, right, above or below.
+- Choose which effects to track under **Tracked effects**, and count in seconds or game ticks.
+- Change the icon size, or add a see-through background.
 
 ### Fading chat
 
