@@ -97,7 +97,7 @@ public class PluginLifecycleTest
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
             ImmersiveUIConfig.Anchor.FREE_MOVEMENT, ImmersiveUIConfig.Anchor.SIDE_PANEL},
             ImmersiveUIConfig.Anchor.values());
-        assertEquals(4, ImmersiveUIConfig.OrbStyle.values().length);
+        assertEquals(3, ImmersiveUIConfig.OrbStyle.values().length);
         assertEquals("tabs", groups.get("tabPreset"));
         assertEquals("tabs", groups.get("closeTabGaps"));
         assertEquals("tabs", groups.get("hideTabsIdle"));
@@ -368,28 +368,23 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void orbValueChoiceMovesIntoTheStyleOnce()
+    public void minimalOrbProfilesMoveToBlackCells()
     {
         String group = ImmersiveUIConfig.GROUP;
-        for (String style : new String[]{"NATIVE", "MINIMAL"})
+        for (String style : new String[]{"NATIVE", "STRIP", "MINIMAL", "MINIMAL_HOVER", "MINIMAL_ICON"})
         {
-            for (String values : new String[]{"ALWAYS", "ON_MOUSEOVER", "NEVER"})
-            {
-                ConfigManager settings = mock(ConfigManager.class);
-                when(settings.getConfiguration(group, "orbStyle")).thenReturn(style);
-                when(settings.getConfiguration(group, "orbValues")).thenReturn(values);
-                ImmersiveUIPlugin.upgradeOrbValues(settings);
-                ImmersiveUIConfig.OrbStyle expected = "NATIVE".equals(style) || "ALWAYS".equals(values) ? null
-                    : "NEVER".equals(values) ? ImmersiveUIConfig.OrbStyle.MINIMAL_ICON : ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER;
-                if (expected == null) verify(settings, never()).setConfiguration(eq(group), eq("orbStyle"), any(Object.class));
-                else verify(settings).setConfiguration(group, "orbStyle", expected);
-                verify(settings).unsetConfiguration(group, "orbValues");
-            }
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "orbStyle")).thenReturn(style);
+            when(settings.getConfiguration(group, "orbValues")).thenReturn("NEVER");
+            ImmersiveUIPlugin.upgradeOrbStyle(settings);
+            if (style.startsWith("MINIMAL"))
+                verify(settings).setConfiguration(group, "orbStyle", ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+            else verify(settings, never()).setConfiguration(eq(group), eq("orbStyle"), any(Object.class));
+            verify(settings).unsetConfiguration(group, "orbValues");
         }
-        ConfigManager upgraded = mock(ConfigManager.class);
-        when(upgraded.getConfiguration(group, "orbStyle")).thenReturn("MINIMAL");
-        ImmersiveUIPlugin.upgradeOrbValues(upgraded);
-        verify(upgraded, never()).unsetConfiguration(any(), any());
+        ConfigManager fresh = mock(ConfigManager.class);
+        ImmersiveUIPlugin.upgradeOrbStyle(fresh);
+        verify(fresh, never()).unsetConfiguration(any(), any());
     }
 
     private static java.util.Map<String, Object> upgradeChat(Object... saved)

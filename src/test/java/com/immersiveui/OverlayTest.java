@@ -360,19 +360,23 @@ public class OverlayTest
         for (int width : new int[]{26, 21})
         {
             int start = 128 - width;
+            int inner = width == 26 ? 125 : 126, outer = width == 26 ? 105 : 110;
             when(left.getBounds()).thenReturn(new Rectangle(start, 137, width, 261));
             g.clearRect(0, 0, 800, 600);
             bars.draw(g, content, 800, 600, 0);
             for (int x = 95; x < 345; x++)
             {
-                boolean side = (x >= start && x < 128) || (x >= 312 && x < 338);
+                // Only the pillars inside the 26 pixel side artwork, never its caps.
+                boolean side = (x >= outer && x < inner) || (x >= 315 && x < 335);
                 assertEquals(side, image.getRGB(x, 250) != 0);
-                assertEquals(x >= start && x < 338, image.getRGB(x, 397) != 0);
+                assertEquals(side, image.getRGB(x, 141) != 0);
+                assertEquals(0, image.getRGB(x, 140));
+                assertEquals(x >= inner && x < 315, image.getRGB(x, 397) != 0);
                 assertEquals(0, image.getRGB(x, 136));
                 assertEquals(0, image.getRGB(x, 398));
             }
-            assertEquals(config.hpColor().getRGB(), image.getRGB(start + width / 2 - 2, 250));
-            assertEquals(config.runColor().getRGB(), image.getRGB(start + width / 2 + 1, 250));
+            assertEquals(config.hpColor().getRGB(), image.getRGB((outer + inner) / 2 - 2, 250));
+            assertEquals(config.runColor().getRGB(), image.getRGB((outer + inner) / 2 + 2, 250));
             assertEquals(0, image.getRGB(160, 391));
             assertNotEquals(0, image.getRGB(160, 392));
         }

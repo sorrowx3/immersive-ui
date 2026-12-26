@@ -1,0 +1,144 @@
+package com.immersiveui;
+
+import com.immersiveui.ImmersiveUIConfig.OrbStyle;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+
+/** Rectangular status cells: a stone strip framed like the inventory panel, or separate black cells. */
+final class StatusCells
+{
+    static final int BORDER = 6;
+    private static final int COLUMN_WIDTH = 36;
+
+    private static final Color[] FRAME = {
+        new Color(0x000001), new Color(0x8c826f), new Color(0x60594a),
+        new Color(0x544d3d), new Color(0x60594a), new Color(0x2e281a)
+    };
+    private static final Color STONE = new Color(0x3e3529);
+    private static final Color LIT = new Color(0x4c4233);
+    private static final Color SEAM = new Color(0x282218);
+    private static final Color TRACK = new Color(0x0c0a08);
+    private static final Color GOLD = new Color(0xe1c079);
+
+    private StatusCells() {}
+
+    // Never larger than the native 57 by 34 pixel control. Four strip cells and
+    // the frame match the width of the Modern inventory.
+    static Dimension size(OrbStyle style, boolean column)
+    {
+        if (column) return new Dimension(COLUMN_WIDTH, 34);
+        return style == OrbStyle.STRIP ? new Dimension(48, 28) : new Dimension(50, 32);
+    }
+
+    static void drawFrame(Graphics2D g, Rectangle cells)
+    {
+        for (int i = 0; i < BORDER; i++)
+        {
+            int out = BORDER - i;
+            g.setColor(FRAME[i]);
+            g.drawRect(cells.x - out, cells.y - out, cells.width + 2 * out - 1, cells.height + 2 * out - 1);
+        }
+        g.setColor(STONE);
+        g.fillRect(cells.x, cells.y, cells.width, cells.height);
+    }
+
+    private static boolean column(Rectangle cell)
+    {
+        return cell.width == COLUMN_WIDTH;
+    }
+
+    static int valueX(Rectangle cell)
+    {
+        return cell.x + (column(cell) ? 20 : 35);
+    }
+
+    static int valueTop(Rectangle cell)
+    {
+        return cell.y + (column(cell) ? 23 : cell.height == 28 ? 7 : 12);
+    }
+
+    static void drawStone(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
+    {
+        int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
+        g.setColor(on ? LIT : STONE);
+        g.fillRect(x, y, w, h);
+        g.setColor(SEAM);
+        if (column(cell)) g.fillRect(x, y + h - 1, w, 1);
+        else g.fillRect(x + w - 1, y, 1, h);
+
+        g.setColor(TRACK);
+        if (column(cell))
+        {
+            int fill = level(fraction, h - 6);
+            g.fillRect(x + 2, y + 2, 5, h - 4);
+            g.setColor(colour);
+            g.fillRect(x + 3, y + h - 3 - fill, 3, fill);
+        }
+        else
+        {
+            g.fillRect(x + 2, y + h - 7, w - 4, 5);
+            g.setColor(colour);
+            g.fillRect(x + 3, y + h - 6, level(fraction, w - 6), 3);
+        }
+        int cx = x + (column(cell) ? 20 : 13);
+        g.drawImage(icon, cx - icon.getWidth() / 2, y + 11 - icon.getHeight() / 2, null);
+        if (on)
+        {
+            g.setColor(GOLD);
+            g.drawRect(x, y, w - 1, h - 1);
+        }
+    }
+
+    static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
+    {
+        int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
+        g.setColor(Color.BLACK);
+        g.fillRect(x, y, w, h);
+        // Darken the fill so the icon and value stand out.
+        g.setColor(new Color(colour.getRed() * 4 / 5, colour.getGreen() * 4 / 5, colour.getBlue() * 4 / 5));
+        if (column(cell))
+        {
+            int fill = level(fraction, h - 2);
+            g.fillRect(x + 1, y + h - 1 - fill, w - 2, fill);
+        }
+        else g.fillRect(x + 1, y + 1, level(fraction, w - 2), h - 2);
+        int cx = x + (column(cell) ? 18 : 13), cy = y + (column(cell) ? 11 : h / 2);
+        g.drawImage(icon, cx - icon.getWidth() / 2, cy - icon.getHeight() / 2, null);
+        if (on)
+        {
+            g.setColor(GOLD);
+            g.drawRect(x, y, w - 1, h - 1);
+        }
+    }
+
+    // Reserve an empty or full meter for a truly empty or full resource.
+    static int level(double fraction, int size)
+    {
+        if (fraction <= 0) return 0;
+        if (fraction >= 1) return size;
+        return Math.max(1, Math.min(size - 1, (int) Math.round(size * fraction)));
+    }
+
+    // Average the middle of the round fill, away from its shaded rim.
+    static Color meterColour(BufferedImage fill)
+    {
+        long r = 0, g = 0, b = 0, count = 0;
+        int w = fill.getWidth(), h = fill.getHeight();
+        for (int y = h / 4; y < h - h / 4; y++)
+        {
+            for (int x = w / 4; x < w - w / 4; x++)
+            {
+                int rgb = fill.getRGB(x, y);
+                if (rgb >>> 24 == 0) continue;
+                r += rgb >> 16 & 255;
+                g += rgb >> 8 & 255;
+                b += rgb & 255;
+                count++;
+            }
+        }
+        return count == 0 ? TRACK : new Color((int) (r / count), (int) (g / count), (int) (b / count));
+    }
+}
