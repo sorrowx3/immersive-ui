@@ -23,7 +23,7 @@ final class OrbLayout
         "hp", Orbs.ORB_HEALTH, "prayer", Orbs.ORB_PRAYER,
         "run", Orbs.ORB_RUNENERGY, "spec", Orbs.ORB_SPECENERGY);
 
-    // Space between the orbs and the minimap, or between Native orbs and the side panel.
+    // Space between the orbs and the minimap.
     private static final int MARGIN = 12;
     // Height of the tab row above the inventory in Resizable Classic.
     private static final int CLASSIC_TABS = 37;
@@ -86,12 +86,6 @@ final class OrbLayout
     {
         if (cells.style() == null) return config.gap();
         return cells.style() == OrbStyle.STRIP ? 0 : 1;
-    }
-
-    // Cells touch each other, so the gap setting separates them from the panel.
-    private int panelGap()
-    {
-        return cells.style() == null ? MARGIN : config.gap();
     }
 
     private int border()
@@ -162,7 +156,7 @@ final class OrbLayout
         if (side().column() && !modern) panel.grow(cells.style() == null ? 0 : -CLASSIC_INSET, -CLASSIC_TABS);
         // Modern's tab rows are outside the panel. Vertical tabs move around the orbs instead.
         List<Rectangle> rows = modern && !tabs.active() ? menuTabs.visible(true) : List.of();
-        return beside(panel, box, side().or(PanelSide.ABOVE), panelGap(), rows);
+        return beside(panel, box, side().or(PanelSide.ABOVE), config.orbInset(), rows);
     }
 
     // The same places as the buff and debuff panels, except that rows are centred.

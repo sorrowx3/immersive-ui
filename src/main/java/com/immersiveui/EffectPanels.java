@@ -3,7 +3,6 @@ package com.immersiveui;
 import com.immersiveui.BuffTracker.Buff;
 import com.immersiveui.BuffTracker.State;
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
-import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import com.immersiveui.ImmersiveUIConfig.PanelAnchor;
 import com.immersiveui.ImmersiveUIConfig.PanelSide;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
@@ -411,10 +410,8 @@ final class EffectPanels extends Overlay
             if (side == null) return null;
             List<Rectangle> obstacles = hud.besidePanel();
             if (other != null) obstacles.add(other);
-            // As far away as the status orbs, whose cells have a setting for it. The side panel would cover anything
-            // closer than its border.
-            int gap = config.orbStyle() == OrbStyle.NATIVE ? GAP : config.gap();
-            return beside(side, size, position, Math.max(0, gap + distance), obstacles, canvas.width, canvas.height);
+            // As far away as the status orbs. The side panel would cover anything closer than its border.
+            return beside(side, size, position, Math.max(0, config.orbInset() + distance), obstacles, canvas.width, canvas.height);
         }
         Player player = client.getLocalPlayer();
         LocalPoint location = player == null ? null : player.getLocalLocation();

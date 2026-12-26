@@ -118,7 +118,7 @@ public class PluginLifecycleTest
             assertEquals("glow", groups.get(meter + "GlowValue"));
         }
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap",
+        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap", "orbInset",
             "anchor"})
             assertEquals("orbs", groups.get(key));
         for (String key : new String[]{"block", "hp", "prayer", "runOrb", "spec"}) assertFalse(groups.containsKey(key));
@@ -257,6 +257,24 @@ public class PluginLifecycleTest
     }
 
     @Test
+    public void aCellGapPickedByHandBecomesTheInset()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        String[][] cases = {{"BLACK_CELLS", "3", null}, {"BLACK_CELLS", "14", "14"}, {"STRIP", "0", "0"}, {"NATIVE", "14", null}};
+        for (String[] old : cases)
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "orbStyle")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "gap")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            if (old[2] == null) verify(settings, never()).setConfiguration(eq(group), eq("orbInset"), any(Integer.class));
+            else verify(settings).setConfiguration(group, "orbInset", Integer.valueOf(old[2]));
+            verify(settings).setConfiguration(group, "insetImported", true);
+        }
+        assertEquals(8, new ImmersiveUIConfig() {}.orbInset());
+    }
+
+    @Test
     public void orbArrangementsCarryOverToSides()
     {
         String group = ImmersiveUIConfig.GROUP;
@@ -314,8 +332,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the five markers.
-        verify(chosen, times(5)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the six markers.
+        verify(chosen, times(6)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test

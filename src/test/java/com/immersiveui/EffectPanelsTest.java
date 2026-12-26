@@ -52,7 +52,7 @@ public class EffectPanelsTest
         PanelVisibility visibility = PanelVisibility.ALWAYS;
         boolean bars, orbs;
         EffectTimer timer = EffectTimer.TICKS;
-        int size = 14, distance, transparency = 60, gap = 3;
+        int size = 14, distance, transparency = 60, inset = 3;
         OrbStyle style = OrbStyle.NATIVE;
 
         @Override public boolean buffPanel() { return buffs; }
@@ -70,7 +70,7 @@ public class EffectPanelsTest
         @Override public PanelSide buffSide() { return buffSide; }
         @Override public PanelSide debuffSide() { return debuffSide; }
         @Override public int debuffDistance() { return distance; }
-        @Override public int gap() { return gap; }
+        @Override public int orbInset() { return inset; }
         @Override public OrbStyle orbStyle() { return style; }
         @Override public int panelSize() { return size; }
         @Override public boolean effectTeleblock() { return teleblock; }
@@ -509,11 +509,10 @@ public class EffectPanelsTest
         Rectangle left = draw();
         assertEquals(400, left.x + left.width);
         assertEquals(237, left.y);
-        // Black cells have their own gap, and the panels follow it.
-        config.style = ImmersiveUIConfig.OrbStyle.BLACK_CELLS;
-        config.gap = 9;
+        // The panels follow the inset of the orbs.
+        config.inset = 9;
         assertEquals(left.x - 6, draw().x);
-        config.style = ImmersiveUIConfig.OrbStyle.NATIVE;
+        config.inset = 3;
         config.debuffSide = PanelSide.BELOW;
         assertEquals(537, draw().y);
     }
