@@ -16,11 +16,13 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 
 *In game: overhead bars with buffs and debuffs beside the character, and Black cells above a side panel with two bars. **Preview** is on, so the effects are examples.*
 
-The other pictures are illustrations unless they say they are from the game. Apart from the simplified layouts below, they are drawn with the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
+Pictures marked *In game* are screenshots. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
-![Four simplified layouts: the native one, one with the minimap and chat hidden, one with the HUD hidden, and one with the orbs above the side panel and the tabs in a column on the left](docs/media/layouts.png)
+<img src="docs/media/views.jpg" width="618" alt="Three in-game screenshots: the minimap and side panel showing, the minimap hidden, and the side panel closed with the orbs hidden too">
+
+*In game: the minimap and side panel, then with the minimap hidden, then with the side panel closed. The orbs are on **With panel**, so they hide with it.*
 
 - **Shortcuts** hide the minimap, the chat box or the whole HUD, or restore the native interface. See [Shortcuts](#shortcuts).
 - **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
@@ -35,7 +37,9 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Status orbs
 
-![Stone strip and Black cells as rows and as columns, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
+<img src="docs/media/orb-cells.png" width="574" alt="Stone strip and Black cells above the side panel and on its left, each showing hitpoints, prayer, run energy and special attack">
+
+*Illustration: both styles above the side panel and on its left.*
 
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on.
@@ -53,7 +57,9 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Overhead bars
 
-![Four bars above a character, with buffs on the left and debuffs on the right, next to examples of hitpoints bars over monsters and another player](docs/media/overhead.png)
+<img src="docs/media/overhead.png" width="412" alt="Four bars above a character, next to hitpoints bars over a monster, a large monster, a monster without a known maximum and another player">
+
+*Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
 
 - Stack your own bars above your character with **Overhead bars → Show bars**. Hitpoints and prayer start on. Run energy and special attack are optional.
 - The hitpoints bars over monsters and other players change to the same style. Turn off **Replace everyone's bars** to keep the native ones.
@@ -62,7 +68,9 @@ The other pictures are illustrations unless they say they are from the game. Apa
 
 ### Bar effects
 
-![Animation of a low hitpoints bar glowing, another one breathing, and a line sweeping across a prayer bar](docs/media/bar-effects.gif)
+<img src="docs/media/bar-effects.gif" width="513" alt="Animation of a low hitpoints bar glowing, another one breathing, and a line sweeping across a prayer bar">
+
+*Illustration: the two effects on low hitpoints, and the prayer bar tick.*
 
 - **Glow** or **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with **Glow** below 10%, and the overhead bars start with no effect.
 - **Overhead bars → Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. It never shows which prayer to use.
@@ -84,7 +92,9 @@ Green numbers count down a buff, red ones a debuff and grey ones a cooldown. The
 
 ### Fading chat
 
-![Chat messages in different colours above a line being typed, with the two oldest messages fading out](docs/media/chat.png)
+<img src="docs/media/chat.png" width="495" alt="Chat messages in different colours above a line being typed, with the two oldest messages fading out">
+
+*Illustration: example messages in the default colours, with the oldest fading out.*
 
 - With the chat box hidden, new messages stay for seven seconds and fade over three.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
