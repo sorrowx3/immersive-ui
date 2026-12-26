@@ -132,7 +132,7 @@ final class OrbCells
             changes.transparent(frame);
             changes.transparent(text);
             // Keep the game indicators, empty masks and regen anchors together.
-            // The opaque cell covers these layers, including at zero energy.
+            // An opaque stone cell covers these layers, including at zero energy.
             move(indicator, dx, dy);
             move(icon, dx, dy);
             move(client.getWidget(kind.empty), dx, dy);
@@ -142,8 +142,37 @@ final class OrbCells
                 move(client.getWidget(Orbs.HEALTH_EXTRAPOISONHALF), dx, dy);
             }
             if (kind == Kind.SPECIAL) move(client.getWidget(Orbs.SPEC_REGEN), dx, dy);
+            if (style == OrbStyle.BLACK_CELLS)
+            {
+                // The native orb would show through a black cell.
+                fade(indicator);
+                fade(icon);
+                fade(client.getWidget(kind.empty));
+                if (kind == Kind.HP)
+                {
+                    fade(client.getWidget(Orbs.HEALTH_REGEN));
+                    fade(client.getWidget(Orbs.HEALTH_EXTRAPOISONHALF));
+                }
+                if (kind == Kind.SPECIAL) fade(client.getWidget(Orbs.SPEC_REGEN));
+            }
             faces.put(kind.root, face);
         }
+    }
+
+    // A layer does not pass its opacity on to the widgets inside it.
+    private void fade(Widget widget)
+    {
+        if (widget == null) return;
+        changes.transparent(widget);
+        fade(widget.getStaticChildren());
+        fade(widget.getDynamicChildren());
+        fade(widget.getNestedChildren());
+    }
+
+    private void fade(Widget[] children)
+    {
+        if (children == null) return;
+        for (Widget child : children) fade(child);
     }
 
     private void move(Widget widget, int dx, int dy)

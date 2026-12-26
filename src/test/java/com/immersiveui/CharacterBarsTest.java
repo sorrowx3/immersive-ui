@@ -2,6 +2,7 @@ package com.immersiveui;
 
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
@@ -276,6 +277,52 @@ public class CharacterBarsTest
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(0);
         tick(2);
         assertNull(draw());
+    }
+
+    @Test
+    public void effectsFixedBesideTheCharacterStackEvenWhenRowsAreChosen()
+    {
+        config.show = false;
+        config.icons = true;
+        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
+        sprite(SpriteID.Hitmark.BURN_DAMAGE, Color.ORANGE);
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(130);
+        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
+        tick(1);
+        config.layout = ImmersiveUIConfig.EffectLayout.ROW;
+        assertEquals(new Dimension(53, 27), draw().getSize());
+        for (ImmersiveUIConfig.EffectPosition side : new ImmersiveUIConfig.EffectPosition[]{
+            ImmersiveUIConfig.EffectPosition.LEFT, ImmersiveUIConfig.EffectPosition.RIGHT})
+        {
+            config.position = side;
+            assertEquals(new Dimension(27, 53), draw().getSize());
+        }
+    }
+
+    @Test
+    public void backgroundsMatchTheOrbsAndHideTheNativeHitpointsBar()
+    {
+        int backdrop = StatusCells.BACKDROP.getRGB();
+        when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(0);
+        Rectangle area = draw();
+        // Shared lines are no darker than the rest.
+        for (int y = 0; y < 4; y++)
+            assertEquals(backdrop, image.getRGB(area.x, area.y + y * (CharacterBars.HEIGHT - 1)));
+        assertFalse(contains(Color.BLACK, area.x + 12));
+        when(player.getHealthRatio()).thenReturn(20);
+        config.fixed = false;
+        area = draw();
+        assertTrue(contains(Color.BLACK, area.x + 12));
+        assertFalse(contains(Color.BLACK, area.x + 10));
+        config.hp = false;
+        area = draw();
+        assertFalse(contains(Color.BLACK, area.x + 12));
+    }
+
+    private boolean contains(Color colour, int x)
+    {
+        for (int y = 0; y < image.getHeight(); y++) if (image.getRGB(x, y) == colour.getRGB()) return true;
+        return false;
     }
 
     @Test

@@ -468,7 +468,7 @@ public class HudTest
             int fill = new Color(0, 204, 204).getRGB();
             assertEquals(fill, canvas.getRGB(run.x + 1, run.y + 1));
             assertEquals(fill, canvas.getRGB(run.x + 24, run.y + 1));
-            assertEquals(Color.BLACK.getRGB(), canvas.getRGB(run.x + 25, run.y + 1));
+            assertEquals(StatusCells.BACKDROP.getRGB(), canvas.getRGB(run.x + 25, run.y + 1));
             assertEquals(0, canvas.getRGB(run.x - 1, run.y + 1));
         }
         finally
@@ -569,6 +569,40 @@ public class HudTest
     }
 
     @Test
+    public void nativeOrbsDoNotShowThroughBlackCells()
+    {
+        cellFixture(true, ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+        hud.reset();
+        Widget root = widgets.get(Orbs.ORB_RUNENERGY);
+        Widget empty = widget(Orbs.ORB_RUNENERGY_EMPTY, root, 27, 4, 26, 26);
+        Widget mask = widget(Orbs.ORB_RUNENERGY_EMPTY_GRAPHIC0, empty, 0, 0, 26, 26);
+        when(empty.getStaticChildren()).thenReturn(new Widget[]{mask});
+        Widget[] layers = {widgets.get(Orbs.RUNENERGY_INDICATOR), widgets.get(Orbs.RUNENERGY_ICON), empty, mask};
+        int[] opacity = {10, 20, 30, 40};
+        for (int i = 0; i < layers.length; i++)
+        {
+            int index = i;
+            when(layers[i].getOpacity()).thenAnswer(call -> opacity[index]);
+            doAnswer(call -> { opacity[index] = call.getArgument(0); return null; }).when(layers[i]).setOpacity(anyInt());
+        }
+        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.BLACK_CELLS};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public OrbStyle orbStyle() { return style[0]; }
+        });
+        hud.update();
+        hud.update();
+        assertArrayEquals(new int[]{255, 255, 255, 255}, opacity);
+        style[0] = ImmersiveUIConfig.OrbStyle.STRIP;
+        hud.update();
+        assertArrayEquals(new int[]{10, 20, 30, 40}, opacity);
+        style[0] = ImmersiveUIConfig.OrbStyle.BLACK_CELLS;
+        hud.update();
+        hud.suspend();
+        assertArrayEquals(new int[]{10, 20, 30, 40}, opacity);
+    }
+
+    @Test
     public void cellsFollowBrightnessAndRestoreNativeControls()
     {
         for (boolean modern : new boolean[]{true, false})
@@ -588,10 +622,10 @@ public class HudTest
                 public OrbStyle orbStyle() { return style[0]; }
                 public int orbBrightness() { return brightness[0]; }
             });
-            BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = canvas.createGraphics();
             for (int percent : new int[]{100, 50})
             {
+                BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g = canvas.createGraphics();
                 brightness[0] = percent;
                 for (int i = 0; i < 3; i++) hud.update();
                 Rectangle cell = hp.getBounds();
@@ -604,9 +638,9 @@ public class HudTest
                 int level = percent == 100 ? 204 : 101;
                 assertEquals(new Color(0, level, level).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
                 assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 13, cell.y + 16)); // icon keeps its colour
-                assertEquals(Color.BLACK.getRGB(), canvas.getRGB(cell.x + 40, cell.y + 1));
+                assertEquals(StatusCells.BACKDROP.getRGB(), canvas.getRGB(cell.x + 40, cell.y + 1));
+                g.dispose();
             }
-            g.dispose();
             style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
             hud.update();
             assertEquals(57, hp.getWidth());

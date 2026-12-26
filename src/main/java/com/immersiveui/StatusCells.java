@@ -7,10 +7,12 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-/** Rectangular status cells: a stone strip framed like the inventory panel, or separate black cells. */
+/** Rectangular status cells: a stone strip framed like the inventory panel, or separate translucent black cells. */
 final class StatusCells
 {
     static final int BORDER = 6;
+    // Shared by the orbs, the bars above the character and the status effects.
+    static final Color BACKDROP = new Color(0, 0, 0, 150);
     private static final int COLUMN_WIDTH = 36;
 
     private static final Color[] FRAME = {
@@ -95,7 +97,7 @@ final class StatusCells
     static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
-        g.setColor(Color.BLACK);
+        g.setColor(BACKDROP);
         g.fillRect(x, y, w, h);
         // Darken the fill so the icon and value stand out.
         g.setColor(darken(colour));

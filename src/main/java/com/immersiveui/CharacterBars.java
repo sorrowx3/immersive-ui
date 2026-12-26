@@ -101,9 +101,10 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = top.getX() - WIDTH / 2, y = bottom - height;
-            for (Bar bar : bars)
+            Rectangle covered = config.characterHp() ? nativeBar(player, location) : null;
+            for (int i = 0; i < bars.size(); i++)
             {
-                bar.draw(g, x, y);
+                bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT ? 1 : 0, covered);
                 y += step;
             }
             if (!cells.isEmpty()) drawCells(g, cells, player, location, top, bottom, bars.isEmpty());
@@ -115,7 +116,7 @@ final class CharacterBars extends Overlay
         return null;
     }
 
-    // At zero, neighbouring cells share one black line.
+    // At zero, neighbouring cells share one dark line.
     private int gap()
     {
         return Math.max(0, config.characterGap()) - 1;
@@ -125,6 +126,14 @@ final class CharacterBars extends Overlay
     {
         int ground = Perspective.getFootprintTileHeight(client, location, player.getWorldView().getPlane(), player.getFootprintSize());
         return Perspective.localToCanvas(client, player.getWorldView().getId(), location.getX(), location.getY(), ground - height);
+    }
+
+    // Where the game draws its own hitpoints bar, or null while it shows none.
+    private Rectangle nativeBar(Player player, LocalPoint location)
+    {
+        if (player.getHealthRatio() < 0) return null;
+        Point centre = project(player, location, player.getLogicalHeight() + player.getAnimationHeightOffset() + NATIVE_OFFSET);
+        return centre == null ? null : new Rectangle(centre.getX() - 16, centre.getY() - 4, 32, 8);
     }
 
     private int bottom(Player player, LocalPoint location, int head, int height)
@@ -265,7 +274,10 @@ final class CharacterBars extends Overlay
     private void drawCells(Graphics2D g, List<Cell> cells, Player player, LocalPoint location, Point head,
         int bottom, boolean alone)
     {
-        boolean row = config.effectLayout() == EffectLayout.ROW;
+        EffectPosition position = config.effectPosition();
+        boolean beside = position == EffectPosition.BARS || position == EffectPosition.BARS_LEFT;
+        // Effects fixed beside the character always stack.
+        boolean row = beside && config.effectLayout() == EffectLayout.ROW;
         int scale = Math.max(1, Math.min(3, config.effectScale()));
         FontMetrics font = g.getFontMetrics();
         int iconWidth = 0, rowHeight = 0, timeWidth = 0;
@@ -283,7 +295,7 @@ final class CharacterBars extends Overlay
             timed = true;
             timeWidth = Math.max(timeWidth, font.stringWidth(cell.time) + 6);
         }
-        // Neighbouring cells share one black line.
+        // Neighbouring cells share one dark line.
         int width = 1, height = 1;
         for (Cell cell : cells)
         {
@@ -296,16 +308,13 @@ final class CharacterBars extends Overlay
             }
             else
             {
-                // An effect without a timer only needs the space for its icon.
-                cell.width = iconWidth + (cell.time == null ? 0 : timeWidth);
+                cell.width = width = iconWidth + timeWidth;
                 cell.height = Math.max(cell.iconHeight, HEIGHT);
-                width = iconWidth + timeWidth;
                 height += cell.height - 1;
             }
         }
-        EffectPosition position = config.effectPosition();
         int x, y;
-        if (position == EffectPosition.BARS || position == EffectPosition.BARS_LEFT)
+        if (beside)
         {
             x = alone ? head.getX() - width / 2
                 : position == EffectPosition.BARS ? head.getX() + WIDTH / 2 + 3 : head.getX() - WIDTH / 2 - 3 - width;
@@ -320,6 +329,8 @@ final class CharacterBars extends Overlay
             x = position == EffectPosition.LEFT ? middle.getX() - side - width : middle.getX() + side;
             y = middle.getY() - height / 2;
         }
+        g.setColor(StatusCells.BACKDROP);
+        g.fillRect(x, y, width, height);
         for (Cell cell : cells)
         {
             cell.draw(g, x, y, scale, iconWidth, rowHeight, row);
@@ -371,10 +382,18 @@ final class CharacterBars extends Overlay
             this.low = low;
         }
 
-        void draw(Graphics2D g, int x, int y)
+        void draw(Graphics2D g, int x, int y, int shared, Rectangle covered)
         {
-            g.setColor(Color.BLACK);
-            g.fillRect(x, y, WIDTH, HEIGHT);
+            // Skip the line shared with the cell above, or it would be drawn twice and look darker.
+            Rectangle cell = new Rectangle(x, y + shared, WIDTH, HEIGHT - shared);
+            g.setColor(StatusCells.BACKDROP);
+            g.fill(cell);
+            // Hide the game's own bar, which would show through.
+            if (covered != null && covered.intersects(cell))
+            {
+                g.setColor(Color.BLACK);
+                g.fill(covered.intersection(cell));
+            }
             g.setColor(StatusCells.darken(colour));
             g.fillRect(x + 1, y + 1, StatusCells.level(fraction, WIDTH - 2), HEIGHT - 2);
             String text = Integer.toString(value);
@@ -400,8 +419,6 @@ final class CharacterBars extends Overlay
 
         void draw(Graphics2D g, int x, int y, int scale, int columnWidth, int rowHeight, boolean row)
         {
-            g.setColor(Color.BLACK);
-            g.fillRect(x, y, width, height);
             if (icon != null)
             {
                 // Whole-number scaling keeps every pixel of the sprite square and sharp.

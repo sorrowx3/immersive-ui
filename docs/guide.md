@@ -75,7 +75,7 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 - In either resizable layout, under **Display → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Orb style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars.
-- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. The cells keep the game's own buttons and menus.
+- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their black background is slightly see-through. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Anchor** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row, and **Gap** has no effect. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
 - **Anchor → Native** keeps the curve in its original position and centres custom arrangements just below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
@@ -137,9 +137,9 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 
 ## Above character
 
-Enable **Above character → Show bars** to stack black cells above your own character. Hitpoints, prayer, run energy and special attack each have a switch. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
+Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Hitpoints, prayer, run energy and special attack each have a switch. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
-**Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. The hitpoints bar covers the game's own bar where they meet. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+**Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. The bars cover the game's own hitpoints bar where they meet. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
 **State colours** use the game's own orb colours.
 
@@ -156,7 +156,7 @@ Enable **Above character → Show bars** to stack black cells above your own cha
 
 Turn on **Icons**, choose **Seconds** or **Ticks** under **Timers**, or use both. They work with or without the bars, and cover only your own character. As on the game's buff bar, harmful effects count in red and immunities in green. Harmful effects turn yellow for the last five game ticks. A timer without an icon takes the colour of its effect.
 
-**Position** places the effects left or right of the bars, or fixes them left or right of your character. **Column** puts each timer beside its icon, and **Row** puts it underneath. Icons are the game's own sprites at their original size. **Icon scale** enlarges them two or three times.
+**Position** places the effects left or right of the bars, or fixes them left or right of your character. **Column** puts each timer beside its icon. **Row** puts it underneath, and only applies beside the bars. Effects fixed beside your character always use a column. Icons are the game's own sprites at their original size. **Icon scale** enlarges them two or three times.
 
 Each row below has its own switch. All start on.
 

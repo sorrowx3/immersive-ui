@@ -529,7 +529,7 @@ public interface ImmersiveUIConfig extends Config
     default EffectPosition effectPosition() { return EffectPosition.BARS; }
 
     @ConfigItem(keyName = "effectLayout", name = "Arrangement", section = effects, position = 3,
-        description = "Column stacks the effects with timers beside the icons. Row lines them up with timers under the icons.")
+        description = "Column stacks the effects with timers beside the icons. Row lines them up with timers under the icons. Row only applies beside the bars. Effects fixed beside your character always use a column.")
     default EffectLayout effectLayout() { return EffectLayout.COLUMN; }
 
     @ConfigItem(keyName = "effectScale", name = "Icon scale", section = effects, position = 4,
