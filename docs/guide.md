@@ -57,7 +57,7 @@ The minimap, compass, chat box and each tab and button have their own visibility
 | With panel | While the Modern side panel is open. No effect in Classic. |
 | In combat | While you fight, in both resizable layouts. |
 
-**In combat** starts when you target an attackable NPC, or a player in a PvP area, or when something hits you, even for 0. You don't have to fight back: it lasts while your attacker keeps targeting you, up to 16 game ticks after its last hit. Poison and similar effects don't count, and neither does someone who only follows you. The control stays for five game ticks after you stop, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
+**In combat** starts when you target an attackable NPC, or a player in a PvP area, or when something hits you, even for 0. You don't have to fight back: it lasts while your attacker keeps targeting you, up to 16 game ticks after its last hit. Someone who only follows you doesn't count. The control stays for five game ticks after you stop, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom keep them for at least 50 ticks (30 seconds) after each hit, so they stay up until shortly after you're cured. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
 ## A compact starting layout
 

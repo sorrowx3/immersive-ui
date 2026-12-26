@@ -187,7 +187,7 @@ public interface ImmersiveUIConfig extends Config
     String general = "general";
 
     @ConfigItem(keyName = "combatLinger", name = "Combat ends after", section = general, position = 0,
-        description = "Game ticks to keep In combat controls, bars and panels, and Show in combat tabs, visible once you stop fighting.")
+        description = "Game ticks to keep In combat controls, bars and panels, and Show in combat tabs, visible once you stop fighting. Poison and venom keep them for at least 50 ticks (30 seconds) after each hit.")
     @Range(min = 0, max = 100)
     @Units(Units.TICKS)
     default int combatLinger() { return 5; }

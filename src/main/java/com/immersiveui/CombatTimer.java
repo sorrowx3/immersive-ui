@@ -3,6 +3,7 @@ package com.immersiveui;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.Hitsplat;
+import net.runelite.api.HitsplatID;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
@@ -16,24 +17,29 @@ final class CombatTimer
     private static final int OPPONENT_TICKS = 8;
     // About ten seconds. Covers slow attackers, and spells that miss without showing a hit.
     private static final int ATTACKER_TICKS = 16;
+    // About 30 seconds. Poison and venom hit every 30 ticks, so nothing hides and returns between their hits.
+    private static final int POISON_TICKS = 50;
     private Player opponent;
     private int opponentTick;
-    private boolean hit;
+    private boolean hit, poisoned;
     private int hitTick = -1;
+    private int poisonTick = -1;
     private int lastTick = -1;
     private int sampledTick;
 
     void reset()
     {
-        lastTick = hitTick = -1;
-        hit = false;
+        lastTick = hitTick = poisonTick = -1;
+        hit = poisoned = false;
         opponent = null;
     }
 
-    /** Notes a hit on the player, blocked ones too. Poison, healing and other effects are not a fight. */
+    /** Notes a hit on the player, blocked ones and damage from effects too. Healing and drained stats are not a fight. */
     void hit(Hitsplat hitsplat)
     {
-        if (hitsplat.isMine()) hit = true;
+        int type = hitsplat.getHitsplatType();
+        if (type == HitsplatID.POISON || type == HitsplatID.VENOM) poisoned = true;
+        else if (hitsplat.isMine() || type == HitsplatID.BLEED || type == HitsplatID.BURN) hit = true;
     }
 
     void sample(Client client)
@@ -51,12 +57,13 @@ final class CombatTimer
         else if (sampledTick < opponentTick || sampledTick - opponentTick >= OPPONENT_TICKS) opponent = null;
         if (hit) hitTick = sampledTick;
         if (hit || attackable(client, target) || recentlyHit() && targeted(client, player)) lastTick = sampledTick;
-        hit = false;
+        if (poisoned) poisonTick = sampledTick;
+        hit = poisoned = false;
     }
 
     private boolean recentlyHit()
     {
-        return hitTick >= 0 && sampledTick >= hitTick && sampledTick - hitTick < ATTACKER_TICKS;
+        return within(hitTick, ATTACKER_TICKS);
     }
 
     // Being targeted is not enough to start a fight: players follow each other, and some attackable NPCs also talk.
@@ -106,6 +113,11 @@ final class CombatTimer
 
     boolean visible(int delay)
     {
-        return delay <= 0 || (lastTick >= 0 && sampledTick >= lastTick && sampledTick - lastTick < delay);
+        return delay <= 0 || within(lastTick, delay) || within(poisonTick, Math.max(delay, 1 + POISON_TICKS));
+    }
+
+    private boolean within(int tick, int ticks)
+    {
+        return tick >= 0 && sampledTick >= tick && sampledTick - tick < ticks;
     }
 }

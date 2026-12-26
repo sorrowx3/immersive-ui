@@ -135,10 +135,49 @@ public class CombatTimerTest
     }
 
     @Test
-    public void statusEffectsAndHealingAreNotAFight()
+    public void poisonAndVenomHoldBetweenTheirHits()
     {
-        for (int type : new int[]{HitsplatID.POISON, HitsplatID.VENOM, HitsplatID.DISEASE, HitsplatID.HEAL, HitsplatID.BLEED,
-            HitsplatID.BURN, HitsplatID.PRAYER_DRAIN}) hit(type);
+        for (int type : new int[]{HitsplatID.POISON, HitsplatID.VENOM})
+        {
+            timer.reset();
+            hit(type);
+            for (int tick = 100; tick < 130; tick++)
+            {
+                at(tick);
+                assertTrue(timer.visible(6));
+            }
+            hit(type);
+            at(130);
+            at(180);
+            assertTrue(timer.visible(6));
+            at(181);
+            assertFalse(timer.visible(6));
+            assertTrue("A longer setting wins", timer.visible(101));
+            hit(HitsplatID.DAMAGE_ME);
+            at(182);
+            at(188);
+            assertFalse("Other fights keep their delay", timer.visible(6));
+        }
+    }
+
+    @Test
+    public void bleedAndBurnCountAsOrdinaryHits()
+    {
+        for (int type : new int[]{HitsplatID.BLEED, HitsplatID.BURN})
+        {
+            timer.reset();
+            hit(type);
+            at(5);
+            assertTrue(timer.visible(6));
+            at(11);
+            assertFalse(timer.visible(6));
+        }
+    }
+
+    @Test
+    public void healingAndDrainsAreNotAFight()
+    {
+        for (int type : new int[]{HitsplatID.DISEASE, HitsplatID.HEAL, HitsplatID.PRAYER_DRAIN}) hit(type);
         at(5);
         assertFalse(timer.visible(10));
     }
