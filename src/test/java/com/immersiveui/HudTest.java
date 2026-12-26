@@ -468,7 +468,7 @@ public class HudTest
             int fill = new Color(0, 204, 204).getRGB();
             assertEquals(fill, canvas.getRGB(run.x + 1, run.y + 1));
             assertEquals(fill, canvas.getRGB(run.x + 24, run.y + 1));
-            assertEquals(StatusCells.BACKDROP.getRGB(), canvas.getRGB(run.x + 25, run.y + 1));
+            assertEquals(backdrop(), canvas.getRGB(run.x + 25, run.y + 1));
             assertEquals(0, canvas.getRGB(run.x - 1, run.y + 1));
         }
         finally
@@ -568,6 +568,16 @@ public class HudTest
         }
     }
 
+    // Blending rounds the colour, so read it back from a blank canvas.
+    private static int backdrop()
+    {
+        BufferedImage pixel = new BufferedImage(3, 3, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = pixel.createGraphics();
+        StatusCells.drawBackdrop(g, 0, 0, 3, 3, false);
+        g.dispose();
+        return pixel.getRGB(1, 1);
+    }
+
     @Test
     public void nativeOrbsDoNotShowThroughBlackCells()
     {
@@ -638,7 +648,7 @@ public class HudTest
                 int level = percent == 100 ? 204 : 101;
                 assertEquals(new Color(0, level, level).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
                 assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 13, cell.y + 16)); // icon keeps its colour
-                assertEquals(StatusCells.BACKDROP.getRGB(), canvas.getRGB(cell.x + 40, cell.y + 1));
+                assertEquals(backdrop(), canvas.getRGB(cell.x + 40, cell.y + 1));
                 g.dispose();
             }
             style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;

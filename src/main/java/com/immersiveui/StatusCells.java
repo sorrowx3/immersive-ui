@@ -7,19 +7,22 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-/** Rectangular status cells: a stone strip framed like the inventory panel, or separate translucent black cells. */
+/** Rectangular status cells: a stone strip framed like the inventory panel, or separate see-through cells. */
 final class StatusCells
 {
     static final int BORDER = 6;
-    // Shared by the orbs, the bars above the character and the status effects.
-    static final Color BACKDROP = new Color(0, 0, 0, 150);
+    // The see-through side panel of Resizable Modern: sprite 1040 at the opacity the game gives it.
+    // The orbs, the bars above the character and the status effects share it.
+    static final Color BACKDROP = new Color(84, 75, 63, 105);
+    // A softer version of the dark line around that panel.
+    static final Color EDGE = new Color(0, 0, 0, 150);
     private static final int COLUMN_WIDTH = 36;
 
     private static final Color[] FRAME = {
         new Color(0x000001), new Color(0x8c826f), new Color(0x60594a),
         new Color(0x544d3d), new Color(0x60594a), new Color(0x2e281a)
     };
-    private static final Color STONE = new Color(0x3e3529);
+    static final Color STONE = new Color(0x3e3529);
     private static final Color LIT = new Color(0x4c4233);
     private static final Color SEAM = new Color(0x282218);
     private static final Color TRACK = new Color(0x0c0a08);
@@ -94,11 +97,22 @@ final class StatusCells
         }
     }
 
+    // A joined cell uses the bottom line of the cell above. Drawing that line twice would darken it.
+    static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined)
+    {
+        g.setColor(BACKDROP);
+        g.fillRect(x + 1, y + 1, w - 2, h - 2);
+        g.setColor(EDGE);
+        if (!joined) g.fillRect(x, y, w, 1);
+        g.fillRect(x, y + h - 1, w, 1);
+        g.fillRect(x, y + 1, 1, h - 2);
+        g.fillRect(x + w - 1, y + 1, 1, h - 2);
+    }
+
     static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
-        g.setColor(BACKDROP);
-        g.fillRect(x, y, w, h);
+        drawBackdrop(g, x, y, w, h, false);
         // Darken the fill so the icon and value stand out.
         g.setColor(darken(colour));
         if (column(cell))

@@ -34,7 +34,7 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-/** Black cells stacked above the player's own character, with optional status effects. */
+/** Bars stacked above the player's own character, with optional status effects. */
 final class CharacterBars extends Overlay
 {
     static final int WIDTH = 54, HEIGHT = 12;
@@ -104,7 +104,7 @@ final class CharacterBars extends Overlay
             Rectangle covered = config.characterHp() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
-                bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT ? 1 : 0, covered);
+                bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT, covered);
                 y += step;
             }
             if (!cells.isEmpty()) drawCells(g, cells, player, location, top, bottom, bars.isEmpty());
@@ -116,7 +116,7 @@ final class CharacterBars extends Overlay
         return null;
     }
 
-    // At zero, neighbouring cells share one dark line.
+    // At zero, neighbouring cells share one line.
     private int gap()
     {
         return Math.max(0, config.characterGap()) - 1;
@@ -295,7 +295,7 @@ final class CharacterBars extends Overlay
             timed = true;
             timeWidth = Math.max(timeWidth, font.stringWidth(cell.time) + 6);
         }
-        // Neighbouring cells share one dark line.
+        // Neighbouring cells share one line.
         int width = 1, height = 1;
         for (Cell cell : cells)
         {
@@ -329,8 +329,7 @@ final class CharacterBars extends Overlay
             x = position == EffectPosition.LEFT ? middle.getX() - side - width : middle.getX() + side;
             y = middle.getY() - height / 2;
         }
-        g.setColor(StatusCells.BACKDROP);
-        g.fillRect(x, y, width, height);
+        StatusCells.drawBackdrop(g, x, y, width, height, false);
         for (Cell cell : cells)
         {
             cell.draw(g, x, y, scale, iconWidth, rowHeight, row);
@@ -382,18 +381,17 @@ final class CharacterBars extends Overlay
             this.low = low;
         }
 
-        void draw(Graphics2D g, int x, int y, int shared, Rectangle covered)
+        void draw(Graphics2D g, int x, int y, boolean joined, Rectangle covered)
         {
-            // Skip the line shared with the cell above, or it would be drawn twice and look darker.
-            Rectangle cell = new Rectangle(x, y + shared, WIDTH, HEIGHT - shared);
-            g.setColor(StatusCells.BACKDROP);
-            g.fill(cell);
             // Hide the game's own bar, which would show through.
+            int shared = joined ? 1 : 0;
+            Rectangle cell = new Rectangle(x, y + shared, WIDTH, HEIGHT - shared);
             if (covered != null && covered.intersects(cell))
             {
-                g.setColor(Color.BLACK);
+                g.setColor(StatusCells.STONE);
                 g.fill(covered.intersection(cell));
             }
+            StatusCells.drawBackdrop(g, x, y, WIDTH, HEIGHT, joined);
             g.setColor(StatusCells.darken(colour));
             g.fillRect(x + 1, y + 1, StatusCells.level(fraction, WIDTH - 2), HEIGHT - 2);
             String text = Integer.toString(value);

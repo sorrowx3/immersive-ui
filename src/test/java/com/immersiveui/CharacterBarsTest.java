@@ -302,26 +302,27 @@ public class CharacterBarsTest
     @Test
     public void backgroundsMatchTheOrbsAndHideTheNativeHitpointsBar()
     {
-        int backdrop = StatusCells.BACKDROP.getRGB();
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(0);
         Rectangle area = draw();
-        // Shared lines are no darker than the rest.
+        // Shared lines look like the rest.
         for (int y = 0; y < 4; y++)
-            assertEquals(backdrop, image.getRGB(area.x, area.y + y * (CharacterBars.HEIGHT - 1)));
-        assertFalse(contains(Color.BLACK, area.x + 12));
+            assertEquals(StatusCells.EDGE.getRGB(), image.getRGB(area.x, area.y + y * (CharacterBars.HEIGHT - 1)));
+        assertFalse(solid(area, 12));
         when(player.getHealthRatio()).thenReturn(20);
         config.fixed = false;
         area = draw();
-        assertTrue(contains(Color.BLACK, area.x + 12));
-        assertFalse(contains(Color.BLACK, area.x + 10));
+        assertTrue(solid(area, 12));
+        assertFalse(solid(area, 10));
         config.hp = false;
         area = draw();
-        assertFalse(contains(Color.BLACK, area.x + 12));
+        assertFalse(solid(area, 12));
     }
 
-    private boolean contains(Color colour, int x)
+    // Whether the empty special attack bar at the bottom has an opaque pixel in this column.
+    private boolean solid(Rectangle area, int x)
     {
-        for (int y = 0; y < image.getHeight(); y++) if (image.getRGB(x, y) == colour.getRGB()) return true;
+        for (int y = 1; y < CharacterBars.HEIGHT; y++)
+            if (image.getRGB(area.x + x, area.y + area.height - y) >>> 24 == 255) return true;
         return false;
     }
 
