@@ -2,7 +2,9 @@
 
 **Less interface. More immersion.**
 
-A RuneLite plugin that hides and moves the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
+A minimalist, utilitarian RuneLite interface for PvM, how and when you want it. Keep your hitpoints, prayer, buffs and debuffs in view during a fight, and hide the rest until you need it. It's made to be used with hotkeys, and you can customise it to your liking.
+
+Works in **Resizable Modern** and **Resizable Classic**.
 
 [Features](#features) · [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
@@ -44,7 +46,7 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on.
 - Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
-- Set their order, spacing, fill brightness and the transparency of **Black cells**.
+- Set their order, fill brightness and the transparency of **Black cells**. **General → Side panel spacing (px)** sets the space between the side panel and the orbs, buffs and debuffs attached to it.
 
 ### Side panel bars
 
@@ -64,7 +66,7 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 - Stack your own bars above your character with **Overhead bars → Show bars**. Hitpoints and prayer start on. Run energy and special attack are optional.
 - The hitpoints bars over monsters and other players change to the same style. Turn off **Replace everyone's bars** to keep the native ones.
 - Monsters can show hitpoints or a percentage. The hitpoints of larger monsters are usually an estimate.
-- Set the width, height and gap of your bars, and raise them or keep them at a fixed height.
+- Set the width, height, gap and background transparency of your bars, and raise them or keep them at a fixed height.
 
 ### Orb & bar colours
 
@@ -82,8 +84,6 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 | Prayer | Purple | Lighter while a prayer is active |
 | Run energy | Dark yellow | Lighter while run is on, and orange with stamina |
 | Special attack | Blue | Lighter while it is switched on, and darker while your weapon has none |
-
-- **Overhead transparency (%)** sets how much of the game shows through behind the overhead bars.
 
 ### Bar effects
 

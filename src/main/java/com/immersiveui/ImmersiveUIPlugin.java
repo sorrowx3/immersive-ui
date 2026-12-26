@@ -31,9 +31,8 @@ import net.runelite.client.util.HotkeyListener;
 @PluginDescriptor(
     name = "Immersive UI",
     configName = "MinimalOsPlugin", // Preserve the enabled state in existing RuneLite profiles.
-    description = "Focus on the game with a minimal, customisable interface featuring dynamic HUD visibility "
-        + "and fading chat.",
-    tags = {"oled", "minimal", "chat", "orbs", "resizable", "widgets", "interface"}
+    description = "A minimalist, hotkey-driven interface for PvM that shows what you need, when you need it.",
+    tags = {"pvm", "oled", "minimal", "chat", "orbs", "resizable", "widgets", "interface"}
 )
 public class ImmersiveUIPlugin extends Plugin
 {

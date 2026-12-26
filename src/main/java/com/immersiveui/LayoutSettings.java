@@ -3,6 +3,7 @@ package com.immersiveui;
 import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.BarVisibility;
 import com.immersiveui.ImmersiveUIConfig.OrbSide;
+import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import java.awt.Color;
 import java.util.Arrays;
@@ -30,6 +31,8 @@ final class LayoutSettings
         lighten(settings);
         chooseSide(settings);
         soften(settings);
+        raiseInset(settings);
+        separateInset(settings);
         // This effect is no longer tracked.
         if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
     }
@@ -46,6 +49,25 @@ final class LayoutSettings
             side = "SIDE_PANEL".equals(settings.getConfiguration(GROUP, "anchor")) ? OrbSide.ABOVE : OrbSide.BELOW;
         settings.setConfiguration(GROUP, "orbSide", side);
         settings.unsetConfiguration(GROUP, "layout");
+    }
+
+    // The inset started at 8. This comes before a gap carries over, so a gap of 8 picked by hand stays.
+    private static void raiseInset(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "insetRaised") != null) return;
+        if ("8".equals(settings.getConfiguration(GROUP, "orbInset")))
+            settings.setConfiguration(GROUP, "orbInset", new ImmersiveUIConfig() {}.orbInset());
+        settings.setConfiguration(GROUP, "insetRaised", true);
+    }
+
+    // Gap was also the space between the cells and the side panel. Keep a space that was picked by hand.
+    private static void separateInset(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "insetImported") != null) return;
+        String style = settings.getConfiguration(GROUP, "orbStyle"), gap = settings.getConfiguration(GROUP, "gap");
+        if (style != null && !OrbStyle.NATIVE.name().equals(style) && gap != null && !"3".equals(gap))
+            settings.setConfiguration(GROUP, "orbInset", Integer.parseInt(gap));
+        settings.setConfiguration(GROUP, "insetImported", true);
     }
 
     // The orbs and bars had the bright colours of the game's own orbs. Keep any other choice.

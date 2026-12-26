@@ -31,13 +31,13 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 
 | Section | What to change |
 | --- | --- |
-| General | Combat delay, mouseover text, four shortcuts, and what hides with the minimap |
+| General | Combat delay, side panel spacing, mouseover text, four shortcuts, and what hides with the minimap |
 | Minimap & indicators | Map visibility and frame, the compass and buttons, then XP drops, multicombat icon and grave indicator |
-| Status orbs | Style, visibility, order, position, spacing, fill brightness and background transparency |
+| Status orbs | Style, visibility, order, position, gap, fill brightness and background transparency |
 | Side panel tabs | Hiding a group, idle delay, combat visibility, side and 13 individual buttons |
 | Side panel bars | Which bars show and on which edge, when they show, numbers and size |
-| Overhead bars | Your own bars, their size and position, then the bars over monsters and other players |
-| Orb & bar colours | One colour for each orb and its bars, state colours, prayer bar tick and overhead transparency |
+| Overhead bars | Your own bars, their size, background and position, then the bars over monsters and other players |
+| Orb & bar colours | One colour for each orb and its bars, state colours and prayer tick colour |
 | Bar effects | Glow or breathing for each set of bars, a threshold for each stat, then speed and strength |
 | Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
 | Tracked effects | A switch for each buff, then each debuff |
@@ -65,7 +65,7 @@ The minimap, compass, chat box and each tab and button have their own visibility
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness (%)** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency (%)** sets how much of the game shows through **Black cells**. It starts at 60%, like the overhead bars, which have their own setting. 0% is solid black and 100% has no background. Times that RuneLite's Prayer and Run Energy plugins write on an orb use the same font, and stay up while the game changes the number behind them.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
-- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **Gap (px)** sets the space between the cells and the inventory, starting at 3. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
+- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing (px)** sets the space between the inventory and the orbs, buffs and debuffs attached to it. It starts at 10. **Native orb gap (px)** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Attach to** offers the **Minimap**, the **Side panel** or **Free movement**. The minimap is the default. Profiles using the old screen-edge anchors switch to it.
 - **Side** has the same four choices as the buff and debuff panels. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
 - **Side** has two more choices. **Native** is the default and keeps the game's curve, or shows a row with **Stone strip** and **Black cells**. **Two rows** makes a compact block. At the side panel both sit above it. At the minimap, the curve stays in its original place and the others sit below.
@@ -107,7 +107,7 @@ In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → S
 | Run energy | Off | Top |
 | Special attack | Off | Bottom |
 
-At **Inset** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right pillars, leaving their caps uncovered. Bars on the same edge divide the width of the pillar. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the pillar is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
+At **Move inward (px)** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right pillars, leaving their caps uncovered. Bars on the same edge divide the width of the pillar. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the pillar is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
 
 Vertical bars fill upwards and span the full height. Horizontal bars fill from left to right between the vertical bars. Meters on the same edge stack inward in the order above. **Hide full bars** frees the space for the remaining meters.
 
@@ -117,7 +117,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 ## Overhead bars
 
-Enable **Overhead bars → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Set their size with **Width (px)** and **Height (px)**, 54 by 14 by default. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
+Enable **Overhead bars → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Set their size with **Width (px)** and **Height (px)**, 54 by 14 by default. **Background transparency (%)** starts at 60%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
 The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
@@ -137,7 +137,7 @@ Bars over other players have no number. Turn on **Opponent numbers** to show a p
 
 Custom HP Bar changes the same native bars, so turn it off while you use this option.
 
-**Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. A new tick starts when the line returns to the left edge. Choose **While praying** or **Always**, and set its colour under **Orb & bar colours**. It needs **Prayer** to be on, starts off, and works like the helper in RuneLite's own Prayer plugin. It doesn't show which prayer to use or react to anything you fight.
+**Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. A new tick starts when the line returns to the left edge. Choose **While praying** or **Always**, and set **Prayer tick colour** under **Orb & bar colours**. It needs **Prayer** to be on, starts off, and works like the helper in RuneLite's own Prayer plugin. It doesn't show which prayer to use or react to anything you fight.
 
 ## Orb & bar colours
 
@@ -146,8 +146,6 @@ Each stat has one colour, shared by its orb, side panel bar and overhead bar. **
 If your resource pack has its own orbs, a setting left on its default uses the pack's colour. To go back to the default, right-click the setting's name and choose **Reset**.
 
 Profiles with the earlier, brighter defaults switch to the muted ones once. Colours you picked stay. If an earlier version had different colours for the two sets of bars, the overhead colour is kept.
-
-**Overhead transparency (%)** sets the background of the overhead bars, from 0%, solid black, to 100%, no background. It starts at 60%.
 
 **State colours** change the orbs and bars with your character. Turn them off to always keep one colour.
 
@@ -198,11 +196,11 @@ Each panel has its own **attach to**, **side** and **distance** settings. Both s
 
 - **Attach to** chooses the **Side panel** or your **Character**.
 - **Side** offers the same four choices for both. **Left** and **Right** show a column. **Above** and **Below** show a row with each number under its icon.
-- **Distance (px)** moves a panel further away, or closer with a negative number. At the side panel, a negative number closes the gap and stops at the edge.
+- **Distance (px)** moves a panel further away, or closer with a negative number. At the side panel, a negative number closes the space and stops at the edge.
 
 **Visibility** covers both panels. **Always** keeps them on screen, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight. It starts on **Always** and works the same beside your character.
 
-At the side panel, a panel keeps the same gap as the status orbs: three pixels, or **Status orbs → Gap (px)** with **Stone strip** or **Black cells**. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
+At the side panel, a panel keeps the same space as the status orbs, set with **General → Side panel spacing (px)**. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
 
 Beside your character, columns are around its middle and stay close to the edge of your tile at any zoom. **Above** clears your bars and overhead icons, and **Below** starts under your tile. Raise the distance if a long weapon swings into a panel. Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them.
 
