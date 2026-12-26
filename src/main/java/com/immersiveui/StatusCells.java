@@ -7,17 +7,20 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
-/** Rectangular status cells: a stone strip framed like the inventory panel, or separate black cells. */
+/** Rectangular status cells: a stone strip framed like the inventory panel, or separate see-through cells. */
 final class StatusCells
 {
     static final int BORDER = 6;
+    // The bars above the character, the buff and debuff panels and, by default, the orbs share this background.
+    static final int BACKDROP = 102;
+    static final Color EDGE = new Color(0, 0, 0, 140);
     private static final int COLUMN_WIDTH = 36;
 
     private static final Color[] FRAME = {
         new Color(0x000001), new Color(0x8c826f), new Color(0x60594a),
         new Color(0x544d3d), new Color(0x60594a), new Color(0x2e281a)
     };
-    private static final Color STONE = new Color(0x3e3529);
+    static final Color STONE = new Color(0x3e3529);
     private static final Color LIT = new Color(0x4c4233);
     private static final Color SEAM = new Color(0x282218);
     private static final Color TRACK = new Color(0x0c0a08);
@@ -92,13 +95,43 @@ final class StatusCells
         }
     }
 
-    static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
+    // A joined cell uses the bottom line of the cell above. Drawing that line twice would darken it.
+    static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined)
+    {
+        drawBackdrop(g, x, y, w, h, joined, BACKDROP);
+    }
+
+    static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined, int alpha)
+    {
+        g.setColor(new Color(0, 0, 0, alpha));
+        g.fillRect(x + 1, y + 1, w - 2, h - 2);
+        g.setColor(edge(alpha));
+        if (!joined) g.fillRect(x, y, w, 1);
+        g.fillRect(x, y + h - 1, w, 1);
+        g.fillRect(x, y + 1, 1, h - 2);
+        g.fillRect(x + w - 1, y + 1, 1, h - 2);
+    }
+
+    // A little darker than the background, and gone or solid with it.
+    private static Color edge(int alpha)
+    {
+        int usual = EDGE.getAlpha();
+        return alpha == BACKDROP ? EDGE : new Color(0, 0, 0, alpha < BACKDROP ? usual * alpha / BACKDROP
+            : usual + (255 - usual) * (alpha - BACKDROP) / (255 - BACKDROP));
+    }
+
+    /** The opacity, up to 255, that leaves this percentage of the game visible. */
+    static int alpha(int transparency)
+    {
+        return (int) Math.round(255 * (100 - Math.max(0, Math.min(100, transparency))) / 100.0);
+    }
+
+    static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on,
+        int alpha)
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
-        g.setColor(Color.BLACK);
-        g.fillRect(x, y, w, h);
-        // Darken the fill so the icon and value stand out.
-        g.setColor(new Color(colour.getRed() * 4 / 5, colour.getGreen() * 4 / 5, colour.getBlue() * 4 / 5));
+        drawBackdrop(g, x, y, w, h, false, alpha);
+        g.setColor(colour);
         if (column(cell))
         {
             int fill = level(fraction, h - 2);
