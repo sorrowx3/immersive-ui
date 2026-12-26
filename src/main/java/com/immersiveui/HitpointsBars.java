@@ -3,6 +3,8 @@ package com.immersiveui;
 import com.immersiveui.ImmersiveUIConfig.HitpointsText;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.util.HashMap;
+import java.util.Map;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
@@ -35,6 +37,8 @@ final class HitpointsBars extends Overlay
     private final CharacterBars own;
     private final NPCManager npcs;
     private final RenderCallbackManager visibility;
+    // The highest point in use above each tile, so that bars on one tile stack instead of covering each other.
+    private final Map<LocalPoint, Integer> tops = new HashMap<>();
 
     HitpointsBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, CharacterBars own, NPCManager npcs,
         RenderCallbackManager visibility)
@@ -61,6 +65,10 @@ final class HitpointsBars extends Overlay
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
+            tops.clear();
+            Player player = client.getLocalPlayer();
+            LocalPoint location = player == null ? null : player.getLocalLocation();
+            if (location != null && own.top() != null) tops.put(tile(location), own.top());
             draw(g, world);
             // Each boat has its own view.
             for (WorldEntity entity : world.worldEntities()) if (entity.getWorldView() != null) draw(g, entity.getWorldView());
@@ -74,9 +82,9 @@ final class HitpointsBars extends Overlay
 
     private void draw(Graphics2D g, WorldView world)
     {
-        for (NPC npc : world.npcs()) if (npc != null) draw(g, npc);
         for (Player player : world.players())
             if (player != null && (player != client.getLocalPlayer() || !own.showsHitpoints())) draw(g, player);
+        for (NPC npc : world.npcs()) if (npc != null) draw(g, npc);
     }
 
     private void draw(Graphics2D g, Actor actor)
@@ -90,8 +98,31 @@ final class HitpointsBars extends Overlay
         if (place == null) return;
         int width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, scale));
         double fraction = Math.min(1, ratio / (double) scale);
-        CharacterBars.drawBar(g, place.getX() - width / 2, place.getY() - 4, width, fraction, own.hitpointsColour(),
+        LocalPoint tile = tile(location);
+        Integer top = tops.get(tile);
+        int y = place.getY() - 4;
+        // Your own stack already leaves room for your bar.
+        boolean mine = actor == client.getLocalPlayer();
+        if (top != null && !mine) y = Math.min(y, top - CharacterBars.HEIGHT);
+        int clear = y - icons(actor) * CharacterBars.NATIVE_ICON;
+        tops.put(tile, top == null ? clear : Math.min(top, clear));
+        CharacterBars.drawBar(g, place.getX() - width / 2, y, width, fraction, own.hitpointsColour(),
             text(actor, ratio, scale), fraction <= .25, false);
+    }
+
+    private static LocalPoint tile(LocalPoint location)
+    {
+        return new LocalPoint(location.getSceneX(), location.getSceneY(), location.getWorldView());
+    }
+
+    // The game keeps overhead icons where they are, so the next bar goes above them.
+    private static int icons(Actor actor)
+    {
+        if (actor instanceof Player) return CharacterBars.icons((Player) actor);
+        short[] sprites = ((NPC) actor).getOverheadSpriteIds();
+        int icons = 0;
+        if (sprites != null) for (short sprite : sprites) if (sprite != -1) icons++;
+        return icons;
     }
 
     private String text(Actor actor, int ratio, int scale)

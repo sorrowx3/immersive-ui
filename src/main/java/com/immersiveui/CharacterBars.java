@@ -34,7 +34,8 @@ final class CharacterBars extends Overlay
     // Height of a standing character. It does not change with equipment or animations.
     static final int HEAD = 200;
     // The game draws its hitpoints bar this far above the model, with 25 pixels for each icon over it.
-    private static final int NATIVE_OFFSET = 15, NATIVE_BAR = 6, NATIVE_ICON = 25;
+    private static final int NATIVE_OFFSET = 15, NATIVE_BAR = 6;
+    static final int NATIVE_ICON = 25;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
     private static final Color STAMINA = new Color(0xc8691e);
@@ -47,6 +48,8 @@ final class CharacterBars extends Overlay
     private final GameSprites sprites;
     private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
     private int lift, liftFor, liftScale;
+    // The top of the stack in the last frame, or null while it is hidden.
+    private Integer top;
 
     CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud,
         StatusEffects effects, GameSprites sprites)
@@ -66,6 +69,7 @@ final class CharacterBars extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
+        top = null;
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
         if (!config.characterBars()) return null;
         if (config.characterCombat() && !hud.combat.visible(1 + Math.max(0, config.combatLinger()))) return null;
@@ -77,15 +81,16 @@ final class CharacterBars extends Overlay
         if (bars.isEmpty()) return null;
         int step = HEIGHT + gap();
         int height = HEIGHT + step * (bars.size() - 1);
-        Point top = project(player, location, HEAD);
-        if (top == null) return null;
-        int bottom = bottom(player, location, top.getY(), height);
+        Point head = project(player, location, HEAD);
+        if (head == null) return null;
+        int bottom = bottom(player, location, head.getY(), height);
+        top = bottom - height - icons(player) * NATIVE_ICON;
 
         Graphics2D g = (Graphics2D) graphics.create();
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
-            int x = top.getX() - WIDTH / 2, y = bottom - height;
+            int x = head.getX() - WIDTH / 2, y = bottom - height;
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
@@ -130,6 +135,18 @@ final class CharacterBars extends Overlay
             && (!config.characterCombat() || hud.combat.visible(1 + Math.max(0, config.combatLinger())));
     }
 
+    /** The highest point of the stack above the player, or null while it is hidden. */
+    Integer top()
+    {
+        return top;
+    }
+
+    /** How many icons the game shows above this player's hitpoints bar. */
+    static int icons(Player player)
+    {
+        return (player.getOverheadIcon() == null ? 0 : 1) + (player.getSkullIcon() == SkullIcon.NONE ? 0 : 1);
+    }
+
     // Where the game draws its own hitpoints bar, or null while it shows none.
     private Rectangle nativeBar(Player player, LocalPoint location)
     {
@@ -144,8 +161,7 @@ final class CharacterBars extends Overlay
         int anchor = overhead == null ? head : overhead.getY();
         // The stack covers the game's hitpoints bar when it shows the same value.
         int reserve = config.characterHp() || player.getHealthRatio() < 0 ? 0 : NATIVE_BAR;
-        if (player.getOverheadIcon() != null) reserve += NATIVE_ICON;
-        if (player.getSkullIcon() != SkullIcon.NONE) reserve += NATIVE_ICON;
+        reserve += icons(player) * NATIVE_ICON;
         int adjust = config.characterHeight();
         int clear = reserve == 0 ? anchor + NATIVE_BAR / 2 : anchor - reserve - 2;
         if (!config.characterFixed()) return clear - adjust;

@@ -7,9 +7,11 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import net.runelite.api.Client;
 import net.runelite.api.IndexedObjectSet;
+import net.runelite.api.HeadIcon;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
+import net.runelite.api.SkullIcon;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.gameval.VarPlayerID;
@@ -34,6 +36,7 @@ public class HitpointsBarsTest
     private final Settings config = new Settings();
     private final ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
     private HitpointsBars bars;
+    private CharacterBars own;
     private BufferedImage image;
 
     private static final class Settings implements ImmersiveUIConfig
@@ -69,8 +72,9 @@ public class HitpointsBarsTest
             when(actor.getLogicalHeight()).thenReturn(200);
             when(actor.getHealthRatio()).thenReturn(-1);
         }
+        when(other.getSkullIcon()).thenReturn(SkullIcon.NONE);
         when(npc.getId()).thenReturn(7);
-        CharacterBars own = new CharacterBars(plugin, client, config, new GameHud(client, config), new StatusEffects(),
+        own = new CharacterBars(plugin, client, config, new GameHud(client, config), new StatusEffects(),
             new GameSprites(client));
         bars = new HitpointsBars(plugin, client, config, own, npcs, visibility);
     }
@@ -136,6 +140,41 @@ public class HitpointsBarsTest
         assertNotNull(draw());
         config.show = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void barsOnOneTileStackAboveEachOther()
+    {
+        LocalPoint east = other.getLocalLocation();
+        health(other, 15, 30);
+        Rectangle person = draw();
+        when(npc.getLocalLocation()).thenReturn(east);
+        health(npc, 15, 30);
+        Rectangle both = draw();
+        assertEquals(person.y + person.height, both.y + both.height);
+        assertEquals(2 * CharacterBars.HEIGHT, both.height);
+        // The game's overhead prayer stays between them.
+        when(other.getOverheadIcon()).thenReturn(HeadIcon.MELEE);
+        assertEquals(2 * CharacterBars.HEIGHT + CharacterBars.NATIVE_ICON, draw().height);
+        // A monster under you goes above your own stack.
+        health(other, -1, 30);
+        LocalPoint mine = player.getLocalLocation();
+        when(npc.getLocalLocation()).thenReturn(mine);
+        own.render(new BufferedImage(800, 600, BufferedImage.TYPE_INT_ARGB).createGraphics());
+        Rectangle monster = draw();
+        assertEquals((int) own.top(), monster.y + monster.height);
+        // A stack without hitpoints does not move your own bar.
+        health(npc, -1, 30);
+        health(player, 15, 30);
+        config.own = false;
+        own.render(new BufferedImage(800, 600, BufferedImage.TYPE_INT_ARGB).createGraphics());
+        assertNotNull(own.top());
+        Rectangle beside = draw();
+        config.show = false;
+        own.render(new BufferedImage(800, 600, BufferedImage.TYPE_INT_ARGB).createGraphics());
+        assertNull(own.top());
+        config.show = true;
+        assertEquals(draw(), beside);
     }
 
     @Test

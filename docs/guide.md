@@ -139,19 +139,19 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 
 ## Above character
 
-Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Hitpoints, prayer, run energy and special attack each have a switch. **Show numbers** starts on. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
+Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Show numbers** starts on. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
 **Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
-**Replace native bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
+**Replace native bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. When several share a tile, their bars stack upwards so that each stays readable. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
 
 **Others' numbers** can show **Hitpoints**, **Percent** or nothing. The game sends how full a bar is, not the hitpoints:
 
 - Monsters show hitpoints worked out from RuneLite's list of maximums. The number is exact for small monsters and an estimate for larger ones. In raids, where monsters scale with the team, it can be further off.
 - A boss with the game's own boss bar shows its exact hitpoints.
-- Other players, and monsters without a known maximum, show a percentage of the bar. Players are never looked up on the hiscores.
+- Monsters without a known maximum show a percentage of the bar.
 
-Turn off **Numbers on players** to leave the bars over other players without a number.
+Bars over other players have no number at first. Turn on **Numbers on players** to show a percentage. Players are never looked up on the hiscores.
 
 Custom HP Bar changes the same native bars, so turn it off while you use this option.
 
@@ -182,7 +182,7 @@ Each entry is an icon with at most one number beside it. Debuffs that hurt you a
 | White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. Turn off **Background** to show only the icons and numbers. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them. The icons come from the game and follow your resource pack.
 
 ### Panel position
 
@@ -192,7 +192,7 @@ Set **Buffs position** and **Debuffs position** separately.
 - **Left of side panel** and **Right of side panel** show a column beside the inventory.
 - **Above side panel** and **Below side panel** show a row with each number under its icon.
 
-A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat. To test the setup, turn on **Preview (debug)**. It plays a loop of about a minute in both panels, marked Preview, even when the panels are switched off. Buffs and debuffs appear, count down, turn yellow, go on cooldown and leave, and the damage changes with each hit. Long effects are shortened. The example replaces your real effects, so turn it off before you play.
+Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them. A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat. To test the setup, turn on **Preview (debug)**. It plays a loop of about a minute in both panels, marked Preview, even when the panels are switched off. Buffs and debuffs appear, count down, turn yellow, go on cooldown and leave, and the damage changes with each hit. Long effects are shortened. The example replaces your real effects, so turn it off before you play.
 
 ### Tracked buffs
 

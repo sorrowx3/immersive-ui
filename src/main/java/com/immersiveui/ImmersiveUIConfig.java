@@ -507,11 +507,11 @@ public interface ImmersiveUIConfig extends Config
 
     @ConfigItem(keyName = "characterRun", name = "Run energy", section = character, position = 3,
         description = "Include run energy.")
-    default boolean characterRun() { return true; }
+    default boolean characterRun() { return false; }
 
     @ConfigItem(keyName = "characterSpecial", name = "Special attack", section = character, position = 4,
         description = "Include special attack.")
-    default boolean characterSpecial() { return true; }
+    default boolean characterSpecial() { return false; }
 
     @ConfigItem(keyName = "characterText", name = "Show numbers", section = character, position = 5,
         description = "Show the current value on each bar.")
@@ -522,12 +522,12 @@ public interface ImmersiveUIConfig extends Config
     default boolean replaceBars() { return true; }
 
     @ConfigItem(keyName = "replaceText", name = "Others' numbers", section = character, position = 7,
-        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Other players and monsters without a known maximum show a percentage.")
+        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Monsters without a known maximum show a percentage, and so do other players if Numbers on players is on.")
     default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
 
     @ConfigItem(keyName = "playerText", name = "Numbers on players", section = character, position = 8,
-        description = "Show how full their bar is as a percentage over other players. Turn off to leave their bars without a number.")
-    default boolean playerText() { return true; }
+        description = "Show how full their bar is as a percentage over other players. Without it, their bars have no number.")
+    default boolean playerText() { return false; }
 
     @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 9,
         description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
@@ -603,8 +603,8 @@ public interface ImmersiveUIConfig extends Config
     default int panelSize() { return 14; }
 
     @ConfigItem(keyName = "panelBackground", name = "Background", section = panels, position = 11,
-        description = "Draw the see-through black background and border behind both panels. Turn off to show only the icons and numbers.")
-    default boolean panelBackground() { return true; }
+        description = "Draw the see-through black background and border behind both panels. Without it, only the icons and numbers show.")
+    default boolean panelBackground() { return false; }
 
     @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 12,
         description = "Turn a timer yellow this many seconds before it ends.")

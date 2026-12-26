@@ -18,6 +18,7 @@ import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.ui.overlay.OverlayLayer;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -130,6 +131,7 @@ public class EffectPanelsTest
     public void columnsSitOnEachSideOfTheCharacterAndIgnoreItsModel()
     {
         assertNull(draw());
+        assertEquals(OverlayLayer.ABOVE_SCENE, panels.getLayer());
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         tick(2);
         Rectangle right = draw();

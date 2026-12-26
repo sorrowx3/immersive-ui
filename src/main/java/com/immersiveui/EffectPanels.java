@@ -72,7 +72,8 @@ final class EffectPanels extends Overlay
         this.buffs = buffs;
         this.items = items;
         this.sprites = sprites;
-        setLayer(OverlayLayer.UNDER_WIDGETS);
+        // Below the overheads, so hitpoints bars, hits and prayer icons stay readable.
+        setLayer(OverlayLayer.ABOVE_SCENE);
         setPosition(OverlayPosition.DYNAMIC);
     }
 
