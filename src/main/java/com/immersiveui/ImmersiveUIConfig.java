@@ -92,23 +92,23 @@ public interface ImmersiveUIConfig extends Config
         description = "Hide or show the minimap without changing saved visibility. Clear the binding to disable it.")
     default Keybind toggleMinimap() { return new Keybind(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "includeCompass", name = "Include compass", section = controls, position = 1,
+    @ConfigItem(keyName = "includeCompass", name = "Include compass", section = controls, position = 2,
         description = "Hide the compass when the shortcut hides the map. Showing the map restores the normal compass setting.")
     default boolean includeCompass() { return true; }
 
-    @ConfigItem(keyName = "includeMinimapButtons", name = "Include minimap buttons", section = controls, position = 2,
+    @ConfigItem(keyName = "includeMinimapButtons", name = "Include minimap buttons", section = controls, position = 3,
         description = "Also hide the XP button, world map, store, activity adviser, Wiki banner and Modern logout X with the minimap shortcut. Showing the map restores their individual settings.")
     default boolean includeMinimapButtons() { return false; }
 
-    @ConfigItem(keyName = "toggleChat", name = "Toggle chat", section = controls, position = 3,
+    @ConfigItem(keyName = "toggleChat", name = "Toggle chat", section = controls, position = 4,
         description = "Show or hide the chat box. Input prompts take priority.")
     default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "toggleHud", name = "Toggle HUD", section = controls, position = 4,
+    @ConfigItem(keyName = "toggleHud", name = "Toggle HUD", section = controls, position = 5,
         description = "Hide HUD controls while keeping the side panel, its tabs and status bars available. Press again to restore.")
     default Keybind toggleHud() { return new Keybind(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "pauseKey", name = "Toggle native layout", section = controls, position = 5,
+    @ConfigItem(keyName = "pauseKey", name = "Toggle native layout", section = controls, position = 6,
         description = "Suspend every Immersive UI feature except this shortcut. Press again to resume.")
     default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
