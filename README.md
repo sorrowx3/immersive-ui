@@ -12,7 +12,11 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 
 ## Features
 
-The pictures are illustrations, not screenshots. Apart from the simplified layouts below, they are drawn with the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
+![In-game screenshot with thin black rims on the minimap and compass, hitpoints and prayer bars above the character, and Black cells and bars around the inventory](docs/media/in-game.jpg)
+
+*In game: thin black rims on the map and compass, overhead bars, and Black cells above a side panel with two bars. The chat box, tabs and other buttons are hidden.*
+
+The other pictures are illustrations unless they say they are from the game. Apart from the simplified layouts below, they are drawn with the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
@@ -59,7 +63,11 @@ The pictures are illustrations, not screenshots. Apart from the simplified layou
 
 ### Buffs and debuffs
 
-Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**. The pictures above show them in both places.
+<img src="docs/media/side-panel-in-game.png" width="520" alt="In-game screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
+
+*In game, with **Preview** on and Black cells in a column on the left.*
+
+Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**. The pictures above also show them beside a character.
 
 | Panel | What it tracks |
 | --- | --- |
@@ -142,4 +150,4 @@ Keep the terminal open while the developer client is running. For Jagex accounts
 
 Copyright © 2026 [@sorrowx3](https://github.com/sorrowx3). Released under the [BSD 2-Clause licence](LICENSE).
 
-[Interface Layout](https://github.com/wukuna/interface-layout) inspired the orb placement and menu layouts. The chat feed follows the default colours of [Chat Fade](https://github.com/internetter/chat-fade). The illustrations use Old School RuneScape artwork © Jagex. See [third-party notices](THIRD_PARTY_NOTICES.md) for details about the artwork, dependencies and Gradle wrapper.
+[Interface Layout](https://github.com/wukuna/interface-layout) inspired the orb placement and menu layouts. The chat feed follows the default colours of [Chat Fade](https://github.com/internetter/chat-fade). The pictures show Old School RuneScape artwork © Jagex. See [third-party notices](THIRD_PARTY_NOTICES.md) for details about the artwork, dependencies and Gradle wrapper.
