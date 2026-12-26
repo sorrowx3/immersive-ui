@@ -25,6 +25,7 @@ import net.runelite.client.config.ConfigSectionDescriptor;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.PluginChanged;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.input.KeyListener;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
@@ -135,6 +136,9 @@ public class PluginLifecycleTest
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
+        assertEquals(13, groups.values().stream().filter("character"::equals).count());
+        assertFalse(defaults.characterBars() || defaults.effectIcons() || defaults.effectTimers());
+        assertTrue(defaults.characterFixed());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));
         assertFalse(keys.contains("f12"));
@@ -300,6 +304,7 @@ public class PluginLifecycleTest
             binder.bind(PluginManager.class).toInstance(mock(PluginManager.class));
             binder.bind(ConfigManager.class).toInstance(config);
             binder.bind(OverlayManager.class).toInstance(overlays);
+            binder.bind(ItemManager.class).toInstance(mock(ItemManager.class));
             binder.bind(ImmersiveUIPlugin.class).toInstance(plugin);
             binder.install(plugin);
         });
@@ -311,9 +316,10 @@ public class PluginLifecycleTest
         ArgumentCaptor<KeyListener> listener = ArgumentCaptor.forClass(KeyListener.class);
         verify(keys, times(4)).registerKeyListener(listener.capture());
         ArgumentCaptor<Overlay> overlay = ArgumentCaptor.forClass(Overlay.class);
-        verify(overlays, times(7)).add(overlay.capture());
+        verify(overlays, times(8)).add(overlay.capture());
         verify(overlays, times(3)).add(any(FreeGroupOverlay.class));
         verify(overlays).add(any(HudOverlay.class));
+        verify(overlays).add(any(CharacterBars.class));
         assertTrue(overlay.getAllValues().stream().anyMatch(o -> o instanceof OrbGroupOverlay && o.isMovable()));
         verify(overlays, times(2)).add(any(MapBoundsPass.class));
         bus.post(new PostClientTick());

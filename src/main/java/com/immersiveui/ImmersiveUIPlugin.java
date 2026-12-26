@@ -8,6 +8,7 @@ import net.runelite.api.GameState;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.GraphicChanged;
 import net.runelite.api.events.PostClientTick;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
@@ -16,6 +17,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.ProfileChanged;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -38,6 +40,7 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private PluginManager plugins;
     @Inject private OverlayManager overlays;
     @Inject private ConfigManager settings;
+    @Inject private ItemManager items;
     @Inject private ImmersiveUIConfig config;
 
     private static final String HD_MINIMAP = "HD Minimap";
@@ -45,6 +48,8 @@ public class ImmersiveUIPlugin extends Plugin
     private GameHud hud;
     private ChatFeed feed;
     private HudOverlay overlay;
+    private StatusEffects effects;
+    private CharacterBars characterBars;
     private OrbGroupOverlay orbGroup;
     private FreeGroupOverlay[] freeGroups;
     private MapBoundsPass beforeMap, afterMap;
@@ -70,6 +75,8 @@ public class ImmersiveUIPlugin extends Plugin
         hud = new GameHud(client, config);
         feed = new ChatFeed(config, client::macroExpand);
         overlay = new HudOverlay(this, client, config, hud, feed);
+        effects = new StatusEffects();
+        characterBars = new CharacterBars(this, client, config, hud, effects, items::getImage);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.
         freeGroups = new FreeGroupOverlay[]{
@@ -97,6 +104,7 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.add(orbGroup);
         for (FreeGroupOverlay group : freeGroups) overlays.add(group);
         overlays.add(overlay);
+        overlays.add(characterBars);
     }
 
     private HotkeyListener shortcut(Supplier<Keybind> binding, Runnable action, boolean always)
@@ -133,6 +141,7 @@ public class ImmersiveUIPlugin extends Plugin
         keys.unregisterKeyListener(minimapKey);
         keys.unregisterKeyListener(chatKey);
         keys.unregisterKeyListener(hudKey);
+        overlays.remove(characterBars);
         overlays.remove(overlay);
         MinimapTerrain oldTerrain = terrain;
         GameHud previous = hud;
@@ -170,12 +179,21 @@ public class ImmersiveUIPlugin extends Plugin
             hud.glow.sample(client);
             orbGroup.saveOffset();
             hud.combat.sample(client);
+            effects.sample(client);
         }
+    }
+
+    @Subscribe
+    public void onGraphicChanged(GraphicChanged event)
+    {
+        if (running && resizable && !paused && event.getActor() == client.getLocalPlayer())
+            effects.graphic(client, client.getLocalPlayer());
     }
 
     @Subscribe
     public void onChatMessage(ChatMessage event)
     {
+        if (running && resizable && !paused) effects.message(client, event);
         if (running && resizable && !paused && !hud.hidden && client.getGameState() == GameState.LOGGED_IN
             && MapWidgets.current(client) != null)
         {
@@ -196,6 +214,7 @@ public class ImmersiveUIPlugin extends Plugin
         terrain.stop();
         hud.reset();
         feed.clear();
+        effects.reset();
         paused = false;
     }
 

@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Above character](#above-character) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -37,6 +37,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Status orbs | Style, fill brightness, visibility, order, spacing and position |
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
+| Above character | Stacked bars, gap, position, state colours, and effect icons and timers |
 | Chat | Chat box, typing and message sources, then timing, placement and message colours |
 
 ### Visibility options
@@ -133,6 +134,33 @@ By default, visible bars pulse in their own colour below 10%. Under **Status bar
 
 Set **Halo width** to zero to pulse only the fill. The rules follow the meter when you swap sides. A glow never forces a hidden bar to appear.
 
+## Above character
+
+Enable **Above character → Show bars** to stack black cells above your own character. Hitpoints, prayer, run energy and special attack each have a switch. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
+
+**Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. The hitpoints bar covers the game's own bar where they meet. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+
+**State colours** use the game's own orb colours.
+
+| Bar | Changes for |
+| --- | --- |
+| Hitpoints | Poison, venom and disease |
+| Prayer | Any active prayer |
+| Run energy | Run switched on, and stamina in orange |
+| Special attack | Special attack switched on |
+
+**Effect icons** and **Effect timers** work together or separately, with or without the bars. **Effects position** places them next to the bars, or fixes them to the left or right of your character. A timer without an icon takes the colour of its effect.
+
+| Effect | Timer |
+| --- | --- |
+| Freeze and bind spells | Time until you can move. Clears if you move sooner. |
+| Poison and venom | Time until the next hit. Starts after the first hit if you log in poisoned. |
+| Disease | None |
+| Teleblock | Time left |
+| Stamina, antifire, super antifire, antipoison and anti-venom | Time left |
+
+These cover only your own character. RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice. **Only in combat** hides the bars and effects outside combat, using the **Combat ends after** delay under **Display**.
+
 ## Display and input
 
 **Chat** shows fading messages while the chat box is hidden. The defaults are six wrapped lines, seven seconds of visibility and a three-second fade. All five sources are enabled by default (**Game messages**, **Public chat**, **Friends & clan chat**, **Private chat** and **Trades & requests**). Game messages include those from other plugins, and private chat includes friend login notices. The feed can include messages that other filters would hide. Untick **Private chat** before streaming to keep incoming and outgoing private messages out of the feed. This doesn’t affect the game’s split private chat, which stays on screen when only the chat box is hidden. The feed stays in memory and clears on logout, suspension, settings changes or shutdown. With **Show typing input** enabled, your draft appears next to a blinking `>` below the feed, even when no messages are visible. It clears when sent or erased. Drafts never enter the message history. Input prompts take priority. Turning off the option lets the plugin reveal the native chat box while you type.
@@ -147,6 +175,7 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 | --- | --- | --- |
 | HUD shortcut, minimap styles, orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
+| Bars and effects above your character | Yes | Yes |
 | Status bars and glow | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
@@ -173,3 +202,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 11. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 12. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 13. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
+14. Enable **Above character → Show bars** and both effect options. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Drink a stamina potion, get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Try all three effect positions while zooming and rotating the camera.

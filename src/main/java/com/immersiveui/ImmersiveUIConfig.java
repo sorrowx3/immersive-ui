@@ -82,6 +82,17 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
+    enum EffectPosition
+    {
+        BARS("Next to bars"), LEFT("Left of character"), RIGHT("Right of character");
+
+        private final String label;
+
+        EffectPosition(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
     enum Layout { NATIVE, ROW, COLUMN, TWO_ROWS }
 
     @ConfigSection(name = "Shortcuts", description = "Change a binding or clear it to disable the shortcut. Visibility toggles reset on logout.",
@@ -451,8 +462,66 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 100)
     default int specialGlowValue() { return 10; }
 
-    @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
+    @ConfigSection(name = "Above character", description = "Show your status bars and effects around your own character. Resizable layouts only.",
         position = 6, closedByDefault = true)
+    String character = "character";
+
+    @ConfigItem(keyName = "characterBars", name = "Show bars", section = character, position = 0,
+        description = "Stack black cells above your character. They fill with colour and turn their number orange at 25% or lower.")
+    default boolean characterBars() { return false; }
+
+    @ConfigItem(keyName = "characterHp", name = "Hitpoints", section = character, position = 1,
+        description = "Include hitpoints. This bar covers the game's own hitpoints bar above you.")
+    default boolean characterHp() { return true; }
+
+    @ConfigItem(keyName = "characterPrayer", name = "Prayer", section = character, position = 2,
+        description = "Include prayer.")
+    default boolean characterPrayer() { return true; }
+
+    @ConfigItem(keyName = "characterRun", name = "Run energy", section = character, position = 3,
+        description = "Include run energy.")
+    default boolean characterRun() { return true; }
+
+    @ConfigItem(keyName = "characterSpecial", name = "Special attack", section = character, position = 4,
+        description = "Include special attack.")
+    default boolean characterSpecial() { return true; }
+
+    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 5,
+        description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
+    default boolean characterStates() { return true; }
+
+    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 6,
+        description = "Space between the stacked bars. At zero they share a border.")
+    @Range(min = 0, max = 20)
+    default int characterGap() { return 0; }
+
+    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 7,
+        description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
+    default boolean characterFixed() { return true; }
+
+    @ConfigItem(keyName = "characterHeight", name = "Height adjustment (px)", section = character, position = 8,
+        description = "Positive moves the bars up and negative moves them down.")
+    @Range(min = -200, max = 200)
+    default int characterHeight() { return 0; }
+
+    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 9,
+        description = "Show the bars and effects only while you fight, and for the Combat ends after delay under Display.")
+    default boolean characterCombat() { return false; }
+
+    @ConfigItem(keyName = "effectIcons", name = "Effect icons", section = character, position = 10,
+        description = "Show an icon for freezes, poison, venom, disease, teleblock, stamina, antifire, super antifire, antipoison and anti-venom. Works without the bars.")
+    default boolean effectIcons() { return false; }
+
+    @ConfigItem(keyName = "effectTimers", name = "Effect timers", section = character, position = 11,
+        description = "Count down the time left. Poison and venom count down to the next hit. Disease has no timer. Works with or without the icons.")
+    default boolean effectTimers() { return false; }
+
+    @ConfigItem(keyName = "effectPosition", name = "Effects position", section = character, position = 12,
+        description = "Place the icons and timers next to the bars, or fix them to the left or right of your character.")
+    default EffectPosition effectPosition() { return EffectPosition.BARS; }
+
+    @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
+        position = 7, closedByDefault = true)
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box visibility", section = chat, position = 0,
