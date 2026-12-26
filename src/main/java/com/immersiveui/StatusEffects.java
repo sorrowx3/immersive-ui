@@ -2,13 +2,16 @@ package com.immersiveui;
 
 import java.awt.Color;
 import java.util.Arrays;
+import java.util.function.LongSupplier;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
+import net.runelite.api.Hitsplat;
+import net.runelite.api.HitsplatID;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.SpriteID;
-import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.util.Text;
@@ -19,14 +22,19 @@ final class StatusEffects
     static final int INACTIVE = -2, UNTIMED = -1;
     // Poison and venom hit at this interval.
     private static final int POISON_TICKS = 30;
+    // The value of poison and venom moves a tick before its hit shows, which makes the first hit a tick later too.
+    private static final int HIT_DELAY = 1;
+    // A poison or venom hit this soon after the value moved belongs to it. Others come from attacks that share the hitsplat.
+    private static final int MAX_HIT_DELAY = 2;
+    // Real time has to be this many ticks ahead to count as lag. A tick more or less is normal.
+    private static final int LAG_TICKS = 2;
+    private static final long TICK_NANOS = Constants.GAME_TICK_LENGTH * 1_000_000L;
     private static final int VENOM = 1_000_000, MAX_VENOM_DAMAGE = 20;
     // The game keeps counting for this long after a teleblock ends, while a new one cannot land.
     private static final int TELEBLOCK_COOLDOWN = 100;
 
     // A new freeze cannot land for this long after one runs out.
     private static final int FREEZE_IMMUNITY_TICKS = 5, GRASP_IMMUNITY_TICKS = 2;
-    // No freeze lasts this long. A longer time is left over from another world's clock.
-    private static final int MAX_FREEZE_TICKS = 100;
 
     // Corruption drains prayer at this interval, or twice as fast from a caster with Mark of Darkness.
     private static final int DRAIN_TICKS = 10, FAST_DRAIN_TICKS = 5;
@@ -69,10 +77,17 @@ final class StatusEffects
         VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE, VarbitID.CORRUPTION_BASE_DAMAGE};
     private final int[] values = new int[VARBITS.length];
     private final int[] changed = new int[VARBITS.length];
-    private boolean sampled, hitKnown, stamina, disease;
+    private boolean sampled, stamina, disease;
     private int tick;
+    // The tick of the next poison or venom hit, or -1 when unknown, and the same moment in real time.
+    private int nextHit = -1;
+    private long nextHitTime, now;
+    // The tick at which the value last moved for a hit, or -1 once the hit has shown.
+    private int steppedAt = -1;
+    private boolean poisonHit;
+    LongSupplier time = System::nanoTime;
     private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS;
-    private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity, gameFreeze;
+    private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity;
     private int drainedAt = -1, drainInterval = DRAIN_TICKS;
     // Hits left of the longest burn, or zero when unknown, and the tick of the last hit.
     private int burnHits, burnedAt;
@@ -80,10 +95,11 @@ final class StatusEffects
 
     void reset()
     {
-        sampled = hitKnown = stamina = disease = false;
+        sampled = stamina = disease = poisonHit = false;
+        nextHit = steppedAt = -1;
         Arrays.fill(values, 0);
         drainedAt = -1;
-        burnHits = gameFreeze = 0;
+        burnHits = 0;
         death();
         location = null;
     }
@@ -149,21 +165,25 @@ final class StatusEffects
         frozenUntil = now + ticks;
     }
 
+    void hit(Hitsplat hitsplat)
+    {
+        int type = hitsplat.getHitsplatType();
+        if (type == HitsplatID.POISON || type == HitsplatID.VENOM) poisonHit = true;
+    }
+
     void sample(Client client)
     {
         tick = client.getTickCount();
+        now = time.getAsLong();
         Player player = client.getLocalPlayer();
         WorldPoint current = player == null ? null : player.getWorldLocation();
         // Moving means the freeze ended early, which gives no immunity.
         if (tick != frozenAt && tick < frozenUntil && current != null && !current.equals(location))
             frozenUntil = -FREEZE_IMMUNITY_TICKS;
         location = current;
-        gameFreeze(client);
         int before = values[POISON_VALUE];
         update(POISON_VALUE, client.getVarpValue(VarPlayerID.POISON));
-        int poison = values[POISON_VALUE];
-        // The time of the last hit is unknown when logging in while poisoned.
-        if (sampled && poison != before) hitKnown = true;
+        trackPoison(before);
         int done = values[DRAINS_DONE];
         int burn = values[BURN_TOTAL];
         boolean corrupted = corrupted();
@@ -176,16 +196,35 @@ final class StatusEffects
     }
 
     /**
-     * The client keeps the end of a freeze for the game's own buff bar, even while the bar is hidden. It replaces the
-     * standard length. Only a new end counts, because the old one stays in place after a freeze ends early.
+     * Only a real hit restarts the countdown. A stronger poison, or an antipoison that turns venom into poison, changes the
+     * value but not the time of the next hit. That time is unknown when logging in while poisoned.
      */
-    private void gameFreeze(Client client)
+    private void trackPoison(int before)
     {
-        int end = client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME);
-        if (end == gameFreeze) return;
-        gameFreeze = end;
-        int left = end - client.getVarpValue(VarPlayerID.MAP_CLOCK);
-        if (left > 0 && left <= MAX_FREEZE_TICKS) freeze(tick, left, frozenUntil > tick ? immunityTicks : FREEZE_IMMUNITY_TICKS);
+        int poison = values[POISON_VALUE];
+        if (poison <= 0) nextHit = steppedAt = -1;
+        else if (sampled && before <= 0) hitIn(POISON_TICKS + HIT_DELAY);
+        // Each hit takes one off the value of poison, and adds one to venom.
+        else if (sampled && poison == (before < VENOM ? before - 1 : before + 1))
+        {
+            steppedAt = tick;
+            hitIn(HIT_DELAY);
+        }
+        if (steppedAt >= 0)
+        {
+            int since = tick - steppedAt;
+            // Without a hitsplat, assume the usual delay.
+            if (poisonHit) hitIn(POISON_TICKS);
+            else if (since >= MAX_HIT_DELAY) hitIn(POISON_TICKS + HIT_DELAY - since);
+            if (poisonHit || since >= MAX_HIT_DELAY) steppedAt = -1;
+        }
+        poisonHit = false;
+    }
+
+    private void hitIn(int ticks)
+    {
+        nextHit = tick + ticks;
+        nextHitTime = now + ticks * TICK_NANOS;
     }
 
     // The time of the last drain is unknown when logging in while corrupted.
@@ -325,9 +364,14 @@ final class StatusEffects
         return stamina;
     }
 
+    // A late hit waits on the last tick.
     private int nextHit()
     {
-        return hitKnown ? POISON_TICKS - elapsed(POISON_VALUE) % POISON_TICKS : UNTIMED;
+        if (nextHit < 0) return UNTIMED;
+        int left = nextHit - tick;
+        // The game carries on while a lagging client misses ticks.
+        int real = (int) Math.round((nextHitTime - now) / (double) TICK_NANOS);
+        return Math.max(1, left - real >= LAG_TICKS ? real : left);
     }
 
     // Fill in the ticks since the counter last changed.

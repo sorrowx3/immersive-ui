@@ -207,7 +207,9 @@ public class ImmersiveUIPlugin extends Plugin
     @Subscribe
     public void onHitsplatApplied(HitsplatApplied event)
     {
-        if (running && resizable && !paused && event.getActor() == client.getLocalPlayer()) hud.combat.hit(event.getHitsplat());
+        if (!running || !resizable || paused || event.getActor() != client.getLocalPlayer()) return;
+        hud.combat.hit(event.getHitsplat());
+        effects.hit(event.getHitsplat());
     }
 
     @Subscribe

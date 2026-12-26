@@ -14,6 +14,8 @@ import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.HeadIcon;
+import net.runelite.api.Hitsplat;
+import net.runelite.api.HitsplatID;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.SkullIcon;
@@ -22,7 +24,6 @@ import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InterfaceID;
-import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.Before;
@@ -550,23 +551,89 @@ public class CharacterBarsTest
         for (Effect effect : Effect.values()) assertFalse(effects.active(effect));
     }
 
+    private void poison(int tick, int value, boolean hitsplat)
+    {
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(value);
+        if (hitsplat)
+        {
+            Hitsplat hit = mock(Hitsplat.class);
+            when(hit.getHitsplatType()).thenReturn(value < 1_000_000 ? HitsplatID.POISON : HitsplatID.VENOM);
+            effects.hit(hit);
+        }
+        tick(tick);
+    }
+
     @Test
     public void poisonTimerWaitsForAHitAfterLogin()
     {
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(20);
         when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
-        tick(5);
+        poison(5, 20, false);
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.POISON));
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.DISEASE));
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(19);
-        tick(9);
+        // A stronger poison says nothing about the time.
+        poison(7, 30, false);
+        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.POISON));
+        poison(9, 29, false);
+        assertEquals(1, effects.remaining(Effect.POISON));
+        poison(10, 29, true);
         assertEquals(30, effects.remaining(Effect.POISON));
-        tick(19);
-        assertEquals(20, effects.remaining(Effect.POISON));
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_001);
-        tick(39);
-        assertEquals(30, effects.remaining(Effect.VENOM));
+    }
+
+    @Test
+    public void onlyRealHitsRestartThePoisonTimer()
+    {
+        poison(1, 0, false);
+        poison(2, 20, false);
+        assertEquals(31, effects.remaining(Effect.POISON));
+        // Other attacks share the hitsplat.
+        poison(10, 20, true);
+        assertEquals(23, effects.remaining(Effect.POISON));
+        poison(12, 30, false);
+        assertEquals(21, effects.remaining(Effect.POISON));
+        poison(14, 1_000_000, false);
+        assertEquals(19, effects.remaining(Effect.VENOM));
         assertFalse(effects.active(Effect.POISON));
+        poison(32, 1_000_001, false);
+        assertEquals(1, effects.remaining(Effect.VENOM));
+        poison(33, 1_000_001, true);
+        assertEquals(30, effects.remaining(Effect.VENOM));
+        // An antipoison turns venom into poison.
+        poison(43, 25, false);
+        assertEquals(20, effects.remaining(Effect.POISON));
+        // A late hit waits, and one without a hitsplat uses the usual delay.
+        poison(66, 25, false);
+        assertEquals(1, effects.remaining(Effect.POISON));
+        poison(67, 24, false);
+        poison(68, 24, false);
+        assertEquals(1, effects.remaining(Effect.POISON));
+        poison(69, 24, false);
+        assertEquals(29, effects.remaining(Effect.POISON));
+        poison(70, 24, false);
+        assertEquals(28, effects.remaining(Effect.POISON));
+        // Curing it ends the timer, and the next poison starts a new one.
+        poison(75, -5, false);
+        assertFalse(effects.active(Effect.POISON));
+        poison(80, 20, false);
+        assertEquals(31, effects.remaining(Effect.POISON));
+    }
+
+    @Test
+    public void poisonTimerCatchesUpAfterLag()
+    {
+        long[] seconds = {0};
+        effects.time = () -> seconds[0] * 1_000_000_000L;
+        poison(1, 0, false);
+        poison(2, 20, false);
+        // Five ticks passed in the game, but the client only counted one.
+        seconds[0] = 3;
+        poison(3, 20, false);
+        assertEquals(26, effects.remaining(Effect.POISON));
+        // The late ones can still arrive together.
+        poison(7, 20, false);
+        assertEquals(26, effects.remaining(Effect.POISON));
+        seconds[0] = 6;
+        poison(12, 20, false);
+        assertEquals(21, effects.remaining(Effect.POISON));
     }
 
     @Test
@@ -697,37 +764,6 @@ public class CharacterBarsTest
         assertEquals(14, effects.remaining(Effect.FREEZE));
         effects.death();
         tick(46);
-        assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
-    }
-
-    @Test
-    public void freezeTimeFromTheBuffBarReplacesTheStandardLength()
-    {
-        when(player.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 0));
-        tick(1);
-        when(player.hasSpotAnim(1863)).thenReturn(true);
-        effects.graphic(client, player);
-        frozenMessage(ChatMessageType.GAMEMESSAGE);
-        when(client.getVarpValue(VarPlayerID.MAP_CLOCK)).thenReturn(700);
-        when(client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME)).thenReturn(706);
-        tick(1);
-        assertEquals(6, effects.remaining(Effect.FREEZE));
-        when(client.getVarpValue(VarPlayerID.MAP_CLOCK)).thenReturn(706);
-        tick(7);
-        assertFalse(effects.active(Effect.FREEZE));
-        assertEquals(2, effects.remaining(Effect.FREEZE_IMMUNITY));
-        // The time left behind by an ended freeze does not start another, and nor does one from another world.
-        tick(20);
-        when(client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME)).thenReturn(90000);
-        tick(21);
-        assertFalse(effects.active(Effect.FREEZE));
-        // A freeze without a message or graphic, ended early by moving.
-        when(client.getVarcIntValue(VarClientID.BUFF_PLAYER_FROZEN_TIME)).thenReturn(716);
-        tick(22);
-        assertEquals(10, effects.remaining(Effect.FREEZE));
-        when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
-        tick(23);
-        tick(24);
         assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
     }
 
