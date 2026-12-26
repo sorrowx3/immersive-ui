@@ -161,11 +161,11 @@ public class PluginLifecycleTest
         assertEquals(20, defaults.panelSize());
         assertEquals(90, defaults.panelTransparency());
         assertEquals(40, defaults.characterWidth());
-        assertEquals(12, defaults.characterBarHeight());
+        assertEquals(10, defaults.characterBarHeight());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
-        assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
+        assertEquals(40, defaults.characterTransparency());
         assertEquals(MeterColours.HITPOINTS, defaults.hpColor());
         assertEquals(MeterColours.PRAYER, defaults.prayerColor());
         assertEquals(MeterColours.RUN, defaults.runColor());
@@ -321,7 +321,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "overheadBackgroundImported")).thenReturn(old[1]);
             LayoutSettings.upgrade(settings);
             verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0))
-                .setConfiguration(group, "characterTransparency", 20);
+                .setConfiguration(group, "characterTransparency", 40);
         }
     }
 
@@ -400,11 +400,11 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "effectsImported")).thenReturn("true");
         when(settings.getConfiguration(group, "positionImported")).thenReturn("true");
         when(settings.getConfiguration(group, "transparencyImported")).thenReturn("true");
-        when(settings.getConfiguration(group, "overheadSizeImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "overheadCompacted")).thenReturn("true");
         LayoutSettings.upgrade(settings);
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
-        verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 12);
+        verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 10);
         verify(settings, times(1)).setConfiguration(group, "characterWidth", 40);
         verify(settings, times(1)).setConfiguration(group, "panelEffect", ImmersiveUIConfig.BarEffect.OFF);
         verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
@@ -423,6 +423,26 @@ public class PluginLifecycleTest
         LayoutSettings.upgrade(chosen);
         // Only the ten markers.
         verify(chosen, times(10)).setConfiguration(eq(group), anyString(), any(Object.class));
+    }
+
+    @Test
+    public void oldOverheadSizesAndBackgroundCarryOverOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        String[][] cases = {{"54", "14", "20", null}, {"40", "12", "20", null}, {"60", "16", "35", null}, {"54", "14", "20", "true"}};
+        for (String[] old : cases)
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "characterWidth")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "characterBarHeight")).thenReturn(old[1]);
+            when(settings.getConfiguration(group, "characterTransparency")).thenReturn(old[2]);
+            when(settings.getConfiguration(group, "overheadCompacted")).thenReturn(old[3]);
+            LayoutSettings.upgrade(settings);
+            boolean first = old[3] == null;
+            verify(settings, times(first && "54".equals(old[0]) ? 1 : 0)).setConfiguration(group, "characterWidth", 40);
+            verify(settings, times(first && !"16".equals(old[1]) ? 1 : 0)).setConfiguration(group, "characterBarHeight", 10);
+            verify(settings, times(first && "20".equals(old[2]) ? 1 : 0)).setConfiguration(group, "characterTransparency", 40);
+        }
     }
 
     @Test

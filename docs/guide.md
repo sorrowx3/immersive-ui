@@ -117,7 +117,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 ## Overhead bars
 
-Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 40 by 12 by default. **Background transparency** starts at 20%, like the orbs. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
+Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 40 by 10 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
 
 The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise** moves the bars up or down in both modes. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
@@ -125,7 +125,7 @@ The bars follow the height of your character's model, which changes with animati
 
 **Replace everyone's bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. When several share a tile, their bars stack upwards so that each stays readable. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
 
-The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 10 pixels wider to keep its shape. The smallest are 40 by 12, the same as your own bars start at.
+The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 10 pixels wider to keep its shape. The smallest are 40 by 10, the same as your own bars start at.
 
 **Monster numbers** can show **Hitpoints**, **Percent** or nothing. The game sends how full a bar is, not the hitpoints:
 
@@ -187,7 +187,7 @@ Each entry is an icon with at most one number beside it. Debuffs that hurt you a
 | White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size** starts at 20, close to the game's own icons. At 12, each row is about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them, and set how see-through it is with **Background transparency**. It starts at 90%. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size** starts at 20, close to the game's own icons. At 10, each row is about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them, and set how see-through it is with **Background transparency**. It starts at 90%. The icons come from the game and follow your resource pack.
 
 ### Panel position
 

@@ -26,7 +26,7 @@ final class LayoutSettings
     static void upgrade(ConfigManager settings)
     {
         regroup(settings);
-        shrinkOverhead(settings);
+        compactOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
@@ -128,16 +128,19 @@ final class LayoutSettings
         settings.setConfiguration(GROUP, "overheadBackgroundImported", true);
     }
 
-    // The overhead bars started at 54 by 14.
-    private static void shrinkOverhead(ConfigManager settings)
+    // The overhead bars started at 54 by 14 or 12, with a background of 20%.
+    private static void compactOverhead(ConfigManager settings)
     {
-        if (settings.getConfiguration(GROUP, "overheadSizeImported") != null) return;
+        if (settings.getConfiguration(GROUP, "overheadCompacted") != null) return;
         ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
         if ("54".equals(settings.getConfiguration(GROUP, "characterWidth")))
             settings.setConfiguration(GROUP, "characterWidth", defaults.characterWidth());
-        if ("14".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
+        String height = settings.getConfiguration(GROUP, "characterBarHeight");
+        if ("14".equals(height) || "12".equals(height))
             settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
-        settings.setConfiguration(GROUP, "overheadSizeImported", true);
+        if ("20".equals(settings.getConfiguration(GROUP, "characterTransparency")))
+            settings.setConfiguration(GROUP, "characterTransparency", defaults.characterTransparency());
+        settings.setConfiguration(GROUP, "overheadCompacted", true);
     }
 
     // Fixed position was on by default, and now starts off.

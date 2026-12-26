@@ -544,7 +544,7 @@ public interface ImmersiveUIConfig extends Config
         description = "How much of the game shows through the black background of the overhead bars. 0% is solid black and 100% has no background. Fills and numbers are unaffected.")
     @Range(min = 0, max = 100)
     @Units(Units.PERCENT)
-    default int characterTransparency() { return 20; }
+    default int characterTransparency() { return 40; }
 
     @ConfigItem(keyName = "characterHeight", name = "Raise", section = overhead, position = 12,
         description = "Positive moves the bars up and negative moves them down.")
@@ -707,7 +707,7 @@ public interface ImmersiveUIConfig extends Config
     default int debuffDistance() { return 0; }
 
     @ConfigItem(keyName = "panelSize", name = "Icon size", section = panels, position = 9,
-        description = "The default is about the size of the game's own icons, which are 20 to 25 pixels. At 12, each row is about as tall as the bars above your character.")
+        description = "The default is about the size of the game's own icons, which are 20 to 25 pixels. At 10, each row is about as tall as the bars above your character.")
     @Range(min = 10, max = 60)
     @Units(Units.PIXELS)
     default int panelSize() { return 20; }

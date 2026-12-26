@@ -162,7 +162,7 @@ public class CharacterBarsTest
     {
         Rectangle all = draw();
         assertEquals(CharacterBars.WIDTH, all.width);
-        assertEquals(45, all.height);
+        assertEquals(4 * CharacterBars.HEIGHT - 3, all.height);
         assertEquals(400, all.x + all.width / 2);
         config.gap = 4;
         Rectangle spaced = draw();
@@ -305,11 +305,11 @@ public class CharacterBarsTest
             {
                 if (steady.getRGB(x, y) == image.getRGB(x, y)) continue;
                 changed++;
-                assertTrue(y > plain.y + 11 && x > plain.x && x < plain.x + plain.width - 1);
+                assertTrue(y > plain.y + CharacterBars.HEIGHT - 1 && x > plain.x && x < plain.x + plain.width - 1);
             }
         }
         // The empty part too, but not the number.
-        assertTrue(changed > 38 * 10 / 2);
+        assertTrue(changed > 38 * 8 / 2);
         // Halfway through a breath the bar looks as usual.
         when(client.getTickCount()).thenReturn(6);
         hud.effects.sample(client);
@@ -354,7 +354,7 @@ public class CharacterBarsTest
             for (int x = area.x; x < area.x + area.width; x++)
             {
                 if (image.getRGB(x, y) != Color.MAGENTA.getRGB()) continue;
-                assertTrue(y > area.y + 11 && y < area.y + 22);
+                assertTrue(y > area.y + CharacterBars.HEIGHT - 1 && y < area.y + 2 * CharacterBars.HEIGHT - 2);
                 found = x - area.x;
             }
         }
@@ -369,7 +369,7 @@ public class CharacterBarsTest
         config.tall = 20;
         Rectangle large = draw();
         assertEquals(80, large.width);
-        assertEquals(usual.height / 12.0 * 20, large.height, 5);
+        assertEquals(4 * 20 - 3, large.height);
         assertEquals(usual.x + usual.width / 2, large.x + 40);
         assertEquals(usual.y + usual.height, large.y + large.height);
         assertEquals(large.y, (int) bars.top());
@@ -437,7 +437,7 @@ public class CharacterBarsTest
     public void coloursFollowEachState()
     {
         Rectangle area = draw();
-        int[] rows = {area.y + 2, area.y + 13, area.y + 24, area.y + 35};
+        int[] rows = {area.y + 2, area.y + 11, area.y + 20, area.y + 29};
         int[] usual = new int[4];
         for (int i = 0; i < 4; i++) usual[i] = image.getRGB(area.x + 3, rows[i]);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(20);
