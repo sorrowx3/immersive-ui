@@ -487,7 +487,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean characterBars() { return false; }
 
     @ConfigItem(keyName = "characterHp", name = "Hitpoints", section = character, position = 1,
-        description = "Include hitpoints. This bar covers the game's own hitpoints bar above you.")
+        description = "Include hitpoints. It covers the game's own hitpoints bar where they meet.")
     default boolean characterHp() { return true; }
 
     @ConfigItem(keyName = "characterPrayer", name = "Prayer", section = character, position = 2,
@@ -502,25 +502,33 @@ public interface ImmersiveUIConfig extends Config
         description = "Include special attack.")
     default boolean characterSpecial() { return true; }
 
-    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 5,
+    @ConfigItem(keyName = "characterText", name = "Show numbers", section = character, position = 5,
+        description = "Show the current value on each bar.")
+    default boolean characterText() { return true; }
+
+    @ConfigItem(keyName = "characterHideNative", name = "Hide native bar", section = character, position = 6,
+        description = "Hide the game's own hitpoints bar while Show bars is on. The game uses the same small bar for other players and many monsters, so theirs are hidden too. Larger monsters keep their wider bars.")
+    default boolean characterHideNative() { return false; }
+
+    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 7,
         description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
     default boolean characterStates() { return true; }
 
-    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 6,
+    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 8,
         description = "Space between the stacked bars. At zero they share a border.")
     @Range(min = 0, max = 20)
     default int characterGap() { return 0; }
 
-    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 7,
+    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 9,
         description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
     default boolean characterFixed() { return true; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Height adjustment (px)", section = character, position = 8,
+    @ConfigItem(keyName = "characterHeight", name = "Height adjustment (px)", section = character, position = 10,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     default int characterHeight() { return 0; }
 
-    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 9,
+    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 11,
         description = "Show the bars only while you fight, and for the Combat ends after delay under Display.")
     default boolean characterCombat() { return false; }
 
@@ -584,6 +592,10 @@ public interface ImmersiveUIConfig extends Config
         description = "Keep a buff on screen this long after it ends or its cooldown finishes.")
     @Range(min = 0, max = 300)
     default int panelReady() { return 10; }
+
+    @ConfigItem(keyName = "panelPreview", name = "Preview (debug)", section = panels, position = 13,
+        description = "Show both panels with sample entries, marked Preview, to test their position, size and look. Samples ignore Show buffs, Show debuffs and Only in combat, and replace your real effects until you turn this off.")
+    default boolean panelPreview() { return false; }
 
     @ConfigSection(name = "Tracked buffs", description = "Choose what the buffs panel includes.",
         position = 8, closedByDefault = true)

@@ -139,9 +139,11 @@ Set **Halo width** to zero to pulse only the fill. The rules follow the meter wh
 
 ## Above character
 
-Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Hitpoints, prayer, run energy and special attack each have a switch. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
+Enable **Above character → Show bars** to stack cells above your own character, with the same see-through background as the **Black cells** orbs. Hitpoints, prayer, run energy and special attack each have a switch. **Show numbers** starts on. Numbers turn orange at 25% or lower for hitpoints and prayer. **Gap (px)** sets the space between the bars, and at zero they share a border.
 
 **Fixed position** starts on and keeps the bars at one height above your tile. Turn it off to follow the height of your character's model, which changes with animations and tall weapons. **Height adjustment (px)** moves the bars up or down in both modes. The bars cover the game's own hitpoints bar where they meet. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
+
+**Hide native bar** removes the game's own hitpoints bar while **Show bars** is on. It starts off, because the game uses the same small bar for other players and many monsters, so theirs disappear too. Larger monsters keep their wider bars. Custom HP Bar can hide native bars as well, so use this option in only one of the two plugins.
 
 **State colours** use the game's own orb colours.
 
@@ -179,7 +181,7 @@ Set **Buffs position** and **Debuffs position** separately.
 - **Left of side panel** and **Right of side panel** show a column beside the inventory.
 - **Above side panel** and **Below side panel** show a row with each number under its icon.
 
-A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat.
+A panel moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. If both panels share a place, the debuffs sit outside the buffs. **Distance (px)** moves each panel further away, or closer with a negative number. **Hide with side panel** hides panels placed there while the side panel is closed. **Only in combat** hides both panels outside combat. To test the setup, turn on **Preview (debug)**. It fills both panels with sample entries, marked Preview, even when the panels are switched off. The samples replace your real effects, so turn it off before you play.
 
 ### Tracked buffs
 

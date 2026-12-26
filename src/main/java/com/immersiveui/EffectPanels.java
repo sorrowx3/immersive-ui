@@ -44,6 +44,16 @@ final class EffectPanels extends Overlay
     // One and a half tiles to each side of the player, so long weapons have room to swing.
     private static final int REACH = 192, MIN_REACH = 40;
 
+    // One of each state, for the preview.
+    private static final Map<Buff, Sample> BUFF_SAMPLES = Map.of(
+        Buff.THRALL, new Sample(State.ACTIVE, 95, false), Buff.VENGEANCE, new Sample(State.ACTIVE, 0, false),
+        Buff.DEATH_CHARGE, new Sample(State.COOLDOWN, 40, false), Buff.MARK_OF_DARKNESS, new Sample(State.ACTIVE, 5, true),
+        Buff.CORRUPTION, new Sample(State.READY, 0, false), Buff.WARD_OF_ARCEUUS, new Sample(State.ACTIVE, 65, false),
+        Buff.HEART, new Sample(State.COOLDOWN, 420, false));
+    private static final Map<Effect, Integer> DEBUFF_SAMPLES = Map.of(Effect.FREEZE, 26, Effect.TELEBLOCK, 320,
+        Effect.TELEBLOCK_IMMUNITY, 90, Effect.PRAYER_LOCK, 5, Effect.CORRUPTION, 30, Effect.VENOM, 15,
+        Effect.DISEASE, StatusEffects.UNTIMED, Effect.BURN, StatusEffects.UNTIMED);
+
     private final ImmersiveUIPlugin plugin;
     private final Client client;
     private final ImmersiveUIConfig config;
@@ -76,17 +86,24 @@ final class EffectPanels extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (!config.buffPanel() && !config.debuffPanel()) return null;
+        boolean preview = config.panelPreview();
+        if (!preview && !config.buffPanel() && !config.debuffPanel()) return null;
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
         if (!config.panelIcons() && config.panelTimer() == EffectTimer.OFF) return null;
-        if (config.panelCombat() && !hud.combat.visible(1 + Math.max(0, config.combatLinger()))) return null;
+        if (!preview && config.panelCombat() && !hud.combat.visible(1 + Math.max(0, config.combatLinger()))) return null;
         Graphics2D g = (Graphics2D) graphics.create();
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             // Buffs go first. Debuffs move further out when both share a place.
-            Rectangle first = config.buffPanel() ? draw(g, buffCells(), config.buffPosition(), config.buffDistance(), null) : null;
-            if (config.debuffPanel()) draw(g, debuffCells(), config.debuffPosition(), config.debuffDistance(), first);
+            Rectangle first = preview || config.buffPanel() ? draw(g, buffCells(), config.buffPosition(), config.buffDistance(), null) : null;
+            Rectangle second = preview || config.debuffPanel()
+                ? draw(g, debuffCells(), config.debuffPosition(), config.debuffDistance(), first) : null;
+            if (preview)
+            {
+                label(g, first, config.buffPosition(), second);
+                label(g, second, config.debuffPosition(), first);
+            }
         }
         finally
         {
@@ -101,13 +118,15 @@ final class EffectPanels extends Overlay
         int ready = ticks(config.panelReady());
         for (Buff buff : Buff.values())
         {
-            State state = shown(buff) ? buffs.state(buff, ready) : State.NONE;
+            Sample sample = config.panelPreview() ? BUFF_SAMPLES.get(buff) : null;
+            State state = !shown(buff) ? State.NONE : sample != null ? sample.state : buffs.state(buff, ready);
             if (state == State.NONE) continue;
             boolean active = state == State.ACTIVE;
-            int left = buffs.remaining(buff);
+            int left = sample != null ? sample.left : buffs.remaining(buff);
+            boolean ending = sample != null ? sample.ending : buffs.ending(buff, ticks(config.panelWarning()));
             // Vengeance lasts until something hits you.
             String time = state == State.READY || active && buff == Buff.VENGEANCE ? null : time(left);
-            Color colour = !active ? COOLDOWN : buffs.ending(buff, ticks(config.panelWarning())) ? ENDING
+            Color colour = !active ? COOLDOWN : ending ? ENDING
                 : config.panelIcons() ? HELP : buff.colour;
             add(cells, icon(buff, state), time, colour);
         }
@@ -115,7 +134,7 @@ final class EffectPanels extends Overlay
         {
             for (Effect effect : new Effect[]{Effect.FREEZE_IMMUNITY, Effect.TELEBLOCK_IMMUNITY})
             {
-                int left = effects.remaining(effect);
+                int left = remaining(effect);
                 if (left != StatusEffects.INACTIVE)
                     add(cells, sprites.get(effect.icon), time(left), config.panelIcons() ? HELP : effect.colour);
             }
@@ -128,15 +147,20 @@ final class EffectPanels extends Overlay
         List<Cell> cells = new ArrayList<>();
         for (Effect effect : Effect.values())
         {
-            int left = shown(effect) ? effects.remaining(effect) : StatusEffects.INACTIVE;
+            int left = shown(effect) ? remaining(effect) : StatusEffects.INACTIVE;
             if (left == StatusEffects.INACTIVE) continue;
             // Burn shows its remaining damage. Disease has nothing to count.
             String text = effect == Effect.DISEASE ? null : effect != Effect.BURN ? time(left)
-                : config.panelTimer() == EffectTimer.OFF ? null : Integer.toString(effects.burnTotal());
+                : config.panelTimer() == EffectTimer.OFF ? null : Integer.toString(config.panelPreview() ? 8 : effects.burnTotal());
             Color colour = left >= 0 && left <= ticks(config.panelWarning()) ? ENDING : config.panelIcons() ? HARM : effect.colour;
             add(cells, sprites.get(effect.icon), text, colour);
         }
         return cells;
+    }
+
+    private int remaining(Effect effect)
+    {
+        return config.panelPreview() ? DEBUFF_SAMPLES.getOrDefault(effect, StatusEffects.INACTIVE) : effects.remaining(effect);
     }
 
     private void add(List<Cell> cells, BufferedImage icon, String time, Color colour)
@@ -296,6 +320,17 @@ final class EffectPanels extends Overlay
         return box;
     }
 
+    // Outside the panel, on the side away from the side panel. Panels that touch share the outer label.
+    private void label(Graphics2D g, Rectangle box, PanelPosition position, Rectangle other)
+    {
+        if (box == null) return;
+        String text = "Preview";
+        boolean under = position == PanelPosition.BELOW || box.y < TIME_HEIGHT;
+        Rectangle area = new Rectangle(box.x, under ? box.y + box.height : box.y - TIME_HEIGHT,
+            g.getFontMetrics().stringWidth(text) + 2, TIME_HEIGHT);
+        if (other == null || !other.intersects(area)) CharacterBars.drawText(g, text, area.x + 1, area.y + 10, ENDING);
+    }
+
     private Rectangle place(Dimension size, PanelPosition position, int distance, Rectangle other)
     {
         if (position != PanelPosition.CHARACTER_LEFT && position != PanelPosition.CHARACTER_RIGHT)
@@ -382,6 +417,20 @@ final class EffectPanels extends Overlay
                 break;
             default:
                 box.y = from.y + from.height + gap;
+        }
+    }
+
+    private static final class Sample
+    {
+        final State state;
+        final int left;
+        final boolean ending;
+
+        Sample(State state, int left, boolean ending)
+        {
+            this.state = state;
+            this.left = left;
+            this.ending = ending;
         }
     }
 

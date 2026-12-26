@@ -41,7 +41,7 @@ public class EffectPanelsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean buffs = true, debuffs = true, icons = true, hide = true, combat, teleblock = true;
+        boolean buffs = true, debuffs = true, icons = true, hide = true, combat, preview, teleblock = true;
         PanelPosition buffPosition = PanelPosition.CHARACTER_LEFT, debuffPosition = PanelPosition.CHARACTER_RIGHT;
         EffectTimer timer = EffectTimer.TICKS;
         int scale = 1, distance;
@@ -50,6 +50,7 @@ public class EffectPanelsTest
         @Override public boolean debuffPanel() { return debuffs; }
         @Override public boolean panelIcons() { return icons; }
         @Override public boolean panelHide() { return hide; }
+        @Override public boolean panelPreview() { return preview; }
         @Override public boolean panelCombat() { return combat; }
         @Override public EffectTimer panelTimer() { return timer; }
         @Override public PanelPosition buffPosition() { return buffPosition; }
@@ -249,6 +250,20 @@ public class EffectPanelsTest
         config.icons = false;
         assertEquals(12, draw().height);
         config.timer = EffectTimer.OFF;
+        assertNull(draw());
+    }
+
+    @Test
+    public void previewShowsSamplesWithoutRealEffectsOrSwitches()
+    {
+        config.buffs = config.debuffs = false;
+        config.combat = true;
+        assertNull(draw());
+        config.preview = true;
+        Rectangle both = draw();
+        assertTrue(both.x < 360 && both.x + both.width > 440);
+        for (Color colour : new Color[]{Color.RED, Color.BLUE, HARM, HELP, ENDING, COOLDOWN}) assertTrue(contains(colour));
+        config.preview = false;
         assertNull(draw());
     }
 

@@ -51,6 +51,7 @@ public class ImmersiveUIPlugin extends Plugin
     private HudOverlay overlay;
     private StatusEffects effects;
     private BuffTracker buffs;
+    private NativeHealthBar nativeBar;
     private CharacterBars characterBars;
     private EffectPanels effectPanels;
     private OrbGroupOverlay orbGroup;
@@ -80,6 +81,7 @@ public class ImmersiveUIPlugin extends Plugin
         overlay = new HudOverlay(this, client, config, hud, feed);
         effects = new StatusEffects();
         buffs = new BuffTracker();
+        nativeBar = new NativeHealthBar(client);
         GameSprites sprites = new GameSprites(client);
         characterBars = new CharacterBars(this, client, config, hud, effects, sprites);
         effectPanels = new EffectPanels(this, client, config, hud, effects, buffs, items, sprites);
@@ -98,7 +100,11 @@ public class ImmersiveUIPlugin extends Plugin
         pauseKey = shortcut(config::pauseKey, () ->
         {
             paused = !paused;
-            if (paused) terrain.stop();
+            if (paused)
+            {
+                terrain.stop();
+                nativeBar.show();
+            }
             hud.suspend();
             feed.clear();
         }, true);
@@ -153,6 +159,7 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.remove(overlay);
         MinimapTerrain oldTerrain = terrain;
         GameHud previous = hud;
+        NativeHealthBar oldBar = nativeBar;
         OrbGroupOverlay previousGroup = orbGroup;
         ChatFeed oldFeed = feed;
         thread.invoke(() ->
@@ -160,6 +167,7 @@ public class ImmersiveUIPlugin extends Plugin
             oldTerrain.stop();
             previousGroup.saveOffset();
             previous.reset();
+            oldBar.show();
             oldFeed.clear();
         });
     }
@@ -177,6 +185,7 @@ public class ImmersiveUIPlugin extends Plugin
         if (paused) return;
         hud.update();
         terrain.update(System.nanoTime());
+        nativeBar.update(config.characterBars() && config.characterHideNative());
     }
 
     @Subscribe
@@ -225,7 +234,12 @@ public class ImmersiveUIPlugin extends Plugin
     @Subscribe
     public void onGameStateChanged(GameStateChanged event)
     {
-        if (!running || event.getGameState() == GameState.LOGGED_IN || event.getGameState() == GameState.LOADING) return;
+        if (!running || event.getGameState() == GameState.LOADING) return;
+        if (event.getGameState() == GameState.LOGGED_IN)
+        {
+            nativeBar.sceneLoaded();
+            return;
+        }
         leaveLayout();
     }
 
@@ -234,6 +248,7 @@ public class ImmersiveUIPlugin extends Plugin
         resizable = false;
         terrain.stop();
         hud.reset();
+        nativeBar.show();
         feed.clear();
         effects.reset();
         buffs.reset();

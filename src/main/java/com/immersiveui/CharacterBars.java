@@ -85,10 +85,10 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = top.getX() - WIDTH / 2, y = bottom - height;
-            Rectangle covered = config.characterHp() ? nativeBar(player, location) : null;
+            Rectangle covered = config.characterHp() && !config.characterHideNative() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
             {
-                bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT, covered);
+                bars.get(i).draw(g, x, y, i > 0 && step < HEIGHT, covered, config.characterText());
                 y += step;
             }
         }
@@ -130,7 +130,7 @@ final class CharacterBars extends Overlay
         Point overhead = project(player, location, model + NATIVE_OFFSET);
         int anchor = overhead == null ? head : overhead.getY();
         // The stack covers the game's hitpoints bar when it shows the same value.
-        int reserve = config.characterHp() || player.getHealthRatio() < 0 ? 0 : NATIVE_BAR;
+        int reserve = config.characterHp() || config.characterHideNative() || player.getHealthRatio() < 0 ? 0 : NATIVE_BAR;
         if (player.getOverheadIcon() != null) reserve += NATIVE_ICON;
         if (player.getSkullIcon() != SkullIcon.NONE) reserve += NATIVE_ICON;
         int adjust = config.characterHeight();
@@ -242,7 +242,7 @@ final class CharacterBars extends Overlay
             this.low = low;
         }
 
-        void draw(Graphics2D g, int x, int y, boolean joined, Rectangle covered)
+        void draw(Graphics2D g, int x, int y, boolean joined, Rectangle covered, boolean number)
         {
             // Hide the game's own bar, which would show through.
             int shared = joined ? 1 : 0;
@@ -255,6 +255,7 @@ final class CharacterBars extends Overlay
             StatusCells.drawBackdrop(g, x, y, WIDTH, HEIGHT, joined);
             g.setColor(StatusCells.darken(colour));
             g.fillRect(x + 1, y + 1, StatusCells.level(fraction, WIDTH - 2), HEIGHT - 2);
+            if (!number) return;
             String text = Integer.toString(value);
             drawText(g, text, x + (WIDTH - g.getFontMetrics().stringWidth(text) + 1) / 2, y + 11, low ? LOW : GOLD);
         }

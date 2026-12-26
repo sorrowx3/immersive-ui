@@ -42,7 +42,7 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, hp = true, others = true, states = true, fixed = true, combat;
+        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, hideNative;
         int gap, height;
 
         @Override public boolean characterBars() { return show; }
@@ -53,6 +53,8 @@ public class CharacterBarsTest
         @Override public boolean characterStates() { return states; }
         @Override public boolean characterFixed() { return fixed; }
         @Override public boolean characterCombat() { return combat; }
+        @Override public boolean characterText() { return text; }
+        @Override public boolean characterHideNative() { return hideNative; }
         @Override public int characterGap() { return gap; }
         @Override public int characterHeight() { return height; }
     }
@@ -249,9 +251,31 @@ public class CharacterBarsTest
         area = draw();
         assertTrue(solid(area, 12));
         assertFalse(solid(area, 10));
+        // Nothing to cover while the game's bar is hidden.
+        config.hideNative = true;
+        assertEquals(area, draw());
+        assertFalse(solid(area, 12));
+        config.hideNative = false;
         config.hp = false;
         area = draw();
         assertFalse(solid(area, 12));
+    }
+
+    @Test
+    public void numbersCanBeHidden()
+    {
+        Rectangle area = draw();
+        assertTrue(contains(new Color(0xe1c079)));
+        config.text = false;
+        assertEquals(area, draw());
+        assertFalse(contains(new Color(0xe1c079)));
+    }
+
+    private boolean contains(Color colour)
+    {
+        for (int y = 0; y < image.getHeight(); y++)
+            for (int x = 0; x < image.getWidth(); x++) if (image.getRGB(x, y) == colour.getRGB()) return true;
+        return false;
     }
 
     // Whether the empty special attack bar at the bottom has an opaque pixel in this column.

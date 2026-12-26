@@ -136,12 +136,13 @@ public class PluginLifecycleTest
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
-        assertEquals(10, groups.values().stream().filter("character"::equals).count());
-        assertEquals(13, groups.values().stream().filter("panels"::equals).count());
+        assertEquals(12, groups.values().stream().filter("character"::equals).count());
+        assertEquals(14, groups.values().stream().filter("panels"::equals).count());
         assertEquals(8, groups.values().stream().filter("trackedBuffs"::equals).count());
         assertEquals(6, groups.values().stream().filter("trackedDebuffs"::equals).count());
-        assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel());
-        assertTrue(defaults.characterFixed());
+        assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());
+        assertTrue(defaults.characterFixed() && defaults.characterText());
+        assertFalse(defaults.characterHideNative());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));
         assertFalse(keys.contains("f12"));
