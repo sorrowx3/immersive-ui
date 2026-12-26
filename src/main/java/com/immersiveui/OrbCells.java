@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -57,8 +58,9 @@ final class OrbCells
     // Resource packs replace their sprite objects when they load or change.
     private final Map<SpritePixels, BufferedImage> packSprites = new WeakHashMap<>();
     private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
+    private final Map<Kind, OrbDigits.Hold> times = new EnumMap<>(Kind.class);
     private OrbDigits digits;
-    private int brightness;
+    private int brightness, alpha;
     // Null while the game draws its own orbs.
     private OrbStyle style;
 
@@ -96,9 +98,10 @@ final class OrbCells
         return button != null && (kind == Kind.HP || kind == Kind.SPECIAL || !changes.hidden(button));
     }
 
-    void prepare(ImmersiveUIConfig.Layout layout, int percent, OrbStyle style)
+    void prepare(ImmersiveUIConfig.Layout layout, int percent, int transparency, OrbStyle style)
     {
         this.style = style;
+        alpha = StatusCells.alpha(transparency);
         brightness = Math.max(20, Math.min(100, percent));
         Dimension size = StatusCells.size(style, layout == ImmersiveUIConfig.Layout.COLUMN);
         int width = size.width, height = size.height;
@@ -229,7 +232,7 @@ final class OrbCells
             double fraction = fraction(face.kind);
             if (style == OrbStyle.STRIP)
                 StatusCells.drawStone(g, box, face.icon, meterColour(face), fraction, on(face.kind));
-            else StatusCells.drawBlack(g, box, face.icon, meterColour(face), fraction, on(face.kind));
+            else StatusCells.drawBlack(g, box, face.icon, meterColour(face), fraction, on(face.kind), alpha);
             drawValue(g, face, fraction, StatusCells.valueX(box), StatusCells.valueTop(box));
         }
     }
@@ -312,7 +315,8 @@ final class OrbCells
             fill = sprite(indicator);
             poison = extra == null ? null : sprite(extra);
             bounds = changes.original(root);
-            text = Text.removeTags(label.getText());
+            text = times.computeIfAbsent(kind, key -> new OrbDigits.Hold())
+                .show(Text.removeTags(label.getText()), client.getTickCount());
         }
 
         // Scripts can replace widgets or clear their sprites after layout

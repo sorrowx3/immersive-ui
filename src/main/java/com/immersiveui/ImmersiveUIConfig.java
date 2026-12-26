@@ -271,6 +271,11 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
+    @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 10,
+        description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
+    @Range(min = 0, max = 100)
+    default int orbTransparency() { return 60; }
+
     @ConfigSection(name = "Menu tabs", description = "Choose placement, automatic visibility and individual tab settings.",
         position = 4, closedByDefault = true)
     String tabs = "tabs";

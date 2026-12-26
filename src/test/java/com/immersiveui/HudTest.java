@@ -2217,4 +2217,75 @@ public class HudTest
         g.dispose();
         return image.getRGB(1, 1);
     }
+
+    @Test
+    public void blackCellsCanBeSolidOrLoseTheirBackground()
+    {
+        BufferedImage icon = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        int last = 256;
+        for (int transparency : new int[]{0, 30, 60, 80, 100})
+        {
+            BufferedImage image = new BufferedImage(50, 32, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            StatusCells.drawBlack(g, new Rectangle(0, 0, 50, 32), icon, Color.RED, .5, false, StatusCells.alpha(transparency));
+            g.dispose();
+            int empty = image.getRGB(45, 16) >>> 24, edge = image.getRGB(0, 16) >>> 24;
+            assertEquals(Math.round(255 * (100 - transparency) / 100.0), empty);
+            assertTrue(edge >= empty && empty < last);
+            assertEquals(transparency == 100, edge == 0);
+            assertEquals(255, image.getRGB(5, 5) >>> 24);
+            last = empty;
+        }
+    }
+
+    @Test
+    public void orbTimesStayWhileTheGameWritesItsNumberOverThem()
+    {
+        OrbDigits.Hold hold = new OrbDigits.Hold();
+        assertEquals("18", hold.show("18", 5));
+        assertEquals("0:10", hold.show("0:10", 6));
+        assertEquals("0:10", hold.show("17", 6));
+        assertEquals("0:10", hold.show("17", 7));
+        assertEquals("0:09", hold.show("0:09", 7));
+        assertEquals("0:09", hold.show("16", 9));
+        assertEquals("16", hold.show("16", 10));
+        assertEquals("12m", hold.show("12m", 11));
+        assertEquals("12m", hold.show("99", 12));
+        // A new session starts its ticks again.
+        assertEquals("99", hold.show("99", 1));
+    }
+
+    @Test
+    public void orbTimesUseTheOrbFontAndDoNotShift()
+    {
+        SpritePixels[] font = new SpritePixels[128];
+        for (char c : "0123456789:m".toCharArray())
+        {
+            int width = c == '1' ? 3 : c == ':' ? 1 : 5, height = c == ':' ? 5 : 8;
+            int[] pixels = new int[width * height];
+            java.util.Arrays.fill(pixels, 1);
+            font[c] = mock(SpritePixels.class);
+            when(font[c].getWidth()).thenReturn(width);
+            when(font[c].getHeight()).thenReturn(height);
+            when(font[c].getPixels()).thenReturn(pixels);
+            when(font[c].getOffsetY()).thenReturn(c == ':' ? 4 : 1);
+        }
+        when(client.getSprites(any(), eq(net.runelite.api.FontID.PLAIN_11), eq(0))).thenReturn(font);
+        OrbDigits digits = new OrbDigits(client, Color.YELLOW, Color.ORANGE);
+        BufferedImage ten = time(digits, "0:10"), nine = time(digits, "0:09");
+        // The colon and the first digit stay where they are, level with the digits.
+        for (int y = 0; y < 20; y++) for (int x = 0; x < 18; x++) assertEquals(ten.getRGB(x, y), nine.getRGB(x, y));
+        assertEquals(Color.YELLOW.getRGB(), nine.getRGB(17, 5 + 3));
+        assertNotEquals(Color.YELLOW.getRGB(), nine.getRGB(17, 5));
+        assertFalse(digits.draw(ten.createGraphics(), "N/A", 20, 5, false));
+    }
+
+    private static BufferedImage time(OrbDigits digits, String text)
+    {
+        BufferedImage image = new BufferedImage(40, 20, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        assertTrue(digits.draw(g, text, 20, 5, false));
+        g.dispose();
+        return image;
+    }
 }

@@ -74,7 +74,7 @@ final class OrbLayout
         // Without a movable path the orbs stay in their curved slots, where
         // cells do not fit. They return with the saved layout.
         if (config.orbStyle() == OrbStyle.NATIVE || path(map) == null) return;
-        cells.prepare(config.layout(), config.orbBrightness(), config.orbStyle());
+        cells.prepare(config.layout(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
         tabs.orbBorder = border();
     }
 

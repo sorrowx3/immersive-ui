@@ -11,8 +11,8 @@ import java.awt.image.BufferedImage;
 final class StatusCells
 {
     static final int BORDER = 6;
-    // The orbs, the bars above the character and the buff and debuff panels share this background.
-    static final Color BACKDROP = new Color(0, 0, 0, 102);
+    // The bars above the character, the buff and debuff panels and, by default, the orbs share this background.
+    static final int BACKDROP = 102;
     static final Color EDGE = new Color(0, 0, 0, 140);
     private static final int COLUMN_WIDTH = 36;
 
@@ -98,19 +98,39 @@ final class StatusCells
     // A joined cell uses the bottom line of the cell above. Drawing that line twice would darken it.
     static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined)
     {
-        g.setColor(BACKDROP);
+        drawBackdrop(g, x, y, w, h, joined, BACKDROP);
+    }
+
+    private static void drawBackdrop(Graphics2D g, int x, int y, int w, int h, boolean joined, int alpha)
+    {
+        g.setColor(new Color(0, 0, 0, alpha));
         g.fillRect(x + 1, y + 1, w - 2, h - 2);
-        g.setColor(EDGE);
+        g.setColor(edge(alpha));
         if (!joined) g.fillRect(x, y, w, 1);
         g.fillRect(x, y + h - 1, w, 1);
         g.fillRect(x, y + 1, 1, h - 2);
         g.fillRect(x + w - 1, y + 1, 1, h - 2);
     }
 
-    static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
+    // A little darker than the background, and gone or solid with it.
+    private static Color edge(int alpha)
+    {
+        int usual = EDGE.getAlpha();
+        return alpha == BACKDROP ? EDGE : new Color(0, 0, 0, alpha < BACKDROP ? usual * alpha / BACKDROP
+            : usual + (255 - usual) * (alpha - BACKDROP) / (255 - BACKDROP));
+    }
+
+    /** The opacity, up to 255, that leaves this percentage of the game visible. */
+    static int alpha(int transparency)
+    {
+        return (int) Math.round(255 * (100 - Math.max(0, Math.min(100, transparency))) / 100.0);
+    }
+
+    static void drawBlack(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on,
+        int alpha)
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
-        drawBackdrop(g, x, y, w, h, false);
+        drawBackdrop(g, x, y, w, h, false, alpha);
         // Darken the fill so the icon and value stand out.
         g.setColor(darken(colour));
         if (column(cell))

@@ -87,6 +87,9 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.Layout.NATIVE, defaults.layout());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(100, defaults.orbBrightness());
+        // The same background as the bars and panels.
+        assertEquals(StatusCells.BACKDROP, StatusCells.alpha(defaults.orbTransparency()));
+        assertEquals("orbs", groups.get("orbTransparency"));
         assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
             ImmersiveUIConfig.Anchor.FREE_MOVEMENT, ImmersiveUIConfig.Anchor.SIDE_PANEL},
