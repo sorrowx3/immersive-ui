@@ -2240,6 +2240,21 @@ public class HudTest
     }
 
     @Test
+    public void draftShowsWithFadingMessagesOff()
+    {
+        Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);
+        when(client.getVarcStrValue(VarClientID.CHATINPUT)).thenReturn("draft");
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public boolean fadeChat() { return false; }
+        });
+        hud.toggleChat();
+        hud.update();
+        assertTrue(hidden(chat));
+        assertEquals("draft", hud.typingLine());
+    }
+
+    @Test
     public void orderAndBoundsAreDeterministic()
     {
         assertEquals(List.of("spec", "hp", "prayer", "run"), HudMath.order("SPEC, hp, spec, nope"));

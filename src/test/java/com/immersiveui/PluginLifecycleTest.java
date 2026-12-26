@@ -162,7 +162,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
-        assertEquals(StatusCells.BACKDROP, StatusCells.alpha(defaults.characterTransparency()));
+        assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
         assertEquals(MeterColours.HITPOINTS, defaults.hpColor());
         assertEquals(MeterColours.PRAYER, defaults.prayerColor());
         assertEquals(MeterColours.RUN, defaults.runColor());
@@ -308,6 +308,39 @@ public class PluginLifecycleTest
     }
 
     @Test
+    public void theOldOverheadBackgroundDarkensOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"60", null}, {"40", null}, {"60", "true"}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "characterTransparency")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "overheadBackgroundImported")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0))
+                .setConfiguration(group, "characterTransparency", 20);
+        }
+    }
+
+    @Test
+    public void menusUseSentenceCaseAndUnitsStayOutOfNames()
+    {
+        for (java.lang.reflect.Method method : ImmersiveUIConfig.class.getDeclaredMethods())
+        {
+            net.runelite.client.config.ConfigItem item = method.getAnnotation(net.runelite.client.config.ConfigItem.class);
+            if (item == null) continue;
+            assertFalse(item.name(), item.name().matches(".*\\((px|s|%)\\)"));
+            if (!method.getReturnType().isEnum()) continue;
+            for (Object choice : method.getReturnType().getEnumConstants())
+            {
+                // This is the text RuneLite puts in the menu.
+                String text = net.runelite.client.util.Text.titleCase((Enum<?>) choice);
+                assertEquals(text.charAt(0) + text.substring(1).toLowerCase(java.util.Locale.ROOT), text);
+            }
+        }
+    }
+
+    @Test
     public void theCombatDelayCarriesOverToSeconds()
     {
         String group = ImmersiveUIConfig.GROUP;
@@ -381,8 +414,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the eight markers.
-        verify(chosen, times(8)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the nine markers.
+        verify(chosen, times(9)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test

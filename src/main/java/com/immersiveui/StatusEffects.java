@@ -285,6 +285,15 @@ final class StatusEffects
         return Math.max(0, drainedAt + drainInterval - tick);
     }
 
+    /** Whether the effect ends within this many ticks. Venom lasts until cured, and poison until its last hit.
+     * The value of poison drops just before each hit shows, so the hit before the last does not count. */
+    boolean ending(Effect effect, int warningTicks)
+    {
+        int left = remaining(effect);
+        return left >= 0 && left <= warningTicks && effect != Effect.VENOM
+            && (effect != Effect.POISON || values[POISON_VALUE] == 1 && steppedAt < 0);
+    }
+
     /** What the effect takes by the end of its time: hitpoints, or prayer points for corruption. Zero for other effects. */
     int amount(Effect effect)
     {

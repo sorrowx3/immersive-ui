@@ -3,6 +3,7 @@ package com.immersiveui;
 import java.awt.Color;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.util.Locale;
 import net.runelite.client.config.Alpha;
 import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
@@ -17,9 +18,18 @@ public interface ImmersiveUIConfig extends Config
 {
     String GROUP = "minimalos"; // Existing profiles store their preferences under this key.
 
+    /** Menu text for choices whose names are their labels, in the same sentence case as the rest. */
+    static String label(Enum<?> choice)
+    {
+        String name = choice.name().replace('_', ' ');
+        return name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT);
+    }
+
     enum Visibility
     {
         NATIVE, HIDDEN, WITH_PANEL, IN_COMBAT;
+
+        @Override public String toString() { return label(this); }
 
         boolean hide(boolean closed, boolean fighting)
         {
@@ -64,7 +74,12 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum MouseText { NATIVE, HIDE_LISTED, HIDE_ALL }
+    enum MouseText
+    {
+        NATIVE, HIDE_LISTED, HIDE_ALL;
+
+        @Override public String toString() { return label(this); }
+    }
     enum Anchor
     {
         NATIVE("Minimap"), SIDE_PANEL("Side panel"), FREE_MOVEMENT("Free movement");
@@ -137,11 +152,18 @@ public interface ImmersiveUIConfig extends Config
         }
     }
 
-    enum BarVisibility { ALWAYS, IN_COMBAT }
+    enum BarVisibility
+    {
+        ALWAYS, IN_COMBAT;
+
+        @Override public String toString() { return label(this); }
+    }
 
     enum PanelVisibility
     {
         ALWAYS, WITH_PANEL, IN_COMBAT;
+
+        @Override public String toString() { return label(this); }
 
         boolean hide(boolean closed, boolean fighting)
         {
@@ -194,9 +216,10 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.SECONDS)
     default int combatSeconds() { return 20; }
 
-    @ConfigItem(keyName = "orbInset", name = "Side panel spacing (px)", section = general, position = 1,
+    @ConfigItem(keyName = "orbInset", name = "Side panel spacing", section = general, position = 1,
         description = "Space between the side panel and the status orbs, buffs and debuffs attached to it. Each buff and debuff panel also has its own distance, added to this.")
     @Range(min = 0, max = 60)
+    @Units(Units.PIXELS)
     default int orbInset() { return 10; }
 
     @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = general, position = 2,
@@ -311,19 +334,22 @@ public interface ImmersiveUIConfig extends Config
         description = "Left and right are columns. Above and below are rows. The orbs use the opposite side if they do not fit. Native keeps the game's curve, or a row for Stone strip and Black cells. Native at the side panel and Two rows sit above the side panel or below the minimap. With Free movement, this only sets the shape.")
     default OrbSide orbSide() { return OrbSide.NATIVE; }
 
-    @ConfigItem(keyName = "gap", name = "Native orb gap (px)", section = orbs, position = 5,
+    @ConfigItem(keyName = "gap", name = "Native orb gap", section = orbs, position = 5,
         description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells always sit together.")
     @Range(min = 0, max = 60)
+    @Units(Units.PIXELS)
     default int gap() { return 3; }
 
-    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 6,
+    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness", section = orbs, position = 6,
         description = "Dims the Stone strip meters and Black cells. 100% matches the bars. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
+    @Units(Units.PERCENT)
     default int orbBrightness() { return 100; }
 
-    @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 7,
+    @ConfigItem(keyName = "orbTransparency", name = "Background transparency", section = orbs, position = 7,
         description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
     @Range(min = 0, max = 100)
+    @Units(Units.PERCENT)
     default int orbTransparency() { return 20; }
 
     @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit.",
@@ -338,9 +364,10 @@ public interface ImmersiveUIConfig extends Config
         description = "Hide the tabs after the delay below. Mouse or keyboard activity brings them back.")
     default boolean hideTabsIdle() { return false; }
 
-    @ConfigItem(keyName = "idleDelay", name = "Idle after (s)", section = tabs, position = 2,
+    @ConfigItem(keyName = "idleDelay", name = "Idle after", section = tabs, position = 2,
         description = "Seconds without mouse or keyboard activity before Hide when idle takes effect.")
     @Range(min = 5, max = 900)
+    @Units(Units.SECONDS)
     default int idleDelay() { return 300; }
 
     @ConfigItem(keyName = "showTabsCombat", name = "Show in combat", section = tabs, position = 3,
@@ -443,14 +470,16 @@ public interface ImmersiveUIConfig extends Config
         description = "Show points at the top of vertical bars and in the centre of horizontal bars.")
     default boolean values() { return false; }
 
-    @ConfigItem(keyName = "barWidth", name = "Thickness (px)", section = bars, position = 8,
+    @ConfigItem(keyName = "barWidth", name = "Thickness", section = bars, position = 8,
         description = "Sets bar thickness in Modern and for horizontal bars in Classic. Vertical Classic bars share the width of each side pillar when available.")
     @Range(min = 3, max = 30)
+    @Units(Units.PIXELS)
     default int barWidth() { return 8; }
 
-    @ConfigItem(keyName = "inset", name = "Move inward (px)", section = bars, position = 9,
+    @ConfigItem(keyName = "inset", name = "Move inward", section = bars, position = 9,
         description = "Zero follows the panel border. Positive moves the bars inward and negative moves them outward.")
     @Range(min = -40, max = 40)
+    @Units(Units.PIXELS)
     default int inset() { return 0; }
 
     @ConfigSection(name = "Overhead bars", description = "Show your status bars above your own character, and match the hitpoints bars over everyone else. Resizable layouts only.",
@@ -489,29 +518,34 @@ public interface ImmersiveUIConfig extends Config
         description = "Sweep a line across your prayer bar once per game tick, to time prayer flicks. It never shows which prayer to use.")
     default PrayerFlick characterFlick() { return PrayerFlick.OFF; }
 
-    @ConfigItem(keyName = "characterWidth", name = "Width (px)", section = overhead, position = 8,
+    @ConfigItem(keyName = "characterWidth", name = "Width", section = overhead, position = 8,
         description = "Width of your bars.")
     @Range(min = 32, max = 200)
+    @Units(Units.PIXELS)
     default int characterWidth() { return 54; }
 
-    @ConfigItem(keyName = "characterBarHeight", name = "Height (px)", section = overhead, position = 9,
+    @ConfigItem(keyName = "characterBarHeight", name = "Height", section = overhead, position = 9,
         description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
+    @Units(Units.PIXELS)
     default int characterBarHeight() { return 14; }
 
-    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = overhead, position = 10,
+    @ConfigItem(keyName = "characterGap", name = "Gap", section = overhead, position = 10,
         description = "Space between the stacked bars. At zero they share a border.")
     @Range(min = 0, max = 20)
+    @Units(Units.PIXELS)
     default int characterGap() { return 0; }
 
-    @ConfigItem(keyName = "characterTransparency", name = "Background transparency (%)", section = overhead, position = 11,
+    @ConfigItem(keyName = "characterTransparency", name = "Background transparency", section = overhead, position = 11,
         description = "How much of the game shows through the black background of the overhead bars. 0% is solid black and 100% has no background. Fills and numbers are unaffected.")
     @Range(min = 0, max = 100)
-    default int characterTransparency() { return 60; }
+    @Units(Units.PERCENT)
+    default int characterTransparency() { return 20; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = overhead, position = 12,
+    @ConfigItem(keyName = "characterHeight", name = "Raise", section = overhead, position = 12,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
+    @Units(Units.PIXELS)
     default int characterHeight() { return 0; }
 
     @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 13,
@@ -527,7 +561,7 @@ public interface ImmersiveUIConfig extends Config
     default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
 
     @ConfigItem(keyName = "playerText", name = "Opponent numbers", section = overhead, position = 16,
-        description = "Show how full the bar is as a percentage over the player you target, and for five seconds after. Bars over all other players have no number.")
+        description = "Show how full the bar is as a percentage over the player you target, and for five seconds after. Works with any choice under Monster numbers. Bars over all other players have no number.")
     default boolean playerText() { return false; }
 
     @ConfigSection(name = "Orb & bar colours", description = "Colours for the Stone strip and Black cells orbs, the side panel bars and the overhead bars.",
@@ -580,7 +614,7 @@ public interface ImmersiveUIConfig extends Config
     default GlowMode hpGlowMode() { return GlowMode.BELOW_PERCENT; }
 
     @ConfigItem(keyName = "hpGlowValue", name = "Hitpoints threshold", section = glow, position = 3,
-        description = "Percentage of maximum or points, according to the mode above.")
+        description = "Percentage of maximum or points, according to the trigger above.")
     @Range(min = 0, max = 255)
     default int hpGlowValue() { return 10; }
 
@@ -589,7 +623,7 @@ public interface ImmersiveUIConfig extends Config
     default GlowMode prayerGlowMode() { return GlowMode.BELOW_PERCENT; }
 
     @ConfigItem(keyName = "prayerGlowValue", name = "Prayer threshold", section = glow, position = 5,
-        description = "Percentage of maximum or points, according to the mode above.")
+        description = "Percentage of maximum or points, according to the trigger above.")
     @Range(min = 0, max = 255)
     default int prayerGlowValue() { return 10; }
 
@@ -598,7 +632,7 @@ public interface ImmersiveUIConfig extends Config
     default GlowMode runGlowMode() { return GlowMode.BELOW_PERCENT; }
 
     @ConfigItem(keyName = "runGlowValue", name = "Run energy threshold", section = glow, position = 7,
-        description = "Percentage of maximum or points, according to the mode above. This meter has a maximum of 100.")
+        description = "Percentage of maximum or points, according to the trigger above. This meter has a maximum of 100.")
     @Range(min = 0, max = 100)
     default int runGlowValue() { return 10; }
 
@@ -607,7 +641,7 @@ public interface ImmersiveUIConfig extends Config
     default GlowMode specialGlowMode() { return GlowMode.BELOW_PERCENT; }
 
     @ConfigItem(keyName = "specialGlowValue", name = "Special attack threshold", section = glow, position = 9,
-        description = "Percentage of maximum or points, according to the mode above. This meter has a maximum of 100.")
+        description = "Percentage of maximum or points, according to the trigger above. This meter has a maximum of 100.")
     @Range(min = 0, max = 100)
     default int specialGlowValue() { return 10; }
 
@@ -623,14 +657,16 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.TICKS)
     default int breathTicks() { return 4; }
 
-    @ConfigItem(keyName = "glowStrength", name = "Strength (%)", section = glow, position = 12,
+    @ConfigItem(keyName = "glowStrength", name = "Strength", section = glow, position = 12,
         description = "How strong either effect is. Zero turns both off.")
     @Range(min = 0, max = 100)
+    @Units(Units.PERCENT)
     default int glowStrength() { return 35; }
 
-    @ConfigItem(keyName = "glowRadius", name = "Halo width (px)", section = glow, position = 13,
+    @ConfigItem(keyName = "glowRadius", name = "Halo width", section = glow, position = 13,
         description = "Glow only. Set to zero to pulse the fill without a halo.")
     @Range(min = 0, max = 12)
+    @Units(Units.PIXELS)
     default int glowRadius() { return 4; }
 
     @ConfigSection(name = "Buffs & debuffs", description = "Show your buffs and debuffs in two panels beside your character or the side panel. Resizable layouts only.",
@@ -657,9 +693,10 @@ public interface ImmersiveUIConfig extends Config
         description = "Left and right are columns. Above and below are rows. A panel at the side panel moves past the orbs and tabs, and to the opposite side if it does not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left.")
     default PanelSide buffSide() { return PanelSide.RIGHT; }
 
-    @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 5,
+    @ConfigItem(keyName = "buffDistance", name = "Buffs distance", section = panels, position = 5,
         description = "Positive moves the buffs away from your character or the side panel. Negative moves them closer, and at the side panel they stop at its edge.")
     @Range(min = -400, max = 400)
+    @Units(Units.PIXELS)
     default int buffDistance() { return 0; }
 
     @ConfigItem(keyName = "debuffAnchor", name = "Debuffs attach to", section = panels, position = 6,
@@ -670,14 +707,16 @@ public interface ImmersiveUIConfig extends Config
         description = "Uses the same sides as the buffs. If both share a place, the debuffs sit outside the buffs.")
     default PanelSide debuffSide() { return PanelSide.RIGHT; }
 
-    @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance (px)", section = panels, position = 8,
+    @ConfigItem(keyName = "debuffDistance", name = "Debuffs distance", section = panels, position = 8,
         description = "Positive moves the debuffs away from your character or the side panel. Negative moves them closer, and at the side panel they stop at its edge.")
     @Range(min = -400, max = 400)
+    @Units(Units.PIXELS)
     default int debuffDistance() { return 0; }
 
-    @ConfigItem(keyName = "panelSize", name = "Icon size (px)", section = panels, position = 9,
+    @ConfigItem(keyName = "panelSize", name = "Icon size", section = panels, position = 9,
         description = "The default is about the size of the game's own icons, which are 20 to 25 pixels. At 14, each row is about as tall as the bars above your character.")
     @Range(min = 10, max = 60)
+    @Units(Units.PIXELS)
     default int panelSize() { return 20; }
 
     @ConfigItem(keyName = "panelIcons", name = "Icons", section = panels, position = 10,
@@ -692,19 +731,22 @@ public interface ImmersiveUIConfig extends Config
         description = "Draw the see-through black background and border behind both panels. Without it, only the icons and numbers show.")
     default boolean panelBackground() { return false; }
 
-    @ConfigItem(keyName = "panelTransparency", name = "Background transparency (%)", section = panels, position = 13,
+    @ConfigItem(keyName = "panelTransparency", name = "Background transparency", section = panels, position = 13,
         description = "How much of the game shows through the background while Background is on. 0% is solid black and 100% has no background.")
     @Range(min = 0, max = 100)
+    @Units(Units.PERCENT)
     default int panelTransparency() { return 90; }
 
-    @ConfigItem(keyName = "panelWarning", name = "Turn yellow at (s)", section = panels, position = 14,
-        description = "Turn a timer yellow this many seconds before it ends.")
+    @ConfigItem(keyName = "panelWarning", name = "Turn yellow at", section = panels, position = 14,
+        description = "Turn a timer yellow this many seconds before its effect ends. Poison turns yellow before its last hit. Venom never does, because it does not wear off.")
     @Range(min = 0, max = 60)
+    @Units(Units.SECONDS)
     default int panelWarning() { return 5; }
 
-    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 15,
+    @ConfigItem(keyName = "panelReady", name = "Keep when ready", section = panels, position = 15,
         description = "Keep a buff on screen this long after it ends or its cooldown finishes.")
     @Range(min = 0, max = 300)
+    @Units(Units.SECONDS)
     default int panelReady() { return 10; }
 
     @ConfigItem(keyName = "panelPreview", name = "Preview", section = panels, position = 16,
@@ -776,7 +818,7 @@ public interface ImmersiveUIConfig extends Config
     default Visibility chatMode() { return Visibility.NATIVE; }
 
     @ConfigItem(keyName = "showTypingInput", name = "Show typing input", section = chat, position = 1,
-        description = "Show your unsent chat and a blinking prompt while chat is hidden. The text takes the colour of the channel it will be sent to.")
+        description = "Show your unsent chat and a blinking prompt while chat is hidden. Works with or without fading messages. The text takes the colour of the channel it will be sent to.")
     default boolean showTypingInput() { return true; }
 
     @ConfigItem(keyName = "fadeChat", name = "Show fading messages", section = chat, position = 2,
@@ -807,14 +849,16 @@ public interface ImmersiveUIConfig extends Config
         description = "Include trade and duel requests, clan challenges and group invitations.")
     default boolean requests() { return true; }
 
-    @ConfigItem(keyName = "duration", name = "Visible for (s)", section = chat, position = 9,
+    @ConfigItem(keyName = "duration", name = "Visible for", section = chat, position = 9,
         description = "Full opacity before fading.")
     @Range(min = 1, max = 120)
+    @Units(Units.SECONDS)
     default int duration() { return 20; }
 
-    @ConfigItem(keyName = "fadeTime", name = "Fade for (s)", section = chat, position = 10,
+    @ConfigItem(keyName = "fadeTime", name = "Fade for", section = chat, position = 10,
         description = "Time from full opacity to transparent.")
     @Range(min = 1, max = 30)
+    @Units(Units.SECONDS)
     default int fadeTime() { return 5; }
 
     @ConfigItem(keyName = "lines", name = "Maximum lines", section = chat, position = 11,
@@ -822,19 +866,22 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 1, max = 20)
     default int lines() { return 10; }
 
-    @ConfigItem(keyName = "feedWidth", name = "Width (px)", section = chat, position = 12,
+    @ConfigItem(keyName = "feedWidth", name = "Width", section = chat, position = 12,
         description = "Long messages wrap to fit.")
     @Range(min = 140, max = 950)
+    @Units(Units.PIXELS)
     default int feedWidth() { return 450; }
 
-    @ConfigItem(keyName = "feedX", name = "Left inset (px)", section = chat, position = 13,
+    @ConfigItem(keyName = "feedX", name = "Left inset", section = chat, position = 13,
         description = "Offset from the left edge.")
     @Range(min = 0, max = 2400)
+    @Units(Units.PIXELS)
     default int feedX() { return 14; }
 
-    @ConfigItem(keyName = "feedY", name = "Bottom inset (px)", section = chat, position = 14,
+    @ConfigItem(keyName = "feedY", name = "Bottom inset", section = chat, position = 14,
         description = "Offset from the bottom edge.")
     @Range(min = 0, max = 1600)
+    @Units(Units.PIXELS)
     default int feedY() { return 35; }
 
     @ConfigSection(name = "Chat colours", description = "Colour each kind of message and the backdrop of the fading messages.",

@@ -71,7 +71,7 @@ final class HudOverlay extends Overlay
             g.setFont(FontManager.getRunescapeFont());
             String draft = hud.typingLine();
             feed.render(g, System.nanoTime(), cw, ch,
-                config.fadeChat() && (!config.onlyHidden() || hud.chatHidden) && !GameHud.promptOpen(client),
+                (draft != null || config.fadeChat() && (!config.onlyHidden() || hud.chatHidden)) && !GameHud.promptOpen(client),
                 draft, draft == null ? ChatMessageType.PUBLICCHAT : TypingChannel.resolve(client, draft));
         }
         finally

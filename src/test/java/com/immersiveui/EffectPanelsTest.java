@@ -372,6 +372,37 @@ public class EffectPanelsTest
     }
 
     @Test
+    public void onlyAnEffectAboutToEndTurnsYellow()
+    {
+        // The immunity after a teleblock lasts 100 ticks.
+        bit(VarbitID.TELEBLOCK_CYCLES, 60);
+        tick(2);
+        draw();
+        assertTrue(contains(HELP));
+        assertFalse(contains(ENDING));
+        tick(2 + 55);
+        draw();
+        assertTrue(contains(ENDING));
+        assertFalse(contains(HELP));
+        bit(VarbitID.TELEBLOCK_CYCLES, 0);
+        // Two hits of poison left, then one. Venom never ends by itself.
+        for (int[] poison : new int[][]{{2, 0}, {1, 1}, {1_000_003, 0}})
+        {
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(0);
+            tick(100);
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(poison[0]);
+            tick(101);
+            draw();
+            assertTrue(contains(HARM));
+            assertFalse(contains(ENDING));
+            tick(101 + 28);
+            draw();
+            assertEquals(poison[1] == 1, contains(ENDING));
+            assertEquals(poison[1] == 0, contains(HARM));
+        }
+    }
+
+    @Test
     public void theNextVenomHitIsWhiteOnItsIconOrInItsPlace()
     {
         sprite(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, Color.BLUE);
