@@ -37,7 +37,7 @@ For keyboard camera control, pair the plugin with RuneLite’s optional [Key Rem
 | Default | Action |
 | --- | --- |
 | **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
-| **Ctrl + Shift + C** | Toggle the chat box. Game prompts take priority. |
+| **Ctrl + Shift + C** | Toggle the chat box, or open it if you closed it with a chat tab. Game prompts take priority. |
 | **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
 | **Ctrl + Shift + R** | Suspend or resume Immersive UI. |
 

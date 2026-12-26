@@ -106,7 +106,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean includeMinimapButtons() { return false; }
 
     @ConfigItem(keyName = "toggleChat", name = "Toggle chat", section = controls, position = 4,
-        description = "Show or hide the chat box. Input prompts take priority.")
+        description = "Show or hide the chat box. Also opens it if you closed it with a chat tab. Input prompts take priority.")
     default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
     @ConfigItem(keyName = "toggleHud", name = "Toggle HUD", section = controls, position = 5,

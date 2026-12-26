@@ -1508,6 +1508,42 @@ public class HudTest
     }
 
     @Test
+    public void chatShortcutOpensChatCollapsedByTheGame()
+    {
+        for (Visibility mode : new Visibility[]{Visibility.NATIVE, Visibility.HIDDEN})
+        {
+            clearInvocations(client);
+            hud = new GameHud(client, new ImmersiveUIConfig()
+            {
+                public Visibility chatMode() { return mode; }
+            });
+            Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);
+            int[] view = {2};
+            when(client.getVarcIntValue(VarClientID.CHAT_VIEW)).thenAnswer(i -> view[0]);
+            // The game reopens the tab it is given.
+            doAnswer(i -> view[0] = i.getArgument(2)).when(client).runScript(175, 1, 2);
+            hud.update();
+            view[0] = 1337;
+            hud.update();
+            assertTrue(hud.chatHidden);
+            hud.toggleChat();
+            hud.update();
+            verify(client).runScript(175, 1, 2);
+            assertFalse(hud.chatHidden || hidden(chat));
+            hud.toggleChat();
+            hud.update();
+            assertTrue(hidden(chat));
+            // Collapsing the chat box while it is masked must not cost an extra press.
+            view[0] = 1337;
+            hud.update();
+            hud.toggleChat();
+            hud.update();
+            assertFalse(hud.chatHidden || hidden(chat));
+            verify(client, times(2)).runScript(175, 1, 2);
+        }
+    }
+
+    @Test
     public void draftKeepsChatHiddenButPromptsStillOpen()
     {
         Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);

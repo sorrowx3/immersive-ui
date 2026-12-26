@@ -19,6 +19,10 @@ import net.runelite.client.util.Text;
 
 final class GameHud
 {
+    // The game's own handler for its chat tabs, and the view it uses while none is open.
+    private static final int CHAT_TAB_SCRIPT = 175;
+    private static final int CHAT_CLOSED = 1337;
+
     private final Client client;
     private final ImmersiveUIConfig config;
     final WidgetChanges changes = new WidgetChanges();
@@ -36,6 +40,7 @@ final class GameHud
     // Null follows the profile. A manual choice stays stable across panel and combat changes.
     private Boolean chatChoice;
     private Boolean minimapHidden;
+    private int chatTab;
     private int mode;
     boolean chatHidden;
     boolean hidden;
@@ -51,7 +56,15 @@ final class GameHud
 
     void toggleChat()
     {
-        chatChoice = toggle(chatChoice, config.chatMode().hide(panelClosed(), fighting));
+        boolean normal = config.chatMode().hide(panelClosed(), fighting);
+        if (client.getVarcIntValue(VarClientID.CHAT_VIEW) != CHAT_CLOSED)
+        {
+            chatChoice = toggle(chatChoice, normal);
+            return;
+        }
+        // The game has collapsed the chat box, so there is nothing for us to reveal until a tab opens.
+        chatChoice = normal ? Boolean.FALSE : null;
+        client.runScript(CHAT_TAB_SCRIPT, 1, chatTab);
     }
 
     void resetChat()
@@ -149,11 +162,13 @@ final class GameHud
             String input = client.getVarcStrValue(VarClientID.CHATINPUT);
             Widget line = client.getWidget(Chatbox.INPUT);
             if (locked(line)) enterToChat = true;
+            int view = client.getVarcIntValue(VarClientID.CHAT_VIEW);
+            if (view >= 0 && view <= 6) chatTab = view;
             boolean hideChat = (chatChoice == null ? config.chatMode().hide(closed, fighting) : chatChoice)
                 && !prompt && (config.fadeChat() && config.showTypingInput() || input == null || input.isEmpty());
             // Leave the universe and its key listener alive for typing and dialogs.
             if (hideChat) hide(Chatbox.CONTROLS, Chatbox.CHATAREA);
-            chatHidden = hideChat || client.getVarcIntValue(VarClientID.CHAT_VIEW) == 1337;
+            chatHidden = hideChat || view == CHAT_CLOSED;
 
             if (config.multi().hide(closed, fighting)) hide(modern ? ToplevelPreEoc.MULTIWAY_ICON : ToplevelOsrsStretch.MULTIWAY_ICON);
             if (config.grave().hide(closed, fighting)) hide(modern ? ToplevelPreEoc.GRAVESTONE : ToplevelOsrsStretch.GRAVESTONE);
@@ -207,7 +222,7 @@ final class GameHud
         Widget display = client.getWidget(Chatbox.CHATDISPLAY);
         Widget messages = client.getWidget(Chatbox.MES_LAYER_HIDE);
         return (display != null && display.isSelfHidden() || messages != null && messages.isSelfHidden())
-            && client.getVarcIntValue(VarClientID.CHAT_VIEW) != 1337;
+            && client.getVarcIntValue(VarClientID.CHAT_VIEW) != CHAT_CLOSED;
     }
 
     boolean idle()
