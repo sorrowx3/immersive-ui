@@ -7,7 +7,6 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.List;
 import net.runelite.api.ChatMessageType;
-import net.runelite.api.FontTypeFace;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Player;
@@ -20,7 +19,6 @@ import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.widgets.Widget;
-import net.runelite.api.widgets.WidgetType;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -61,7 +59,6 @@ public class OverlayTest
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
             public FrameStyle frame() { return style[0]; }
-            public Dim dim() { return Dim.OFF; }
         };
         GameHud hud = new GameHud(client, config);
         HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
@@ -160,99 +157,12 @@ public class OverlayTest
     }
 
     @Test
-    public void idleDimResetsAfterInputAndLeavesGraphicsUntouched()
+    public void panelOnlyKeepsBarsWithoutShowingChat()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
-            public Dim dim() { return Dim.FULL_CANVAS; }
-        };
-        GameHud hud = new GameHud(client, config);
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
-        long[] now = {0};
-        overlay.clock = () -> now[0];
-        when(client.getMouseIdleTicks()).thenReturn(15000);
-        when(client.getKeyboardIdleTicks()).thenReturn(14999);
-        g.setColor(Color.WHITE);
-        g.fillRect(0, 0, 800, 600);
-        overlay.render(g);
-        assertEquals(Color.WHITE.getRGB(), image.getRGB(5, 5));
-        when(client.getKeyboardIdleTicks()).thenReturn(15000);
-        now[0] += HudOverlay.DIM_NANOS / 2;
-        overlay.render(g);
-        int fading = image.getRGB(5, 5) & 255;
-        g.fillRect(0, 0, 800, 600);
-        now[0] += HudOverlay.DIM_NANOS / 2;
-        overlay.render(g);
-        int idle = image.getRGB(5, 5) & 255;
-        assertEquals(115, idle);
-        assertTrue(fading > idle && fading < 255);
-        assertEquals(Color.WHITE, g.getColor());
-        g.fillRect(0, 0, 800, 600);
-        when(client.getKeyboardIdleTicks()).thenReturn(0);
-        now[0] += HudOverlay.WAKE_NANOS;
-        overlay.render(g);
-        int active = image.getRGB(5, 5) & 255;
-        assertEquals(255, active);
-        assertTrue(idle > 0 && idle < active);
-    }
-
-    @Test
-    public void sidePanelExclusionSurvivesOverlappingHudAndFullCanvasIdleDimming()
-    {
-        boolean[] dimPanel = {false};
-        ImmersiveUIConfig.Dim[] mode = {ImmersiveUIConfig.Dim.HUD};
-        ImmersiveUIConfig config = new ImmersiveUIConfig()
-        {
-            public boolean dimSidePanel() { return dimPanel[0]; }
-            public Dim dim() { return mode[0]; }
-        };
-        when(client.isResized()).thenReturn(true);
-        when(client.getMouseIdleTicks()).thenReturn(16000);
-        when(client.getKeyboardIdleTicks()).thenReturn(16000);
-        when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(0, 0));
-        Widget panel = mock(Widget.class), tabs = mock(Widget.class), overlapping = mock(Widget.class);
-        when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND)).thenReturn(panel);
-        when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_STATIC_LAYER)).thenReturn(tabs);
-        when(client.getWidget(InterfaceID.Chatbox.CHATAREA)).thenReturn(overlapping);
-        when(panel.getBounds()).thenReturn(new Rectangle(500, 200, 200, 300));
-        when(tabs.getBounds()).thenReturn(new Rectangle(500, 500, 200, 32));
-        when(overlapping.getBounds()).thenReturn(new Rectangle(250, 250, 320, 280));
-        GameHud hud = new GameHud(client, config);
-        hud.modern = true;
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
-        for (ImmersiveUIConfig.Dim area : new ImmersiveUIConfig.Dim[]{ImmersiveUIConfig.Dim.HUD, ImmersiveUIConfig.Dim.FULL_CANVAS})
-        {
-            mode[0] = area;
-            for (boolean enabled : new boolean[]{false, true, false})
-            {
-                dimPanel[0] = enabled;
-                g.setColor(Color.WHITE);
-                g.fillRect(0, 0, 800, 600);
-                overlay.render(g);
-                assertEquals(!enabled, image.getRGB(510, 300) == Color.WHITE.getRGB());
-                assertEquals(!enabled, image.getRGB(510, 520) == Color.WHITE.getRGB());
-                assertNotEquals(Color.WHITE.getRGB(), image.getRGB(350, 300));
-                assertEquals(area == ImmersiveUIConfig.Dim.HUD, image.getRGB(90, 90) == Color.WHITE.getRGB());
-            }
-        }
-        when(panel.getBounds()).thenReturn(new Rectangle(100, 100, 200, 300));
-        g.setColor(Color.WHITE);
-        g.fillRect(0, 0, 800, 600);
-        overlay.render(g);
-        assertEquals(Color.WHITE.getRGB(), image.getRGB(110, 110));
-        assertNotEquals(Color.WHITE.getRGB(), image.getRGB(510, 300));
-    }
-
-    @Test
-    public void panelOnlyKeepsBarsWithoutDimmingTheSceneOrShowingChat()
-    {
-        ImmersiveUIConfig config = new ImmersiveUIConfig()
-        {
-            public int shade() { return 12; }
             public boolean barsEnabled() { return true; }
             public boolean onlyHidden() { return false; }
-            public boolean brighten() { return false; }
-            public Dim dim() { return Dim.FULL_CANVAS; }
         };
         Widget side = mock(Widget.class);
         when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND)).thenReturn(side);
@@ -269,7 +179,7 @@ public class OverlayTest
         HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, feed);
         overlay.render(g);
         assertTrue(new Color(image.getRGB(504, 400)).getRed() > 100);
-        assertNotEquals(0, image.getRGB(540, 400));
+        assertEquals(0, image.getRGB(540, 400));
         assertEquals(0, image.getRGB(25, 25));
         assertEquals(0, image.getRGB(15, 555));
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
@@ -288,7 +198,6 @@ public class OverlayTest
             public Edge prayerEdge() { return Edge.LEFT; }
             public Edge hpEdge() { return Edge.RIGHT; }
             public GlowMode prayerGlowMode() { return GlowMode.OFF; }
-            public Dim dim() { return Dim.OFF; }
         };
         Widget panel = mock(Widget.class);
         when(panel.getBounds()).thenReturn(new Rectangle(500, 200, 200, 300));
@@ -314,7 +223,6 @@ public class OverlayTest
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
             public boolean barsEnabled() { return true; }
-            public Dim dim() { return Dim.OFF; }
         };
         Widget w = mock(Widget.class);
         when(w.getBounds()).thenReturn(new Rectangle(500, 250, 200, 300));
@@ -346,7 +254,6 @@ public class OverlayTest
         {
             public boolean barsEnabled() { return true; }
             public int hideAfterCombatDelay() { return 1; }
-            public Dim dim() { return Dim.OFF; }
         };
         Widget side = mock(Widget.class);
         when(side.getBounds()).thenReturn(new Rectangle(500, 250, 200, 300));
@@ -385,7 +292,6 @@ public class OverlayTest
             public Edge runEdge() { return Edge.TOP; }
             public Edge specialEdge() { return Edge.BOTTOM; }
             public boolean values() { return true; }
-            public Dim dim() { return Dim.OFF; }
         };
         Widget menu = mock(Widget.class), content = mock(Widget.class);
         when(menu.getId()).thenReturn(ToplevelOsrsStretch.SIDE_MENU);
@@ -485,7 +391,6 @@ public class OverlayTest
         {
             public boolean barsEnabled() { return true; }
             public boolean hideFull() { return true; }
-            public Dim dim() { return Dim.OFF; }
         };
         Widget classic = mock(Widget.class);
         when(classic.getId()).thenReturn(ToplevelOsrsStretch.SIDE_CONTAINER);
@@ -671,96 +576,6 @@ public class OverlayTest
         feed.render(g, 600_000_000L, 800, 600, true, null);
         assertEquals(0, image.getRGB(15, 555));
         assertEquals("...6789", ChatFeed.tail(g.getFontMetrics(), "0123456789", g.getFontMetrics().stringWidth("1234567")));
-    }
-
-    @Test
-    public void hiddenHudKeepsTheSceneClearInPlayAndDimsItWhenIdle()
-    {
-        for (boolean dimPanel : new boolean[]{true, false})
-        for (ImmersiveUIConfig.Dim area : ImmersiveUIConfig.Dim.values())
-        {
-            ImmersiveUIConfig config = new ImmersiveUIConfig()
-            {
-                public Dim dim() { return area; }
-                public int shade() { return 20; }
-                public boolean dimSidePanel() { return dimPanel; }
-                public boolean brighten() { return false; }
-            };
-            when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(0, 0));
-            Widget panel = mock(Widget.class);
-            when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND)).thenReturn(panel);
-            when(panel.getBounds()).thenReturn(new Rectangle(500, 200, 200, 300));
-            GameHud hud = new GameHud(client, config);
-            hud.hidden = hud.modern = true;
-            HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
-            long[] now = {0};
-            overlay.clock = () -> now[0];
-            boolean tintPanel = dimPanel && area != ImmersiveUIConfig.Dim.OFF;
-            for (boolean idle : new boolean[]{false, true, false})
-            {
-                when(client.getMouseIdleTicks()).thenReturn(idle ? 99999 : 0);
-                when(client.getKeyboardIdleTicks()).thenReturn(idle ? 99999 : 0);
-                now[0] += HudOverlay.DIM_NANOS;
-                g.setColor(Color.WHITE);
-                g.fillRect(0, 0, 800, 600);
-                overlay.render(g);
-                assertEquals(idle && area == ImmersiveUIConfig.Dim.FULL_CANVAS ? 115 : 255, image.getRGB(50, 50) & 255);
-                assertEquals(!tintPanel ? 255 : idle ? 115 : 204, image.getRGB(600, 300) & 255);
-            }
-        }
-    }
-
-    @Test
-    public void indicatorsDimTheirArtworkWithoutTintingEmptySpace()
-    {
-        boolean[] brighten = {false};
-        ImmersiveUIConfig config = new ImmersiveUIConfig()
-        {
-            public int shade() { return 50; }
-            public boolean brighten() { return brighten[0]; }
-        };
-        when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(110, 110));
-        Widget buffs = mock(Widget.class), buff = mock(Widget.class), empty = mock(Widget.class);
-        when(client.getWidget(InterfaceID.ToplevelPreEoc.BUFF_BAR)).thenReturn(buffs);
-        when(buffs.getBounds()).thenReturn(new Rectangle(100, 100, 300, 100));
-        when(buffs.getDynamicChildren()).thenReturn(new Widget[]{buff, empty, null});
-        when(buff.getType()).thenReturn(WidgetType.GRAPHIC);
-        when(buff.getSpriteId()).thenReturn(4);
-        // The game clips artwork at its container.
-        when(buff.getBounds()).thenReturn(new Rectangle(90, 100, 50, 40));
-        when(empty.getType()).thenReturn(WidgetType.GRAPHIC);
-        when(empty.getSpriteId()).thenReturn(-1);
-        when(empty.getBounds()).thenReturn(new Rectangle(200, 100, 40, 40));
-        Widget messages = mock(Widget.class), line = mock(Widget.class);
-        FontTypeFace font = mock(FontTypeFace.class);
-        when(client.getWidget(InterfaceID.ToplevelPreEoc.PM_CONTAINER)).thenReturn(messages);
-        when(messages.getBounds()).thenReturn(new Rectangle(0, 400, 500, 60));
-        when(messages.getNestedChildren()).thenReturn(new Widget[]{line});
-        when(line.getType()).thenReturn(WidgetType.TEXT);
-        when(line.getText()).thenReturn("<col=00ffff>From Zezima: hi</col>");
-        when(line.getFont()).thenReturn(font);
-        when(font.getTextWidth("From Zezima: hi")).thenReturn(80);
-        when(line.getBounds()).thenReturn(new Rectangle(0, 440, 500, 14));
-        GameHud hud = new GameHud(client, config);
-        hud.modern = true;
-        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config));
-        for (boolean hover : new boolean[]{false, true})
-        {
-            brighten[0] = hover;
-            g.setColor(Color.WHITE);
-            g.fillRect(0, 0, 800, 600);
-            overlay.render(g);
-            assertEquals(hover, image.getRGB(110, 110) == Color.WHITE.getRGB());
-            assertNotEquals(Color.WHITE.getRGB(), image.getRGB(40, 445));
-            for (int[] clear : new int[][]{{95, 110}, {210, 110}, {300, 150}, {200, 445}, {40, 420}})
-                assertEquals(Color.WHITE.getRGB(), image.getRGB(clear[0], clear[1]));
-        }
-        hud.changes.hide(buffs);
-        brighten[0] = false;
-        g.setColor(Color.WHITE);
-        g.fillRect(0, 0, 800, 600);
-        overlay.render(g);
-        assertEquals(Color.WHITE.getRGB(), image.getRGB(110, 110));
     }
 
     private boolean feedShows(ImmersiveUIConfig config, ChatMessageType type, Color colour)

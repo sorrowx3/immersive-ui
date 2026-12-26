@@ -109,7 +109,10 @@ public class PluginLifecycleTest
         assertEquals("tabs", groups.get("tabLayout"));
         assertFalse(defaults.hideTabsIdle() || defaults.showTabsCombat());
         assertEquals(ImmersiveUIConfig.TabLayout.NATIVE, defaults.tabLayout());
-        assertEquals(18, groups.values().stream().filter("tabs"::equals).count());
+        assertEquals("tabs", groups.get("idleDelay"));
+        for (String key : new String[]{"dim", "dimSidePanel", "shade", "idleShade", "brighten"})
+            assertFalse(groups.containsKey(key));
+        assertEquals(19, groups.values().stream().filter("tabs"::equals).count());
         assertFalse(sections.contains("individualTabs"));
         assertFalse(groups.containsKey("allTabs") || groups.containsKey("combatTabs") || groups.containsKey("socialTabs"));
         assertEquals(4, TabPreset.values().length);
@@ -132,7 +135,7 @@ public class PluginLifecycleTest
             "gameColor", "requestColor", "nameColor", "notificationColor", "friendsColor", "guestColor",
             "groupColor", "broadcastColor", "examineColor", "gameColours"})
             assertEquals("chat", groups.get(key));
-        for (String key : new String[]{"dim", "xpTracker", "grave", "multi", "mouseText", "actions", "combatLinger"})
+        for (String key : new String[]{"xpTracker", "grave", "multi", "mouseText", "actions", "combatLinger"})
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));

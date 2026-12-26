@@ -2,9 +2,9 @@
 
 **Less interface. More immersion.**
 
-A RuneLite plugin that hides, moves and dims the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
+A RuneLite plugin that hides and moves the game interface, so you see each part only when you need it. Made for **Resizable Modern** and **Resizable Classic**.
 
-![Varrock shown with HUD dimming, Dark terrain and OLED terrain, from left to right](docs/media/minimap-styles.png)
+![Varrock shown with Dark terrain on the left and OLED terrain on the right](docs/media/minimap-styles.png)
 
 [Getting started](#getting-started) · [Shortcuts](#shortcuts) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Full settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
@@ -14,7 +14,7 @@ A RuneLite plugin that hides, moves and dims the game interface, so you see each
 
 ## What you can do
 
-- **Reduce idle brightness.** Fade the HUD or the whole game view when you step away, keep the inventory bright and filter mouseover labels such as `Walk here`.
+- **Hide distractions.** Hide the whole HUD with one shortcut and filter mouseover labels such as `Walk here`.
 - **Show controls only in combat.** Bring back the orbs, minimap, chat box, tabs or buttons when a fight starts.
 - **Simplify the map.** Darken the terrain, hide individual buttons and give the map and compass thin black rims.
 - **Move orbs and tabs.** Dock the orbs or stack tabs vertically.
@@ -29,8 +29,6 @@ A RuneLite plugin that hides, moves and dims the game interface, so you see each
 2. Under **Status orbs**, set **Arrangement** to **Row** and **Anchor** to **Side panel**. Open your inventory to see the orbs above it.
 3. Press **Ctrl + Shift + M** to hide the minimap and compass. The orbs stay visible.
 4. Press **Ctrl + Shift + C** to hide chat. New messages stay for seven seconds and fade over three.
-
-By default, **OLED protection** leaves brightness unchanged during play and fades the HUD to 55% dimmer after five minutes of inactivity. Dimming cannot guarantee protection against burn-in.
 
 For keyboard camera control, pair the plugin with RuneLite’s optional [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and enable **Remap Camera**.
 
@@ -58,7 +56,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 ## Orbs and minimap
 
-**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The icons stay visible and follow your resource pack. **OLED protection → Orb fill brightness (%)** starts at 100% and affects only the coloured fills.
+**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The icons stay visible and follow your resource pack. **Display → Orb fill brightness (%)** starts at 100% and affects only the coloured fills.
 
 ![Orb value modes with numbers on every orb, only on the hovered prayer orb, or on none](docs/media/orb-values.png)
 
@@ -66,14 +64,14 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 **Minimap & buttons → Minimap style** starts on **Native**. Choose **Dark** to keep terrain detail or **OLED** for black ground and muted paths. Adjust terrain brightness and saturation independently of the icons. **HD Minimap** takes priority when enabled.
 
-In the [comparison above](docs/media/minimap-styles.png), **Dimmed** shows the native map with HUD dimming applied to both terrain and markers. **Dark** and **OLED** change only the terrain, keeping markers bright. OLED identifies paths by colour, so some details can disappear.
+In the [comparison above](docs/media/minimap-styles.png), **Dark** and **OLED** change only the terrain, keeping markers bright. OLED identifies paths by colour, so some details can disappear.
 
 See [Minimap terrain](docs/guide.md#minimap-terrain) for every setting.
 
 ## Layouts to try
 
-- **Hide idle tabs.** Enable **Menu tabs → Hide when idle**. It uses **OLED protection → Idle after (s)** even with dimming off.
-- **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **OLED protection → Combat ends after**.
+- **Hide idle tabs.** Enable **Menu tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
+- **Show controls only in combat.** Set the minimap, chat box or any orb, tab or button to **In combat**. It appears when you start fighting and stays for five game ticks afterwards. Change the delay under **Display → Combat ends after**.
 - **Frame the inventory.** Enable **Status bars → Show status bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Breathing cycle](docs/guide.md#bar-glow) to four game ticks.
 
 ## Layout compatibility
