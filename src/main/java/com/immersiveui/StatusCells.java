@@ -131,8 +131,7 @@ final class StatusCells
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
         drawBackdrop(g, x, y, w, h, false, alpha);
-        // Darken the fill so the icon and value stand out.
-        g.setColor(darken(colour));
+        g.setColor(colour);
         if (column(cell))
         {
             int fill = level(fraction, h - 2);
@@ -146,11 +145,6 @@ final class StatusCells
             g.setColor(GOLD);
             g.drawRect(x, y, w - 1, h - 1);
         }
-    }
-
-    static Color darken(Color colour)
-    {
-        return new Color(colour.getRed() * 4 / 5, colour.getGreen() * 4 / 5, colour.getBlue() * 4 / 5, colour.getAlpha());
     }
 
     // Reserve an empty or full meter for a truly empty or full resource.

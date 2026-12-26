@@ -171,6 +171,35 @@ public class CharacterBarsTest
     }
 
     @Test
+    public void numbersAreCentredAtEveryHeight()
+    {
+        for (int height = 10; height <= 40; height++)
+        {
+            for (String text : new String[]{"7", "99", "120", "45%"})
+            {
+                BufferedImage bar = new BufferedImage(60, 50, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g = bar.createGraphics();
+                CharacterBars.drawBar(g, 3, 4, 54, height, 0, Color.RED, text, false, false, 0);
+                g.dispose();
+                Rectangle digits = null;
+                for (int y = 0; y < 50; y++)
+                {
+                    for (int x = 0; x < 60; x++)
+                    {
+                        if (bar.getRGB(x, y) != 0xffe1c079) continue;
+                        if (digits == null) digits = new Rectangle(x, y, 1, 1);
+                        else digits.add(new Rectangle(x, y, 1, 1));
+                    }
+                }
+                String at = text + " at " + height;
+                assertEquals(at, height < 18 ? 8 : 10, digits.height);
+                assertEquals(at, digits.y - 4, 4 + height - digits.y - digits.height, 1);
+                assertEquals(at, digits.x - 3, 57 - digits.x - digits.width, 1);
+            }
+        }
+    }
+
+    @Test
     public void barsUseChosenColoursAndBackgroundTransparency()
     {
         Rectangle area = draw();

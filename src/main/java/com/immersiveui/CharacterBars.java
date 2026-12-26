@@ -45,7 +45,8 @@ final class CharacterBars extends Overlay
     private static final int HOLD = 17;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
-    private static final Color STAMINA = StatusCells.darken(new Color(0xc8691e));
+    // The game only turns the run icon orange, and the bars have no icons.
+    private static final Color STAMINA = new Color(0xc8691e);
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
@@ -303,32 +304,32 @@ final class CharacterBars extends Overlay
             if (states && effects.active(Effect.VENOM))
             {
                 sprite = SpriteID.OrbFiller.HITPOINTS_VENOM;
-                fallback = new Color(0x1e5a2a);
+                fallback = new Color(0x1c4530);
             }
             else if (states && effects.active(Effect.POISON))
             {
                 sprite = SpriteID.OrbFiller.HITPOINTS_POISON;
-                fallback = new Color(0x2f9a2a);
+                fallback = new Color(0x13aa00);
             }
             else if (states && effects.active(Effect.DISEASE))
             {
                 sprite = SpriteID.OrbFiller.HITPOINTS_DISEASE;
-                fallback = new Color(0xb08a2a);
+                fallback = new Color(0xc5b54f);
             }
             bars.add(skill(Skill.HITPOINTS, Meter.HITPOINTS, fallback == null ? hitpointsColour() : colour(sprite, fallback)));
         }
         if (config.characterPrayer())
         {
             boolean on = states && praying();
-            bars.add(skill(Skill.PRAYER, Meter.PRAYER, on ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, new Color(0x4aa0b8))
-                : colour(config.characterPrayerColor(), SpriteID.OrbFiller.PRAYER, new Color(0x5c4896))));
+            bars.add(skill(Skill.PRAYER, Meter.PRAYER, on ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, new Color(0x6a69a5))
+                : colour(config.characterPrayerColor(), SpriteID.OrbFiller.PRAYER, new Color(0x3b2b58))));
         }
         if (config.characterRun())
         {
             boolean on = states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1;
             Color colour = states && effects.stamina() ? STAMINA
-                : on ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, new Color(0xbe960a))
-                : colour(config.characterRunColor(), SpriteID.OrbFiller.RUN, new Color(0x8a7434));
+                : on ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, new Color(0xd2aa00))
+                : colour(config.characterRunColor(), SpriteID.OrbFiller.RUN, new Color(0x919185));
             int energy = client.getEnergy();
             bars.add(new Bar(null, energy / 100, 100, energy / 10000.0, colour, false));
         }
@@ -337,8 +338,8 @@ final class CharacterBars extends Overlay
             boolean on = states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1;
             int energy = client.getVarpValue(VarPlayerID.SA_ENERGY);
             bars.add(new Bar(null, energy / 10, 100, energy / 1000.0, on
-                ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, new Color(0x5fb44a))
-                : colour(config.characterSpecialColor(), SpriteID.OrbFiller.SPECIAL, new Color(0x30829b)), false));
+                ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, new Color(0x97a5a9))
+                : colour(config.characterSpecialColor(), SpriteID.OrbFiller.SPECIAL, new Color(0x279cb9)), false));
         }
         return bars;
     }
@@ -352,7 +353,7 @@ final class CharacterBars extends Overlay
 
     Color hitpointsColour()
     {
-        return colour(config.characterHpColor(), SpriteID.OrbFiller.HITPOINTS, new Color(0xb01810));
+        return colour(config.characterHpColor(), SpriteID.OrbFiller.HITPOINTS, new Color(0x980502));
     }
 
     /** How solid the background of every bar is. */
@@ -361,17 +362,16 @@ final class CharacterBars extends Overlay
         return StatusCells.alpha(config.characterTransparency());
     }
 
-    // A chosen colour shows exactly as it was picked.
     private Color colour(Color chosen, int id, Color fallback)
     {
         return chosen == null ? colour(id, fallback) : chosen;
     }
 
-    // Orb colours are darkened, as in the Black cells orbs, so the number stands out.
+    // The fallbacks are the colours of the game's own orbs.
     private Color colour(int id, Color fallback)
     {
         BufferedImage sprite = sprites.get(id);
-        return StatusCells.darken(sprite == null ? fallback : colours.computeIfAbsent(sprite, StatusCells::meterColour));
+        return sprite == null ? fallback : colours.computeIfAbsent(sprite, StatusCells::meterColour);
     }
 
     static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)
@@ -393,8 +393,10 @@ final class CharacterBars extends Overlay
         g.fillRect(x + 1, y + 1, StatusCells.level(fraction, width - 2), height - 2);
         if (text == null || height < NUMBER) return;
         boolean large = height >= LARGE;
+        // Digits stand on a line three pixels above the baseline of either font.
+        int digit = large ? 10 : 8, baseline = y + (height - digit) / 2 + digit + 2;
         g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
-        drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, y + height / 2 + (large ? 6 : 5), low ? LOW : GOLD);
+        drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, baseline, low ? LOW : GOLD);
     }
 
     private static final class Bar

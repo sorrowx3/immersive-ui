@@ -488,7 +488,7 @@ public class HudTest
         {
             hud.orbs.cells.draw(g);
             Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
-            int fill = new Color(0, 204, 204).getRGB();
+            int fill = Color.CYAN.getRGB();
             assertEquals(fill, canvas.getRGB(run.x + 1, run.y + 1));
             assertEquals(fill, canvas.getRGB(run.x + 24, run.y + 1));
             assertEquals(backdrop(), canvas.getRGB(run.x + 25, run.y + 1));
@@ -668,7 +668,7 @@ public class HudTest
                 assertEquals(255, opacity[0]);
                 assertFalse(hidden(button));
                 hud.orbs.cells.draw(g);
-                int level = percent == 100 ? 204 : 101;
+                int level = percent == 100 ? 255 : 127;
                 assertEquals(new Color(0, level, level).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
                 assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 13, cell.y + 16)); // icon keeps its colour
                 assertEquals(backdrop(), canvas.getRGB(cell.x + 40, cell.y + 1));
@@ -2187,16 +2187,16 @@ public class HudTest
         Map<Integer, SpritePixels> pack = new HashMap<>(), byWidget = new HashMap<>();
         when(client.getSpriteOverrides()).thenReturn(pack);
         when(client.getWidgetSpriteOverrides()).thenReturn(byWidget);
-        assertEquals(0xffcc00cc, orbPixel());
+        assertEquals(0xffff00ff, orbPixel());
         pack.put(7, solid(0xff00ff00));
-        assertEquals(0xff00cc00, orbPixel());
+        assertEquals(0xff00ff00, orbPixel());
         pack.put(7, solid(0xff0000ff));
-        assertEquals(0xff0000cc, orbPixel());
+        assertEquals(0xff0000ff, orbPixel());
         byWidget.put(Orbs.PRAYER_INDICATOR, solid(0xffffff00));
-        assertEquals(0xffcccc00, orbPixel());
+        assertEquals(0xffffff00, orbPixel());
         pack.clear();
         byWidget.clear();
-        assertEquals(0xffcc00cc, orbPixel());
+        assertEquals(0xffff00ff, orbPixel());
     }
 
     private static SpritePixels solid(int rgb)

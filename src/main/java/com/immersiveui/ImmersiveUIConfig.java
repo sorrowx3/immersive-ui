@@ -419,22 +419,22 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "hpColor", name = "Hitpoints colour", section = bars, position = 10,
         description = "Fill colour and opacity for hitpoints.")
     @Alpha
-    default Color hpColor() { return new Color(143, 6, 2); }
+    default Color hpColor() { return new Color(152, 5, 2); }
 
     @ConfigItem(keyName = "prayerColor", name = "Prayer colour", section = bars, position = 11,
         description = "Fill colour and opacity for prayer.")
     @Alpha
-    default Color prayerColor() { return new Color(58, 42, 86); }
+    default Color prayerColor() { return new Color(59, 43, 88); }
 
     @ConfigItem(keyName = "runColor", name = "Run energy colour", section = bars, position = 12,
         description = "Fill colour and opacity for run energy.")
     @Alpha
-    default Color runColor() { return new Color(164, 133, 0); }
+    default Color runColor() { return new Color(210, 170, 0); }
 
     @ConfigItem(keyName = "specialColor", name = "Special attack colour", section = bars, position = 13,
         description = "Fill colour and opacity for special attack.")
     @Alpha
-    default Color specialColor() { return new Color(48, 122, 143); }
+    default Color specialColor() { return new Color(39, 156, 185); }
 
     @ConfigSection(name = "Bar glow", description = "Pulse your status bars when a value passes its threshold.",
         position = 6, closedByDefault = true)

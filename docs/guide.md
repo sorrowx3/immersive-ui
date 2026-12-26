@@ -108,7 +108,7 @@ In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → S
 | Run energy | Off | Top |
 | Special attack | Off | Bottom |
 
-The default bar colours are independent of orb brightness. Hitpoints uses red, prayer uses purple, run energy uses gold and special attack uses cyan. Previous default colours update once per profile. Custom colours and opacity are preserved.
+The default bar colours are independent of orb brightness. They match the game's own orbs: red for hitpoints, purple for prayer, yellow for run energy and light blue for special attack. Previous default colours update once per profile. Custom colours and opacity are preserved.
 
 At **Inset** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right pillars, leaving their caps uncovered. Bars on the same edge divide the width of the pillar. **Thickness (px)** still applies to Modern bars, Classic top and bottom bars and any side where the pillar is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
 
@@ -148,13 +148,13 @@ Custom HP Bar changes the same native bars, so turn it off while you use this op
 
 **Hitpoints colour**, **Prayer colour**, **Run energy colour** and **Special attack colour** start unset, so each bar matches its orb. Pick a colour to replace it, with its own opacity. To go back, right-click the setting's name and choose **Reset**. **Background transparency (%)** goes from 0%, solid black, to 100%, no background, and starts at 60%. The hitpoints colour and the transparency also apply to **Other hitpoints bars**.
 
-**State colours** use the game's own orb colours, and take over from a colour you picked while the state lasts. Turn them off to always keep yours.
+**State colours** use the game's own orb colours, except for stamina, and take over from a colour you picked while the state lasts. Turn them off to always keep yours.
 
 | Bar | Changes for |
 | --- | --- |
 | Hitpoints | Poison, venom and disease |
 | Prayer | Any active prayer |
-| Run energy | Run switched on, and stamina in orange |
+| Run energy | Run switched on, and stamina in orange, like the run icon in the game |
 | Special attack | Special attack switched on |
 
 **Only in combat** hides the bars outside combat, using the **Combat ends after** delay under **General**.

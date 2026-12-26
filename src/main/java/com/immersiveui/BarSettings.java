@@ -16,6 +16,7 @@ final class BarSettings
     static void upgrade(ConfigManager settings)
     {
         upgradeColours(settings);
+        matchOrbs(settings);
         boolean imported = settings.getConfiguration(GROUP, "barPositionsImported") != null;
         if (imported)
         {
@@ -54,6 +55,18 @@ final class BarSettings
         replaceDefault(settings, "runColor", legacyPair ? gold : green, defaults.runColor());
         replaceDefault(settings, "specialColor", legacyPair ? green : gold, defaults.specialColor());
         settings.setConfiguration(GROUP, "orbPaletteImported", true);
+    }
+
+    // The first palette was darker than the orbs.
+    private static void matchOrbs(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "orbColoursMatched") != null) return;
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        replaceDefault(settings, "hpColor", new Color(143, 6, 2), defaults.hpColor());
+        replaceDefault(settings, "prayerColor", new Color(58, 42, 86), defaults.prayerColor());
+        replaceDefault(settings, "runColor", new Color(164, 133, 0), defaults.runColor());
+        replaceDefault(settings, "specialColor", new Color(48, 122, 143), defaults.specialColor());
+        settings.setConfiguration(GROUP, "orbColoursMatched", true);
     }
 
     private static void replaceDefault(ConfigManager settings, String key, Color previous, Color next)

@@ -201,15 +201,33 @@ public class PluginLifecycleTest
     }
 
     @Test
+    public void sidePanelColoursMatchTheOrbsUnlessTheyWereChanged()
+    {
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        String group = ImmersiveUIConfig.GROUP;
+        ConfigManager settings = mock(ConfigManager.class);
+        when(settings.getConfiguration(group, "orbPaletteImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "hpColor", Color.class)).thenReturn(new Color(143, 6, 2));
+        when(settings.getConfiguration(group, "runColor", Color.class)).thenReturn(Color.PINK);
+        BarSettings.upgrade(settings);
+        verify(settings).setConfiguration(group, "hpColor", defaults.hpColor());
+        verify(settings, never()).setConfiguration(eq(group), eq("runColor"), any(Color.class));
+        verify(settings).setConfiguration(group, "orbColoursMatched", true);
+        when(settings.getConfiguration(group, "orbColoursMatched")).thenReturn("true");
+        BarSettings.upgrade(settings);
+        verify(settings, times(1)).setConfiguration(group, "hpColor", defaults.hpColor());
+    }
+
+    @Test
     public void upgradesLegacyAndCurrentDefaultBarColoursOnce()
     {
         ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
         Color green = new Color(63, 196, 120, 210);
         Color gold = new Color(237, 198, 54, 210);
-        assertEquals(new Color(143, 6, 2), defaults.hpColor());
-        assertEquals(new Color(58, 42, 86), defaults.prayerColor());
-        assertEquals(new Color(164, 133, 0), defaults.runColor());
-        assertEquals(new Color(48, 122, 143), defaults.specialColor());
+        assertEquals(new Color(152, 5, 2), defaults.hpColor());
+        assertEquals(new Color(59, 43, 88), defaults.prayerColor());
+        assertEquals(new Color(210, 170, 0), defaults.runColor());
+        assertEquals(new Color(39, 156, 185), defaults.specialColor());
         String group = ImmersiveUIConfig.GROUP;
         ConfigManager settings = mock(ConfigManager.class);
         when(settings.getConfiguration(group, "runColor", Color.class)).thenReturn(gold);
