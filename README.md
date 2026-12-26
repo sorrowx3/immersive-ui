@@ -25,7 +25,7 @@ A RuneLite plugin that hides and moves the game interface, so you see each part 
 [Run the development build locally](#build-and-run), then try this compact layout.
 
 1. Choose a resizable layout in the game settings. In RuneLite, open the settings cog beside **Immersive UI**.
-2. Under **Status orbs**, set **Arrangement** to **Row** and **Attach to** to **Side panel**. Open your inventory to see the orbs above it.
+2. Under **Status orbs**, set **Attach to** to **Side panel** and **Side** to **Above**. Open your inventory to see the orbs above it.
 3. Press **Ctrl + Shift + M** to hide the minimap and compass. The orbs stay visible.
 4. Press **Ctrl + Shift + C** to hide chat. New messages stay for seven seconds and fade over three.
 
@@ -46,10 +46,10 @@ Change or clear any binding under **General**. Logging out or hopping worlds cle
 
 | Goal | How |
 | --- | --- |
-| Detach the orbs | Choose **Status orbs → Attach to → Free Movement** and Alt-drag the group from its current position. **Native** keeps the group with the minimap. |
+| Detach the orbs | Choose **Status orbs → Attach to → Free movement** and Alt-drag the group from its current position. **Minimap** keeps the group with the minimap. |
 | Dock or reset the orbs | Drop them in a highlighted RuneLite snap zone to dock. Alt-right-click to reset. |
-| Follow the inventory | Set **Attach to** to **Side Panel**. **Column** sits beside the inventory and other arrangements sit above it. Drag outside snap zones to adjust the offset. |
-| Move tab groups | Choose **Side panel tabs → Arrangement → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
+| Follow the inventory | Set **Attach to** to **Side panel**, then choose **Left**, **Right**, **Above** or **Below** under **Side**. Drag outside snap zones to adjust the offset. |
+| Move tab groups | Choose **Side panel tabs → Side → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
 
@@ -57,7 +57,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 **Status orbs → Style** defaults to **Native**. Choose **Stone strip** or **Black cells** to replace the orbs with rectangular cells that show each icon, value and level. They keep the game's own buttons, and a gold outline marks run, quick prayers or special attack while it is on. **Fill brightness (%)** starts at 100% and affects only the coloured fills. **Background transparency (%)** sets how see-through **Black cells** are.
 
-With **Attach to** on **Side Panel**, **Row** puts the cells above the inventory and **Column** puts them beside it.
+With **Attach to** on **Side panel**, **Side** puts the cells above or below the inventory in a row, or beside it in a column.
 
 ![Stone strip above Black cells, each showing hitpoints, prayer, run energy and special attack](docs/media/orb-cells.png)
 

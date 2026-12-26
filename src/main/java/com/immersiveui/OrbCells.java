@@ -98,12 +98,12 @@ final class OrbCells
         return button != null && (kind == Kind.HP || kind == Kind.SPECIAL || !changes.hidden(button));
     }
 
-    void prepare(ImmersiveUIConfig.Layout layout, int percent, int transparency, OrbStyle style)
+    void prepare(ImmersiveUIConfig.OrbSide side, int percent, int transparency, OrbStyle style)
     {
         this.style = style;
         alpha = StatusCells.alpha(transparency);
         brightness = Math.max(20, Math.min(100, percent));
-        Dimension size = StatusCells.size(style, layout == ImmersiveUIConfig.Layout.COLUMN);
+        Dimension size = StatusCells.size(style, side.column());
         int width = size.width, height = size.height;
         for (Kind kind : Kind.values())
         {

@@ -2,6 +2,7 @@ package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.BarVisibility;
+import com.immersiveui.ImmersiveUIConfig.OrbSide;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import java.awt.Color;
 import java.util.Arrays;
@@ -26,6 +27,23 @@ final class LayoutSettings
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
+        chooseSide(settings);
+        // This effect is no longer tracked.
+        if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
+    }
+
+    // Rows sat above the side panel or below the minimap. Columns sat on the left of the side panel or below the minimap.
+    private static void chooseSide(ConfigManager settings)
+    {
+        String shape = settings.getConfiguration(GROUP, "layout");
+        if (shape == null) return;
+        OrbSide side = OrbSide.NATIVE;
+        if ("COLUMN".equals(shape)) side = OrbSide.LEFT;
+        else if ("TWO_ROWS".equals(shape)) side = OrbSide.TWO_ROWS;
+        else if ("ROW".equals(shape))
+            side = "SIDE_PANEL".equals(settings.getConfiguration(GROUP, "anchor")) ? OrbSide.ABOVE : OrbSide.BELOW;
+        settings.setConfiguration(GROUP, "orbSide", side);
+        settings.unsetConfiguration(GROUP, "layout");
     }
 
     // The background of the buff and debuff panels started at 60%.

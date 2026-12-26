@@ -1,7 +1,8 @@
 package com.immersiveui;
 
-import com.immersiveui.ImmersiveUIConfig.Layout;
+import com.immersiveui.ImmersiveUIConfig.OrbSide;
 import com.immersiveui.ImmersiveUIConfig.OrbStyle;
+import com.immersiveui.ImmersiveUIConfig.PanelSide;
 import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -22,7 +23,7 @@ final class OrbLayout
         "hp", Orbs.ORB_HEALTH, "prayer", Orbs.ORB_PRAYER,
         "run", Orbs.ORB_RUNENERGY, "spec", Orbs.ORB_SPECENERGY);
 
-    // Space below the minimap for custom arrangements, or above the side panel.
+    // Space between the orbs and the minimap, or between Native orbs and the side panel.
     private static final int MARGIN = 12;
     // Height of the tab row above the inventory in Resizable Classic.
     private static final int CLASSIC_TABS = 37;
@@ -32,6 +33,7 @@ final class OrbLayout
     private final Client client;
     private final ImmersiveUIConfig config;
     private final WidgetChanges changes;
+    private final MenuTabs menuTabs;
     private final VerticalTabs tabs;
     final OrbCells cells;
     final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
@@ -45,12 +47,13 @@ final class OrbLayout
     private Point manual;
     private Point panelOffset;
 
-    OrbLayout(Client client, ImmersiveUIConfig config, WidgetChanges changes, VerticalTabs tabs)
+    OrbLayout(Client client, ImmersiveUIConfig config, WidgetChanges changes, MenuTabs menuTabs)
     {
         this.client = client;
         this.config = config;
         this.changes = changes;
-        this.tabs = tabs;
+        this.menuTabs = menuTabs;
+        tabs = menuTabs.vertical;
         cells = new OrbCells(client, changes);
     }
 
@@ -64,9 +67,10 @@ final class OrbLayout
     }
 
     // The curved game slots are closer together than rectangular cells.
-    Layout arrangement()
+    OrbSide side()
     {
-        return cells.style() != null && config.layout() == Layout.NATIVE ? Layout.ROW : config.layout();
+        if (cells.style() == null || config.orbSide() != OrbSide.NATIVE) return config.orbSide();
+        return followsPanel() ? OrbSide.ABOVE : OrbSide.BELOW;
     }
 
     void prepare(Widget map)
@@ -74,7 +78,7 @@ final class OrbLayout
         // Without a movable path the orbs stay in their curved slots, where
         // cells do not fit. They return with the saved layout.
         if (config.orbStyle() == OrbStyle.NATIVE || path(map) == null) return;
-        cells.prepare(config.layout(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
+        cells.prepare(config.orbSide(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
         tabs.orbBorder = border();
     }
 
@@ -154,15 +158,20 @@ final class OrbLayout
         // Cells line up with the outer frame. Orbs keep their distance from the background.
         Rectangle panel = sidePanel(cells.style() != null);
         if (panel == null) return null;
-        if (arrangement() != Layout.COLUMN)
-        {
-            return new Point(panel.x + (panel.width - box.width) / 2, panel.y - box.height - panelGap());
-        }
         // Classic insets the inventory's side artwork from the wider tab rows.
-        int gap = panelGap() - (modern || cells.style() == null ? 0 : CLASSIC_INSET);
-        int x = panel.x - box.width - gap;
-        if (x < 0) x = panel.x + panel.width + gap;
-        return new Point(x, panel.y + (modern ? 0 : CLASSIC_TABS));
+        if (side().column() && !modern) panel.grow(cells.style() == null ? 0 : -CLASSIC_INSET, -CLASSIC_TABS);
+        // Modern's tab rows are outside the panel. Vertical tabs move around the orbs instead.
+        List<Rectangle> rows = modern && !tabs.active() ? menuTabs.visible(true) : List.of();
+        return beside(panel, box, side().or(PanelSide.ABOVE), panelGap(), rows);
+    }
+
+    // The same places as the buff and debuff panels, except that rows are centred.
+    private Point beside(Rectangle target, Rectangle box, PanelSide side, int gap, List<Rectangle> obstacles)
+    {
+        Rectangle place = EffectPanels.beside(target, box.getSize(), side, gap, obstacles,
+            client.getCanvasWidth(), client.getCanvasHeight());
+        if (!side().column()) place.x = target.x + (target.width - box.width) / 2;
+        return place.getLocation();
     }
 
     // Only the game renderer and hit testing need the expanded clipping bounds.
@@ -240,10 +249,10 @@ final class OrbLayout
         Widget map = path.get(path.size() - 1);
         Point point = origin(map.getParent());
         Rectangle bounds = changes.original(map);
-        if (arrangement() != Layout.NATIVE)
+        if (side() != OrbSide.NATIVE)
         {
-            point.translate(bounds.x + (bounds.width - box.width) / 2, bounds.y + bounds.height + MARGIN);
-            return point;
+            bounds.translate(point.x, point.y);
+            return beside(bounds, box, freeMovement() ? PanelSide.BELOW : side().or(PanelSide.BELOW), MARGIN, List.of());
         }
 
         // The curved slots are local to the orb root. Use the original ancestor
@@ -285,20 +294,20 @@ final class OrbLayout
 
         int cw = client.getCanvasWidth();
         int ch = client.getCanvasHeight();
-        Layout layout = arrangement();
+        OrbSide side = side();
         List<Rectangle> targets = new ArrayList<>();
         Rectangle needed = null;
         for (int i = 0; i < slots.size(); i++)
         {
             Rectangle cell;
-            if (layout == Layout.NATIVE)
+            if (side == OrbSide.NATIVE)
             {
                 // Native + Free movement preserves the game's curved arrangement.
                 cell = cells.bounds(slots.get(i));
             }
             else
             {
-                Point p = HudMath.slot(layout, i, slots.size(), width, height, cellGap());
+                Point p = HudMath.slot(side, i, slots.size(), width, height, cellGap());
                 cell = new Rectangle(p.x, p.y, width, height);
             }
             targets.add(cell);

@@ -53,7 +53,7 @@ final class GameHud
         this.client = client;
         this.config = config;
         menuTabs = new MenuTabs(client, config, changes);
-        orbs = new OrbLayout(client, config, changes, menuTabs.vertical);
+        orbs = new OrbLayout(client, config, changes, menuTabs);
     }
 
     void toggleChat()
@@ -284,7 +284,7 @@ final class GameHud
             for (int id = first; id <= last; id++) hide(id);
         }
         int container = modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER;
-        if (orbs.arrangement() != ImmersiveUIConfig.Layout.NATIVE || orbs.freeMovement() || orbs.followsPanel())
+        if (orbs.side() != ImmersiveUIConfig.OrbSide.NATIVE || orbs.freeMovement() || orbs.followsPanel())
         {
             orbs.position(client.getWidget(container));
         }

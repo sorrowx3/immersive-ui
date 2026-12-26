@@ -96,7 +96,6 @@ final class PanelPreview
             case FREEZE_IMMUNITY: return left(16, 5);
             case TELEBLOCK: return left(4, 30);
             case TELEBLOCK_IMMUNITY: return left(34, 20);
-            case PRAYER_LOCK: return left(10, 8);
             case CORRUPTION: return left(CORRUPTION_START, DRAINS * DRAIN_TICKS);
             // Venom replaces poison.
             case POISON: return nextHit(POISON_START, POISON_TICKS, VENOM_START);
