@@ -39,8 +39,10 @@ final class EffectPanels extends Overlay
     private static final Color COOLDOWN = new Color(0xc8c8c8);
     private static final int TIME_HEIGHT = 12;
     private static final int GAP = 3;
-    // One and a half tiles to each side of the player, so long weapons have room to swing.
-    private static final int REACH = 192, MIN_REACH = 40;
+    // The side of the player's tile, and the pixels from there to a panel. Only the first follows the zoom.
+    private static final int REACH = 64, CLEARANCE = 20;
+    // Measure that distance this many times over, for a fraction of a pixel.
+    private static final int SPAN = 24;
 
     private final ImmersiveUIPlugin plugin;
     private final Client client;
@@ -53,7 +55,7 @@ final class EffectPanels extends Overlay
     private final PanelPreview example = new PanelPreview();
     // Resized icons, bright and dimmed.
     private final Map<BufferedImage, BufferedImage> icons = new WeakHashMap<>(), dimmed = new WeakHashMap<>();
-    private int iconSize;
+    private int iconSize, reach;
     private boolean heartRequested;
     // Item images load in the background.
     private volatile BufferedImage heart;
@@ -356,7 +358,7 @@ final class EffectPanels extends Overlay
         }
         Rectangle box = place(new Dimension(width, height), position, distance, other);
         if (box == null) return null;
-        StatusCells.drawBackdrop(g, box.x, box.y, width, height, false);
+        if (config.panelBackground()) StatusCells.drawBackdrop(g, box.x, box.y, width, height, false);
         int x = box.x, y = box.y;
         for (Cell cell : cells)
         {
@@ -393,10 +395,12 @@ final class EffectPanels extends Overlay
         if (location == null) return null;
         // Measure from the tile, so the panels stay put while the model moves.
         Point middle = CharacterBars.project(client, player, location, CharacterBars.HEAD / 2);
-        if (middle == null) return null;
-        int reach = Math.max(MIN_REACH, reach(player, location, middle)) + distance;
+        // Share the column of the bars above the character, so both move as one.
+        Point head = CharacterBars.project(client, player, location, CharacterBars.HEAD);
+        if (middle == null || head == null) return null;
+        int reach = reach(player, location) + CLEARANCE + distance;
         boolean left = position == PanelPosition.CHARACTER_LEFT;
-        Rectangle box = new Rectangle(left ? middle.getX() - reach - size.width : middle.getX() + reach,
+        Rectangle box = new Rectangle(left ? head.getX() - reach - size.width : head.getX() + reach,
             middle.getY() - size.height / 2, size.width, size.height);
         Dimension canvas = new Dimension(client.getCanvasWidth(), client.getCanvasHeight());
         box.setLocation(HudMath.fit(box.x, box.width, canvas.width), HudMath.fit(box.y, box.height, canvas.height));
@@ -411,14 +415,19 @@ final class EffectPanels extends Overlay
     }
 
     // The width of REACH on screen. Measuring across the view keeps it right at any zoom, camera angle or window size.
-    private int reach(Player player, LocalPoint location, Point middle)
+    private int reach(Player player, LocalPoint location)
     {
         int yaw = client.getCameraYaw() & 16383;
-        LocalPoint side = location.plus(Perspective.COSINE14[yaw] * REACH >> 16, Perspective.SINE14[yaw] * REACH >> 16);
+        int across = Perspective.COSINE14[yaw] * REACH * SPAN >> 16, along = Perspective.SINE14[yaw] * REACH * SPAN >> 16;
         int ground = Perspective.getFootprintTileHeight(client, location, player.getWorldView().getPlane(), player.getFootprintSize());
-        Point edge = Perspective.localToCanvas(client, player.getWorldView().getId(), side.getX(), side.getY(),
-            ground - CharacterBars.HEAD / 2);
-        return edge == null ? 0 : Math.abs(edge.getX() - middle.getX());
+        int view = player.getWorldView().getId(), height = ground - CharacterBars.HEAD / 2;
+        Point one = Perspective.localToCanvas(client, view, location.getX() + across, location.getY() + along, height);
+        Point other = Perspective.localToCanvas(client, view, location.getX() - across, location.getY() - along, height);
+        if (one == null || other == null) return reach;
+        // Points on screen are whole pixels, so a short distance changes back and forth as the camera turns.
+        double width = Math.abs(one.getX() - other.getX()) / (2.0 * SPAN);
+        if (Math.abs(width - reach) > 1) reach = (int) Math.round(width);
+        return reach;
     }
 
     // Step outwards past the orbs, the tabs and the other panel. Use the opposite side if the canvas ends first.

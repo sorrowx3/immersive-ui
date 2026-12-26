@@ -522,11 +522,11 @@ public interface ImmersiveUIConfig extends Config
     default boolean replaceBars() { return true; }
 
     @ConfigItem(keyName = "replaceText", name = "Others' numbers", section = character, position = 7,
-        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. The player you are fighting uses their hitpoints level from the hiscores. Other players and monsters without a known maximum show a percentage.")
+        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Other players and monsters without a known maximum show a percentage.")
     default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
 
     @ConfigItem(keyName = "playerText", name = "Numbers on players", section = character, position = 8,
-        description = "Show those numbers over other players too. Turn off to leave their bars without a number and stop hiscores lookups.")
+        description = "Show how full their bar is as a percentage over other players. Turn off to leave their bars without a number.")
     default boolean playerText() { return true; }
 
     @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 9,
@@ -564,7 +564,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean debuffPanel() { return false; }
 
     @ConfigItem(keyName = "buffPosition", name = "Buffs position", section = panels, position = 2,
-        description = "Beside your character the panel is a column level with its middle, with room for weapons and animations. Above or below the side panel it is a row. It moves outwards if the orbs, tabs or other panel are in the way, and to the opposite side if it does not fit.")
+        description = "Beside your character the panel is a column level with its middle and close to its tile. Above or below the side panel it is a row. It moves outwards if the orbs, tabs or other panel are in the way, and to the opposite side if it does not fit.")
     default PanelPosition buffPosition() { return PanelPosition.CHARACTER_LEFT; }
 
     @ConfigItem(keyName = "buffDistance", name = "Buffs distance (px)", section = panels, position = 3,
@@ -602,17 +602,21 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 10, max = 60)
     default int panelSize() { return 14; }
 
-    @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 11,
+    @ConfigItem(keyName = "panelBackground", name = "Background", section = panels, position = 11,
+        description = "Draw the see-through black background and border behind both panels. Turn off to show only the icons and numbers.")
+    default boolean panelBackground() { return true; }
+
+    @ConfigItem(keyName = "panelWarning", name = "Warning (s)", section = panels, position = 12,
         description = "Turn a timer yellow this many seconds before it ends.")
     @Range(min = 0, max = 60)
     default int panelWarning() { return 5; }
 
-    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 12,
+    @ConfigItem(keyName = "panelReady", name = "Keep when ready (s)", section = panels, position = 13,
         description = "Keep a buff on screen this long after it ends or its cooldown finishes.")
     @Range(min = 0, max = 300)
     default int panelReady() { return 10; }
 
-    @ConfigItem(keyName = "panelPreview", name = "Preview (debug)", section = panels, position = 13,
+    @ConfigItem(keyName = "panelPreview", name = "Preview (debug)", section = panels, position = 14,
         description = "Play a loop of example buffs and debuffs, marked Preview, that appear, count down and change with each hit. It ignores Show buffs, Show debuffs and Only in combat, and replaces your real effects until you turn this off.")
     default boolean panelPreview() { return false; }
 

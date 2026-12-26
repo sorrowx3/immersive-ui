@@ -42,13 +42,14 @@ public class EffectPanelsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean buffs = true, debuffs = true, icons = true, hide = true, combat, preview, teleblock = true;
+        boolean buffs = true, debuffs = true, icons = true, hide = true, combat, preview, teleblock = true, background = true;
         PanelPosition buffPosition = PanelPosition.CHARACTER_LEFT, debuffPosition = PanelPosition.CHARACTER_RIGHT;
         EffectTimer timer = EffectTimer.TICKS;
         int size = 14, distance;
 
         @Override public boolean buffPanel() { return buffs; }
         @Override public boolean debuffPanel() { return debuffs; }
+        @Override public boolean panelBackground() { return background; }
         @Override public boolean panelIcons() { return icons; }
         @Override public boolean panelHide() { return hide; }
         @Override public boolean panelPreview() { return preview; }
@@ -155,7 +156,7 @@ public class EffectPanelsTest
     }
 
     @Test
-    public void theGapGrowsWithTheCharacterAtEveryZoomAndCameraAngle()
+    public void panelsKeepCloseToTheCharacterAtEveryZoomAndCameraAngle()
     {
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         tick(2);
@@ -164,8 +165,8 @@ public class EffectPanelsTest
         {
             when(client.getScale()).thenReturn(zoom);
             int gap = draw().x - 400;
-            // 192 units at a distance of 1,000.
-            assertEquals(Math.max(40, 192 * zoom / 1000), gap, 2);
+            // 20 pixels from the edge of the tile, 64 units at a distance of 1,000.
+            assertEquals(20 + 64 * zoom / 1000, gap, 2);
             assertTrue(gap >= last);
             last = gap;
         }
@@ -182,12 +183,55 @@ public class EffectPanelsTest
     }
 
     @Test
+    public void theGapIsSteadyWhileTheCameraTurns()
+    {
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        tick(2);
+        for (boolean gpu : new boolean[]{true, false})
+        {
+            when(client.isGpu()).thenReturn(gpu);
+            for (PanelPosition position : new PanelPosition[]{PanelPosition.CHARACTER_LEFT, PanelPosition.CHARACTER_RIGHT})
+            {
+                config.debuffPosition = position;
+                Integer gap = null;
+                for (int yaw = 0; yaw < 16384; yaw += 151)
+                {
+                    orbit(yaw);
+                    // The same anchor as the hitpoints bar, so any other movement would show against it.
+                    int middle = CharacterBars.project(client, player, player.getLocalLocation(), CharacterBars.HEAD).getX();
+                    int now = draw().x - middle;
+                    if (gap != null) assertEquals("yaw " + yaw, (int) gap, now);
+                    gap = now;
+                }
+            }
+        }
+    }
+
+    // Look down past the player's shoulder from 1,000 units away.
+    private void orbit(int yaw)
+    {
+        double angle = yaw * Math.PI / 8192, pitch = 2000 * Math.PI / 8192, back = 1000 * Math.cos(pitch), side = 45;
+        double x = 6464 + back * Math.sin(angle) + side * Math.cos(angle), y = 6464 - back * Math.cos(angle) + side * Math.sin(angle);
+        double z = -100 - 1000 * Math.sin(pitch);
+        when(client.getCameraZ()).thenReturn((int) Math.round(z));
+        when(client.getCameraFpZ()).thenReturn((float) z);
+        when(client.getCameraPitch()).thenReturn(2000);
+        when(client.getCameraFpPitch()).thenReturn((float) pitch);
+        when(client.getCameraX()).thenReturn((int) Math.round(x));
+        when(client.getCameraY()).thenReturn((int) Math.round(y));
+        when(client.getCameraFpX()).thenReturn((float) x);
+        when(client.getCameraFpY()).thenReturn((float) y);
+        when(client.getCameraYaw()).thenReturn(yaw);
+        when(client.getCameraFpYaw()).thenReturn((float) angle);
+    }
+
+    @Test
     public void panelsStayOnScreenAndApartWhenZoomedIn()
     {
         bit(VarbitID.TELEBLOCK_CYCLES, 220);
         bit(VarbitID.VENGEANCE_REBOUND, 1);
         tick(2);
-        when(client.getScale()).thenReturn(4000);
+        when(client.getScale()).thenReturn(8000);
         config.debuffPosition = PanelPosition.CHARACTER_LEFT;
         Rectangle both = draw();
         assertEquals(0, both.x);
@@ -197,6 +241,22 @@ public class EffectPanelsTest
         both = draw();
         assertEquals(800, both.x + both.width);
         assertEquals(0, image.getRGB(800 - 18, both.y + 8));
+    }
+
+    @Test
+    public void theBackgroundIsOptionalAndNothingMovesWithoutIt()
+    {
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        tick(2);
+        Rectangle with = draw();
+        BufferedImage before = image;
+        config.background = false;
+        Rectangle without = draw();
+        assertTrue(with.contains(without) && !with.equals(without));
+        assertTrue(contains(Color.BLUE) && contains(HARM));
+        for (int y = 0; y < 600; y++)
+            for (int x = 0; x < 800; x++)
+                if (image.getRGB(x, y) >>> 24 == 255) assertEquals(before.getRGB(x, y), image.getRGB(x, y));
     }
 
     @Test

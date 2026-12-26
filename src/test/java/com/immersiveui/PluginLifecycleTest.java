@@ -29,7 +29,6 @@ import net.runelite.client.events.PluginChanged;
 import net.runelite.client.input.KeyListener;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
-import net.runelite.client.hiscore.HiscoreManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginManager;
@@ -140,7 +139,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
         assertEquals(14, groups.values().stream().filter("character"::equals).count());
-        assertEquals(14, groups.values().stream().filter("panels"::equals).count());
+        assertEquals(15, groups.values().stream().filter("panels"::equals).count());
         assertEquals(8, groups.values().stream().filter("trackedBuffs"::equals).count());
         assertEquals(6, groups.values().stream().filter("trackedDebuffs"::equals).count());
         assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());
@@ -312,7 +311,6 @@ public class PluginLifecycleTest
             binder.bind(ConfigManager.class).toInstance(config);
             binder.bind(NPCManager.class).toInstance(mock(NPCManager.class));
             binder.bind(RenderCallbackManager.class).toInstance(mock(RenderCallbackManager.class));
-            binder.bind(HiscoreManager.class).toInstance(mock(HiscoreManager.class));
             binder.bind(ItemManager.class).toInstance(mock(ItemManager.class));
             binder.bind(OverlayManager.class).toInstance(overlays);
             binder.bind(ImmersiveUIPlugin.class).toInstance(plugin);

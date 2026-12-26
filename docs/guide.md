@@ -149,8 +149,7 @@ Enable **Above character → Show bars** to stack cells above your own character
 
 - Monsters show hitpoints worked out from RuneLite's list of maximums. The number is exact for small monsters and an estimate for larger ones. In raids, where monsters scale with the team, it can be further off.
 - A boss with the game's own boss bar shows its exact hitpoints.
-- The player you are fighting shows estimated hitpoints, worked out from their level on the hiscores as in RuneLite's Opponent Information. It lasts five seconds after you stop attacking or facing them. Players who are not on the hiscores show a percentage.
-- Other players, and monsters without a known maximum, show a percentage. Only the player you are fighting is looked up.
+- Other players, and monsters without a known maximum, show a percentage of the bar. Players are never looked up on the hiscores.
 
 Turn off **Numbers on players** to leave the bars over other players without a number.
 
@@ -183,13 +182,13 @@ Each entry is an icon with at most one number beside it. Debuffs that hurt you a
 | White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 14, which makes each row about as tall as the bars above your character. Like the bars, the panels keep their size when you zoom. Turn off **Background** to show only the icons and numbers. The icons come from the game and follow your resource pack.
 
 ### Panel position
 
 Set **Buffs position** and **Debuffs position** separately.
 
-- **Left of character** and **Right of character** show a column level with the middle of your character. The gap leaves room for long weapons and attack animations, and grows and shrinks as you zoom.
+- **Left of character** and **Right of character** show a column level with the middle of your character. They stay close to the edge of your tile at any zoom, and move with the bars above your character. Raise **Distance (px)** if a long weapon swings into them.
 - **Left of side panel** and **Right of side panel** show a column beside the inventory.
 - **Above side panel** and **Below side panel** show a row with each number under its icon.
 
