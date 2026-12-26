@@ -136,8 +136,10 @@ public class PluginLifecycleTest
             assertEquals("oled", groups.get(key));
         for (String key : new String[]{"glowEnabled", "glowStrength", "glowCycleTicks", "glowRadius"})
             assertEquals("bars", groups.get(key));
-        assertEquals(13, groups.values().stream().filter("character"::equals).count());
-        assertFalse(defaults.characterBars() || defaults.effectIcons() || defaults.effectTimers());
+        assertEquals(10, groups.values().stream().filter("character"::equals).count());
+        assertEquals(15, groups.values().stream().filter("effects"::equals).count());
+        assertFalse(defaults.characterBars() || defaults.effectIcons());
+        assertEquals(ImmersiveUIConfig.EffectTimer.OFF, defaults.effectTimer());
         assertTrue(defaults.characterFixed());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));

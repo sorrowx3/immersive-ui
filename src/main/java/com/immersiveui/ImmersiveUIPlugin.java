@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import javax.inject.Inject;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
@@ -188,6 +189,12 @@ public class ImmersiveUIPlugin extends Plugin
     {
         if (running && resizable && !paused && event.getActor() == client.getLocalPlayer())
             effects.graphic(client, client.getLocalPlayer());
+    }
+
+    @Subscribe
+    public void onActorDeath(ActorDeath event)
+    {
+        if (running && event.getActor() == client.getLocalPlayer()) effects.death();
     }
 
     @Subscribe

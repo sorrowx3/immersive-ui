@@ -1,7 +1,10 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.EffectLayout;
 import com.immersiveui.ImmersiveUIConfig.EffectPosition;
+import com.immersiveui.ImmersiveUIConfig.EffectTimer;
 import com.immersiveui.StatusEffects.Effect;
+import com.immersiveui.StatusEffects.Group;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -38,13 +41,14 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 final class CharacterBars extends Overlay
 {
     static final int WIDTH = 54, HEIGHT = 12;
-    private static final int ICON = 20;
     // Height of a standing character. It does not change with equipment or animations.
     static final int HEAD = 200;
     // The game draws its hitpoints bar this far above the model, with 25 pixels for each icon over it.
     private static final int NATIVE_OFFSET = 15, NATIVE_BAR = 6, NATIVE_ICON = 25;
     private static final Color GOLD = new Color(0xe1c079);
     private static final Color LOW = new Color(0xee673e);
+    private static final Color ENDING = new Color(0xff5050);
+    private static final int ENDING_TICKS = 5;
     private static final Color STAMINA = new Color(0xc8691e);
 
     private final ImmersiveUIPlugin plugin;
@@ -78,7 +82,7 @@ final class CharacterBars extends Overlay
     public Dimension render(Graphics2D graphics)
     {
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
-        boolean showBars = config.characterBars(), showEffects = config.effectIcons() || config.effectTimers();
+        boolean showBars = config.characterBars(), showEffects = config.effectIcons() || config.effectTimer() != EffectTimer.OFF;
         if (!showBars && !showEffects) return null;
         if (config.characterCombat() && !hud.combat.visible(1 + Math.max(0, config.combatLinger()))) return null;
         Player player = client.getLocalPlayer();
@@ -217,53 +221,99 @@ final class CharacterBars extends Overlay
         for (Effect effect : Effect.values())
         {
             int ticks = effects.remaining(effect);
-            if (ticks == StatusEffects.INACTIVE) continue;
-            String time = config.effectTimers() && ticks != StatusEffects.UNTIMED ? time(ticks) : null;
+            if (ticks == StatusEffects.INACTIVE || !shown(effect.group)) continue;
+            String time = ticks == StatusEffects.UNTIMED ? null : time(ticks, config.effectTimer());
             Image icon = !config.effectIcons() ? null
                 : effect.item ? items.apply(effects.icon(effect)) : sprite(effects.icon(effect));
-            if (icon != null || time != null) cells.add(new Cell(effect, icon, time));
+            if (icon != null || time != null) cells.add(new Cell(effect, icon, time, ticks <= ENDING_TICKS));
         }
         return cells;
     }
 
-    static String time(int ticks)
+    private boolean shown(Group group)
     {
+        switch (group)
+        {
+            case FREEZE: return config.effectFreeze();
+            case IMMUNITY: return config.effectImmunity();
+            case TELEBLOCK: return config.effectTeleblock();
+            case PRAYER_LOCK: return config.effectPrayerLock();
+            case POISON: return config.effectPoison();
+            case ANTIPOISON: return config.effectAntipoison();
+            case ANTIFIRE: return config.effectAntifire();
+            case STAMINA: return config.effectStamina();
+            case DIVINE: return config.effectDivine();
+            default: return config.effectRegeneration();
+        }
+    }
+
+    static String time(int ticks, EffectTimer unit)
+    {
+        if (unit == EffectTimer.OFF) return null;
+        if (unit == EffectTimer.TICKS) return Integer.toString(ticks);
         int seconds = (int) Math.ceil(ticks * Constants.GAME_TICK_LENGTH / 1000.0);
+        if (seconds < 60) return Integer.toString(seconds);
         return seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
     }
 
     private void drawCells(Graphics2D g, List<Cell> cells, Player player, LocalPoint location, Point head,
         int bottom, boolean alone)
     {
+        boolean row = config.effectLayout() == EffectLayout.ROW;
+        int size = Math.max(16, Math.min(40, config.effectSize()));
         FontMetrics font = g.getFontMetrics();
-        int iconWidth = 0, timeWidth = 0, height = 1;
+        int iconWidth = 0, timeWidth = 0;
+        boolean timed = false;
         for (Cell cell : cells)
         {
-            if (cell.icon != null) iconWidth = ICON;
-            if (cell.time != null) timeWidth = Math.max(timeWidth, font.stringWidth(cell.time) + 6);
-            height += cell.height() - 1;
+            if (cell.icon != null) iconWidth = size;
+            if (cell.time == null) continue;
+            timed = true;
+            timeWidth = Math.max(timeWidth, font.stringWidth(cell.time) + 6);
         }
-        int width = iconWidth + timeWidth;
-        int x, y;
-        if (config.effectPosition() == EffectPosition.BARS)
+        // Neighbouring cells share one black line.
+        int width = 1, height = 1;
+        for (Cell cell : cells)
         {
-            x = alone ? head.getX() - width / 2 : head.getX() + WIDTH / 2 + 3;
+            int iconHeight = cell.icon == null ? 0 : size;
+            if (row)
+            {
+                cell.width = Math.max(iconHeight, cell.time == null ? 0 : font.stringWidth(cell.time) + 6);
+                cell.height = iconWidth + (timed ? HEIGHT - (iconWidth > 0 ? 1 : 0) : 0);
+                width += cell.width - 1;
+                height = cell.height;
+            }
+            else
+            {
+                // An effect without a timer only needs the space for its icon.
+                cell.width = iconWidth + (cell.time == null ? 0 : timeWidth);
+                cell.height = Math.max(iconHeight, HEIGHT);
+                width = iconWidth + timeWidth;
+                height += cell.height - 1;
+            }
+        }
+        EffectPosition position = config.effectPosition();
+        int x, y;
+        if (position == EffectPosition.BARS || position == EffectPosition.BARS_LEFT)
+        {
+            x = alone ? head.getX() - width / 2
+                : position == EffectPosition.BARS ? head.getX() + WIDTH / 2 + 3 : head.getX() - WIDTH / 2 - 3 - width;
             y = bottom - height;
         }
         else
         {
-            // Measure from the tile, so the column stays put while the model moves.
+            // Measure from the tile, so the effects stay put while the model moves.
             Point feet = project(player, location, 0), middle = project(player, location, HEAD / 2);
             if (feet == null || middle == null) return;
             int side = Math.max(40, Math.abs(feet.getY() - head.getY()) / 4);
-            x = config.effectPosition() == EffectPosition.LEFT ? middle.getX() - side - width : middle.getX() + side;
+            x = position == EffectPosition.LEFT ? middle.getX() - side - width : middle.getX() + side;
             y = middle.getY() - height / 2;
         }
         for (Cell cell : cells)
         {
-            cell.draw(g, new Rectangle(x, y, width, cell.height()), iconWidth);
-            // Neighbouring cells share one black line.
-            y += cell.height() - 1;
+            cell.draw(g, x, y, size, iconWidth, row);
+            if (row) x += cell.width - 1;
+            else y += cell.height - 1;
         }
     }
 
@@ -326,43 +376,43 @@ final class CharacterBars extends Overlay
         final Effect effect;
         final Image icon;
         final String time;
+        final boolean ending;
+        int width, height;
 
-        Cell(Effect effect, Image icon, String time)
+        Cell(Effect effect, Image icon, String time, boolean ending)
         {
             this.effect = effect;
             this.icon = icon;
             this.time = time;
+            this.ending = ending;
         }
 
-        int height()
-        {
-            return icon == null ? HEIGHT : ICON;
-        }
-
-        void draw(Graphics2D g, Rectangle r, int iconWidth)
+        void draw(Graphics2D g, int x, int y, int size, int iconWidth, boolean row)
         {
             g.setColor(Color.BLACK);
-            // An effect without a timer only needs the space for its icon.
-            g.fillRect(r.x, r.y, time == null ? iconWidth : r.width, r.height);
+            g.fillRect(x, y, width, height);
             if (icon != null)
             {
+                int left = row ? x + (width - size) / 2 : x;
                 if (effect == Effect.DISEASE)
                 {
                     // The heart is the hitpoints icon, so the cell carries the colour.
                     g.setColor(StatusCells.darken(effect.colour));
-                    g.fillRect(r.x + 1, r.y + 1, ICON - 2, ICON - 2);
+                    g.fillRect(left + 1, y + 1, size - 2, size - 2);
                 }
-                drawIcon(g, r.x + 1, r.y + 1);
+                drawIcon(g, left + 1, y + 1, size - 2);
             }
-            if (time != null)
-                drawText(g, time, r.x + iconWidth + 3, r.y + r.height / 2 + 5, icon == null ? effect.colour : GOLD);
+            if (time == null) return;
+            Color colour = ending ? ENDING : icon == null ? effect.colour : GOLD;
+            if (row) drawText(g, time, x + (width - g.getFontMetrics().stringWidth(time) + 1) / 2, y + height - 1, colour);
+            else drawText(g, time, x + iconWidth + 3, y + height / 2 + 5, colour);
         }
 
-        private void drawIcon(Graphics2D g, int x, int y)
+        private void drawIcon(Graphics2D g, int x, int y, int box)
         {
-            int w = icon.getWidth(null), h = icon.getHeight(null), box = ICON - 2;
+            int w = icon.getWidth(null), h = icon.getHeight(null);
             if (w <= 0 || h <= 0) return;
-            double scale = Math.min(1, Math.min(box / (double) w, box / (double) h));
+            double scale = Math.min(box / (double) w, box / (double) h);
             int width = (int) Math.round(w * scale), height = (int) Math.round(h * scale);
             Object hint = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
             g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);

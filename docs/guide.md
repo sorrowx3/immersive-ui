@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Above character](#above-character) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Menu tabs](#menu-tabs) · [Status bars](#status-bars) · [Above character](#above-character) · [Status effects](#status-effects) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -37,7 +37,8 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Status orbs | Style, fill brightness, visibility, order, spacing and position |
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
-| Above character | Stacked bars, gap, position, state colours, and effect icons and timers |
+| Above character | Stacked bars, gap, position and state colours |
+| Status effects | Icons, timers, position, arrangement, size and a switch for each effect |
 | Chat | Chat box, typing and message sources, then timing, placement and message colours |
 
 ### Visibility options
@@ -149,18 +150,30 @@ Enable **Above character → Show bars** to stack black cells above your own cha
 | Run energy | Run switched on, and stamina in orange |
 | Special attack | Special attack switched on |
 
-**Effect icons** and **Effect timers** work together or separately, with or without the bars. **Effects position** places them next to the bars, or fixes them to the left or right of your character. A timer without an icon takes the colour of its effect.
+**Only in combat** hides the bars and status effects outside combat, using the **Combat ends after** delay under **Display**.
 
-| Effect | Timer |
+## Status effects
+
+Turn on **Icons**, choose **Seconds** or **Ticks** under **Timers**, or use both. They work with or without the bars, and cover only your own character. Timers turn red for the last five game ticks. A timer without an icon takes the colour of its effect.
+
+**Position** places the effects left or right of the bars, or fixes them left or right of your character. **Column** puts each timer beside its icon, and **Row** puts it underneath. **Icon size (px)** runs from 16 to 40.
+
+Each row below has its own switch. All start on.
+
+| Switch | What it shows |
 | --- | --- |
-| Freeze and bind spells | Time until you can move. Clears if you move sooner. The icon matches the spell. |
-| Freeze immunity | The three seconds after a freeze ends, when another cannot land. |
-| Poison and venom | Time until the next hit. Starts after the first hit if you log in poisoned. |
-| Disease | None |
+| Freezes and binds | The spell that hit you and the time until you can move. Clears if you move sooner or die. |
+| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
 | Teleblock | Time left |
-| Stamina, antifire, super antifire, antipoison and anti-venom | Time left |
+| Prayer lock | How long a dragon scimitar special attack blocks your protection prayers. |
+| Poison, venom and disease | Time until the next poison or venom hit. Starts after the first hit if you log in poisoned. Disease has no timer. |
+| Antipoison and anti-venom | Time left |
+| Antifire | Time left on antifire and super antifire |
+| Stamina | Time left |
+| Divine potions | Time left. A combined potion shows once instead of once per stat. |
+| Regeneration potions | Time left on prayer regeneration and Menaphite remedy |
 
-These cover only your own character. RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice. **Only in combat** hides the bars and effects outside combat, using the **Combat ends after** delay under **Display**.
+RuneLite's **Timers & Buffs** plugin shows many of the same effects, so turn them off in one place to avoid seeing them twice.
 
 ## Display and input
 
@@ -203,4 +216,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 11. Enable **Menu tabs → Hide when idle**, set **Idle after (s)** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 12. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 13. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-14. Enable **Above character → Show bars** and both effect options. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Drink a stamina potion, get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Try all three effect positions while zooming and rotating the camera.
+14. Enable **Above character → Show bars**, then **Status effects → Icons** and **Timers**. Attack with a tall weapon and check that fixed bars stay still, then turn **Fixed position** off and check that they follow the model. Turn on a protection prayer and check that its icon stays visible. Drink a stamina potion, get poisoned and get frozen, and compare each icon, colour and timer with RuneLite's Timers & Buffs. Try every effect position in a column and a row while zooming and rotating the camera.

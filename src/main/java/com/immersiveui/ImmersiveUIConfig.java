@@ -84,7 +84,7 @@ public interface ImmersiveUIConfig extends Config
 
     enum EffectPosition
     {
-        BARS("Next to bars"), LEFT("Left of character"), RIGHT("Right of character");
+        BARS("Right of bars"), BARS_LEFT("Left of bars"), LEFT("Left of character"), RIGHT("Right of character");
 
         private final String label;
 
@@ -92,6 +92,10 @@ public interface ImmersiveUIConfig extends Config
 
         @Override public String toString() { return label; }
     }
+
+    enum EffectTimer { OFF, SECONDS, TICKS }
+
+    enum EffectLayout { COLUMN, ROW }
 
     enum Layout { NATIVE, ROW, COLUMN, TWO_ROWS }
 
@@ -462,7 +466,7 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 100)
     default int specialGlowValue() { return 10; }
 
-    @ConfigSection(name = "Above character", description = "Show your status bars and effects around your own character. Resizable layouts only.",
+    @ConfigSection(name = "Above character", description = "Show your status bars above your own character. Resizable layouts only.",
         position = 6, closedByDefault = true)
     String character = "character";
 
@@ -508,20 +512,73 @@ public interface ImmersiveUIConfig extends Config
         description = "Show the bars and effects only while you fight, and for the Combat ends after delay under Display.")
     default boolean characterCombat() { return false; }
 
-    @ConfigItem(keyName = "effectIcons", name = "Effect icons", section = character, position = 10,
-        description = "Show an icon for freezes, freeze immunity, poison, venom, disease, teleblock, stamina, antifire, super antifire, antipoison and anti-venom. Works without the bars.")
+    @ConfigSection(name = "Status effects", description = "Show icons and timers for effects on your own character. Resizable layouts only.",
+        position = 7, closedByDefault = true)
+    String effects = "effects";
+
+    @ConfigItem(keyName = "effectIcons", name = "Icons", section = effects, position = 0,
+        description = "Show an icon for each active effect you choose below. Works with or without the bars.")
     default boolean effectIcons() { return false; }
 
-    @ConfigItem(keyName = "effectTimers", name = "Effect timers", section = character, position = 11,
-        description = "Count down the time left. Poison and venom count down to the next hit. Disease has no timer. Works with or without the icons.")
-    default boolean effectTimers() { return false; }
+    @ConfigItem(keyName = "effectTimer", name = "Timers", section = effects, position = 1,
+        description = "Count down in seconds or game ticks. Works with or without the icons. Timers turn red for the last five ticks.")
+    default EffectTimer effectTimer() { return EffectTimer.OFF; }
 
-    @ConfigItem(keyName = "effectPosition", name = "Effects position", section = character, position = 12,
-        description = "Place the icons and timers next to the bars, or fix them to the left or right of your character.")
+    @ConfigItem(keyName = "effectPosition", name = "Position", section = effects, position = 2,
+        description = "Place the effects beside the bars, or fix them to the left or right of your character.")
     default EffectPosition effectPosition() { return EffectPosition.BARS; }
 
+    @ConfigItem(keyName = "effectLayout", name = "Arrangement", section = effects, position = 3,
+        description = "Column stacks the effects with timers beside the icons. Row lines them up with timers under the icons.")
+    default EffectLayout effectLayout() { return EffectLayout.COLUMN; }
+
+    @ConfigItem(keyName = "effectSize", name = "Icon size (px)", section = effects, position = 4,
+        description = "Size of each effect icon, including its black border.")
+    @Range(min = 16, max = 40)
+    default int effectSize() { return 20; }
+
+    @ConfigItem(keyName = "effectFreeze", name = "Freezes and binds", section = effects, position = 5,
+        description = "Show the spell that froze or bound you and the time until you can move.")
+    default boolean effectFreeze() { return true; }
+
+    @ConfigItem(keyName = "effectImmunity", name = "Freeze and teleblock immunity", section = effects, position = 6,
+        description = "Show the short time after a freeze or teleblock runs out when another cannot land.")
+    default boolean effectImmunity() { return true; }
+
+    @ConfigItem(keyName = "effectTeleblock", name = "Teleblock", section = effects, position = 7,
+        description = "Show how long you cannot teleport.")
+    default boolean effectTeleblock() { return true; }
+
+    @ConfigItem(keyName = "effectPrayerLock", name = "Prayer lock", section = effects, position = 8,
+        description = "Show how long a dragon scimitar special attack blocks your protection prayers.")
+    default boolean effectPrayerLock() { return true; }
+
+    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = effects, position = 9,
+        description = "Poison and venom count down to the next hit. Disease has no timer.")
+    default boolean effectPoison() { return true; }
+
+    @ConfigItem(keyName = "effectAntipoison", name = "Antipoison and anti-venom", section = effects, position = 10,
+        description = "Show how long you are protected from poison or venom.")
+    default boolean effectAntipoison() { return true; }
+
+    @ConfigItem(keyName = "effectAntifire", name = "Antifire", section = effects, position = 11,
+        description = "Show antifire and super antifire potions.")
+    default boolean effectAntifire() { return true; }
+
+    @ConfigItem(keyName = "effectStamina", name = "Stamina", section = effects, position = 12,
+        description = "Show stamina potions.")
+    default boolean effectStamina() { return true; }
+
+    @ConfigItem(keyName = "effectDivine", name = "Divine potions", section = effects, position = 13,
+        description = "Show divine combat, ranging, magic, bastion and battlemage potions.")
+    default boolean effectDivine() { return true; }
+
+    @ConfigItem(keyName = "effectRegeneration", name = "Regeneration potions", section = effects, position = 14,
+        description = "Show prayer regeneration potions and Menaphite remedies.")
+    default boolean effectRegeneration() { return true; }
+
     @ConfigSection(name = "Chat", description = "Choose chat visibility, typing and message sources, then adjust timing, placement and colours.",
-        position = 7, closedByDefault = true)
+        position = 8, closedByDefault = true)
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box visibility", section = chat, position = 0,

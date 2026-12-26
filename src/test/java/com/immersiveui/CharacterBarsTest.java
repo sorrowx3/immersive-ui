@@ -42,9 +42,12 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, icons, timers;
+        boolean show = true, hp = true, others = true, states = true, fixed = true, combat, icons, stamina = true;
         int gap, height;
         EffectPosition position = EffectPosition.BARS;
+        EffectTimer timer = EffectTimer.OFF;
+        EffectLayout layout = EffectLayout.COLUMN;
+        int size = 20;
 
         @Override public boolean characterBars() { return show; }
         @Override public boolean characterHp() { return hp; }
@@ -57,7 +60,10 @@ public class CharacterBarsTest
         @Override public int characterGap() { return gap; }
         @Override public int characterHeight() { return height; }
         @Override public boolean effectIcons() { return icons; }
-        @Override public boolean effectTimers() { return timers; }
+        @Override public EffectTimer effectTimer() { return timer; }
+        @Override public EffectLayout effectLayout() { return layout; }
+        @Override public int effectSize() { return size; }
+        @Override public boolean effectStamina() { return stamina; }
         @Override public EffectPosition effectPosition() { return position; }
     }
 
@@ -241,11 +247,13 @@ public class CharacterBarsTest
         when(client.getVarbitValue(VarbitID.STAMINA_DURATION)).thenReturn(12);
         tick(1);
         Rectangle stack = draw();
-        config.timers = true;
+        config.timer = ImmersiveUIConfig.EffectTimer.SECONDS;
         Rectangle beside = draw();
         assertEquals(stack.x, beside.x);
         assertEquals(stack.y, beside.y);
         assertTrue(beside.width > stack.width + 15);
+        config.position = ImmersiveUIConfig.EffectPosition.BARS_LEFT;
+        assertEquals(new Rectangle(stack.x + stack.width - beside.width, stack.y, beside.width, stack.height), draw());
         config.show = false;
         config.position = ImmersiveUIConfig.EffectPosition.LEFT;
         Rectangle left = draw();
@@ -255,11 +263,73 @@ public class CharacterBarsTest
         Rectangle right = draw();
         assertTrue(right.x >= 440);
         assertEquals(20, right.height);
+        config.size = 32;
+        assertEquals(32, draw().height);
+        config.size = 20;
         when(player.getLogicalHeight()).thenReturn(320);
         assertEquals(right, draw());
+        config.stamina = false;
+        assertNull(draw());
+        config.stamina = true;
         when(client.getVarbitValue(VarbitID.STAMINA_ACTIVE)).thenReturn(0);
         tick(2);
         assertNull(draw());
+    }
+
+    @Test
+    public void rowsPlaceTimersUnderIconsAndTurnRedNearTheEnd()
+    {
+        config.show = false;
+        config.icons = true;
+        config.timer = ImmersiveUIConfig.EffectTimer.TICKS;
+        config.layout = ImmersiveUIConfig.EffectLayout.ROW;
+        when(client.getVarbitValue(VarbitID.ANTIFIRE_POTION)).thenReturn(1);
+        tick(0);
+        Rectangle one = draw();
+        assertEquals(31, one.height);
+        assertFalse(contains(new Color(0xff5050)));
+        when(client.getVarbitValue(VarbitID.SUPER_ANTIFIRE_POTION)).thenReturn(2);
+        tick(25);
+        Rectangle two = draw();
+        assertEquals(31, two.height);
+        assertEquals(39, two.width);
+        assertTrue(contains(new Color(0xff5050)));
+    }
+
+    private boolean contains(Color colour)
+    {
+        for (int y = 0; y < image.getHeight(); y++)
+            for (int x = 0; x < image.getWidth(); x++) if (image.getRGB(x, y) == colour.getRGB()) return true;
+        return false;
+    }
+
+    @Test
+    public void divinePotionsHideTheirPartsAndLocksExpire()
+    {
+        when(client.getVarbitValue(VarbitID.DIVINECOMBAT_POTION_TIME)).thenReturn(500);
+        when(client.getVarbitValue(VarbitID.DIVINEATTACK_POTION_TIME)).thenReturn(500);
+        when(client.getVarbitValue(VarbitID.DIVINESTRENGTH_POTION_TIME)).thenReturn(500);
+        when(client.getVarbitValue(VarbitID.DIVINEDEFENCE_POTION_TIME)).thenReturn(500);
+        when(client.getVarbitValue(VarbitID.DIVINERANGE_POTION_TIME)).thenReturn(200);
+        when(client.getVarbitValue(VarbitID.PRAYER_REGENERATION_POTION_TIMER)).thenReturn(3);
+        when(client.getVarbitValue(VarbitID.STATRENEWAL_POTION_TIMER)).thenReturn(2);
+        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(60);
+        tick(1);
+        assertEquals(500, effects.remaining(Effect.DIVINE_COMBAT));
+        assertFalse(effects.active(Effect.DIVINE_ATTACK) || effects.active(Effect.DIVINE_STRENGTH) || effects.active(Effect.DIVINE_DEFENCE));
+        assertEquals(200, effects.remaining(Effect.DIVINE_RANGING));
+        assertEquals(36, effects.remaining(Effect.PRAYER_REGENERATION));
+        assertEquals(50, effects.remaining(Effect.MENAPHITE_REMEDY));
+        assertFalse(effects.active(Effect.TELEBLOCK));
+        assertEquals(60, effects.remaining(Effect.TELEBLOCK_IMMUNITY));
+
+        ChatMessage message = new ChatMessage();
+        message.setType(ChatMessageType.GAMEMESSAGE);
+        message.setMessage("Your protection prayers have been disabled!");
+        effects.message(client, message);
+        assertEquals(8, effects.remaining(Effect.PRAYER_LOCK));
+        tick(9);
+        assertFalse(effects.active(Effect.PRAYER_LOCK));
     }
 
     @Test
@@ -289,8 +359,10 @@ public class CharacterBarsTest
         assertEquals(60, effects.remaining(Effect.ANTIPOISON));
         effects.reset();
         for (Effect effect : Effect.values()) assertFalse(effects.active(effect));
-        assertEquals("1:12", CharacterBars.time(120));
-        assertEquals("0:06", CharacterBars.time(10));
+        assertEquals("1:12", CharacterBars.time(120, ImmersiveUIConfig.EffectTimer.SECONDS));
+        assertEquals("6", CharacterBars.time(10, ImmersiveUIConfig.EffectTimer.SECONDS));
+        assertEquals("10", CharacterBars.time(10, ImmersiveUIConfig.EffectTimer.TICKS));
+        assertNull(CharacterBars.time(10, ImmersiveUIConfig.EffectTimer.OFF));
     }
 
     @Test
@@ -338,8 +410,7 @@ public class CharacterBarsTest
         assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
         when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
         tick(5);
-        assertFalse(effects.active(Effect.FREEZE));
-        assertEquals(5, effects.remaining(Effect.FREEZE_IMMUNITY));
+        assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
 
         when(player.hasSpotAnim(361)).thenReturn(false);
         when(client.getTickCount()).thenReturn(6);
@@ -364,5 +435,10 @@ public class CharacterBarsTest
         tick(45);
         effects.graphic(client, player);
         assertEquals(14, effects.remaining(Effect.FREEZE));
+        frozenMessage(ChatMessageType.GAMEMESSAGE);
+        assertEquals(14, effects.remaining(Effect.FREEZE));
+        effects.death();
+        tick(46);
+        assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
     }
 }
