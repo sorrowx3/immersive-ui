@@ -92,7 +92,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.OrbSide.NATIVE, defaults.orbSide());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(100, defaults.orbBrightness());
-        assertEquals(20, defaults.orbTransparency());
+        assertEquals(40, defaults.orbTransparency());
         assertEquals("orbs", groups.get("orbTransparency"));
         assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
@@ -160,7 +160,8 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
         assertEquals(20, defaults.panelSize());
         assertEquals(90, defaults.panelTransparency());
-        assertEquals(14, defaults.characterBarHeight());
+        assertEquals(40, defaults.characterWidth());
+        assertEquals(10, defaults.characterBarHeight());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
@@ -305,7 +306,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "orbTransparency")).thenReturn(old[0]);
             when(settings.getConfiguration(group, "orbBackgroundImported")).thenReturn(old[1]);
             LayoutSettings.upgrade(settings);
-            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 20);
+            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 40);
         }
     }
 
@@ -320,7 +321,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "overheadBackgroundImported")).thenReturn(old[1]);
             LayoutSettings.upgrade(settings);
             verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0))
-                .setConfiguration(group, "characterTransparency", 20);
+                .setConfiguration(group, "characterTransparency", 40);
         }
     }
 
@@ -387,7 +388,8 @@ public class PluginLifecycleTest
         ConfigManager settings = mock(ConfigManager.class);
         when(settings.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("10");
         when(settings.getConfiguration(group, "characterCombat")).thenReturn("true");
-        when(settings.getConfiguration(group, "characterBarHeight")).thenReturn("12");
+        when(settings.getConfiguration(group, "characterBarHeight")).thenReturn("14");
+        when(settings.getConfiguration(group, "characterWidth")).thenReturn("54");
         when(settings.getConfiguration(group, "glowEnabled")).thenReturn("false");
         when(settings.getConfiguration(group, "panelSize")).thenReturn("14");
         when(settings.getConfiguration(group, "characterFixed")).thenReturn("true");
@@ -398,10 +400,12 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "effectsImported")).thenReturn("true");
         when(settings.getConfiguration(group, "positionImported")).thenReturn("true");
         when(settings.getConfiguration(group, "transparencyImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "overheadCompacted")).thenReturn("true");
         LayoutSettings.upgrade(settings);
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
-        verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 14);
+        verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 10);
+        verify(settings, times(1)).setConfiguration(group, "characterWidth", 40);
         verify(settings, times(1)).setConfiguration(group, "panelEffect", ImmersiveUIConfig.BarEffect.OFF);
         verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
         verify(settings, times(1)).setConfiguration(group, "panelSize", 20);
@@ -412,12 +416,47 @@ public class PluginLifecycleTest
         ConfigManager chosen = mock(ConfigManager.class);
         when(chosen.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("0");
         when(chosen.getConfiguration(group, "characterBarHeight")).thenReturn("20");
+        when(chosen.getConfiguration(group, "characterWidth")).thenReturn("60");
         when(chosen.getConfiguration(group, "glowEnabled")).thenReturn("true");
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the nine markers.
-        verify(chosen, times(9)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the eleven markers.
+        verify(chosen, times(11)).setConfiguration(eq(group), anyString(), any(Object.class));
+    }
+
+    @Test
+    public void theOldOrbBackgroundCarriesOverOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"20", null}, {"35", null}, {"20", "true"}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "orbTransparency")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "orbsLightened")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings, times("20".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 40);
+        }
+    }
+
+    @Test
+    public void oldOverheadSizesAndBackgroundCarryOverOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        String[][] cases = {{"54", "14", "20", null}, {"40", "12", "20", null}, {"60", "16", "35", null}, {"54", "14", "20", "true"}};
+        for (String[] old : cases)
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "characterWidth")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "characterBarHeight")).thenReturn(old[1]);
+            when(settings.getConfiguration(group, "characterTransparency")).thenReturn(old[2]);
+            when(settings.getConfiguration(group, "overheadCompacted")).thenReturn(old[3]);
+            LayoutSettings.upgrade(settings);
+            boolean first = old[3] == null;
+            verify(settings, times(first && "54".equals(old[0]) ? 1 : 0)).setConfiguration(group, "characterWidth", 40);
+            verify(settings, times(first && !"16".equals(old[1]) ? 1 : 0)).setConfiguration(group, "characterBarHeight", 10);
+            verify(settings, times(first && "20".equals(old[2]) ? 1 : 0)).setConfiguration(group, "characterTransparency", 40);
+        }
     }
 
     @Test

@@ -48,7 +48,7 @@ public class CharacterBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        int width = 54, tall = 12;
+        int width = CharacterBars.WIDTH, tall = CharacterBars.HEIGHT;
         boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, replace;
         int gap, height;
         BarEffect effect = BarEffect.OFF, panelEffect = BarEffect.BREATHING;
@@ -162,7 +162,7 @@ public class CharacterBarsTest
     {
         Rectangle all = draw();
         assertEquals(CharacterBars.WIDTH, all.width);
-        assertEquals(45, all.height);
+        assertEquals(4 * CharacterBars.HEIGHT - 3, all.height);
         assertEquals(400, all.x + all.width / 2);
         config.gap = 4;
         Rectangle spaced = draw();
@@ -180,11 +180,11 @@ public class CharacterBarsTest
     {
         for (int height = 10; height <= 40; height++)
         {
-            for (String text : new String[]{"7", "99", "120", "45%"})
+            for (String text : new String[]{"7", "99", "120", "45%", "100%"})
             {
                 BufferedImage bar = new BufferedImage(60, 50, BufferedImage.TYPE_INT_ARGB);
                 Graphics2D g = bar.createGraphics();
-                CharacterBars.drawBar(g, 3, 4, 54, height, 0, Color.RED, null, text, false, false, 0);
+                CharacterBars.drawBar(g, 3, 4, CharacterBars.WIDTH, height, 0, Color.RED, null, text, false, false, 0);
                 g.dispose();
                 Rectangle digits = null;
                 for (int y = 0; y < 50; y++)
@@ -199,7 +199,7 @@ public class CharacterBarsTest
                 String at = text + " at " + height;
                 assertEquals(at, height < 18 ? 8 : 10, digits.height);
                 assertEquals(at, digits.y - 4, 4 + height - digits.y - digits.height, 1);
-                assertEquals(at, digits.x - 3, 57 - digits.x - digits.width, 1);
+                assertEquals(at, digits.x - 3, 3 + CharacterBars.WIDTH - digits.x - digits.width, 1);
             }
         }
     }
@@ -305,11 +305,11 @@ public class CharacterBarsTest
             {
                 if (steady.getRGB(x, y) == image.getRGB(x, y)) continue;
                 changed++;
-                assertTrue(y > plain.y + 11 && x > plain.x && x < plain.x + plain.width - 1);
+                assertTrue(y > plain.y + CharacterBars.HEIGHT - 1 && x > plain.x && x < plain.x + plain.width - 1);
             }
         }
         // The empty part too, but not the number.
-        assertTrue(changed > 52 * 10 / 2);
+        assertTrue(changed > 38 * 8 / 2);
         // Halfway through a breath the bar looks as usual.
         when(client.getTickCount()).thenReturn(6);
         hud.effects.sample(client);
@@ -330,12 +330,12 @@ public class CharacterBarsTest
         hud.effects.sample(client);
         assertEquals(1, flick(area));
         when(client.getGameCycle()).thenReturn(115);
-        assertEquals(27, flick(area), 1);
+        assertEquals(20, flick(area), 1);
         // It waits at the end when the next tick is late.
         when(client.getGameCycle()).thenReturn(130);
-        assertEquals(52, flick(area));
+        assertEquals(38, flick(area));
         when(client.getGameCycle()).thenReturn(140);
-        assertEquals(52, flick(area));
+        assertEquals(38, flick(area));
         hud.effects.sample(client);
         assertEquals(1, flick(area));
         when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(0);
@@ -354,7 +354,7 @@ public class CharacterBarsTest
             for (int x = area.x; x < area.x + area.width; x++)
             {
                 if (image.getRGB(x, y) != Color.MAGENTA.getRGB()) continue;
-                assertTrue(y > area.y + 11 && y < area.y + 22);
+                assertTrue(y > area.y + CharacterBars.HEIGHT - 1 && y < area.y + 2 * CharacterBars.HEIGHT - 2);
                 found = x - area.x;
             }
         }
@@ -369,8 +369,8 @@ public class CharacterBarsTest
         config.tall = 20;
         Rectangle large = draw();
         assertEquals(80, large.width);
-        assertEquals(usual.height / 12.0 * 20, large.height, 5);
-        assertEquals(usual.x + 27, large.x + 40);
+        assertEquals(4 * 20 - 3, large.height);
+        assertEquals(usual.x + usual.width / 2, large.x + 40);
         assertEquals(usual.y + usual.height, large.y + large.height);
         assertEquals(large.y, (int) bars.top());
         config.tall = 8;
@@ -437,7 +437,7 @@ public class CharacterBarsTest
     public void coloursFollowEachState()
     {
         Rectangle area = draw();
-        int[] rows = {area.y + 2, area.y + 13, area.y + 24, area.y + 35};
+        int[] rows = {area.y + 2, area.y + 11, area.y + 20, area.y + 29};
         int[] usual = new int[4];
         for (int i = 0; i < 4; i++) usual[i] = image.getRGB(area.x + 3, rows[i]);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(20);
@@ -472,20 +472,20 @@ public class CharacterBarsTest
         // Shared lines look like the rest.
         for (int y = 0; y < 4; y++)
             assertEquals(StatusCells.EDGE.getRGB(), image.getRGB(area.x, area.y + y * (config.tall - 1)));
-        assertFalse(solid(area, 12));
+        assertFalse(solid(area, 5));
         when(player.getHealthRatio()).thenReturn(20);
         config.fixed = false;
         area = draw();
-        assertTrue(solid(area, 12));
-        assertFalse(solid(area, 10));
+        assertTrue(solid(area, 5));
+        assertFalse(solid(area, 3));
         // Nothing to cover while the game's bar is hidden.
         config.replace = true;
         assertEquals(area, draw());
-        assertFalse(solid(area, 12));
+        assertFalse(solid(area, 5));
         config.replace = false;
         config.hp = false;
         area = draw();
-        assertFalse(solid(area, 12));
+        assertFalse(solid(area, 5));
     }
 
     @Test

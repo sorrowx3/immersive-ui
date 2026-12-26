@@ -26,10 +26,12 @@ final class LayoutSettings
     static void upgrade(ConfigManager settings)
     {
         regroup(settings);
+        compactOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
         darkenOrbs(settings);
+        lightenOrbs(settings);
         darkenOverhead(settings);
         chooseSide(settings);
         soften(settings);
@@ -118,6 +120,15 @@ final class LayoutSettings
         settings.setConfiguration(GROUP, "orbBackgroundImported", true);
     }
 
+    // It then started at 20%, darker than the overhead bars.
+    private static void lightenOrbs(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "orbsLightened") != null) return;
+        if ("20".equals(settings.getConfiguration(GROUP, "orbTransparency")))
+            settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
+        settings.setConfiguration(GROUP, "orbsLightened", true);
+    }
+
     // The background of the overhead bars started at 60%.
     private static void darkenOverhead(ConfigManager settings)
     {
@@ -125,6 +136,21 @@ final class LayoutSettings
         if ("60".equals(settings.getConfiguration(GROUP, "characterTransparency")))
             settings.setConfiguration(GROUP, "characterTransparency", new ImmersiveUIConfig() {}.characterTransparency());
         settings.setConfiguration(GROUP, "overheadBackgroundImported", true);
+    }
+
+    // The overhead bars started at 54 by 14 or 12, with a background of 20%.
+    private static void compactOverhead(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "overheadCompacted") != null) return;
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        if ("54".equals(settings.getConfiguration(GROUP, "characterWidth")))
+            settings.setConfiguration(GROUP, "characterWidth", defaults.characterWidth());
+        String height = settings.getConfiguration(GROUP, "characterBarHeight");
+        if ("14".equals(height) || "12".equals(height))
+            settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
+        if ("20".equals(settings.getConfiguration(GROUP, "characterTransparency")))
+            settings.setConfiguration(GROUP, "characterTransparency", defaults.characterTransparency());
+        settings.setConfiguration(GROUP, "overheadCompacted", true);
     }
 
     // Fixed position was on by default, and now starts off.
@@ -164,11 +190,8 @@ final class LayoutSettings
             settings.setConfiguration(GROUP, "characterVisibility", PanelVisibility.IN_COMBAT);
         settings.unsetConfiguration(GROUP, "characterCombat");
 
-        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
-        if ("12".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
-            settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
         if (PanelVisibility.WITH_PANEL.name().equals(settings.getConfiguration(GROUP, "panelVisibility")))
-            settings.setConfiguration(GROUP, "panelVisibility", defaults.panelVisibility());
+            settings.setConfiguration(GROUP, "panelVisibility", new ImmersiveUIConfig() {}.panelVisibility());
         settings.setConfiguration(GROUP, "layoutImported", true);
     }
 
