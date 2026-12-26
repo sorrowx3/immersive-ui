@@ -9,6 +9,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.HashMap;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
@@ -50,7 +51,7 @@ public class CharacterBarsTest
         int width = 54, tall = 12;
         boolean show = true, hp = true, others = true, states = true, fixed = true, combat, text = true, replace;
         int gap, height;
-        BarEffect effect = BarEffect.OFF, panelEffect = BarEffect.GLOW;
+        BarEffect effect = BarEffect.OFF, panelEffect = BarEffect.BREATHING;
         PrayerFlick flick = PrayerFlick.OFF;
         Color hpColour, prayerColour;
         int transparency = 60;
@@ -264,43 +265,30 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void lowHitpointsAndPrayerGlowAroundTheStackOnly()
+    public void onlyLowHitpointsAndPrayerBreatheAndOnlyWhenChosen()
     {
-        Rectangle plain = draw();
-        // Full bars, then a low one with the option off.
-        config.effect = BarEffect.GLOW;
-        assertEquals(plain, draw());
-        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(5);
-        config.effect = BarEffect.OFF;
-        assertEquals(plain, draw());
-        BufferedImage steady = image;
-
-        // The side panel bars have their own choice.
-        config.effect = BarEffect.GLOW;
-        config.panelEffect = BarEffect.OFF;
-        Rectangle halo = draw();
-        assertEquals(plain.x - 4, halo.x);
-        assertEquals(plain.width + 8, halo.width);
-        // The other bars keep their colours.
-        for (int y = plain.y; y < plain.y + 11; y++)
-            for (int x = plain.x; x < plain.x + plain.width; x++) assertEquals(steady.getRGB(x, y), image.getRGB(x, y));
-
-        // Between ticks the low bar's own fill fades too.
-        int bright = image.getRGB(plain.x + 2, plain.y + 14);
-        when(client.getGameCycle()).thenReturn(0);
-        hud.glow.sample(client);
-        when(client.getGameCycle()).thenReturn(15);
-        draw();
-        assertNotEquals(bright, image.getRGB(plain.x + 2, plain.y + 14));
-
-        // Low run energy never glows here.
-        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(60);
+        // Low run energy never breathes here.
         when(client.getEnergy()).thenReturn(0);
-        assertEquals(plain, draw());
+        int[] steady = pixels();
+        // The side panel bars have their own choice.
+        config.panelEffect = BarEffect.OFF;
+        config.effect = BarEffect.BREATHING;
+        assertArrayEquals(steady, pixels());
+        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(5);
+        int[] breathing = pixels();
+        config.effect = BarEffect.OFF;
+        config.panelEffect = BarEffect.BREATHING;
+        assertFalse(Arrays.equals(breathing, pixels()));
+    }
+
+    private int[] pixels()
+    {
+        draw();
+        return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
     }
 
     @Test
-    public void breathingTintsTheWholeLowBarWithoutAHalo()
+    public void breathingTintsTheWholeLowBarOnly()
     {
         when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(5);
         Rectangle plain = draw();
@@ -308,7 +296,7 @@ public class CharacterBarsTest
         config.effect = BarEffect.BREATHING;
         when(client.getTickCount()).thenReturn(4);
         when(client.getGameCycle()).thenReturn(0);
-        hud.glow.sample(client);
+        hud.effects.sample(client);
         assertEquals(plain, draw());
         int changed = 0;
         for (int y = plain.y; y < plain.y + plain.height; y++)
@@ -324,7 +312,7 @@ public class CharacterBarsTest
         assertTrue(changed > 52 * 10 / 2);
         // Halfway through a breath the bar looks as usual.
         when(client.getTickCount()).thenReturn(6);
-        hud.glow.sample(client);
+        hud.effects.sample(client);
         draw();
         for (int y = plain.y; y < plain.y + plain.height; y++)
             for (int x = plain.x; x < plain.x + plain.width; x++) assertEquals(steady.getRGB(x, y), image.getRGB(x, y));
@@ -339,7 +327,7 @@ public class CharacterBarsTest
         assertEquals(-1, flick(area));
         when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(1);
         when(client.getGameCycle()).thenReturn(100);
-        hud.glow.sample(client);
+        hud.effects.sample(client);
         assertEquals(1, flick(area));
         when(client.getGameCycle()).thenReturn(115);
         assertEquals(27, flick(area), 1);
@@ -348,7 +336,7 @@ public class CharacterBarsTest
         assertEquals(52, flick(area));
         when(client.getGameCycle()).thenReturn(140);
         assertEquals(52, flick(area));
-        hud.glow.sample(client);
+        hud.effects.sample(client);
         assertEquals(1, flick(area));
         when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(0);
         assertEquals(-1, flick(area));

@@ -7,7 +7,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
-import java.awt.geom.Area;
 import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.Actor;
@@ -84,7 +83,6 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            if (config.overheadEffect() == BarEffect.GLOW) glow(g, bars, x, y, width, tall, step);
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
@@ -101,41 +99,15 @@ final class CharacterBars extends Overlay
         return null;
     }
 
-    // Halos first, and only around the bars, so that one bar never tints another.
-    private void glow(Graphics2D g, List<Bar> bars, int x, int y, int width, int tall, int step)
-    {
-        Graphics2D halo = null;
-        double position = hud.glow.position(client);
-        for (int i = 0; i < bars.size(); i++)
-        {
-            Bar bar = bars.get(i);
-            if (!triggered(bar)) continue;
-            if (halo == null)
-            {
-                halo = (Graphics2D) g.create();
-                Rectangle around = new Rectangle(x, y, width, height(bars.size()));
-                around.grow(BarGlow.MAX_RADIUS, BarGlow.MAX_RADIUS);
-                Area outside = new Area(around);
-                for (int j = 0; j < bars.size(); j++) outside.subtract(new Area(new Rectangle(x, y + j * step, width, tall)));
-                halo.clip(outside);
-            }
-            Color fill = bar.colour;
-            Color pulse = BarGlow.draw(halo, config, BarGlow.vivid(fill), position,
-                x - 1, y + i * step - 1, width + 2, tall + 2);
-            bar.colour = new Color(fill.getRed(), fill.getGreen(), fill.getBlue(), fill.getAlpha() * pulse.getAlpha() / 255);
-        }
-        if (halo != null) halo.dispose();
-    }
-
     private void breathe(List<Bar> bars)
     {
-        double position = hud.glow.position(client);
-        for (Bar bar : bars) if (triggered(bar)) bar.tint = BarGlow.breath(config, bar.colour, position);
+        double position = hud.effects.position(client);
+        for (Bar bar : bars) if (triggered(bar)) bar.tint = BarEffects.breath(config, bar.colour, position);
     }
 
     private boolean triggered(Bar bar)
     {
-        return bar.meter != null && BarGlow.reached(config, bar.meter, bar.value, bar.maximum);
+        return bar.meter != null && BarEffects.reached(config, bar.meter, bar.value, bar.maximum);
     }
 
     private boolean flicking()
@@ -147,7 +119,7 @@ final class CharacterBars extends Overlay
     private void drawFlick(Graphics2D g, int x, int y, int width, int tall)
     {
         int line = Math.max(1, tall / NUMBER), travel = width - 2 - line;
-        double done = (1 - Math.cos(hud.glow.tick(client) * Math.PI)) / 2;
+        double done = (1 - Math.cos(hud.effects.tick(client) * Math.PI)) / 2;
         g.setColor(config.characterFlickColor());
         g.fillRect(x + 1 + (int) Math.round(done * travel), y + 1, line, tall - 2);
     }
@@ -359,12 +331,13 @@ final class CharacterBars extends Overlay
 
     private static final class Bar
     {
-        // Set for the bars that can glow or breathe.
+        // Set for the bars that can breathe.
         final Meter meter;
         final int value, maximum;
         final double fraction;
-        Color colour, tint;
+        final Color colour;
         final boolean low;
+        Color tint;
 
         Bar(Meter meter, int value, int maximum, double fraction, Color colour, boolean low)
         {

@@ -1,9 +1,9 @@
 package com.immersiveui;
 
+import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.Edge;
 import com.immersiveui.ImmersiveUIConfig.Meter;
 import java.awt.Color;
-import net.runelite.api.Constants;
 import net.runelite.client.config.ConfigManager;
 
 /** Upgrade previous bar settings once for each existing RuneLite profile. */
@@ -15,15 +15,10 @@ final class BarSettings
 
     static void upgrade(ConfigManager settings)
     {
-        boolean imported = settings.getConfiguration(GROUP, "barPositionsImported") != null;
-        if (imported)
-        {
-            upgradeGlow(settings, false);
-            return;
-        }
+        removeGlow(settings);
+        if (settings.getConfiguration(GROUP, "barPositionsImported") != null) return;
         Meter left = settings.getConfiguration(GROUP, "left", Meter.class);
         Meter right = settings.getConfiguration(GROUP, "right", Meter.class);
-        upgradeGlow(settings, left != null || right != null);
         if (left == null && right == null) return;
         if (left == null) left = Meter.HITPOINTS;
         if (right == null) right = Meter.PRAYER;
@@ -38,19 +33,13 @@ final class BarSettings
         settings.setConfiguration(GROUP, "barPositionsImported", true);
     }
 
-    private static void upgradeGlow(ConfigManager settings, boolean from13)
+    // Bars could also glow, with a speed and halo of their own.
+    private static void removeGlow(ConfigManager settings)
     {
-        if (settings.getConfiguration(GROUP, "glowTicksImported") != null) return;
-        Integer ms = settings.getConfiguration(GROUP, "glowPeriod", Integer.class);
-        if (ms == null) return;
-        // Profiles store defaults too. Let the old defaults follow the new
-        // one-pulse-per-tick setting, preserving custom speeds as whole ticks.
-        if (ms != (from13 ? 2000 : 2600))
-        {
-            int ticks = Math.round(ms / (float) Constants.GAME_TICK_LENGTH);
-            settings.setConfiguration(GROUP, "glowCycleTicks", Math.max(1, Math.min(10, ticks)));
-        }
-        settings.setConfiguration(GROUP, "glowTicksImported", true);
+        for (String key : new String[]{"panelEffect", "overheadEffect"})
+            if ("GLOW".equals(settings.getConfiguration(GROUP, key))) settings.setConfiguration(GROUP, key, BarEffect.BREATHING);
+        for (String key : new String[]{"glowCycleTicks", "glowRadius", "glowPeriod", "glowTicksImported"})
+            if (settings.getConfiguration(GROUP, key) != null) settings.unsetConfiguration(GROUP, key);
     }
 
     private static void importMeter(ConfigManager settings, String key, Meter meter, Meter left, Meter right)

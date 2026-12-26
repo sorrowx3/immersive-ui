@@ -240,14 +240,16 @@ public class OverlayTest
     }
 
     @Test
-    public void swappedBarsGlowByMeterOnlyWhenVisible()
+    public void swappedBarsBreatheByMeterOnlyWhenVisible()
     {
+        ImmersiveUIConfig.BarEffect[] effect = {ImmersiveUIConfig.BarEffect.OFF};
         ImmersiveUIConfig config = new ImmersiveUIConfig()
         {
             public boolean barsEnabled() { return true; }
+            public BarEffect panelEffect() { return effect[0]; }
             public Edge prayerEdge() { return Edge.LEFT; }
             public Edge hpEdge() { return Edge.RIGHT; }
-            public GlowMode prayerGlowMode() { return GlowMode.OFF; }
+            public TriggerMode prayerGlowMode() { return TriggerMode.OFF; }
         };
         Widget panel = mock(Widget.class);
         when(panel.getBounds()).thenReturn(new Rectangle(500, 200, 200, 300));
@@ -258,13 +260,20 @@ public class OverlayTest
         hud.modern = true;
         HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
         overlay.render(g);
-        assertEquals(0, image.getRGB(499, 350));
-        assertNotEquals(0, image.getRGB(700, 350));
+        int track = image.getRGB(504, 350);
+        assertEquals(track, image.getRGB(695, 350));
         g.setBackground(new Color(0, true));
+        g.clearRect(0, 0, 800, 600);
+        effect[0] = ImmersiveUIConfig.BarEffect.BREATHING;
+        overlay.render(g);
+        assertEquals(track, image.getRGB(504, 350));
+        assertNotEquals(track, image.getRGB(695, 350));
+        // Nothing is drawn around the bar.
+        assertEquals(0, image.getRGB(700, 350));
         g.clearRect(0, 0, 800, 600);
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         overlay.render(g);
-        assertEquals(0, image.getRGB(700, 350));
+        assertEquals(0, image.getRGB(695, 350));
     }
 
     @Test

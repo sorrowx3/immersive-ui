@@ -92,21 +92,21 @@ public interface ImmersiveUIConfig extends Config
     }
     enum Meter { HITPOINTS, PRAYER, RUN, SPECIAL, OFF }
     enum Edge { OFF, LEFT, RIGHT, TOP, BOTTOM }
-    enum GlowMode
+    enum TriggerMode
     {
         BELOW_PERCENT("Below percentage"), BELOW_POINTS("Below points"),
         ABOVE_PERCENT("Above percentage"), ABOVE_POINTS("Above points"), OFF("Off");
 
         private final String label;
 
-        GlowMode(String label) { this.label = label; }
+        TriggerMode(String label) { this.label = label; }
 
         @Override public String toString() { return label; }
     }
 
     enum BarEffect
     {
-        OFF("Off"), GLOW("Glow"), BREATHING("Breathing");
+        OFF("Off"), BREATHING("Breathing");
 
         private final String label;
 
@@ -601,77 +601,66 @@ public interface ImmersiveUIConfig extends Config
     @Alpha
     default Color characterFlickColor() { return Color.WHITE; }
 
-    @ConfigSection(name = "Bar effects", description = "Make your bars glow or breathe when a value passes its threshold.",
+    @ConfigSection(name = "Bar effects", description = "Make your bars breathe when a value passes its threshold.",
         position = 7, closedByDefault = true)
-    String glow = "glow";
+    String effects = "effects";
 
-    @ConfigItem(keyName = "panelEffect", name = "Side panel bars", section = glow, position = 0,
-        description = "What a side panel bar does when its value passes the threshold below. Glow pulses the fill and a halo around the bar. Breathing slowly tints the whole bar and lets it fade again, with no halo.")
-    default BarEffect panelEffect() { return BarEffect.GLOW; }
+    @ConfigItem(keyName = "panelEffect", name = "Side panel bars", section = effects, position = 0,
+        description = "What a side panel bar does when its value passes the threshold below. Breathing slowly tints the whole bar and lets it fade again.")
+    default BarEffect panelEffect() { return BarEffect.BREATHING; }
 
-    @ConfigItem(keyName = "overheadEffect", name = "Overhead bars", section = glow, position = 1,
+    @ConfigItem(keyName = "overheadEffect", name = "Overhead bars", section = effects, position = 1,
         description = "The same choice for the hitpoints and prayer bars above your character.")
     default BarEffect overheadEffect() { return BarEffect.OFF; }
 
-    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints trigger", section = glow, position = 2,
+    // The keys below keep their earlier names, so that saved choices carry over.
+    @ConfigItem(keyName = "hpGlowMode", name = "Hitpoints trigger", section = effects, position = 2,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
-    default GlowMode hpGlowMode() { return GlowMode.BELOW_PERCENT; }
+    default TriggerMode hpGlowMode() { return TriggerMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "hpGlowValue", name = "Hitpoints threshold", section = glow, position = 3,
+    @ConfigItem(keyName = "hpGlowValue", name = "Hitpoints threshold", section = effects, position = 3,
         description = "Percentage of maximum or points, according to the trigger above.")
     @Range(min = 0, max = 255)
     default int hpGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer trigger", section = glow, position = 4,
+    @ConfigItem(keyName = "prayerGlowMode", name = "Prayer trigger", section = effects, position = 4,
         description = "Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
-    default GlowMode prayerGlowMode() { return GlowMode.BELOW_PERCENT; }
+    default TriggerMode prayerGlowMode() { return TriggerMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "prayerGlowValue", name = "Prayer threshold", section = glow, position = 5,
+    @ConfigItem(keyName = "prayerGlowValue", name = "Prayer threshold", section = effects, position = 5,
         description = "Percentage of maximum or points, according to the trigger above.")
     @Range(min = 0, max = 255)
     default int prayerGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "runGlowMode", name = "Run energy trigger", section = glow, position = 6,
+    @ConfigItem(keyName = "runGlowMode", name = "Run energy trigger", section = effects, position = 6,
         description = "Side panel bars only. Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
-    default GlowMode runGlowMode() { return GlowMode.BELOW_PERCENT; }
+    default TriggerMode runGlowMode() { return TriggerMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "runGlowValue", name = "Run energy threshold", section = glow, position = 7,
+    @ConfigItem(keyName = "runGlowValue", name = "Run energy threshold", section = effects, position = 7,
         description = "Percentage of maximum or points, according to the trigger above. This meter has a maximum of 100.")
     @Range(min = 0, max = 100)
     default int runGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "specialGlowMode", name = "Special attack trigger", section = glow, position = 8,
+    @ConfigItem(keyName = "specialGlowMode", name = "Special attack trigger", section = effects, position = 8,
         description = "Side panel bars only. Trigger above or below a percentage or a fixed value. Exactly equal does not trigger.")
-    default GlowMode specialGlowMode() { return GlowMode.BELOW_PERCENT; }
+    default TriggerMode specialGlowMode() { return TriggerMode.BELOW_PERCENT; }
 
-    @ConfigItem(keyName = "specialGlowValue", name = "Special attack threshold", section = glow, position = 9,
+    @ConfigItem(keyName = "specialGlowValue", name = "Special attack threshold", section = effects, position = 9,
         description = "Percentage of maximum or points, according to the trigger above. This meter has a maximum of 100.")
     @Range(min = 0, max = 100)
     default int specialGlowValue() { return 10; }
 
-    @ConfigItem(keyName = "glowCycleTicks", name = "Glow length", section = glow, position = 10,
-        description = "Game ticks per full glow. Set to 1 to peak on every game tick, or increase for a slower glow.")
-    @Range(min = 1, max = 10)
-    @Units(Units.TICKS)
-    default int glowCycleTicks() { return 1; }
-
-    @ConfigItem(keyName = "breathTicks", name = "Breath length", section = glow, position = 11,
+    @ConfigItem(keyName = "breathTicks", name = "Breath length", section = effects, position = 10,
         description = "Game ticks per full breath.")
     @Range(min = 2, max = 10)
     @Units(Units.TICKS)
     default int breathTicks() { return 4; }
 
-    @ConfigItem(keyName = "glowStrength", name = "Strength", section = glow, position = 12,
-        description = "How strong either effect is. Zero turns both off.")
+    @ConfigItem(keyName = "glowStrength", name = "Strength", section = effects, position = 11,
+        description = "How strong breathing is. Zero turns it off.")
     @Range(min = 0, max = 100)
     @Units(Units.PERCENT)
     default int glowStrength() { return 35; }
-
-    @ConfigItem(keyName = "glowRadius", name = "Halo width", section = glow, position = 13,
-        description = "Glow only. Set to zero to pulse the fill without a halo.")
-    @Range(min = 0, max = 12)
-    @Units(Units.PIXELS)
-    default int glowRadius() { return 4; }
 
     @ConfigSection(name = "Buffs & debuffs", description = "Show your buffs and debuffs in two panels beside your character or the side panel. Resizable layouts only.",
         position = 8, closedByDefault = true)

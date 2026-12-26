@@ -118,8 +118,8 @@ public class PluginLifecycleTest
         {
             assertEquals("bars", groups.get(meter + "Edge"));
             assertEquals("colours", groups.get(meter + "Color"));
-            assertEquals("glow", groups.get(meter + "GlowMode"));
-            assertEquals("glow", groups.get(meter + "GlowValue"));
+            assertEquals("effects", groups.get(meter + "GlowMode"));
+            assertEquals("effects", groups.get(meter + "GlowValue"));
         }
         assertEquals("general", groups.get("orbInset"));
         assertEquals("overhead", groups.get("characterTransparency"));
@@ -138,10 +138,10 @@ public class PluginLifecycleTest
             assertEquals("chatColours", groups.get(key));
         for (String key : new String[]{"xpTracker", "grave", "multi"}) assertEquals("map", groups.get(key));
         for (String key : new String[]{"mouseText", "actions", "combatSeconds"}) assertEquals("general", groups.get(key));
-        for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
-            assertEquals("glow", groups.get(key));
-        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {12, 12, 19, 10, 17, 6, 14, 17, 13, 15, 14};
+        for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
+            assertEquals("effects", groups.get(key));
+        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "panels", "tracked", "chat", "chatColours"};
+        int[] sizes = {12, 12, 19, 10, 17, 6, 12, 17, 13, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -156,7 +156,7 @@ public class PluginLifecycleTest
         assertTrue(defaults.characterText());
         assertFalse(defaults.characterFixed());
         assertTrue(defaults.replaceBars());
-        assertEquals(ImmersiveUIConfig.BarEffect.GLOW, defaults.panelEffect());
+        assertEquals(ImmersiveUIConfig.BarEffect.BREATHING, defaults.panelEffect());
         assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
         assertEquals(20, defaults.panelSize());
         assertEquals(90, defaults.panelTransparency());
@@ -429,10 +429,8 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "right", ImmersiveUIConfig.Meter.class)).thenReturn(ImmersiveUIConfig.Meter.HITPOINTS);
         when(settings.getConfiguration(group, "leftColor", java.awt.Color.class)).thenReturn(java.awt.Color.PINK);
         when(settings.getConfiguration(group, "glowStrength")).thenReturn("80");
-        when(settings.getConfiguration(group, "glowPeriod", Integer.class)).thenReturn(4500);
         BarSettings.upgrade(settings);
         when(settings.getConfiguration(group, "barPositionsImported")).thenReturn("true");
-        when(settings.getConfiguration(group, "glowTicksImported")).thenReturn("true");
         BarSettings.upgrade(settings);
         verify(settings).setConfiguration(group, "hpEdge", ImmersiveUIConfig.Edge.RIGHT);
         verify(settings).setConfiguration(group, "runEdge", ImmersiveUIConfig.Edge.LEFT);
@@ -440,27 +438,25 @@ public class PluginLifecycleTest
         verify(settings).setConfiguration(group, "specialEdge", ImmersiveUIConfig.Edge.OFF);
         verify(settings).setConfiguration(group, "runColor", java.awt.Color.PINK);
         verify(settings).setConfiguration(group, "glowStrength", 35);
-        verify(settings).setConfiguration(group, "glowCycleTicks", 8);
     }
 
     @Test
-    public void previousGlowDefaultsAdoptOneTickAndCustomPeriodsRoundOnce()
+    public void savedGlowBecomesBreathingAndItsOtherSettingsGo()
     {
         String group = ImmersiveUIConfig.GROUP;
         for (boolean imported : new boolean[]{false, true})
         {
             ConfigManager settings = mock(ConfigManager.class);
             if (imported) when(settings.getConfiguration(group, "barPositionsImported")).thenReturn("true");
-            else when(settings.getConfiguration(group, "left", ImmersiveUIConfig.Meter.class)).thenReturn(ImmersiveUIConfig.Meter.HITPOINTS);
-            when(settings.getConfiguration(group, "glowPeriod", Integer.class)).thenReturn(imported ? 2600 : 2000);
+            when(settings.getConfiguration(group, "panelEffect")).thenReturn("GLOW");
+            when(settings.getConfiguration(group, "overheadEffect")).thenReturn("OFF");
+            when(settings.getConfiguration(group, "glowRadius")).thenReturn("4");
             BarSettings.upgrade(settings);
-            verify(settings, never()).setConfiguration(eq(group), eq("glowCycleTicks"), anyInt());
-            verify(settings).setConfiguration(group, "glowTicksImported", true);
+            verify(settings).setConfiguration(group, "panelEffect", ImmersiveUIConfig.BarEffect.BREATHING);
+            verify(settings, never()).setConfiguration(eq(group), eq("overheadEffect"), any(Object.class));
+            verify(settings).unsetConfiguration(group, "glowRadius");
+            verify(settings, never()).unsetConfiguration(group, "glowStrength");
         }
-        ConfigManager settings = mock(ConfigManager.class);
-        when(settings.getConfiguration(group, "glowPeriod", Integer.class)).thenReturn(2000);
-        BarSettings.upgrade(settings);
-        verify(settings).setConfiguration(group, "glowCycleTicks", 3);
     }
 
     @Test

@@ -64,7 +64,7 @@ final class HudOverlay extends Overlay
                 if (!hud.changes.hidden(side))
                 {
                     g.setFont(FontManager.getRunescapeSmallFont());
-                    bars.draw(g, side, cw, ch, hud.glow.position(client));
+                    bars.draw(g, side, cw, ch, hud.effects.position(client));
                 }
             }
             g.setFont(FontManager.getRunescapeFont());

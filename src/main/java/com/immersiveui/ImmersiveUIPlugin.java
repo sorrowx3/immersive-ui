@@ -196,7 +196,7 @@ public class ImmersiveUIPlugin extends Plugin
     {
         if (running && resizable && !paused && client.getGameState() == GameState.LOGGED_IN && MapWidgets.current(client) != null)
         {
-            hud.glow.sample(client);
+            hud.effects.sample(client);
             orbGroup.saveOffset();
             hud.combat.sample(client);
             effects.sample(client);
