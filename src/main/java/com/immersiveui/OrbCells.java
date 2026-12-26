@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -57,8 +58,9 @@ final class OrbCells
     // Resource packs replace their sprite objects when they load or change.
     private final Map<SpritePixels, BufferedImage> packSprites = new WeakHashMap<>();
     private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
+    private final Map<Kind, OrbDigits.Hold> times = new EnumMap<>(Kind.class);
     private OrbDigits digits;
-    private int brightness;
+    private int brightness, alpha;
     // Null while the game draws its own orbs.
     private OrbStyle style;
 
@@ -96,9 +98,10 @@ final class OrbCells
         return button != null && (kind == Kind.HP || kind == Kind.SPECIAL || !changes.hidden(button));
     }
 
-    void prepare(ImmersiveUIConfig.Layout layout, int percent, OrbStyle style)
+    void prepare(ImmersiveUIConfig.Layout layout, int percent, int transparency, OrbStyle style)
     {
         this.style = style;
+        alpha = StatusCells.alpha(transparency);
         brightness = Math.max(20, Math.min(100, percent));
         Dimension size = StatusCells.size(style, layout == ImmersiveUIConfig.Layout.COLUMN);
         int width = size.width, height = size.height;
@@ -132,7 +135,7 @@ final class OrbCells
             changes.transparent(frame);
             changes.transparent(text);
             // Keep the game indicators, empty masks and regen anchors together.
-            // The opaque cell covers these layers, including at zero energy.
+            // An opaque stone cell covers these layers, including at zero energy.
             move(indicator, dx, dy);
             move(icon, dx, dy);
             move(client.getWidget(kind.empty), dx, dy);
@@ -142,8 +145,37 @@ final class OrbCells
                 move(client.getWidget(Orbs.HEALTH_EXTRAPOISONHALF), dx, dy);
             }
             if (kind == Kind.SPECIAL) move(client.getWidget(Orbs.SPEC_REGEN), dx, dy);
+            if (style == OrbStyle.BLACK_CELLS)
+            {
+                // The native orb would show through a black cell.
+                fade(indicator);
+                fade(icon);
+                fade(client.getWidget(kind.empty));
+                if (kind == Kind.HP)
+                {
+                    fade(client.getWidget(Orbs.HEALTH_REGEN));
+                    fade(client.getWidget(Orbs.HEALTH_EXTRAPOISONHALF));
+                }
+                if (kind == Kind.SPECIAL) fade(client.getWidget(Orbs.SPEC_REGEN));
+            }
             faces.put(kind.root, face);
         }
+    }
+
+    // A layer does not pass its opacity on to the widgets inside it.
+    private void fade(Widget widget)
+    {
+        if (widget == null) return;
+        changes.transparent(widget);
+        fade(widget.getStaticChildren());
+        fade(widget.getDynamicChildren());
+        fade(widget.getNestedChildren());
+    }
+
+    private void fade(Widget[] children)
+    {
+        if (children == null) return;
+        for (Widget child : children) fade(child);
     }
 
     private void move(Widget widget, int dx, int dy)
@@ -200,7 +232,7 @@ final class OrbCells
             double fraction = fraction(face.kind);
             if (style == OrbStyle.STRIP)
                 StatusCells.drawStone(g, box, face.icon, meterColour(face), fraction, on(face.kind));
-            else StatusCells.drawBlack(g, box, face.icon, meterColour(face), fraction, on(face.kind));
+            else StatusCells.drawBlack(g, box, face.icon, meterColour(face), fraction, on(face.kind), alpha);
             drawValue(g, face, fraction, StatusCells.valueX(box), StatusCells.valueTop(box));
         }
     }
@@ -283,7 +315,8 @@ final class OrbCells
             fill = sprite(indicator);
             poison = extra == null ? null : sprite(extra);
             bounds = changes.original(root);
-            text = Text.removeTags(label.getText());
+            text = times.computeIfAbsent(kind, key -> new OrbDigits.Hold())
+                .show(Text.removeTags(label.getText()), client.getTickCount());
         }
 
         // Scripts can replace widgets or clear their sprites after layout

@@ -395,6 +395,29 @@ public class HudTest
     }
 
     @Test
+    public void panelsFindTheSidePanelItsOrbsAndWhetherItIsClosed()
+    {
+        cellFixture(true, ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.OrbStyle.STRIP);
+        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel());
+        assertEquals(List.of(hud.orbs.groupBounds()), hud.besidePanel());
+        assertFalse(hud.sidePanelClosed());
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        assertTrue(hud.sidePanelClosed());
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+        widgets.get(ToplevelPreEoc.SIDE_CONTAINER).setHidden(true);
+        assertTrue(hud.sidePanelClosed());
+        // A closed panel still marks its place.
+        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel());
+
+        cellFixture(false, ImmersiveUIConfig.Layout.COLUMN, ImmersiveUIConfig.OrbStyle.STRIP);
+        assertEquals(new Rectangle(600, 250, 241, 335), hud.orbs.sidePanel());
+        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, null, 625, 287, 190, 261);
+        assertFalse(hud.sidePanelClosed());
+        content.setHidden(true);
+        assertTrue(hud.sidePanelClosed());
+    }
+
+    @Test
     public void stripSitsBesideThePanelWithIdenticalCellsInBothLayouts()
     {
         for (boolean modern : new boolean[]{true, false})
@@ -465,10 +488,10 @@ public class HudTest
         {
             hud.orbs.cells.draw(g);
             Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
-            int fill = new Color(0, 204, 204).getRGB();
+            int fill = Color.CYAN.getRGB();
             assertEquals(fill, canvas.getRGB(run.x + 1, run.y + 1));
             assertEquals(fill, canvas.getRGB(run.x + 24, run.y + 1));
-            assertEquals(Color.BLACK.getRGB(), canvas.getRGB(run.x + 25, run.y + 1));
+            assertEquals(backdrop(), canvas.getRGB(run.x + 25, run.y + 1));
             assertEquals(0, canvas.getRGB(run.x - 1, run.y + 1));
         }
         finally
@@ -589,6 +612,50 @@ public class HudTest
         }
     }
 
+    // Blending rounds the colour, so read it back from a blank canvas.
+    private static int backdrop()
+    {
+        BufferedImage pixel = new BufferedImage(3, 3, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = pixel.createGraphics();
+        StatusCells.drawBackdrop(g, 0, 0, 3, 3, false);
+        g.dispose();
+        return pixel.getRGB(1, 1);
+    }
+
+    @Test
+    public void nativeOrbsDoNotShowThroughBlackCells()
+    {
+        cellFixture(true, ImmersiveUIConfig.Layout.ROW, ImmersiveUIConfig.OrbStyle.BLACK_CELLS);
+        hud.reset();
+        Widget root = widgets.get(Orbs.ORB_RUNENERGY);
+        Widget empty = widget(Orbs.ORB_RUNENERGY_EMPTY, root, 27, 4, 26, 26);
+        Widget mask = widget(Orbs.ORB_RUNENERGY_EMPTY_GRAPHIC0, empty, 0, 0, 26, 26);
+        when(empty.getStaticChildren()).thenReturn(new Widget[]{mask});
+        Widget[] layers = {widgets.get(Orbs.RUNENERGY_INDICATOR), widgets.get(Orbs.RUNENERGY_ICON), empty, mask};
+        int[] opacity = {10, 20, 30, 40};
+        for (int i = 0; i < layers.length; i++)
+        {
+            int index = i;
+            when(layers[i].getOpacity()).thenAnswer(call -> opacity[index]);
+            doAnswer(call -> { opacity[index] = call.getArgument(0); return null; }).when(layers[i]).setOpacity(anyInt());
+        }
+        ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.BLACK_CELLS};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public OrbStyle orbStyle() { return style[0]; }
+        });
+        hud.update();
+        hud.update();
+        assertArrayEquals(new int[]{255, 255, 255, 255}, opacity);
+        style[0] = ImmersiveUIConfig.OrbStyle.STRIP;
+        hud.update();
+        assertArrayEquals(new int[]{10, 20, 30, 40}, opacity);
+        style[0] = ImmersiveUIConfig.OrbStyle.BLACK_CELLS;
+        hud.update();
+        hud.suspend();
+        assertArrayEquals(new int[]{10, 20, 30, 40}, opacity);
+    }
+
     @Test
     public void cellsFollowBrightnessAndRestoreNativeControls()
     {
@@ -609,10 +676,10 @@ public class HudTest
                 public OrbStyle orbStyle() { return style[0]; }
                 public int orbBrightness() { return brightness[0]; }
             });
-            BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = canvas.createGraphics();
             for (int percent : new int[]{100, 50})
             {
+                BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g = canvas.createGraphics();
                 brightness[0] = percent;
                 for (int i = 0; i < 3; i++) hud.update();
                 Rectangle cell = hp.getBounds();
@@ -622,12 +689,12 @@ public class HudTest
                 assertEquals(255, opacity[0]);
                 assertFalse(hidden(button));
                 hud.orbs.cells.draw(g);
-                int level = percent == 100 ? 204 : 101;
+                int level = percent == 100 ? 255 : 127;
                 assertEquals(new Color(0, level, level).getRGB(), canvas.getRGB(cell.x + 1, cell.y + 1));
                 assertEquals(Color.CYAN.getRGB(), canvas.getRGB(cell.x + 13, cell.y + 16)); // icon keeps its colour
-                assertEquals(Color.BLACK.getRGB(), canvas.getRGB(cell.x + 40, cell.y + 1));
+                assertEquals(backdrop(), canvas.getRGB(cell.x + 40, cell.y + 1));
+                g.dispose();
             }
-            g.dispose();
             style[0] = ImmersiveUIConfig.OrbStyle.NATIVE;
             hud.update();
             assertEquals(57, hp.getWidth());
@@ -1747,6 +1814,13 @@ public class HudTest
         when(use.getOption()).thenReturn("Use");
         when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{use, walk});
         hud.update();
+        assertTrue(mouse);
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public MouseText mouseText() { return MouseText.HIDE_LISTED; }
+        });
+        when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{use, walk});
+        hud.update();
         assertFalse(mouse);
         when(menu.getMenuEntries()).thenReturn(new MenuEntry[]{walk, use});
         hud.update();
@@ -2136,16 +2210,16 @@ public class HudTest
         Map<Integer, SpritePixels> pack = new HashMap<>(), byWidget = new HashMap<>();
         when(client.getSpriteOverrides()).thenReturn(pack);
         when(client.getWidgetSpriteOverrides()).thenReturn(byWidget);
-        assertEquals(0xffcc00cc, orbPixel());
+        assertEquals(0xffff00ff, orbPixel());
         pack.put(7, solid(0xff00ff00));
-        assertEquals(0xff00cc00, orbPixel());
+        assertEquals(0xff00ff00, orbPixel());
         pack.put(7, solid(0xff0000ff));
-        assertEquals(0xff0000cc, orbPixel());
+        assertEquals(0xff0000ff, orbPixel());
         byWidget.put(Orbs.PRAYER_INDICATOR, solid(0xffffff00));
-        assertEquals(0xffcccc00, orbPixel());
+        assertEquals(0xffffff00, orbPixel());
         pack.clear();
         byWidget.clear();
-        assertEquals(0xffcc00cc, orbPixel());
+        assertEquals(0xffff00ff, orbPixel());
     }
 
     private static SpritePixels solid(int rgb)
@@ -2165,5 +2239,76 @@ public class HudTest
         hud.orbs.cells.draw(g);
         g.dispose();
         return image.getRGB(1, 1);
+    }
+
+    @Test
+    public void blackCellsCanBeSolidOrLoseTheirBackground()
+    {
+        BufferedImage icon = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        int last = 256;
+        for (int transparency : new int[]{0, 30, 60, 80, 100})
+        {
+            BufferedImage image = new BufferedImage(50, 32, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = image.createGraphics();
+            StatusCells.drawBlack(g, new Rectangle(0, 0, 50, 32), icon, Color.RED, .5, false, StatusCells.alpha(transparency));
+            g.dispose();
+            int empty = image.getRGB(45, 16) >>> 24, edge = image.getRGB(0, 16) >>> 24;
+            assertEquals(Math.round(255 * (100 - transparency) / 100.0), empty);
+            assertTrue(edge >= empty && empty < last);
+            assertEquals(transparency == 100, edge == 0);
+            assertEquals(255, image.getRGB(5, 5) >>> 24);
+            last = empty;
+        }
+    }
+
+    @Test
+    public void orbTimesStayWhileTheGameWritesItsNumberOverThem()
+    {
+        OrbDigits.Hold hold = new OrbDigits.Hold();
+        assertEquals("18", hold.show("18", 5));
+        assertEquals("0:10", hold.show("0:10", 6));
+        assertEquals("0:10", hold.show("17", 6));
+        assertEquals("0:10", hold.show("17", 7));
+        assertEquals("0:09", hold.show("0:09", 7));
+        assertEquals("0:09", hold.show("16", 9));
+        assertEquals("16", hold.show("16", 10));
+        assertEquals("12m", hold.show("12m", 11));
+        assertEquals("12m", hold.show("99", 12));
+        // A new session starts its ticks again.
+        assertEquals("99", hold.show("99", 1));
+    }
+
+    @Test
+    public void orbTimesUseTheOrbFontAndDoNotShift()
+    {
+        SpritePixels[] font = new SpritePixels[128];
+        for (char c : "0123456789:m".toCharArray())
+        {
+            int width = c == '1' ? 3 : c == ':' ? 1 : 5, height = c == ':' ? 5 : 8;
+            int[] pixels = new int[width * height];
+            java.util.Arrays.fill(pixels, 1);
+            font[c] = mock(SpritePixels.class);
+            when(font[c].getWidth()).thenReturn(width);
+            when(font[c].getHeight()).thenReturn(height);
+            when(font[c].getPixels()).thenReturn(pixels);
+            when(font[c].getOffsetY()).thenReturn(c == ':' ? 4 : 1);
+        }
+        when(client.getSprites(any(), eq(net.runelite.api.FontID.PLAIN_11), eq(0))).thenReturn(font);
+        OrbDigits digits = new OrbDigits(client, Color.YELLOW, Color.ORANGE);
+        BufferedImage ten = time(digits, "0:10"), nine = time(digits, "0:09");
+        // The colon and the first digit stay where they are, level with the digits.
+        for (int y = 0; y < 20; y++) for (int x = 0; x < 18; x++) assertEquals(ten.getRGB(x, y), nine.getRGB(x, y));
+        assertEquals(Color.YELLOW.getRGB(), nine.getRGB(17, 5 + 3));
+        assertNotEquals(Color.YELLOW.getRGB(), nine.getRGB(17, 5));
+        assertFalse(digits.draw(ten.createGraphics(), "N/A", 20, 5, false));
+    }
+
+    private static BufferedImage time(OrbDigits digits, String text)
+    {
+        BufferedImage image = new BufferedImage(40, 20, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        assertTrue(digits.draw(g, text, 20, 5, false));
+        g.dispose();
+        return image;
     }
 }

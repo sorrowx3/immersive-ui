@@ -36,6 +36,7 @@ final class OrbLayout
     final OrbCells cells;
     final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
     private String lastOrder;
+    private Rectangle reserved, reservedSide;
     private List<String> order;
     private Widget activeMap;
     private Rectangle expandedMap;
@@ -73,7 +74,7 @@ final class OrbLayout
         // Without a movable path the orbs stay in their curved slots, where
         // cells do not fit. They return with the saved layout.
         if (config.orbStyle() == OrbStyle.NATIVE || path(map) == null) return;
-        cells.prepare(config.layout(), config.orbBrightness(), config.orbStyle());
+        cells.prepare(config.layout(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
         tabs.orbBorder = border();
     }
 
@@ -121,15 +122,38 @@ final class OrbLayout
         return config.anchor() == ImmersiveUIConfig.Anchor.SIDE_PANEL;
     }
 
-    Point panelAnchor(Rectangle box)
+    /** The side panel on the canvas, even while it is closed. Classic includes its tab rows. */
+    Rectangle sidePanel()
+    {
+        return sidePanel(true);
+    }
+
+    /** The border that a column beside the side panel lines up with. */
+    Rectangle columnBorder()
+    {
+        Rectangle panel = sidePanel();
+        // Classic's tab rows stick out above, below and to the sides of the inventory.
+        if (panel != null && client.getTopLevelInterfaceId() != InterfaceID.TOPLEVEL_PRE_EOC) panel.grow(-CLASSIC_INSET, -CLASSIC_TABS);
+        return panel;
+    }
+
+    private Rectangle sidePanel(boolean outer)
     {
         boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
         Widget side = client.getWidget(modern ? ToplevelPreEoc.SIDE_BACKGROUND : ToplevelOsrsStretch.SIDE_MENU);
         if (side == null || side.getWidth() <= 0) return null;
-        // Cells line up with the outer frame. Orbs keep their distance from the background.
-        if (modern && cells.style() != null) side = PanelBars.panelFrame(side);
+        if (modern && outer) side = PanelBars.panelFrame(side);
         Rectangle panel = tabs.classicPanel();
-        if (panel == null) panel = new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
+        return panel != null ? new Rectangle(panel)
+            : new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
+    }
+
+    Point panelAnchor(Rectangle box)
+    {
+        boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
+        // Cells line up with the outer frame. Orbs keep their distance from the background.
+        Rectangle panel = sidePanel(cells.style() != null);
+        if (panel == null) return null;
         if (arrangement() != Layout.COLUMN)
         {
             return new Point(panel.x + (panel.width - box.width) / 2, panel.y - box.height - panelGap());
@@ -169,7 +193,33 @@ final class OrbLayout
 
     // Use the live canvas rectangles for the Alt outline. RuneLite can resolve a
     // new drag or snap position after the game has already drawn these widgets.
-    private Rectangle visibleOrbs()
+    /** The orbs beside the side panel. They keep their place while they are hidden for now, such as outside combat. */
+    Rectangle reservedOrbs()
+    {
+        Rectangle visible = visibleOrbs(), side = followsPanel() ? sidePanel() : null;
+        if (side == null)
+        {
+            forgetOrbs();
+            return visible;
+        }
+        if (visible != null)
+        {
+            reserved = visible;
+            reservedSide = side;
+        }
+        else if (reserved != null && !side.getSize().equals(reservedSide.getSize())) forgetOrbs();
+        if (reserved == null) return null;
+        Rectangle place = new Rectangle(reserved);
+        place.translate(side.x - reservedSide.x, side.y - reservedSide.y);
+        return place;
+    }
+
+    void forgetOrbs()
+    {
+        reserved = reservedSide = null;
+    }
+
+    Rectangle visibleOrbs()
     {
         Rectangle visible = null;
         for (int id : IDS.values())

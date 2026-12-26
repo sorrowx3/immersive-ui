@@ -11,6 +11,7 @@ import net.runelite.api.Constants;
 final class BarGlow
 {
     private static final int CYCLES_PER_TICK = Constants.GAME_TICK_LENGTH / Constants.CLIENT_TICK_LENGTH;
+    static final int MAX_RADIUS = 12;
     private int gameTick;
     private int startCycle;
     private boolean synced;
@@ -29,16 +30,28 @@ final class BarGlow
 
     double position(Client client)
     {
+        return synced ? gameTick + tick(client) : 0;
+    }
+
+    /** How far the current game tick is, from 0 to 1. */
+    double tick(Client client)
+    {
         if (!synced) return 0;
         // Client cycles smooth the transition within a game tick. Wait at
         // the next boundary if the server is late, then sync on GameTick.
         int elapsed = Math.max(0, Math.min(CYCLES_PER_TICK, client.getGameCycle() - startCycle));
-        return gameTick + elapsed / (double) CYCLES_PER_TICK;
+        return elapsed / (double) CYCLES_PER_TICK;
     }
 
     static boolean active(ImmersiveUIConfig config, Meter meter, double value, int maximum)
     {
-        if (!config.glowEnabled() || config.glowStrength() <= 0 || maximum <= 0) return false;
+        return config.glowEnabled() && reached(config, meter, value, maximum);
+    }
+
+    /** Whether a meter passed its threshold, for bars with their own glow switch. */
+    static boolean reached(ImmersiveUIConfig config, Meter meter, double value, int maximum)
+    {
+        if (config.glowStrength() <= 0 || maximum <= 0) return false;
         GlowMode mode;
         int threshold;
         switch (meter)
@@ -84,7 +97,7 @@ final class BarGlow
     {
         double light = phase(tickPosition, config.glowCycleTicks());
         double amount = Math.min(1, Math.max(0, config.glowStrength() / 100.0));
-        int radius = Math.min(12, config.glowRadius());
+        int radius = Math.min(MAX_RADIUS, config.glowRadius());
         // A rim around the track remains visible even when the fill is empty.
         for (int i = 0; i < radius; i++)
         {

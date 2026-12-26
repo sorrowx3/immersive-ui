@@ -2,6 +2,8 @@ package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.TabPreset;
 import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
 import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
@@ -61,6 +63,26 @@ final class MenuTabs
         }
         row(top, 0, modern);
         row(bottom, 7, modern);
+    }
+
+    /** The canvas area of each row or column of buttons that still shows. */
+    List<Rectangle> visible(boolean modern)
+    {
+        List<Rectangle> groups = new ArrayList<>(3);
+        for (Row row : modern ? new Row[]{MODERN_TOP, MODERN_BOTTOM} : new Row[]{CLASSIC_TOP, CLASSIC_BOTTOM})
+        {
+            Rectangle group = null;
+            for (int i = 0; i < row.count(); i++)
+            {
+                Widget stone = client.getWidget(row.stone + i);
+                Rectangle box = changes.hidden(stone) ? null : stone.getBounds();
+                if (box == null || box.isEmpty()) continue;
+                if (group == null) group = new Rectangle(box);
+                else group.add(box);
+            }
+            if (group != null) groups.add(group);
+        }
+        return groups;
     }
 
     private void row(Row row, int first, boolean rightAligned)

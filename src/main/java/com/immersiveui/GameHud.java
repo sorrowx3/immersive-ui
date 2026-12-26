@@ -1,9 +1,11 @@
 package com.immersiveui;
 
+import java.awt.Rectangle;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.runelite.api.Client;
@@ -76,6 +78,28 @@ final class GameHud
             && client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL) == -1;
     }
 
+    /** Whether the side panel shows no contents. */
+    boolean sidePanelClosed()
+    {
+        return panelClosed() || changes.hidden(client.getWidget(modern
+            ? ToplevelPreEoc.SIDE_CONTAINER : ToplevelOsrsStretch.SIDE_CONTAINER));
+    }
+
+    /** Whether the player fights, or stopped within the delay under General. */
+    boolean fighting()
+    {
+        return combat.visible(1 + Math.max(0, config.combatLinger()));
+    }
+
+    /** Orbs and tabs that can sit next to the side panel. */
+    List<Rectangle> besidePanel()
+    {
+        List<Rectangle> bounds = menuTabs.visible(modern);
+        Rectangle reserved = orbs.reservedOrbs();
+        if (reserved != null) bounds.add(reserved);
+        return bounds;
+    }
+
     void resetMinimap()
     {
         minimapHidden = null;
@@ -133,7 +157,7 @@ final class GameHud
         }
         modern = mapWidgets == MapWidgets.MODERN;
         closed = panelClosed();
-        fighting = combat.visible(1 + Math.max(0, config.combatLinger()));
+        fighting = fighting();
         setMouseHidden(hidden || filterMouse());
         changes.begin();
         try

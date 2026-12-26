@@ -9,12 +9,17 @@ import net.runelite.api.gameval.VarbitID;
 
 final class CombatTimer
 {
+    // About five seconds after you stop targeting them, like RuneLite's Opponent Information.
+    private static final int OPPONENT_TICKS = 8;
+    private Player opponent;
+    private int opponentTick;
     private int lastTick = -1;
     private int sampledTick;
 
     void reset()
     {
         lastTick = -1;
+        opponent = null;
     }
 
     void sample(Client client)
@@ -24,6 +29,12 @@ final class CombatTimer
         sampledTick = client.getTickCount();
         Player player = client.getLocalPlayer();
         Actor target = player == null ? null : player.getInteracting();
+        if (target instanceof Player)
+        {
+            opponent = (Player) target;
+            opponentTick = sampledTick;
+        }
+        else if (sampledTick < opponentTick || sampledTick - opponentTick >= OPPONENT_TICKS) opponent = null;
         if (target instanceof NPC)
         {
             // Some NPCs only become attackable in a form chosen by a game variable.
@@ -40,10 +51,21 @@ final class CombatTimer
                 }
             }
         }
-        else if (target instanceof Player && client.getVarbitValue(VarbitID.PVP_AREA_CLIENT) == 1)
+        else if (target instanceof Player && pvp(client))
         {
             lastTick = sampledTick;
         }
+    }
+
+    /** Whether this is the player you target, or did a moment ago. */
+    boolean opponent(Actor actor)
+    {
+        return actor != null && actor == opponent;
+    }
+
+    static boolean pvp(Client client)
+    {
+        return client.getVarbitValue(VarbitID.PVP_AREA_CLIENT) == 1;
     }
 
     boolean visible(int delay)
