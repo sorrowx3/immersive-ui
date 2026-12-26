@@ -192,39 +192,44 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.TICKS)
     default int combatLinger() { return 5; }
 
-    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = general, position = 1,
+    @ConfigItem(keyName = "orbInset", name = "Side panel spacing (px)", section = general, position = 1,
+        description = "Space between the side panel and the status orbs, buffs and debuffs attached to it. Each buff and debuff panel also has its own distance, added to this.")
+    @Range(min = 0, max = 60)
+    default int orbInset() { return 10; }
+
+    @ConfigItem(keyName = "mouseText", name = "Mouseover text", section = general, position = 2,
         description = "Filter the native top-left action label. Hide listed hides the actions below. Right-click options stay available.")
     default MouseText mouseText() { return MouseText.NATIVE; }
 
-    @ConfigItem(keyName = "actions", name = "Actions to hide", section = general, position = 2,
+    @ConfigItem(keyName = "actions", name = "Actions to hide", section = general, position = 3,
         description = "Comma-separated action names or full actions with targets. Case insensitive.")
     default String actions() { return "Walk here"; }
 
-    @ConfigItem(keyName = "toggleHud", name = "Hide HUD shortcut", section = general, position = 3,
+    @ConfigItem(keyName = "toggleHud", name = "Hide HUD shortcut", section = general, position = 4,
         description = "Hide HUD controls while keeping the side panel, its tabs and status bars available. Press again to restore.")
     default Keybind toggleHud() { return new Keybind(KeyEvent.VK_H, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "pauseKey", name = "Native layout shortcut", section = general, position = 4,
+    @ConfigItem(keyName = "pauseKey", name = "Native layout shortcut", section = general, position = 5,
         description = "Suspend every Immersive UI feature except this shortcut. Press again to resume.")
     default Keybind pauseKey() { return new Keybind(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "toggleChat", name = "Chat shortcut", section = general, position = 5,
+    @ConfigItem(keyName = "toggleChat", name = "Chat shortcut", section = general, position = 6,
         description = "Show or hide the chat box. Also opens it if you closed it with a chat tab. Input prompts take priority.")
     default Keybind toggleChat() { return new Keybind(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "toggleMinimap", name = "Minimap shortcut", section = general, position = 6,
+    @ConfigItem(keyName = "toggleMinimap", name = "Minimap shortcut", section = general, position = 7,
         description = "Hide or show the minimap without changing saved visibility. Clear the binding to disable it.")
     default Keybind toggleMinimap() { return new Keybind(KeyEvent.VK_M, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK); }
 
-    @ConfigItem(keyName = "includeCompass", name = "Minimap shortcut hides compass", section = general, position = 7,
+    @ConfigItem(keyName = "includeCompass", name = "Minimap shortcut hides compass", section = general, position = 8,
         description = "Hide the compass when the shortcut hides the map. Showing the map restores the normal compass setting.")
     default boolean includeCompass() { return true; }
 
-    @ConfigItem(keyName = "includeMinimapButtons", name = "Minimap shortcut hides buttons", section = general, position = 8,
+    @ConfigItem(keyName = "includeMinimapButtons", name = "Minimap shortcut hides buttons", section = general, position = 9,
         description = "Also hide the XP button, world map, store, activity adviser, Wiki banner and Modern logout X with the minimap shortcut. Showing the map restores their individual settings.")
     default boolean includeMinimapButtons() { return false; }
 
-    @ConfigItem(keyName = "includeOrbs", name = "Minimap shortcut hides orbs", section = general, position = 9,
+    @ConfigItem(keyName = "includeOrbs", name = "Minimap shortcut hides orbs", section = general, position = 10,
         description = "Also hide the status orbs with the minimap shortcut. Showing the map restores their own visibility.")
     default boolean includeOrbs() { return false; }
 
@@ -304,22 +309,17 @@ public interface ImmersiveUIConfig extends Config
         description = "Left and right are columns. Above and below are rows. The orbs use the opposite side if they do not fit. Native keeps the game's curve, or a row for Stone strip and Black cells. Native at the side panel and Two rows sit above the side panel or below the minimap. With Free movement, this only sets the shape.")
     default OrbSide orbSide() { return OrbSide.NATIVE; }
 
-    @ConfigItem(keyName = "orbInset", name = "Inset (px)", section = orbs, position = 5,
-        description = "Space between the side panel and the orbs attached to it, in every style. Buff and debuff panels at the side panel keep the same space.")
-    @Range(min = 0, max = 60)
-    default int orbInset() { return 8; }
-
-    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 6,
+    @ConfigItem(keyName = "gap", name = "Native orb gap (px)", section = orbs, position = 5,
         description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells always sit together.")
     @Range(min = 0, max = 60)
     default int gap() { return 3; }
 
-    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 7,
+    @ConfigItem(keyName = "orbBrightness", name = "Fill brightness (%)", section = orbs, position = 6,
         description = "Dims the Stone strip meters and Black cells. 100% matches the bars. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
-    @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 8,
+    @ConfigItem(keyName = "orbTransparency", name = "Background transparency (%)", section = orbs, position = 7,
         description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
     @Range(min = 0, max = 100)
     default int orbTransparency() { return 60; }
@@ -446,8 +446,8 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 3, max = 30)
     default int barWidth() { return 8; }
 
-    @ConfigItem(keyName = "inset", name = "Inset (px)", section = bars, position = 9,
-        description = "Zero follows the panel border. Positive moves inward and negative moves outward.")
+    @ConfigItem(keyName = "inset", name = "Move inward (px)", section = bars, position = 9,
+        description = "Zero follows the panel border. Positive moves the bars inward and negative moves them outward.")
     @Range(min = -40, max = 40)
     default int inset() { return 0; }
 
@@ -502,24 +502,29 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 0, max = 20)
     default int characterGap() { return 0; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = overhead, position = 11,
+    @ConfigItem(keyName = "characterTransparency", name = "Background transparency (%)", section = overhead, position = 11,
+        description = "How much of the game shows through the black background of the overhead bars. 0% is solid black and 100% has no background. Fills and numbers are unaffected.")
+    @Range(min = 0, max = 100)
+    default int characterTransparency() { return 60; }
+
+    @ConfigItem(keyName = "characterHeight", name = "Raise (px)", section = overhead, position = 12,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     default int characterHeight() { return 0; }
 
-    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 12,
+    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 13,
         description = "Keep the bars at one height above your tile. When off, they follow the height of your character's model, including weapons and animations.")
     default boolean characterFixed() { return false; }
 
-    @ConfigItem(keyName = "replaceBars", name = "Replace everyone's bars", section = overhead, position = 13,
+    @ConfigItem(keyName = "replaceBars", name = "Replace everyone's bars", section = overhead, position = 14,
         description = "Replace the game's hitpoints bars over you, other players and monsters with this style while Show bars is on. Turn off to keep the native bars over everyone else.")
     default boolean replaceBars() { return true; }
 
-    @ConfigItem(keyName = "replaceText", name = "Monster numbers", section = overhead, position = 14,
+    @ConfigItem(keyName = "replaceText", name = "Monster numbers", section = overhead, position = 15,
         description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Monsters without a known maximum show a percentage, and so does the player you target if Opponent numbers is on.")
     default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
 
-    @ConfigItem(keyName = "playerText", name = "Opponent numbers", section = overhead, position = 15,
+    @ConfigItem(keyName = "playerText", name = "Opponent numbers", section = overhead, position = 16,
         description = "Show how full the bar is as a percentage over the player you target, and for five seconds after. Bars over all other players have no number.")
     default boolean playerText() { return false; }
 
@@ -551,15 +556,10 @@ public interface ImmersiveUIConfig extends Config
         description = "Change the hitpoints colour for poison, venom and disease, and run energy for stamina. Your colours get lighter while a prayer, run or special attack is on, and special attack gets darker while your weapon has none. Turn off to keep one colour for each orb and bar.")
     default boolean characterStates() { return true; }
 
-    @ConfigItem(keyName = "characterFlickColor", name = "Prayer bar tick", section = colours, position = 5,
-        description = "Colour and opacity of the Prayer bar tick line.")
+    @ConfigItem(keyName = "characterFlickColor", name = "Prayer tick colour", section = colours, position = 5,
+        description = "Colour and opacity of the line that Prayer bar tick, under Overhead bars, sweeps across the prayer bar.")
     @Alpha
     default Color characterFlickColor() { return Color.WHITE; }
-
-    @ConfigItem(keyName = "characterTransparency", name = "Overhead transparency (%)", section = colours, position = 6,
-        description = "How much of the game shows through the black background of the overhead bars. 0% is solid black and 100% has no background. Fills and numbers are unaffected.")
-    @Range(min = 0, max = 100)
-    default int characterTransparency() { return 60; }
 
     @ConfigSection(name = "Bar effects", description = "Make your bars glow or breathe when a value passes its threshold.",
         position = 7, closedByDefault = true)

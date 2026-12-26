@@ -117,8 +117,10 @@ public class PluginLifecycleTest
             assertEquals("glow", groups.get(meter + "GlowMode"));
             assertEquals("glow", groups.get(meter + "GlowValue"));
         }
+        assertEquals("general", groups.get("orbInset"));
+        assertEquals("overhead", groups.get("characterTransparency"));
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap", "orbInset",
+        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap",
             "anchor"})
             assertEquals("orbs", groups.get(key));
         for (String key : new String[]{"block", "hp", "prayer", "runOrb", "spec"}) assertFalse(groups.containsKey(key));
@@ -135,7 +137,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 16, 7, 14, 17, 13, 15, 14};
+        int[] sizes = {11, 12, 19, 10, 17, 6, 14, 17, 13, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -271,7 +273,22 @@ public class PluginLifecycleTest
             else verify(settings).setConfiguration(group, "orbInset", Integer.valueOf(old[2]));
             verify(settings).setConfiguration(group, "insetImported", true);
         }
-        assertEquals(8, new ImmersiveUIConfig() {}.orbInset());
+        assertEquals(10, new ImmersiveUIConfig() {}.orbInset());
+    }
+
+    @Test
+    public void theOldInsetDefaultRisesOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"8", null}, {"6", null}, {"8", "true"}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "insetImported")).thenReturn("true");
+            when(settings.getConfiguration(group, "orbInset")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "insetRaised")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings, times("8".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbInset", 10);
+        }
     }
 
     @Test
@@ -332,8 +349,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the six markers.
-        verify(chosen, times(6)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the seven markers.
+        verify(chosen, times(7)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test
