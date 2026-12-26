@@ -140,7 +140,7 @@ Custom HP Bar changes the same native bars, so turn it off while you use this op
 
 ## Bar colours
 
-Each stat has one colour, shared by the side panel bars and the overhead bars. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start unset, so each bar matches the game's orb and follows your resource pack. Pick a colour to replace it, with its own opacity. To go back, right-click the setting's name and choose **Reset**. The hitpoints colour also applies to the bars over monsters and other players.
+Each stat has one colour, shared by the side panel bars and the overhead bars. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with the colours of the game's own orbs. While a setting has that colour, its bar also follows the orbs of your resource pack. Pick another colour to replace it, with its own opacity. To go back, right-click the setting's name and choose **Reset**. The hitpoints colour also applies to the bars over monsters and other players.
 
 If an earlier version had different colours for the two sets of bars, the overhead colour is kept.
 
@@ -187,7 +187,7 @@ Each entry is an icon with at most one number beside it. Debuffs that hurt you a
 | White number on the icon | Damage to come, or prayer drain for corruption |
 | Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 20, close to the game's own icons. At 14, each row is about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them, and set how see-through it is with **Background transparency (%)**. It starts at 60%, like the overhead bars. The icons come from the game and follow your resource pack.
+**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size (px)** starts at 20, close to the game's own icons. At 14, each row is about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them, and set how see-through it is with **Background transparency (%)**. It starts at 90%. The icons come from the game and follow your resource pack.
 
 ### Panel position
 

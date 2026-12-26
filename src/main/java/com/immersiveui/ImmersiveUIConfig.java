@@ -487,24 +487,24 @@ public interface ImmersiveUIConfig extends Config
     String colours = "colours";
 
     @ConfigItem(keyName = "hpColor", name = "Hitpoints", section = colours, position = 0,
-        description = "Colour and opacity of the hitpoints bar, at the side panel and overhead. It also applies to the hitpoints bars over everyone else. Until you pick one it matches the hitpoints orb. Right-click the name to reset it.")
+        description = "Colour and opacity of the hitpoints bar, at the side panel and overhead. It also applies to the hitpoints bars over everyone else. The default is the colour of the game's hitpoints orb, and follows your resource pack. Right-click the name to reset it.")
     @Alpha
-    default Color hpColor() { return null; }
+    default Color hpColor() { return MeterColours.HITPOINTS; }
 
     @ConfigItem(keyName = "prayerColor", name = "Prayer", section = colours, position = 1,
-        description = "Colour and opacity of the prayer bar, at the side panel and overhead. Until you pick one it matches the prayer orb. Right-click the name to reset it.")
+        description = "Colour and opacity of the prayer bar, at the side panel and overhead. The default is the colour of the game's prayer orb, and follows your resource pack. Right-click the name to reset it.")
     @Alpha
-    default Color prayerColor() { return null; }
+    default Color prayerColor() { return MeterColours.PRAYER; }
 
     @ConfigItem(keyName = "runColor", name = "Run energy", section = colours, position = 2,
-        description = "Colour and opacity of the run energy bar, at the side panel and overhead. Until you pick one it matches the run energy orb. Right-click the name to reset it.")
+        description = "Colour and opacity of the run energy bar, at the side panel and overhead. The default is the colour of the game's run energy orb, and follows your resource pack. Right-click the name to reset it.")
     @Alpha
-    default Color runColor() { return null; }
+    default Color runColor() { return MeterColours.RUN; }
 
     @ConfigItem(keyName = "specialColor", name = "Special attack", section = colours, position = 3,
-        description = "Colour and opacity of the special attack bar, at the side panel and overhead. Until you pick one it matches the special attack orb. Right-click the name to reset it.")
+        description = "Colour and opacity of the special attack bar, at the side panel and overhead. The default is the colour of the game's special attack orb, and follows your resource pack. Right-click the name to reset it.")
     @Alpha
-    default Color specialColor() { return null; }
+    default Color specialColor() { return MeterColours.SPECIAL; }
 
     @ConfigItem(keyName = "characterStates", name = "State colours", section = colours, position = 4,
         description = "Change the bar colours for poison, venom and disease, active prayers, running, stamina and special attack, as the orbs do. Turn off to keep one colour for each bar.")
@@ -652,7 +652,7 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "panelTransparency", name = "Background transparency (%)", section = panels, position = 13,
         description = "How much of the game shows through the background while Background is on. 0% is solid black and 100% has no background.")
     @Range(min = 0, max = 100)
-    default int panelTransparency() { return 60; }
+    default int panelTransparency() { return 90; }
 
     @ConfigItem(keyName = "panelWarning", name = "Turn yellow at (s)", section = panels, position = 14,
         description = "Turn a timer yellow this many seconds before it ends.")

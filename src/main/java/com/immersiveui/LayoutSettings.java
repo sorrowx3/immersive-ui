@@ -25,6 +25,16 @@ final class LayoutSettings
         regroup(settings);
         chooseEffects(settings);
         followModel(settings);
+        lighten(settings);
+    }
+
+    // The background of the buff and debuff panels started at 60%.
+    private static void lighten(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "transparencyImported") != null) return;
+        if ("60".equals(settings.getConfiguration(GROUP, "panelTransparency")))
+            settings.setConfiguration(GROUP, "panelTransparency", new ImmersiveUIConfig() {}.panelTransparency());
+        settings.setConfiguration(GROUP, "transparencyImported", true);
     }
 
     // Fixed position was on by default, and now starts off.
@@ -52,10 +62,10 @@ final class LayoutSettings
     private static void regroup(ConfigManager settings)
     {
         if (settings.getConfiguration(GROUP, "layoutImported") != null) return;
-        shareColour(settings, "hpColor", "characterHpColor", HITPOINTS);
-        shareColour(settings, "prayerColor", "characterPrayerColor", PRAYER);
-        shareColour(settings, "runColor", "characterRunColor", RUN);
-        shareColour(settings, "specialColor", "characterSpecialColor", SPECIAL);
+        shareColour(settings, "hpColor", "characterHpColor", HITPOINTS, MeterColours.HITPOINTS);
+        shareColour(settings, "prayerColor", "characterPrayerColor", PRAYER, MeterColours.PRAYER);
+        shareColour(settings, "runColor", "characterRunColor", RUN, MeterColours.RUN);
+        shareColour(settings, "specialColor", "characterSpecialColor", SPECIAL, MeterColours.SPECIAL);
 
         String delay = settings.getConfiguration(GROUP, "hideAfterCombatDelay");
         if (delay != null && !"0".equals(delay)) settings.setConfiguration(GROUP, "barsVisibility", BarVisibility.IN_COMBAT);
@@ -73,12 +83,13 @@ final class LayoutSettings
     }
 
     // Both sets of bars had their own colours. An overhead colour was always picked by hand, so it wins.
-    private static void shareColour(ConfigManager settings, String key, String overhead, Color[] defaults)
+    private static void shareColour(ConfigManager settings, String key, String overhead, Color[] defaults,
+        Color usual)
     {
         Color picked = settings.getConfiguration(GROUP, overhead, Color.class);
         if (picked != null) settings.setConfiguration(GROUP, key, picked);
         else if (Arrays.asList(defaults).contains(settings.getConfiguration(GROUP, key, Color.class)))
-            settings.unsetConfiguration(GROUP, key);
+            settings.setConfiguration(GROUP, key, usual);
         settings.unsetConfiguration(GROUP, overhead);
     }
 }

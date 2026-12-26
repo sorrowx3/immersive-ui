@@ -153,17 +153,17 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.BarEffect.GLOW, defaults.panelEffect());
         assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
         assertEquals(20, defaults.panelSize());
-        assertEquals(defaults.orbTransparency(), defaults.panelTransparency());
+        assertEquals(90, defaults.panelTransparency());
         assertEquals(14, defaults.characterBarHeight());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
         assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
-        // Unset colours follow the orbs.
-        assertNull(defaults.hpColor());
-        assertNull(defaults.prayerColor());
-        assertNull(defaults.runColor());
-        assertNull(defaults.specialColor());
+        // The colours of the game's own orbs.
+        assertEquals(new Color(0x980502), defaults.hpColor());
+        assertEquals(new Color(0x3b2b58), defaults.prayerColor());
+        assertEquals(new Color(0x919185), defaults.runColor());
+        assertEquals(new Color(0x279cb9), defaults.specialColor());
         assertEquals(ImmersiveUIConfig.PrayerFlick.OFF, defaults.characterFlick());
         Set<String> keys = groups.keySet();
         assertTrue(keys.contains("pauseKey"));
@@ -224,11 +224,11 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "runColor", Color.class)).thenReturn(Color.PINK);
         when(settings.getConfiguration(group, "specialColor", Color.class)).thenReturn(new Color(237, 198, 54, 210));
         LayoutSettings.upgrade(settings);
-        verify(settings).unsetConfiguration(group, "hpColor");
+        verify(settings).setConfiguration(group, "hpColor", MeterColours.HITPOINTS);
         verify(settings).setConfiguration(group, "prayerColor", Color.CYAN);
         verify(settings, never()).setConfiguration(eq(group), eq("runColor"), any(Color.class));
         verify(settings, never()).unsetConfiguration(group, "runColor");
-        verify(settings).unsetConfiguration(group, "specialColor");
+        verify(settings).setConfiguration(group, "specialColor", MeterColours.SPECIAL);
         verify(settings).setConfiguration(group, "layoutImported", true);
     }
 
@@ -243,11 +243,13 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "glowEnabled")).thenReturn("false");
         when(settings.getConfiguration(group, "panelSize")).thenReturn("14");
         when(settings.getConfiguration(group, "characterFixed")).thenReturn("true");
+        when(settings.getConfiguration(group, "panelTransparency")).thenReturn("60");
         when(settings.getConfiguration(group, "panelVisibility")).thenReturn("WITH_PANEL");
         LayoutSettings.upgrade(settings);
         when(settings.getConfiguration(group, "layoutImported")).thenReturn("true");
         when(settings.getConfiguration(group, "effectsImported")).thenReturn("true");
         when(settings.getConfiguration(group, "positionImported")).thenReturn("true");
+        when(settings.getConfiguration(group, "transparencyImported")).thenReturn("true");
         LayoutSettings.upgrade(settings);
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
@@ -256,6 +258,7 @@ public class PluginLifecycleTest
         verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
         verify(settings, times(1)).setConfiguration(group, "panelSize", 20);
         verify(settings, times(1)).setConfiguration(group, "characterFixed", false);
+        verify(settings, times(1)).setConfiguration(group, "panelTransparency", 90);
         verify(settings, times(1)).setConfiguration(group, "panelVisibility", ImmersiveUIConfig.PanelVisibility.ALWAYS);
 
         ConfigManager chosen = mock(ConfigManager.class);
@@ -265,8 +268,8 @@ public class PluginLifecycleTest
         when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
         when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the three markers.
-        verify(chosen, times(3)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the four markers.
+        verify(chosen, times(4)).setConfiguration(eq(group), anyString(), any(Object.class));
     }
 
     @Test
