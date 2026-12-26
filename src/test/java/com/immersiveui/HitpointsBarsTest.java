@@ -4,18 +4,26 @@ import com.immersiveui.ImmersiveUIConfig.HitpointsText;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import net.runelite.api.Client;
 import net.runelite.api.IndexedObjectSet;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
+import net.runelite.api.WorldType;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.RenderCallbackManager;
 import net.runelite.client.game.NPCManager;
+import net.runelite.client.hiscore.HiscoreEndpoint;
+import net.runelite.client.hiscore.HiscoreManager;
+import net.runelite.client.hiscore.HiscoreResult;
+import net.runelite.client.hiscore.HiscoreSkill;
+import net.runelite.client.hiscore.Skill;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -31,6 +39,7 @@ public class HitpointsBarsTest
     private final NPC npc = mock(NPC.class);
     private final NPCManager npcs = mock(NPCManager.class);
     private final RenderCallbackManager visibility = mock(RenderCallbackManager.class);
+    private final HiscoreManager hiscores = mock(HiscoreManager.class);
     private final Settings config = new Settings();
     private final ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
     private HitpointsBars bars;
@@ -38,13 +47,14 @@ public class HitpointsBarsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, restyle = true, own = true;
+        boolean show = true, restyle = true, own = true, players = true;
         HitpointsText text = HitpointsText.HITPOINTS;
 
         @Override public boolean characterBars() { return show; }
         @Override public boolean characterHp() { return own; }
         @Override public boolean replaceBars() { return restyle; }
         @Override public HitpointsText replaceText() { return text; }
+        @Override public boolean playerText() { return players; }
     }
 
     @Before
@@ -71,7 +81,7 @@ public class HitpointsBarsTest
         when(npc.getId()).thenReturn(7);
         CharacterBars own = new CharacterBars(plugin, client, config, new GameHud(client, config), new StatusEffects(),
             new GameSprites(client));
-        bars = new HitpointsBars(plugin, client, config, own, npcs, visibility);
+        bars = new HitpointsBars(plugin, client, config, own, npcs, visibility, hiscores);
     }
 
     private static <T> IndexedObjectSet<T> set(List<T> items)
@@ -172,6 +182,38 @@ public class HitpointsBarsTest
         // Another monster of the same type.
         when(client.getVarbitValue(VarbitID.HPBAR_HUD_HP)).thenReturn(100);
         assertFalse(same(exact, shown(HitpointsText.HITPOINTS)));
+    }
+
+    @Test
+    public void onlyTheOpponentIsLookedUpAndShowsHitpoints()
+    {
+        when(client.getWorldType()).thenReturn(EnumSet.of(WorldType.MEMBERS));
+        when(client.getTickCount()).thenReturn(100);
+        when(other.getName()).thenReturn("<col=ff0000>Some one</col>");
+        health(other, 15, 30);
+        BufferedImage percent = shown(HitpointsText.HITPOINTS);
+        verifyNoInteractions(hiscores);
+
+        when(player.getInteracting()).thenReturn(other);
+        assertTrue(same(percent, shown(HitpointsText.HITPOINTS)));
+        when(hiscores.lookupAsync("Some one", HiscoreEndpoint.NORMAL))
+            .thenReturn(new HiscoreResult("Some one", Map.of(HiscoreSkill.HITPOINTS, new Skill(1, 99, 1))));
+        BufferedImage number = shown(HitpointsText.HITPOINTS);
+        assertFalse(same(percent, number));
+        assertTrue(same(percent, shown(HitpointsText.PERCENT)));
+
+        // It lasts for a moment after the fight.
+        when(player.getInteracting()).thenReturn(null);
+        when(client.getTickCount()).thenReturn(108);
+        assertTrue(same(number, shown(HitpointsText.HITPOINTS)));
+        when(client.getTickCount()).thenReturn(109);
+        assertTrue(same(percent, shown(HitpointsText.HITPOINTS)));
+
+        when(player.getInteracting()).thenReturn(other);
+        clearInvocations(hiscores);
+        config.players = false;
+        assertTrue(same(shown(HitpointsText.OFF), shown(HitpointsText.HITPOINTS)));
+        verifyNoInteractions(hiscores);
     }
 
     private BufferedImage shown(HitpointsText text)

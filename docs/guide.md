@@ -149,7 +149,10 @@ Enable **Above character → Show bars** to stack cells above your own character
 
 - Monsters show hitpoints worked out from RuneLite's list of maximums. The number is exact for small monsters and an estimate for larger ones. In raids, where monsters scale with the team, it can be further off.
 - A boss with the game's own boss bar shows its exact hitpoints.
-- Other players, and monsters without a known maximum, show a percentage.
+- The player you are fighting shows estimated hitpoints, worked out from their level on the hiscores as in RuneLite's Opponent Information. It lasts five seconds after you stop attacking or facing them. Players who are not on the hiscores show a percentage.
+- Other players, and monsters without a known maximum, show a percentage. Only the player you are fighting is looked up.
+
+Turn off **Numbers on players** to leave the bars over other players without a number.
 
 Custom HP Bar changes the same native bars, so turn it off while you use this option.
 

@@ -21,6 +21,7 @@ import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.ProfileChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
+import net.runelite.client.hiscore.HiscoreManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
@@ -46,6 +47,7 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private ItemManager items;
     @Inject private NPCManager npcs;
     @Inject private RenderCallbackManager visibility;
+    @Inject private HiscoreManager hiscores;
     @Inject private ImmersiveUIConfig config;
 
     private static final String HD_MINIMAP = "HD Minimap";
@@ -89,7 +91,7 @@ public class ImmersiveUIPlugin extends Plugin
         nativeBar = new NativeHealthBar(client);
         GameSprites sprites = new GameSprites(client);
         characterBars = new CharacterBars(this, client, config, hud, effects, sprites);
-        hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
+        hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility, hiscores);
         effectPanels = new EffectPanels(this, client, config, hud, effects, buffs, items, sprites);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.

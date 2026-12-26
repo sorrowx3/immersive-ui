@@ -522,28 +522,32 @@ public interface ImmersiveUIConfig extends Config
     default boolean replaceBars() { return true; }
 
     @ConfigItem(keyName = "replaceText", name = "Others' numbers", section = character, position = 7,
-        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. Other players and monsters without a known maximum show a percentage.")
+        description = "Hitpoints are estimates for most larger monsters, because the game only sends how full a bar is. They are exact for small monsters and for a boss with the game's own boss bar. The player you are fighting uses their hitpoints level from the hiscores. Other players and monsters without a known maximum show a percentage.")
     default HitpointsText replaceText() { return HitpointsText.HITPOINTS; }
 
-    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 8,
+    @ConfigItem(keyName = "playerText", name = "Numbers on players", section = character, position = 8,
+        description = "Show those numbers over other players too. Turn off to leave their bars without a number and stop hiscores lookups.")
+    default boolean playerText() { return true; }
+
+    @ConfigItem(keyName = "characterStates", name = "State colours", section = character, position = 9,
         description = "Change colour for poison, venom and disease, active prayers, running, stamina and special attack. Turn off to keep one colour for each bar.")
     default boolean characterStates() { return true; }
 
-    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 9,
+    @ConfigItem(keyName = "characterGap", name = "Gap (px)", section = character, position = 10,
         description = "Space between the stacked bars. At zero they share a border.")
     @Range(min = 0, max = 20)
     default int characterGap() { return 0; }
 
-    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 10,
+    @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = character, position = 11,
         description = "Keep the bars at one height above your tile. Turn off to follow the height of your character's model, including weapons and animations.")
     default boolean characterFixed() { return true; }
 
-    @ConfigItem(keyName = "characterHeight", name = "Height adjustment (px)", section = character, position = 11,
+    @ConfigItem(keyName = "characterHeight", name = "Height adjustment (px)", section = character, position = 12,
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     default int characterHeight() { return 0; }
 
-    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 12,
+    @ConfigItem(keyName = "characterCombat", name = "Only in combat", section = character, position = 13,
         description = "Show the bars only while you fight, and for the Combat ends after delay under Display.")
     default boolean characterCombat() { return false; }
 
