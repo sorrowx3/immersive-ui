@@ -56,7 +56,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 ## Orbs and minimap
 
-**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The icons stay visible and follow your resource pack. **Display → Orb fill brightness (%)** starts at 100% and affects only the coloured fills.
+**Status orbs → Orb style** defaults to **Native**. Choose **Minimal** to give Hitpoints, Prayer, Run Energy and Special Attack black backgrounds with coloured fills that drain as you use each resource. The icons stay visible and follow your resource pack. **Fill brightness (%)** starts at 100% and affects only the coloured fills.
 
 ![Orb value modes with numbers on every orb, only on the hovered prayer orb, or on none](docs/media/orb-values.png)
 

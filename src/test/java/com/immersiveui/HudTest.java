@@ -347,7 +347,7 @@ public class HudTest
             Graphics2D g = canvas.createGraphics();
             try
             {
-                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.NEVER);
+                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
                 for (int i = 0; i < ORB_PARTS.length; i++)
                 {
                     assertEquals(34, widgets.get(ORB_PARTS[i][0]).getWidth());
@@ -385,7 +385,7 @@ public class HudTest
         Graphics2D graphics = canvas.createGraphics();
         try
         {
-            hud.orbs.minimal.draw(graphics, ImmersiveUIConfig.OrbValues.NEVER);
+            hud.orbs.minimal.draw(graphics, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
             return canvas.getRGB(17, 17);
         }
         finally
@@ -443,13 +443,13 @@ public class HudTest
             Graphics2D g = canvas.createGraphics();
             try
             {
-                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ALWAYS);
+                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL);
                 assertEquals(Color.BLACK.getRGB(), canvas.getRGB(50, 43));
                 assertEquals(0xff8f0602, canvas.getRGB(50, 55));
                 assertEquals(0xffc60803, canvas.getRGB(50, 49)); // icon retains full colour
                 brightness[0] = 100;
                 hud.update();
-                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ALWAYS);
+                hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL);
                 assertEquals(0xffc60803, canvas.getRGB(50, 55));
             }
             finally
@@ -556,23 +556,23 @@ public class HudTest
         try
         {
             when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(40, 17));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ALWAYS);
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL);
             int[] shown = canvas.getRGB(23, 0, 34, 34, null, 0, 34);
             assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, 12));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.NEVER);
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
             int[] hidden = canvas.getRGB(23, 0, 34, 34, null, 0, 34);
             assertEquals(Color.WHITE.getRGB(), canvas.getRGB(40, 17));
             for (int y = 22; y < 30; y++)
                 for (int x = 33; x < 47; x++) assertEquals(Color.BLACK.getRGB(), canvas.getRGB(x, y));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ON_MOUSEOVER);
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
             assertArrayEquals(shown, canvas.getRGB(23, 0, 34, 34, null, 0, 34));
             assertArrayEquals(hidden, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
             when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(40, 51));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ON_MOUSEOVER);
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
             assertArrayEquals(hidden, canvas.getRGB(23, 0, 34, 34, null, 0, 34));
             assertArrayEquals(shown, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
             when(client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(23, 34));
-            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.ON_MOUSEOVER);
+            hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
             assertArrayEquals(hidden, canvas.getRGB(23, 34, 34, 34, null, 0, 34));
         }
         finally
@@ -887,7 +887,6 @@ public class HudTest
             public Anchor anchor() { return Anchor.FREE_MOVEMENT; }
             public Layout layout() { return shape[0]; }
             public boolean includeOrbs() { return true; }
-            public int offsetX() { return 200; }
         });
         Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, null, 689, 0, 211, 207);
         Widget base = widget(Orbs.UNIVERSE, map, 0, 10, 207, 197);
@@ -937,7 +936,7 @@ public class HudTest
         handle.setPreferredLocation(null);
         handle.render(null);
         hud.update();
-        assertEquals(new Point(783, 219), OrbLayout.origin(hp));
+        assertEquals(new Point(736, 219), OrbLayout.origin(hp));
         hud.reset();
         assertEquals(new Point(697, 47), OrbLayout.origin(hp));
         assertNull(handle.render(null));
@@ -2047,7 +2046,7 @@ public class HudTest
         BufferedImage image = new BufferedImage(60, 60, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = image.createGraphics();
         hud.update();
-        hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbValues.NEVER);
+        hud.orbs.minimal.draw(g, ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
         g.dispose();
         return image.getRGB(10, 25);
     }

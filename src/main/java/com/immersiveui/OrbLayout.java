@@ -17,6 +17,9 @@ final class OrbLayout
         "hp", Orbs.ORB_HEALTH, "prayer", Orbs.ORB_PRAYER,
         "run", Orbs.ORB_RUNENERGY, "spec", Orbs.ORB_SPECENERGY);
 
+    // Space below the minimap for custom arrangements, or above the side panel.
+    private static final int MARGIN = 12;
+
     private final Client client;
     private final ImmersiveUIConfig config;
     private final WidgetChanges changes;
@@ -84,7 +87,7 @@ final class OrbLayout
         Rectangle panel = tabs.classicPanel();
         Point anchor = panel == null ? origin(side) : panel.getLocation();
         int width = panel == null ? side.getWidth() : panel.width;
-        anchor.translate((width - box.width) / 2 + config.offsetX(), -box.height - config.offsetY());
+        anchor.translate((width - box.width) / 2, -box.height - MARGIN);
         return anchor;
     }
 
@@ -138,8 +141,7 @@ final class OrbLayout
         Rectangle bounds = changes.original(map);
         if (config.layout() != ImmersiveUIConfig.Layout.NATIVE)
         {
-            point.translate(bounds.x + (bounds.width - box.width) / 2 + config.offsetX(),
-                bounds.y + bounds.height + config.offsetY());
+            point.translate(bounds.x + (bounds.width - box.width) / 2, bounds.y + bounds.height + MARGIN);
             return point;
         }
 
@@ -164,7 +166,6 @@ final class OrbLayout
             order = HudMath.order(lastOrder);
         }
 
-        int count = 0;
         int width = 0;
         int height = 0;
         List<Widget> slots = new ArrayList<>(4);
@@ -177,14 +178,9 @@ final class OrbLayout
                 width = Math.max(width, size.width);
                 height = Math.max(height, size.height);
                 slots.add(w);
-                count++;
-            }
-            else if (config.keepSlots() && config.layout() != ImmersiveUIConfig.Layout.NATIVE)
-            {
-                slots.add(null);
             }
         }
-        if (count == 0) return;
+        if (slots.isEmpty()) return;
 
         int cw = client.getCanvasWidth();
         int ch = client.getCanvasHeight();
@@ -271,7 +267,6 @@ final class OrbLayout
         for (int i = 0; i < slots.size(); i++)
         {
             Widget orb = slots.get(i);
-            if (orb == null) continue;
             Rectangle target = targets.get(i);
             Rectangle r = minimal.bounds(orb);
             r.x = target.x - parent.x + (target.width - r.width) / 2;

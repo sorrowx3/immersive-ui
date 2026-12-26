@@ -167,7 +167,7 @@ final class GameHud
             if (hideMap) hide(mapWidgets.minimap);
             if (hideMap || config.frame() != ImmersiveUIConfig.FrameStyle.NATIVE)
                 hide(mapWidgets.frame);
-            if (config.orbStyle() == ImmersiveUIConfig.OrbStyle.MINIMAL)
+            if (config.orbStyle() != ImmersiveUIConfig.OrbStyle.NATIVE)
                 orbs.minimal.prepare(config.layout(), config.orbBrightness());
             map(hideMap);
         }

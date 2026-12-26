@@ -54,7 +54,7 @@ final class HudOverlay extends Overlay
         {
             int cw = client.getCanvasWidth(), ch = client.getCanvasHeight();
             if (!hud.hidden && config.frame() == ImmersiveUIConfig.FrameStyle.MINIMAL) drawMapRims(g);
-            if (!hud.hidden) hud.orbs.minimal.draw(g, config.orbValues());
+            if (!hud.hidden) hud.orbs.minimal.draw(g, config.orbStyle());
             if (config.barsEnabled() && hud.combat.visible(config.hideAfterCombatDelay()))
             {
                 Widget side = barPanel();

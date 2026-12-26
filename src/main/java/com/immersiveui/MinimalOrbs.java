@@ -1,6 +1,6 @@
 package com.immersiveui;
 
-import com.immersiveui.ImmersiveUIConfig.OrbValues;
+import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
@@ -228,10 +228,10 @@ final class MinimalOrbs
         return client.getWidget(part.getId()) == part && !changes.hidden(part);
     }
 
-    void draw(Graphics2D g, OrbValues values)
+    void draw(Graphics2D g, OrbStyle style)
     {
         if (faces.isEmpty() || MapWidgets.current(client) == null) return;
-        Point mouse = values == OrbValues.ON_MOUSEOVER ? client.getMouseCanvasPosition() : null;
+        Point mouse = style == OrbStyle.MINIMAL_HOVER ? client.getMouseCanvasPosition() : null;
         for (Face face : faces.values())
         {
             if (!face.current()) continue;
@@ -247,7 +247,7 @@ final class MinimalOrbs
                 if (face.poison != null) drawFill(g, face.poison, x, y, top, FILL / 2);
             }
             // Use the same pixel centres as the disc, excluding the transparent corners.
-            boolean show = values == OrbValues.ALWAYS || mouse != null
+            boolean show = style == OrbStyle.MINIMAL || mouse != null
                 && Math.hypot(mouse.getX() + .5 - x, mouse.getY() + .5 - y) <= face.bounds.width / 2;
             int iconY = y - (show ? 5 : 0);
             g.drawImage(face.icon, x - face.icon.getWidth() / 2, iconY - face.icon.getHeight() / 2, null);

@@ -220,9 +220,25 @@ public class ImmersiveUIPlugin extends Plugin
         String anchor = settings.getConfiguration(ImmersiveUIConfig.GROUP, "anchor");
         if (anchor != null && anchor.matches("(TOP|BOTTOM)_(LEFT|CENTER|RIGHT)"))
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "anchor", ImmersiveUIConfig.Anchor.NATIVE);
+        upgradeOrbValues(settings);
         BarSettings.upgrade(settings);
         TabSettings.upgrade(settings);
         ChatSettings.upgrade(settings);
+    }
+
+    // Show values used to be a separate setting that only affected Minimal orbs.
+    static void upgradeOrbValues(ConfigManager settings)
+    {
+        String values = settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
+        if (values == null) return;
+        if ("MINIMAL".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "orbStyle")))
+        {
+            if ("ON_MOUSEOVER".equals(values))
+                settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.MINIMAL_HOVER);
+            else if ("NEVER".equals(values))
+                settings.setConfiguration(ImmersiveUIConfig.GROUP, "orbStyle", ImmersiveUIConfig.OrbStyle.MINIMAL_ICON);
+        }
+        settings.unsetConfiguration(ImmersiveUIConfig.GROUP, "orbValues");
     }
 
     @Subscribe
@@ -242,7 +258,7 @@ public class ImmersiveUIPlugin extends Plugin
                 {
                     hud.resetChat();
                 }
-                if ("anchor".equals(key) || "offsetX".equals(key) || "offsetY".equals(key))
+                if ("anchor".equals(key))
                 {
                     hud.orbs.setManualLocation(null);
                     if (orbGroup.getPreferredLocation() != null || orbGroup.getPreferredPosition() != null)

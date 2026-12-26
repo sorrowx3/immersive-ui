@@ -17,7 +17,7 @@ For keyboard camera control, enable RuneLite’s [Key Remapping](https://github.
 | Toggle the HUD while keeping the side panel available | Ctrl + Shift + H |
 | Suspend Immersive UI and restore native controls, or resume | Ctrl + Shift + R |
 
-Open **Shortcuts** to change a binding or clear it to disable the shortcut. Under **Toggle minimap**, **Include compass** starts on. **Include status orbs** and **Include minimap buttons** start off. Each switch works independently. The buttons switch covers XP, world map, store, activity adviser, Wiki and the Modern logout X. Showing the map restores individual visibility settings and the orbs' saved position.
+Open **Shortcuts** to change a binding or clear it to disable the shortcut. Under **Toggle minimap**, **Include compass** starts on and **Include minimap buttons** starts off. To hide the orbs with the map too, turn on **Status orbs → Hide with map shortcut**. Each switch works independently. The buttons switch covers XP, world map, store, activity adviser, Wiki and the Modern logout X. Showing the map restores individual visibility settings and the orbs' saved position.
 
 **Ctrl + Shift + M** temporarily overrides the normal minimap setting, so it can also reveal a map hidden by **Hidden** or **With panel**. The native frame hides with the map in resizable layouts. In Minimal mode, each rim follows its own control. Fixed Classic keeps its native frame. Changing the minimap binding or normal visibility clears the override.
 
@@ -32,9 +32,9 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Section | What to change |
 | --- | --- |
 | Shortcuts | Four shortcuts and minimap companions |
-| Display | Combat delay, orb fill brightness, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
+| Display | Combat delay, map and compass frame, XP drops, grave and multicombat icons, mouseover text and action filters |
 | Minimap & buttons | Terrain style, brightness, saturation and map, compass and button visibility |
-| Status orbs | Style, values, visibility, order, spacing and position |
+| Status orbs | Style, fill brightness, visibility, order, spacing and position |
 | Menu tabs | Group preset, arrangement, idle delay, combat visibility, gap handling and 13 individual buttons |
 | Status bars | Combat timeout, meter positions, colours, size, glow timing and thresholds |
 | Chat | Chat box, typing and message sources, then timing, placement and message colours |
@@ -72,14 +72,14 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 
 - In either resizable layout, under **Display → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. Its icons and fills use your resource pack’s artwork when one is active. The fill drains to black from the top. **Display → Orb fill brightness (%)** defaults to 100%. Lower it to as little as 20% to dim the coloured backgrounds independently of icons, numbers and status bars. Fixed Classic always uses the native style.
-- **Status orbs → Show values** controls the numbers on Minimal orbs. **Always** is the default. **On mouseover** reveals the number only on the orb under the pointer. **Never** hides all four numbers. Icons centre themselves whenever the numbers are hidden.
+- **Status orbs → Orb style** defaults to **Native** in both resizable layouts. **Minimal** styles all four visible orbs, even when Cure or Special Attack is unavailable. Its icons and fills use your resource pack’s artwork when one is active. The fill drains to black from the top. **Fill brightness (%)** defaults to 100%. Lower it to as little as 20% to dim the coloured backgrounds independently of icons, numbers and status bars. Fixed Classic always uses the native style.
+- Two more **Orb style** choices change the numbers on Minimal orbs. **Minimal, value on hover** reveals the number only on the orb under the pointer. **Minimal, no value** hides all four numbers. Icons centre themselves whenever the numbers are hidden. Profiles that used the old **Show values** setting keep their choice.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
-- **Anchor → Native** keeps the curve in its original position and centres custom arrangements below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
+- **Anchor → Native** keeps the curve in its original position and centres custom arrangements just below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
 - **Anchor → Free Movement** lets you Alt-drag the visible orbs as one group. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
 - **Anchor → Side Panel** centres the group above the inventory for any arrangement. Drag outside the snap zones to adjust the offset. Dropping into a snap zone takes priority over the panel. Alt-right-click returns the orbs to the panel. RuneLite saves the Free Movement position separately.
-- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden slots collapse unless reserved. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
+- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden orbs leave no gap. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
 - Under **Display**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
 
 ## Menu tabs
