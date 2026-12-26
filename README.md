@@ -95,11 +95,11 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 
 ### Bar effects
 
-<img src="docs/media/bar-effects.gif" width="513" alt="Animation of a low hitpoints bar glowing, another one breathing, and a line sweeping across a prayer bar">
+<img src="docs/media/bar-effects.gif" width="339" alt="Animation of a low hitpoints bar breathing, and a line sweeping across a prayer bar">
 
-*Illustration: the two effects on low hitpoints, and the prayer bar tick.*
+*Illustration: Breathing on low hitpoints, and the prayer bar tick.*
 
-- **Glow** or **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with **Glow** below 10%, and the overhead bars start with no effect.
+- **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with it below 10%, and the overhead bars start with no effect.
 - **Overhead bars → Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. It never shows which prayer to use.
 
 ### Buffs and debuffs
@@ -157,7 +157,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 - **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after** below it.
 - **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. They stay for 20 seconds after the fight ends.
-- **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Glow length](docs/guide.md#bar-effects) to four game ticks.
+- **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For slower breathing, raise [Breath length](docs/guide.md#bar-effects).
 
 ## Layout compatibility
 

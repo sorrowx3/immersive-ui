@@ -62,7 +62,7 @@ final class PanelBars
         if (frame.isEmpty()) return;
         if (classic)
         {
-            // Keep labels and glow off the two tab rows, even on thin bars.
+            // Keep labels off the two tab rows, even on thin bars.
             Graphics2D clipped = (Graphics2D) g.create();
             try
             {
@@ -268,11 +268,7 @@ final class PanelBars
         if (r.width < 3 || r.height < 3) return;
         g.setColor(TRACK);
         g.fillRect(r.x, r.y, r.width, r.height);
-        Color color = bar.color;
-        boolean active = BarGlow.active(config, bar.meter, bar.value, bar.max);
-        if (active && config.panelEffect() == BarEffect.GLOW)
-            color = BarGlow.draw(g, config, color, tickPosition, r.x, r.y, r.width, r.height);
-        g.setColor(color);
+        g.setColor(bar.color);
         double fraction = Math.max(0, Math.min(1, bar.value / bar.max));
         if (bar.vertical())
         {
@@ -284,9 +280,9 @@ final class PanelBars
             int fill = (int) Math.round((r.width - 2) * fraction);
             g.fillRect(r.x + 1, r.y + 1, fill, r.height - 2);
         }
-        if (active && config.panelEffect() == BarEffect.BREATHING)
+        if (config.panelEffect() == BarEffect.BREATHING && BarEffects.reached(config, bar.meter, bar.value, bar.max))
         {
-            g.setColor(BarGlow.breath(config, bar.color, tickPosition));
+            g.setColor(BarEffects.breath(config, bar.color, tickPosition));
             g.fillRect(r.x + 1, r.y + 1, r.width - 2, r.height - 2);
         }
         if (!config.values()) return;

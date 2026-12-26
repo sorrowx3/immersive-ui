@@ -38,7 +38,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Side panel bars | Which bars show and on which edge, when they show, numbers and size |
 | Overhead bars | Your own bars, their size, background and position, then the bars over monsters and other players |
 | Orb & bar colours | One colour for each orb and its bars, state colours and prayer tick colour |
-| Bar effects | Glow or breathing for each set of bars, a threshold for each stat, then speed and strength |
+| Bar effects | Breathing for each set of bars, a threshold for each stat, then speed and strength |
 | Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
 | Tracked effects | A switch for each buff, then each debuff |
 | Chat | Chat box and typing, then the sources, timing and placement of fading messages |
@@ -111,7 +111,7 @@ At **Move inward** zero, Modern bars follow the outer panel frame. In Classic, v
 
 Vertical bars fill upwards and span the full height. Horizontal bars fill from left to right between the vertical bars. Meters on the same edge stack inward in the order above. **Hide full bars** frees the space for the remaining meters.
 
-When upgrading from 1.3, the plugin imports the left and right meters with their colours. If both sides showed the same meter, the left one wins. The previous default glow settings update to the new defaults. Other saved glow values stay in place.
+When upgrading from 1.3, the plugin imports the left and right meters with their colours. If both sides showed the same meter, the left one wins. The previous default **Strength** updates to the new default.
 
 **Visibility** starts on **Always**, which keeps the bars visible whenever the panel is open. **In combat** shows them only while you fight. A profile that used the earlier **Hide after combat delay** switches to **In combat**. **Numbers** starts off.
 
@@ -160,17 +160,16 @@ Profiles with the earlier, brighter defaults switch to the muted ones once. Colo
 
 Bars can warn you when a value passes its threshold. **Side panel bars** and **Overhead bars** each have their own choice:
 
-- **Glow** pulses the fill in its own colour, with a halo around the bar. The side panel bars start with this.
-- **Breathing** slowly tints the whole bar in its own colour and lets it fade again, with no halo. It also shows on a bar that is almost empty.
+- **Breathing** slowly tints the whole bar in its own colour and lets it fade again. It also shows on a bar that is almost empty. The side panel bars start with this.
 - **Off** keeps the bars steady. The overhead bars start with this.
 
-Both effects use the same thresholds, below 10% by default. Set a separate rule for hitpoints, prayer, run energy and special attack. Choose above or below a percentage or a fixed number of points, or turn the effect off for an individual meter. At the exact threshold the bar stays steady. For example, **Below points** with a prayer threshold of **15** starts the effect at 14 prayer.
+Both sets of bars use the same thresholds, below 10% by default. Set a separate rule for hitpoints, prayer, run energy and special attack. Choose above or below a percentage or a fixed number of points, or turn it off for an individual meter. At the exact threshold the bar stays steady. For example, **Below points** with a prayer threshold of **15** starts the effect at 14 prayer.
 
-**Glow length** sets the number of game ticks per glow, from 1 to 10. The default peaks on every game tick with a four-pixel halo. **Breath length** starts at 4 ticks, about two and a half seconds. **Strength** applies to both effects and starts at 35%. Set **Glow length** to **4 ticks** for a slower glow. All triggered bars stay in sync and pause at the next tick boundary if the game stalls. Previous default speeds switch to one tick. Custom speeds round to the nearest whole tick on upgrade.
+**Breath length** sets the number of game ticks per breath, from 2 to 10. It starts at 4 ticks, about two and a half seconds. **Strength** starts at 35%. All triggered bars stay in sync and pause at the next tick boundary if the game stalls. A profile that used the earlier **Glow** effect switches to **Breathing**.
 
-For **Glow**, set **Halo width** to zero to pulse only the fill. The rules follow the meter when you swap sides. An effect never forces a hidden bar to appear.
+The rules follow the meter when you swap sides. An effect never forces a hidden bar to appear.
 
-The overhead bars use effects for hitpoints and prayer only. Run energy and special attack have them only at the side panel.
+The overhead bars breathe for hitpoints and prayer only. Run energy and special attack breathe only at the side panel.
 
 ## Buffs and debuffs
 
@@ -257,7 +256,7 @@ If another plugin shows the same effects, turn them off in one place to avoid se
 | HUD shortcut, orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
 | Overhead bars, and buffs and debuffs | Yes | Yes |
-| Side panel bars and glow | Panel edges | Vertical bars fit the side pillars |
+| Side panel bars and effects | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
 The RuneLite plugin sidebar and unrelated overlays keep their own settings.
@@ -273,7 +272,7 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 1. Resize both supported layouts. Check that the logout X setting only affects Modern. Switch to Fixed Classic and verify that the native interface returns and Immersive UI no longer responds to shortcuts.
 2. Try all three frame styles and check that Fixed Classic keeps its original frame. Drag the map and orbs separately and drop the orbs into a snap zone using **Free movement**. Reset the orbs, choose **Side panel**, try each **Side**, then move the panel. Check the orb menus, click targets and the space between the orbs and the minimap. Switch weapons and verify that the special attack orb never displays artwork the game has removed.
 3. Switch the tabs between **Left**, **Right** and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
-4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a glow threshold.
+4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a breathing threshold.
 5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority. Then close chat by clicking its open tab. Check that the chat shortcut only hides and shows the tabs, and that clicking a tab opens chat again.
 6. Try each minimap inclusion switch separately. Press **Ctrl + Shift + H** with the panel open, then closed. Check that buffs and debuffs hide only while **HUD shortcut hides buffs** is on, and that the overhead bars stay. Type a draft and receive a message, and check that both show while the chat box stays hidden. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Restore the HUD, then suspend the plugin and check the original controls.
 7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.

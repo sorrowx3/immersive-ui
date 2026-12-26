@@ -30,7 +30,7 @@ final class GameHud
     final MenuTabs menuTabs;
     final OrbLayout orbs;
     final CombatTimer combat = new CombatTimer();
-    final BarGlow glow = new BarGlow();
+    final BarEffects effects = new BarEffects();
     private boolean enterToChat;
     private final Set<String> actions = new HashSet<>();
     private final Set<Widget> panelPath = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -130,7 +130,7 @@ final class GameHud
         resetMinimap();
         enterToChat = false;
         combat.reset();
-        glow.reset();
+        effects.reset();
     }
 
     void suspend()
