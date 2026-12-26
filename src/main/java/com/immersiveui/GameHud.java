@@ -168,17 +168,19 @@ final class GameHud
         changes.begin();
         try
         {
+            boolean prompt = promptOpen(client);
+            Widget line = client.getWidget(Chatbox.INPUT);
+            if (locked(line)) enterToChat = true;
             if (hidden)
             {
                 hideHudControls();
+                // The fading messages and the typing line take over, like whenever the chat box is hidden.
+                chatHidden = !prompt;
                 tabs();
                 return;
             }
 
-            boolean prompt = promptOpen(client);
             String input = client.getVarcStrValue(VarClientID.CHATINPUT);
-            Widget line = client.getWidget(Chatbox.INPUT);
-            if (locked(line)) enterToChat = true;
             int view = client.getVarcIntValue(VarClientID.CHAT_VIEW);
             boolean hideChat = (chatChoice == null ? config.chatMode().hide(closed, fighting) : chatChoice)
                 && !prompt && (config.showTypingInput() || input == null || input.isEmpty());
@@ -314,7 +316,11 @@ final class GameHud
                 ToplevelOsrsStretch.NOTIFICATIONS, ToplevelOsrsStretch.OVERLAY_HUD);
         }
         if (!promptOpen(client))
-            maskHud(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER);
+        {
+            // The typing line needs the chat box's key listener, which stops with the whole container out of view.
+            if (config.showTypingInput()) maskHud(Chatbox.CONTROLS, Chatbox.CHATAREA);
+            else maskHud(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER);
+        }
         panelPath.clear();
     }
 

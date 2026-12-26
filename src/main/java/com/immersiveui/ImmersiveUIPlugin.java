@@ -235,7 +235,7 @@ public class ImmersiveUIPlugin extends Plugin
             effects.message(client, event);
             buffs.message(client, event);
         }
-        if (running && resizable && !paused && !hud.hidden && client.getGameState() == GameState.LOGGED_IN
+        if (running && resizable && !paused && client.getGameState() == GameState.LOGGED_IN
             && MapWidgets.current(client) != null)
         {
             feed.add(event, System.nanoTime());

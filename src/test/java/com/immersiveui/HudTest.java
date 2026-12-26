@@ -1849,8 +1849,9 @@ public class HudTest
                 modern ? root : panel, 140, 0, 25, 25);
             Widget modal = widget(modern ? ToplevelPreEoc.MAINMODAL : ToplevelOsrsStretch.MAINMODAL, root, 150, 90, 400, 310);
             Widget map = widget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER, root, 689, 0, 211, 207);
-            Widget chat = widget(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER, root, 0, 400, 500, 200);
-            when(root.getStaticChildren()).thenReturn(new Widget[]{scene, panel, modal, map, chat});
+            Widget box = widget(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER, root, 0, 400, 500, 200);
+            Widget chat = widget(Chatbox.CHATAREA, box, 0, 0, 500, 130);
+            when(root.getStaticChildren()).thenReturn(new Widget[]{scene, panel, modal, map, box});
             when(client.getWidgetRoots()).thenReturn(new Widget[]{root});
             hud.update();
             hud.toggleHud();
@@ -1891,9 +1892,10 @@ public class HudTest
         Widget prayer = widget(ToplevelPreEoc.ICON5, top, 140, 0, 24, 24);
         Widget inventory = widget(ToplevelPreEoc.STONE3, top, 90, 0, 30, 30);
         Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, shared, 700, 0, 200, 180);
-        Widget chat = widget(ToplevelPreEoc.CHAT_CONTAINER, root, 0, 400, 500, 200);
+        Widget box = widget(ToplevelPreEoc.CHAT_CONTAINER, root, 0, 400, 500, 200);
+        Widget chat = widget(Chatbox.CHATAREA, box, 0, 0, 500, 130);
         when(client.getWidgetRoots()).thenReturn(new Widget[]{root});
-        when(root.getStaticChildren()).thenReturn(new Widget[]{scene, shared, top, chat});
+        when(root.getStaticChildren()).thenReturn(new Widget[]{scene, shared, top, box});
         when(shared.getStaticChildren()).thenReturn(new Widget[]{panel, bottom, map});
         hud.update();
         hud.toggleHud();
@@ -2235,6 +2237,39 @@ public class HudTest
         hud.update();
         when(client.getFocusedInputFieldWidget()).thenReturn(chat);
         assertNull(hud.typingLine());
+    }
+
+    @Test
+    public void draftShowsWhileTheHudIsHidden()
+    {
+        boolean[] typing = {true};
+        hud = new GameHud(client, new ImmersiveUIConfig()
+        {
+            public boolean showTypingInput() { return typing[0]; }
+        });
+        Widget box = widget(ToplevelPreEoc.CHAT_CONTAINER, null, 0, 400, 500, 200);
+        Widget chat = widget(Chatbox.CHATAREA, box, 0, 0, 500, 130);
+        when(client.getVarcStrValue(VarClientID.CHATINPUT)).thenReturn("draft");
+        hud.update();
+        assertNull(hud.typingLine());
+        hud.toggleHud();
+        hud.update();
+        // The container keeps the key listener for typing.
+        assertTrue(hud.chatHidden && hidden(chat));
+        assertFalse(hidden(box));
+        assertEquals("draft", hud.typingLine());
+        when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(1);
+        hud.update();
+        assertFalse(hud.chatHidden || hidden(chat));
+        assertNull(hud.typingLine());
+        when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(0);
+        typing[0] = false;
+        hud.update();
+        assertTrue(hud.chatHidden && hidden(box));
+        assertNull(hud.typingLine());
+        hud.toggleHud();
+        hud.update();
+        assertFalse(hud.chatHidden || hidden(chat));
     }
 
     @Test
