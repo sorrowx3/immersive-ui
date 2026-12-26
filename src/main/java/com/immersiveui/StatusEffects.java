@@ -27,8 +27,6 @@ final class StatusEffects
     private static final int FREEZE_IMMUNITY_TICKS = 5, GRASP_IMMUNITY_TICKS = 2;
     // No freeze lasts this long. A longer time is left over from another world's clock.
     private static final int MAX_FREEZE_TICKS = 100;
-    // Sever, the dragon scimitar special attack, blocks protection prayers for five seconds.
-    private static final int PRAYER_LOCK_TICKS = 8;
 
     // Corruption drains prayer at this interval, or twice as fast from a caster with Mark of Darkness.
     private static final int DRAIN_TICKS = 10, FAST_DRAIN_TICKS = 5;
@@ -36,7 +34,7 @@ final class StatusEffects
     private static final int BURN_TICKS = 4;
 
     /** Effects that share a setting. */
-    enum Group { FREEZE, IMMUNITY, TELEBLOCK, PRAYER_LOCK, CORRUPTION, POISON, BURN }
+    enum Group { FREEZE, IMMUNITY, TELEBLOCK, CORRUPTION, POISON, BURN }
 
     // Restrictions come first, then damage. Damage uses the hitsplats, which are unnamed for disease and corruption.
     enum Effect
@@ -45,7 +43,6 @@ final class StatusEffects
         FREEZE_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.ICE_BARRAGE, 0xd8dde2),
         TELEBLOCK(Group.TELEBLOCK, SpriteID.PvpwIcons._3, 0xc58be0),
         TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.PvpwIcons._3, 0xa9a2b0),
-        PRAYER_LOCK(Group.PRAYER_LOCK, SpriteID.Prayeron.PROTECT_FROM_MELEE, 0xe58a8a),
         CORRUPTION(Group.CORRUPTION, SpriteID.Hitmark._17, 0xc080d8),
         POISON(Group.POISON, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, 0x4fc04f),
         VENOM(Group.POISON, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, 0x3f9a78),
@@ -74,7 +71,7 @@ final class StatusEffects
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, hitKnown, stamina, disease;
     private int tick;
-    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS, prayerLockUntil = -1;
+    private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS;
     private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity, gameFreeze;
     private int drainedAt = -1, drainInterval = DRAIN_TICKS;
     // Hits left of the longest burn, or zero when unknown, and the tick of the last hit.
@@ -94,7 +91,7 @@ final class StatusEffects
     /** The game clears its own counters. These timers need clearing here. */
     void death()
     {
-        frozenAt = hitAt = prayerLockUntil = -1;
+        frozenAt = hitAt = -1;
         frozenUntil = -FREEZE_IMMUNITY_TICKS;
     }
 
@@ -105,12 +102,6 @@ final class StatusEffects
         if (type != ChatMessageType.GAMEMESSAGE && type != ChatMessageType.SPAM) return;
         String text = Text.removeTags(event.getMessage());
         int now = client.getTickCount();
-        // Only from another player's dragon scimitar. The rules do not allow timers for boss mechanics.
-        if (CombatTimer.pvp(client) && text.contains("protection prayers have been disabled"))
-        {
-            tick = now;
-            prayerLockUntil = now + PRAYER_LOCK_TICKS;
-        }
         if (!"You have been frozen!".equals(text) || now < frozenUntil) return;
         // Without a known graphic, assume the longest freeze.
         if (hitAt == now) freeze(now, hitTicks, hitImmunity);
@@ -318,8 +309,6 @@ final class StatusEffects
                 return countdown(TELEBLOCK, values[TELEBLOCK] - TELEBLOCK_COOLDOWN);
             case TELEBLOCK_IMMUNITY:
                 return values[TELEBLOCK] <= TELEBLOCK_COOLDOWN ? countdown(TELEBLOCK, values[TELEBLOCK]) : INACTIVE;
-            case PRAYER_LOCK:
-                return prayerLockUntil > tick ? prayerLockUntil - tick : INACTIVE;
             default:
                 return INACTIVE;
         }

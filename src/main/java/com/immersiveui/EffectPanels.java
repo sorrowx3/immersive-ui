@@ -195,7 +195,6 @@ final class EffectPanels extends Overlay
         {
             case FREEZE: return config.effectFreeze();
             case TELEBLOCK: return config.effectTeleblock();
-            case PRAYER_LOCK: return config.effectPrayerLock();
             case CORRUPTION: return config.effectCorruption();
             case POISON: return config.effectPoison();
             case BURN: return config.effectBurn();

@@ -61,6 +61,7 @@ public class ImmersiveUIPlugin extends Plugin
     private MapBoundsPass beforeMap, afterMap;
     private HotkeyListener minimapKey, chatKey, hudKey, pauseKey;
     private volatile boolean running;
+    private volatile boolean upgrading;
     // Read by the keyboard listener, updated on the client thread.
     private volatile boolean resizable;
     volatile boolean paused;
@@ -265,6 +266,20 @@ public class ImmersiveUIPlugin extends Plugin
 
     private void upgradeSettings()
     {
+        // Carrying a setting over must not reset where the orbs were dragged to.
+        upgrading = true;
+        try
+        {
+            upgradeAll();
+        }
+        finally
+        {
+            upgrading = false;
+        }
+    }
+
+    private void upgradeAll()
+    {
         // The old panel-dependent option has no equivalent in the style list.
         if ("WITH_PANEL".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "frame")))
             settings.setConfiguration(ImmersiveUIConfig.GROUP, "frame", ImmersiveUIConfig.FrameStyle.NATIVE);
@@ -311,6 +326,8 @@ public class ImmersiveUIPlugin extends Plugin
         if (running && ImmersiveUIConfig.GROUP.equals(event.getGroup()) && !OrbGroupOverlay.OFFSET_KEY.equals(event.getKey()))
         {
             String key = event.getKey();
+            // RuneLite reports a default that it fills in without an old value.
+            boolean picked = !upgrading && event.getOldValue() != null;
             thread.invokeLater(() ->
             {
                 if (!running) return;
@@ -324,7 +341,8 @@ public class ImmersiveUIPlugin extends Plugin
                 {
                     hud.resetChat();
                 }
-                if ("anchor".equals(key))
+                // Free movement keeps its place when the shape changes.
+                if ("anchor".equals(key) || "orbSide".equals(key) && picked && hud.orbs.followsPanel())
                 {
                     hud.orbs.setManualLocation(null);
                     if (orbGroup.getPreferredLocation() != null || orbGroup.getPreferredPosition() != null)

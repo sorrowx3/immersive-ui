@@ -84,7 +84,7 @@ public class PluginLifecycleTest
         assertEquals(3, ImmersiveUIConfig.FrameStyle.values().length);
         assertFalse(defaults.includeMinimapButtons());
         assertEquals(Visibility.NATIVE, defaults.logoutX());
-        assertEquals(ImmersiveUIConfig.Layout.NATIVE, defaults.layout());
+        assertEquals(ImmersiveUIConfig.OrbSide.NATIVE, defaults.orbSide());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(100, defaults.orbBrightness());
         // The same background as the bars and panels.
@@ -92,7 +92,7 @@ public class PluginLifecycleTest
         assertEquals("orbs", groups.get("orbTransparency"));
         assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
-            ImmersiveUIConfig.Anchor.FREE_MOVEMENT, ImmersiveUIConfig.Anchor.SIDE_PANEL},
+            ImmersiveUIConfig.Anchor.SIDE_PANEL, ImmersiveUIConfig.Anchor.FREE_MOVEMENT},
             ImmersiveUIConfig.Anchor.values());
         assertEquals(3, ImmersiveUIConfig.OrbStyle.values().length);
         assertEquals("tabs", groups.get("tabPreset"));
@@ -118,7 +118,7 @@ public class PluginLifecycleTest
             assertEquals("glow", groups.get(meter + "GlowValue"));
         }
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "layout", "order", "gap",
+        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "orbSide", "order", "gap",
             "anchor"})
             assertEquals("orbs", groups.get(key));
         for (String key : new String[]{"block", "hp", "prayer", "runOrb", "spec"}) assertFalse(groups.containsKey(key));
@@ -135,7 +135,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "glowCycleTicks", "breathTicks", "glowRadius"})
             assertEquals("glow", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "glow", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 16, 7, 14, 17, 14, 15, 14};
+        int[] sizes = {10, 12, 19, 10, 16, 7, 14, 17, 13, 15, 14};
         assertEquals(12, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -230,6 +230,28 @@ public class PluginLifecycleTest
         verify(settings, never()).unsetConfiguration(group, "runColor");
         verify(settings).setConfiguration(group, "specialColor", MeterColours.SPECIAL);
         verify(settings).setConfiguration(group, "layoutImported", true);
+    }
+
+    @Test
+    public void orbArrangementsCarryOverToSides()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        Object[][] cases = {
+            {"ROW", "SIDE_PANEL", ImmersiveUIConfig.OrbSide.ABOVE}, {"ROW", "NATIVE", ImmersiveUIConfig.OrbSide.BELOW},
+            {"COLUMN", "SIDE_PANEL", ImmersiveUIConfig.OrbSide.LEFT}, {"COLUMN", "FREE_MOVEMENT", ImmersiveUIConfig.OrbSide.LEFT},
+            {"TWO_ROWS", "SIDE_PANEL", ImmersiveUIConfig.OrbSide.TWO_ROWS}, {"NATIVE", null, ImmersiveUIConfig.OrbSide.NATIVE}};
+        for (Object[] old : cases)
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "layout")).thenReturn((String) old[0]);
+            when(settings.getConfiguration(group, "anchor")).thenReturn((String) old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings).setConfiguration(group, "orbSide", (ImmersiveUIConfig.OrbSide) old[2]);
+            verify(settings).unsetConfiguration(group, "layout");
+        }
+        ConfigManager fresh = mock(ConfigManager.class);
+        LayoutSettings.upgrade(fresh);
+        verify(fresh, never()).setConfiguration(eq(group), eq("orbSide"), any(Object.class));
     }
 
     @Test

@@ -39,7 +39,16 @@ public interface ImmersiveUIConfig extends Config
     }
 
     enum FrameStyle { NATIVE, MINIMAL, HIDDEN }
-    enum TabLayout { NATIVE, VERTICAL_LEFT, VERTICAL_RIGHT, FREE_MOVEMENT }
+    enum TabLayout
+    {
+        NATIVE("Native"), VERTICAL_LEFT("Left"), VERTICAL_RIGHT("Right"), FREE_MOVEMENT("Free movement");
+
+        private final String label;
+
+        TabLayout(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
 
     enum TabPreset
     {
@@ -56,7 +65,16 @@ public interface ImmersiveUIConfig extends Config
     }
 
     enum MouseText { NATIVE, HIDE_LISTED, HIDE_ALL }
-    enum Anchor { NATIVE, FREE_MOVEMENT, SIDE_PANEL }
+    enum Anchor
+    {
+        NATIVE("Minimap"), SIDE_PANEL("Side panel"), FREE_MOVEMENT("Free movement");
+
+        private final String label;
+
+        Anchor(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
     enum Meter { HITPOINTS, PRAYER, RUN, SPECIAL, OFF }
     enum Edge { OFF, LEFT, RIGHT, TOP, BOTTOM }
     enum GlowMode
@@ -144,7 +162,25 @@ public interface ImmersiveUIConfig extends Config
 
     enum EffectTimer { OFF, SECONDS, TICKS }
 
-    enum Layout { NATIVE, ROW, COLUMN, TWO_ROWS }
+    /** The sides of a panel, and two shapes that only the orbs have. */
+    enum OrbSide
+    {
+        NATIVE("Native"), LEFT("Left"), RIGHT("Right"), ABOVE("Above"), BELOW("Below"), TWO_ROWS("Two rows");
+
+        private final String label;
+
+        OrbSide(String label) { this.label = label; }
+
+        boolean column() { return this == LEFT || this == RIGHT; }
+
+        /** The side to use, or the given one for the shapes without a side. */
+        PanelSide or(PanelSide usual)
+        {
+            return this == NATIVE || this == TWO_ROWS ? usual : PanelSide.valueOf(name());
+        }
+
+        @Override public String toString() { return label; }
+    }
 
     @ConfigSection(name = "General", description = "Set your shortcuts, how long combat controls stay and what the mouseover text shows. Shortcut toggles reset on logout.",
         position = 0, closedByDefault = false)
@@ -261,12 +297,12 @@ public interface ImmersiveUIConfig extends Config
     default String order() { return "hp, prayer, run, spec"; }
 
     @ConfigItem(keyName = "anchor", name = "Attach to", section = orbs, position = 3,
-        description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory, with a column beside it and other arrangements above. Alt-right-click resets placement.")
+        description = "Attach the orbs to the minimap or the side panel, or move them freely. Both offer the same sides. Free movement lets you Alt-drag or snap the group. Alt-right-click resets placement.")
     default Anchor anchor() { return Anchor.NATIVE; }
 
-    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 4,
-        description = "Choose the curved game layout, a row, a column or two rows. Attach to controls where the group sits. Stone strip and Black cells show Native as a row.")
-    default Layout layout() { return Layout.NATIVE; }
+    @ConfigItem(keyName = "orbSide", name = "Side", section = orbs, position = 4,
+        description = "Left and right are columns. Above and below are rows. The orbs use the opposite side if they do not fit. Native keeps the game's curve, or a row for Stone strip and Black cells. Native at the side panel and Two rows sit above the side panel or below the minimap. With Free movement, this only sets the shape.")
+    default OrbSide orbSide() { return OrbSide.NATIVE; }
 
     @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 5,
         description = "Space between neighbouring Native orbs. For Stone strip and Black cells, the space between the group and the side panel it is attached to.")
@@ -304,8 +340,8 @@ public interface ImmersiveUIConfig extends Config
         description = "Temporarily ignore idle hiding and Hide a group during combat. Individual button settings still apply.")
     default boolean showTabsCombat() { return false; }
 
-    @ConfigItem(keyName = "tabLayout", name = "Arrangement", section = tabs, position = 4,
-        description = "Native keeps the game rows. Vertical left and Vertical right stack the tabs. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group. Classic keeps native rows unless the inventory already blocks clicks independently.")
+    @ConfigItem(keyName = "tabLayout", name = "Side", section = tabs, position = 4,
+        description = "Native keeps the game rows. Left and right stack the tabs in a column on that side of the game view. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group. Classic keeps native rows unless the inventory already blocks clicks independently.")
     default TabLayout tabLayout() { return TabLayout.NATIVE; }
 
     @ConfigItem(keyName = "closeTabGaps", name = "Close gaps", section = tabs, position = 5,
@@ -712,19 +748,15 @@ public interface ImmersiveUIConfig extends Config
         description = "Show how long you cannot teleport.")
     default boolean effectTeleblock() { return true; }
 
-    @ConfigItem(keyName = "effectPrayerLock", name = "Prayer lock", section = tracked, position = 10,
-        description = "Show how long a dragon scimitar special attack blocks your protection prayers. PvP areas only.")
-    default boolean effectPrayerLock() { return true; }
-
-    @ConfigItem(keyName = "effectCorruption", name = "Corruption on you", section = tracked, position = 11,
+    @ConfigItem(keyName = "effectCorruption", name = "Corruption on you", section = tracked, position = 10,
         description = "Show how long an opponent's Corruption keeps draining your prayer.")
     default boolean effectCorruption() { return true; }
 
-    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = tracked, position = 12,
+    @ConfigItem(keyName = "effectPoison", name = "Poison, venom and disease", section = tracked, position = 11,
         description = "Poison and venom count down to the next hit. Disease has no timer.")
     default boolean effectPoison() { return true; }
 
-    @ConfigItem(keyName = "effectBurn", name = "Burn", section = tracked, position = 13,
+    @ConfigItem(keyName = "effectBurn", name = "Burn", section = tracked, position = 12,
         description = "Show the burn damage left, instead of a time.")
     default boolean effectBurn() { return true; }
 

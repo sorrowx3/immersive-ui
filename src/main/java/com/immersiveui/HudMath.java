@@ -5,7 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import com.immersiveui.ImmersiveUIConfig.Layout;
+import com.immersiveui.ImmersiveUIConfig.OrbSide;
 
 final class HudMath
 {
@@ -28,9 +28,9 @@ final class HudMath
         return List.copyOf(result);
     }
 
-    static Point slot(Layout layout, int index, int count, int width, int height, int gap)
+    static Point slot(OrbSide side, int index, int count, int width, int height, int gap)
     {
-        int cols = layout == Layout.COLUMN ? 1 : layout == Layout.TWO_ROWS ? Math.min(count, 2) : count;
+        int cols = side.column() ? 1 : side == OrbSide.TWO_ROWS ? Math.min(count, 2) : count;
         return new Point(index % cols * (width + gap), index / cols * (height + gap));
     }
 }
