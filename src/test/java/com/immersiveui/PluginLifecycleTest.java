@@ -121,10 +121,10 @@ public class PluginLifecycleTest
             assertEquals("bars", groups.get(meter + "GlowValue"));
         }
         assertFalse(sections.contains("orbVisibility") || sections.contains("feed"));
-        for (String key : new String[]{"hp", "prayer", "runOrb", "spec", "orbStyle", "orbBrightness", "includeOrbs", "layout", "order", "gap",
+        for (String key : new String[]{"orbVisibility", "orbStyle", "orbBrightness", "includeOrbs", "layout", "order", "gap",
             "anchor"})
             assertEquals("orbs", groups.get(key));
-        assertFalse(groups.containsKey("block"));
+        for (String key : new String[]{"block", "hp", "prayer", "runOrb", "spec"}) assertFalse(groups.containsKey(key));
         for (String key : new String[]{"chatMode", "fadeChat", "onlyHidden", "showTypingInput", "game",
             "publicChat", "friends", "privateChat", "duration", "fadeTime", "lines", "feedWidth",
             "feedX", "feedY", "feedColor", "backColor", "requests", "privateColor", "clanColor",
@@ -385,6 +385,29 @@ public class PluginLifecycleTest
         ConfigManager fresh = mock(ConfigManager.class);
         ImmersiveUIPlugin.upgradeOrbStyle(fresh);
         verify(fresh, never()).unsetConfiguration(any(), any());
+    }
+
+    @Test
+    public void sharedOrbVisibilityCarriesOverAndMixedChoicesShowTheGroup()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        String[] keys = {"hp", "prayer", "runOrb", "spec"};
+        for (String choice : new String[]{"NATIVE", "HIDDEN", "WITH_PANEL", "IN_COMBAT"})
+        for (boolean mixed : new boolean[]{false, true})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            for (String key : keys) when(settings.getConfiguration(group, key)).thenReturn(choice);
+            // A missing value was shown natively.
+            if (mixed) when(settings.getConfiguration(group, "spec")).thenReturn(null);
+            ImmersiveUIPlugin.upgradeOrbVisibility(settings);
+            verify(settings, times(mixed || choice.equals("NATIVE") ? 0 : 1)).setConfiguration(group, "orbVisibility", choice);
+            for (String key : keys)
+                verify(settings, times(mixed && key.equals("spec") ? 0 : 1)).unsetConfiguration(group, key);
+        }
+        ConfigManager fresh = mock(ConfigManager.class);
+        ImmersiveUIPlugin.upgradeOrbVisibility(fresh);
+        verify(fresh, never()).unsetConfiguration(any(), any());
+        verify(fresh, never()).setConfiguration(any(), any(), any(String.class));
     }
 
     private static java.util.Map<String, Object> upgradeChat(Object... saved)

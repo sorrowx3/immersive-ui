@@ -41,7 +41,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 
 ### Visibility options
 
-The minimap, compass, chat box and each orb, tab and button have their own visibility setting.
+The minimap, compass, chat box and each tab and button have their own visibility setting. The four status orbs share one.
 
 | Option | When the control shows |
 | --- | --- |
@@ -74,13 +74,13 @@ A setting change can briefly reload the scene. Slider changes apply after you st
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Orb style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons and fills use your resource pack’s artwork when one is active, and **Fill brightness (%)** dims the coloured fills to as little as 20% without changing icons, numbers or status bars.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. The cells keep the game's own buttons and menus.
-- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Anchor** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row, and **Gap** has no effect. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
+- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Anchor** to **Side Panel**, then set **Arrangement** to **Row** to place them above it or **Column** to place them beside it. **Native** arrangement shows a row. **Gap (px)** sets the space between the cells and the inventory, starting at 3. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Arrangement** sets the shape. Choose **Native** for the original curve, **Row**, **Column** or **Two rows**.
 - **Anchor → Native** keeps the curve in its original position and centres custom arrangements just below the minimap. This is the default. Profiles using the old screen-edge anchors switch to Native.
 - **Anchor → Free Movement** lets you Alt-drag the visible orbs as one group. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
 - **Anchor → Side Panel** places a **Column** beside the inventory and centres any other arrangement above it. The column sits on the left, or on the right if the left has no room. Drag outside the snap zones to adjust the offset. Dropping into a snap zone takes priority over the panel. Alt-right-click returns the orbs to the panel. RuneLite saves the Free Movement position separately.
-- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. Hidden orbs leave no gap. Use each orb's **With panel** option if you also want it hidden when the Modern side panel closes.
+- For Row, Column and Two rows, set the orb order with `hp, prayer, run, spec`. **Visibility** applies to all four orbs. Use **With panel** if you also want them hidden when the Modern side panel closes. When upgrading, a choice that all four orbs shared carries over. Mixed choices switch to **Native**.
 - Under **Display**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
 
 ## Menu tabs

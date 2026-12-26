@@ -26,6 +26,8 @@ final class OrbLayout
     private static final int MARGIN = 12;
     // Height of the tab row above the inventory in Resizable Classic.
     private static final int CLASSIC_TABS = 37;
+    // Space between the edge of Classic's tab rows and its inventory artwork.
+    private static final int CLASSIC_INSET = 3;
 
     private final Client client;
     private final ImmersiveUIConfig config;
@@ -81,12 +83,10 @@ final class OrbLayout
         return cells.style() == OrbStyle.STRIP ? 0 : 1;
     }
 
-    // Positive leaves space beside the panel and negative overlaps its edge.
-    private int panelGap(int classicOverlap, boolean modern)
+    // Cells touch each other, so the gap setting separates them from the panel.
+    private int panelGap()
     {
-        if (cells.style() == null) return MARGIN;
-        if (cells.style() == OrbStyle.BLACK_CELLS) return 2;
-        return modern ? -StatusCells.BORDER : -classicOverlap;
+        return cells.style() == null ? MARGIN : config.gap();
     }
 
     private int border()
@@ -132,12 +132,10 @@ final class OrbLayout
         if (panel == null) panel = new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
         if (arrangement() != Layout.COLUMN)
         {
-            // The strip shares Modern's border. Classic has rounded tabs there, so just touch them.
-            int gap = panelGap(1, modern);
-            return new Point(panel.x + (panel.width - box.width) / 2, panel.y - box.height - gap);
+            return new Point(panel.x + (panel.width - box.width) / 2, panel.y - box.height - panelGap());
         }
         // Classic insets the inventory's side artwork from the wider tab rows.
-        int gap = panelGap(3, modern);
+        int gap = panelGap() - (modern || cells.style() == null ? 0 : CLASSIC_INSET);
         int x = panel.x - box.width - gap;
         if (x < 0) x = panel.x + panel.width + gap;
         return new Point(x, panel.y + (modern ? 0 : CLASSIC_TABS));

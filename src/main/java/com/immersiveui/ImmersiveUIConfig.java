@@ -209,40 +209,28 @@ public interface ImmersiveUIConfig extends Config
     @Range(min = 20, max = 100)
     default int orbBrightness() { return 100; }
 
-    @ConfigItem(keyName = "hp", name = "Hitpoints", section = orbs, position = 2,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility hp() { return Visibility.NATIVE; }
+    @ConfigItem(keyName = "orbVisibility", name = "Visibility", section = orbs, position = 2,
+        description = "Choose when all four orbs show. With panel hides them when the Modern side panel closes. In combat shows them only while you fight.")
+    default Visibility orbVisibility() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "prayer", name = "Prayer", section = orbs, position = 3,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility prayer() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "runOrb", name = "Run energy", section = orbs, position = 4,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility runOrb() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "spec", name = "Special attack", section = orbs, position = 5,
-        description = "Choose visibility. With panel hides it when the Modern side panel closes. In combat shows it only while you fight.")
-    default Visibility spec() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "includeOrbs", name = "Hide with map shortcut", section = orbs, position = 6,
-        description = "Also hide the orbs when the Toggle minimap shortcut hides the map. Showing the map restores the individual settings above.")
+    @ConfigItem(keyName = "includeOrbs", name = "Hide with map shortcut", section = orbs, position = 3,
+        description = "Also hide the orbs when the Toggle minimap shortcut hides the map. Showing the map restores the Visibility setting above.")
     default boolean includeOrbs() { return false; }
 
-    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 7,
+    @ConfigItem(keyName = "layout", name = "Arrangement", section = orbs, position = 4,
         description = "Choose the curved game layout, a row, a column or two rows. Anchor controls where the group sits. Stone strip and Black cells show Native as a row.")
     default Layout layout() { return Layout.NATIVE; }
 
-    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 8,
+    @ConfigItem(keyName = "order", name = "Orb order", section = orbs, position = 5,
         description = "List hp, prayer, run, spec in your chosen order. Missing entries are appended.")
     default String order() { return "hp, prayer, run, spec"; }
 
-    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 9,
-        description = "Extra space between neighbouring Native orbs. Has no effect on Stone strip or Black cells.")
+    @ConfigItem(keyName = "gap", name = "Gap (px)", section = orbs, position = 6,
+        description = "Space between neighbouring Native orbs. For Stone strip and Black cells, the space between the group and the side panel it is anchored to.")
     @Range(min = 0, max = 60)
     default int gap() { return 3; }
 
-    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 10,
+    @ConfigItem(keyName = "anchor", name = "Anchor", section = orbs, position = 7,
         description = "Native follows the minimap. Free Movement lets you Alt-drag or snap the group. Side Panel follows the inventory, with a column beside it and other arrangements above. Alt-right-click resets placement.")
     default Anchor anchor() { return Anchor.NATIVE; }
 

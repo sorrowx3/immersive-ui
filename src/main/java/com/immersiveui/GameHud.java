@@ -223,12 +223,9 @@ final class GameHud
 
     private void buttons(boolean shortcutHidesMap)
     {
-        boolean hideOrbs = shortcutHidesMap && config.includeOrbs();
+        boolean hideOrbs = shortcutHidesMap && config.includeOrbs() || config.orbVisibility().hide(closed, fighting);
         boolean hideButtons = shortcutHidesMap && config.includeMinimapButtons();
-        if (hideOrbs || config.hp().hide(closed, fighting)) hide(Orbs.ORB_HEALTH);
-        if (hideOrbs || config.prayer().hide(closed, fighting)) hide(Orbs.ORB_PRAYER);
-        if (hideOrbs || config.runOrb().hide(closed, fighting)) hide(Orbs.ORB_RUNENERGY);
-        if (hideOrbs || config.spec().hide(closed, fighting)) hide(Orbs.ORB_SPECENERGY);
+        if (hideOrbs) hide(Orbs.ORB_HEALTH, Orbs.ORB_PRAYER, Orbs.ORB_RUNENERGY, Orbs.ORB_SPECENERGY);
         if (hideButtons || config.xp().hide(closed, fighting)) hide(Orbs.XP_DROPS);
         if (hideButtons || config.world().hide(closed, fighting)) hide(Orbs.ORB_WORLDMAP, Orbs.TOOLTIP, Orbs.WORLDMAP_TOOLTIP);
         if (hideButtons || config.store().hide(closed, fighting)) hide(Orbs.ORB_STORE);
