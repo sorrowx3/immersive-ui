@@ -808,17 +808,17 @@ public interface ImmersiveUIConfig extends Config
     @ConfigItem(keyName = "duration", name = "Visible for (s)", section = chat, position = 9,
         description = "Full opacity before fading.")
     @Range(min = 1, max = 120)
-    default int duration() { return 7; }
+    default int duration() { return 20; }
 
     @ConfigItem(keyName = "fadeTime", name = "Fade for (s)", section = chat, position = 10,
         description = "Time from full opacity to transparent.")
     @Range(min = 1, max = 30)
-    default int fadeTime() { return 3; }
+    default int fadeTime() { return 5; }
 
     @ConfigItem(keyName = "lines", name = "Maximum lines", section = chat, position = 11,
         description = "Includes wrapped lines.")
     @Range(min = 1, max = 20)
-    default int lines() { return 6; }
+    default int lines() { return 10; }
 
     @ConfigItem(keyName = "feedWidth", name = "Width (px)", section = chat, position = 12,
         description = "Long messages wrap to fit.")

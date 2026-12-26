@@ -590,7 +590,22 @@ public class PluginLifecycleTest
             .when(settings).setConfiguration(anyString(), anyString(), any(Object.class));
         ChatSettings.upgrade(settings);
         assertEquals(true, stored.remove("chatPaletteImported"));
+        assertEquals(true, stored.remove("chatTimingImported"));
         return stored;
+    }
+
+    @Test
+    public void chatStaysLongerUnlessChosenOtherwise()
+    {
+        assertEquals(java.util.Map.of("duration", 20, "fadeTime", 5, "lines", 10),
+            upgradeChat("duration", 7, "fadeTime", 3, "lines", 6));
+        assertEquals(java.util.Map.of("duration", 12, "fadeTime", 2, "lines", 10),
+            upgradeChat("duration", 12, "fadeTime", 2, "lines", 6));
+        ConfigManager settings = mock(ConfigManager.class);
+        when(settings.getConfiguration(ImmersiveUIConfig.GROUP, "chatTimingImported")).thenReturn("true");
+        when(settings.getConfiguration(ImmersiveUIConfig.GROUP, "duration")).thenReturn("7");
+        ChatSettings.upgrade(settings);
+        verify(settings, never()).setConfiguration(eq(ImmersiveUIConfig.GROUP), eq("duration"), any(Integer.class));
     }
 
     @Test

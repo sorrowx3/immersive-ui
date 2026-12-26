@@ -127,7 +127,7 @@ Green numbers count down a buff, red ones a debuff and grey ones a cooldown. The
 
 *Illustration: example messages in the default colours, with the oldest fading out.*
 
-- With the chat box hidden, new messages stay for seven seconds and fade over three.
+- With the chat box hidden, new messages stay for 20 seconds and fade over five.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
 - What you type appears below the messages, in the colour of the channel it will go to.
 
