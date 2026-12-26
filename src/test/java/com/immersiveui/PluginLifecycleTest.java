@@ -311,7 +311,7 @@ public class PluginLifecycleTest
     public void theCombatDelayCarriesOverToSeconds()
     {
         String group = ImmersiveUIConfig.GROUP;
-        for (String[] old : new String[][]{{"5", null}, {"0", "0"}, {"6", "4"}, {"10", "6"}, {"100", "60"}, {null, null}})
+        for (String[] old : new String[][]{{"5", null}, {"0", "10"}, {"10", "10"}, {"18", "11"}, {"100", "60"}, {null, null}})
         {
             ConfigManager settings = mock(ConfigManager.class);
             when(settings.getConfiguration(group, "combatLinger")).thenReturn(old[0]);

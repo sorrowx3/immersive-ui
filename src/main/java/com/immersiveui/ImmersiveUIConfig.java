@@ -186,9 +186,11 @@ public interface ImmersiveUIConfig extends Config
         position = 0, closedByDefault = false)
     String general = "general";
 
+    int MIN_COMBAT_SECONDS = 10;
+
     @ConfigItem(keyName = "combatSeconds", name = "Combat ends after", section = general, position = 0,
         description = "Seconds to keep In combat controls, bars and panels, and Show in combat tabs, visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
-    @Range(min = 0, max = 60)
+    @Range(min = MIN_COMBAT_SECONDS, max = 60)
     @Units(Units.SECONDS)
     default int combatSeconds() { return 20; }
 

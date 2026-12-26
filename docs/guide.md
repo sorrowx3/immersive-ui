@@ -57,7 +57,7 @@ The minimap, compass, chat box and each tab and button have their own visibility
 | With panel | While the Modern side panel is open. No effect in Classic. |
 | In combat | While you fight, in both resizable layouts. |
 
-**In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
+**In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
 ## A compact starting layout
 

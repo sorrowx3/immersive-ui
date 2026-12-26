@@ -1042,7 +1042,7 @@ public class HudTest
             public int idleDelay() { return 5; }
             public boolean hideTabsIdle() { return true; }
             public boolean showTabsCombat() { return show[0]; }
-            public int combatSeconds() { return 0; }
+            public int combatSeconds() { return 10; }
             public TabPreset tabPreset() { return preset[0]; }
             public Visibility prayerTab() { return Visibility.HIDDEN; }
         });
@@ -1080,7 +1080,7 @@ public class HudTest
         assertTrue(hidden(top) && hidden(bottom));
         show[0] = true;
         when(player.getInteracting()).thenReturn(null);
-        when(client.getTickCount()).thenReturn(6);
+        when(client.getTickCount()).thenReturn(23);
         hud.combat.sample(client);
         hud.update();
         assertTrue(hidden(top) && hidden(bottom));
@@ -2273,7 +2273,7 @@ public class HudTest
                 public Visibility minimap() { return Visibility.IN_COMBAT; }
                 public Visibility chatMode() { return Visibility.IN_COMBAT; }
                 public Visibility prayerTab() { return Visibility.IN_COMBAT; }
-                public int combatSeconds() { return 1; }
+                public int combatSeconds() { return 10; }
             });
             boolean modern = top == InterfaceID.TOPLEVEL_PRE_EOC;
             Widget hp = widget(Orbs.ORB_HEALTH, null, 0, 0, 57, 34), prayer = widget(Orbs.ORB_PRAYER, null, 0, 40, 57, 34);
@@ -2289,9 +2289,9 @@ public class HudTest
             for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertFalse(hidden(w));
             assertTrue(hidden(store));
             // Switching targets must not make the controls flicker.
-            fight(12, false);
+            fight(27, false);
             for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertFalse(hidden(w));
-            fight(13, false);
+            fight(28, false);
             for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertTrue(hidden(w));
         }
     }
@@ -2303,7 +2303,7 @@ public class HudTest
         {
             public Visibility chatMode() { return Visibility.IN_COMBAT; }
             public Visibility minimap() { return Visibility.IN_COMBAT; }
-            public int combatSeconds() { return 0; }
+            public int combatSeconds() { return 10; }
         });
         Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 130);
         Widget map = widget(ToplevelPreEoc.MINIMAP, null, 700, 0, 150, 150);
