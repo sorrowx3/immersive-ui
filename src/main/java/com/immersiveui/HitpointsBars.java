@@ -131,7 +131,8 @@ final class HitpointsBars extends Overlay
     {
         HitpointsText style = config.replaceText();
         boolean stranger = actor instanceof Player && actor != client.getLocalPlayer();
-        if (style == HitpointsText.OFF || stranger && !(config.playerText() && own.opponent(actor))) return null;
+        // Another player's number has its own setting.
+        if (stranger ? !(config.playerText() && own.opponent(actor)) : style == HitpointsText.OFF) return null;
         if (style == HitpointsText.HITPOINTS && actor instanceof NPC)
         {
             int left = hitpoints((NPC) actor, ratio, scale);

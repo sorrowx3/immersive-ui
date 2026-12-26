@@ -106,6 +106,13 @@ final class PanelPreview
         }
     }
 
+    /** The same rule as the real effects. The example poison becomes venom instead of ending. */
+    boolean ending(Effect effect, int warningTicks)
+    {
+        int left = remaining(effect);
+        return left >= 0 && left <= warningTicks && effect != Effect.VENOM && effect != Effect.POISON;
+    }
+
     /** Damage or prayer drain to come. It changes with each hit. */
     int amount(Effect effect)
     {

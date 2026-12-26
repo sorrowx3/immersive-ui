@@ -18,7 +18,7 @@ It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** ke
 | --- | --- |
 | **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
 | **Ctrl + Shift + C** | Toggle the chat box, or open it if you closed it with a chat tab. Game prompts take priority. |
-| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs and attached bars keep their usual visibility. |
+| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs, attached bars and overhead bars keep their usual visibility. |
 | **Ctrl + Shift + R** | Return to the native interface. Press it again to resume with your saved settings. |
 
 Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
@@ -54,7 +54,7 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on.
 - Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
-- Set their order, fill brightness and the transparency of **Black cells**. **General → Side panel spacing (px)** sets the space between the side panel and the orbs, buffs and debuffs attached to it.
+- Set their order, fill brightness and the transparency of **Black cells**. **General → Side panel spacing** sets the space between the side panel and the orbs, buffs and debuffs attached to it.
 
 ### Side panel bars
 
@@ -155,7 +155,7 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 
 ## Layouts to try
 
-- **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after (s)** below it.
+- **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after** below it.
 - **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. They stay for 20 seconds after the fight ends.
 - **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For a slower glow, set [Glow length](docs/guide.md#bar-effects) to four game ticks.
 

@@ -221,7 +221,8 @@ public class HitpointsBarsTest
     {
         health(other, 15, 30);
         BufferedImage none = shown(HitpointsText.PERCENT);
-        assertTrue(same(none, shown(HitpointsText.OFF)));
+        BufferedImage bar = shown(HitpointsText.OFF);
+        assertTrue(same(none, bar));
         when(client.getTickCount()).thenReturn(10);
         when(player.getInteracting()).thenReturn(other);
         hud.combat.sample(client);
@@ -236,10 +237,10 @@ public class HitpointsBarsTest
         hud.combat.sample(client);
         BufferedImage percent = shown(HitpointsText.PERCENT);
         assertTrue(same(percent, shown(HitpointsText.HITPOINTS)));
-        BufferedImage off = shown(HitpointsText.OFF);
-        assertFalse(same(percent, off));
+        // The number does not depend on the choice for monsters.
+        assertTrue(same(percent, shown(HitpointsText.OFF)));
         config.players = false;
-        assertTrue(same(off, shown(HitpointsText.HITPOINTS)));
+        assertTrue(same(bar, shown(HitpointsText.HITPOINTS)));
         // Monsters keep theirs.
         health(other, -1, 30);
         health(npc, 15, 30);

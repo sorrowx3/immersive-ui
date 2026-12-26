@@ -191,7 +191,7 @@ final class GameHud
             int view = client.getVarcIntValue(VarClientID.CHAT_VIEW);
             if (view >= 0 && view <= 6) chatTab = view;
             boolean hideChat = (chatChoice == null ? config.chatMode().hide(closed, fighting) : chatChoice)
-                && !prompt && (config.fadeChat() && config.showTypingInput() || input == null || input.isEmpty());
+                && !prompt && (config.showTypingInput() || input == null || input.isEmpty());
             // Leave the universe and its key listener alive for typing and dialogs.
             if (hideChat) hide(Chatbox.CONTROLS, Chatbox.CHATAREA);
             chatHidden = hideChat || view == CHAT_CLOSED;
@@ -228,7 +228,7 @@ final class GameHud
     // when the client's own Enter-to-chat mode has just unlocked the input.
     String typingLine()
     {
-        if (!chatHidden || !config.fadeChat() || !config.showTypingInput()
+        if (!chatHidden || !config.showTypingInput()
             || client.getFocusedInputFieldWidget() != null || promptOpen(client)
             || client.getVarcIntValue(VarClientID.WORLDMAP_SEARCHING) == 1
             || client.getVarcIntValue(VarClientID.DISPLAYNAME_INPUT_LISTENING) == 1) return null;

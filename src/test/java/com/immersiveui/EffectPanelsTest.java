@@ -46,7 +46,7 @@ public class EffectPanelsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean buffs = true, debuffs = true, icons = true, preview, teleblock = true, background = true;
+        boolean buffs = true, debuffs = true, icons = true, preview, teleblock = true, background = true, include = true;
         PanelAnchor anchor = PanelAnchor.CHARACTER;
         PanelSide buffSide = PanelSide.LEFT, debuffSide = PanelSide.RIGHT;
         PanelVisibility visibility = PanelVisibility.ALWAYS;
@@ -72,6 +72,7 @@ public class EffectPanelsTest
         @Override public int debuffDistance() { return distance; }
         @Override public int orbInset() { return inset; }
         @Override public OrbStyle orbStyle() { return style; }
+        @Override public boolean includeBuffs() { return include; }
         @Override public int panelSize() { return size; }
         @Override public boolean effectTeleblock() { return teleblock; }
     }
@@ -372,6 +373,37 @@ public class EffectPanelsTest
     }
 
     @Test
+    public void onlyAnEffectAboutToEndTurnsYellow()
+    {
+        // The immunity after a teleblock lasts 100 ticks.
+        bit(VarbitID.TELEBLOCK_CYCLES, 60);
+        tick(2);
+        draw();
+        assertTrue(contains(HELP));
+        assertFalse(contains(ENDING));
+        tick(2 + 55);
+        draw();
+        assertTrue(contains(ENDING));
+        assertFalse(contains(HELP));
+        bit(VarbitID.TELEBLOCK_CYCLES, 0);
+        // Two hits of poison left, then one. Venom never ends by itself.
+        for (int[] poison : new int[][]{{2, 0}, {1, 1}, {1_000_003, 0}})
+        {
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(0);
+            tick(100);
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(poison[0]);
+            tick(101);
+            draw();
+            assertTrue(contains(HARM));
+            assertFalse(contains(ENDING));
+            tick(101 + 28);
+            draw();
+            assertEquals(poison[1] == 1, contains(ENDING));
+            assertEquals(poison[1] == 0, contains(HARM));
+        }
+    }
+
+    @Test
     public void theNextVenomHitIsWhiteOnItsIconOrInItsPlace()
     {
         sprite(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, Color.BLUE);
@@ -423,6 +455,27 @@ public class EffectPanelsTest
         assertNotNull(draw());
         plugin.paused = true;
         assertNull(draw());
+    }
+
+    @Test
+    public void theHudShortcutHidesThePanelsOnlyIfChosenAndKeepsTheBars()
+    {
+        bit(VarbitID.TELEBLOCK_CYCLES, 220);
+        tick(2);
+        config.bars = true;
+        Rectangle shown = draw();
+        assertNotNull(shown);
+        Integer top = bars.top();
+        assertNotNull(top);
+        hud.toggleHud();
+        assertTrue(hud.hidden);
+        assertNull(draw());
+        assertEquals(top, bars.top());
+        config.include = false;
+        assertEquals(shown, draw());
+        config.include = true;
+        hud.toggleHud();
+        assertEquals(shown, draw());
     }
 
     @Test

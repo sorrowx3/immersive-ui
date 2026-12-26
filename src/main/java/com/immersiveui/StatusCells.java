@@ -11,7 +11,7 @@ import java.awt.image.BufferedImage;
 final class StatusCells
 {
     static final int BORDER = 6;
-    // The bars above the character, the buff and debuff panels and, by default, the orbs share this background.
+    // The background that EDGE is made for. Others scale the edge to match.
     static final int BACKDROP = 102;
     static final Color EDGE = new Color(0, 0, 0, 140);
     private static final int COLUMN_WIDTH = 36;

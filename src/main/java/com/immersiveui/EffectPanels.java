@@ -91,6 +91,7 @@ final class EffectPanels extends Overlay
         if (!preview && !config.buffPanel() && !config.debuffPanel()) return null;
         if (client.getGameState() != GameState.LOGGED_IN || plugin.paused || MapWidgets.current(client) == null) return null;
         if (!config.panelIcons() && config.panelTimer() == EffectTimer.OFF) return null;
+        if (hud.hidden && config.includeBuffs()) return null;
         // The preview shows outside combat too.
         if (config.panelVisibility().hide(hud.sidePanelClosed(), preview || hud.fighting())) return null;
         Graphics2D g = (Graphics2D) graphics.create();
@@ -139,7 +140,8 @@ final class EffectPanels extends Overlay
             {
                 int left = remaining(effect);
                 if (left != StatusEffects.INACTIVE)
-                    add(cells, resized(sprites.get(effect.icon), false), time(left), config.panelIcons() ? HELP : effect.colour);
+                    add(cells, resized(sprites.get(effect.icon), false), time(left),
+                        ending(effect, warning) ? ENDING : config.panelIcons() ? HELP : effect.colour);
             }
         }
         return cells;
@@ -154,7 +156,7 @@ final class EffectPanels extends Overlay
             if (left == StatusEffects.INACTIVE) continue;
             // Disease has nothing to count.
             String text = effect == Effect.DISEASE ? null : time(left);
-            Color colour = left >= 0 && left <= ticks(config.panelWarning()) ? ENDING : config.panelIcons() ? HARM : effect.colour;
+            Color colour = ending(effect, ticks(config.panelWarning())) ? ENDING : config.panelIcons() ? HARM : effect.colour;
             add(cells, resized(sprites.get(effect.icon), false), text, colour);
             // Written on the hitsplat, like the hits in the game.
             int amount = config.panelPreview() ? example.amount(effect) : effects.amount(effect);
@@ -166,6 +168,11 @@ final class EffectPanels extends Overlay
     private int remaining(Effect effect)
     {
         return config.panelPreview() ? example.remaining(effect) : effects.remaining(effect);
+    }
+
+    private boolean ending(Effect effect, int warning)
+    {
+        return config.panelPreview() ? example.ending(effect, warning) : effects.ending(effect, warning);
     }
 
     private void add(List<Cell> cells, BufferedImage icon, String time, Color colour)

@@ -139,6 +139,28 @@ public class OverlayTest
     }
 
     @Test
+    public void draftIsDrawnWithFadingMessagesOff()
+    {
+        boolean[] typing = {true};
+        ImmersiveUIConfig config = new ImmersiveUIConfig()
+        {
+            public boolean fadeChat() { return false; }
+            public boolean showTypingInput() { return typing[0]; }
+        };
+        GameHud hud = new GameHud(client, config);
+        hud.chatHidden = true;
+        when(client.getVarcStrValue(net.runelite.api.gameval.VarClientID.CHATINPUT)).thenReturn("draft");
+        HudOverlay overlay = new HudOverlay(new ImmersiveUIPlugin(), client, config, hud, new ChatFeed(config), colours(config));
+        overlay.render(g);
+        assertTrue(image.getRGB(15, 555) != 0);
+        g.setBackground(new Color(0, true));
+        g.clearRect(0, 0, 800, 600);
+        typing[0] = false;
+        overlay.render(g);
+        assertEquals(0, image.getRGB(15, 555));
+    }
+
+    @Test
     public void allFourMessageSourcesAreIncludedByDefault()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig() {};

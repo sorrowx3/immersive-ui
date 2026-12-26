@@ -30,6 +30,7 @@ final class LayoutSettings
         followModel(settings);
         lighten(settings);
         darkenOrbs(settings);
+        darkenOverhead(settings);
         chooseSide(settings);
         soften(settings);
         raiseInset(settings);
@@ -115,6 +116,15 @@ final class LayoutSettings
         if ("60".equals(settings.getConfiguration(GROUP, "orbTransparency")))
             settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
         settings.setConfiguration(GROUP, "orbBackgroundImported", true);
+    }
+
+    // The background of the overhead bars started at 60%.
+    private static void darkenOverhead(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "overheadBackgroundImported") != null) return;
+        if ("60".equals(settings.getConfiguration(GROUP, "characterTransparency")))
+            settings.setConfiguration(GROUP, "characterTransparency", new ImmersiveUIConfig() {}.characterTransparency());
+        settings.setConfiguration(GROUP, "overheadBackgroundImported", true);
     }
 
     // Fixed position was on by default, and now starts off.
