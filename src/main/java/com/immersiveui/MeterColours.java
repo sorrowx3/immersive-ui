@@ -7,18 +7,21 @@ import java.awt.image.BufferedImage;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.runelite.api.Client;
-import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.InterfaceID.Orbs;
+import net.runelite.api.gameval.SpriteID.OrbFiller;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.widgets.Widget;
 
-/** One colour for each stat, shared by the side panel bars and the overhead bars. */
+/** One colour for each stat, shared by the orb cells, the side panel bars and the overhead bars. */
 final class MeterColours
 {
-    // The game's own orbs. A setting with one of these follows the orb, and so a resource pack.
-    static final Color HITPOINTS = new Color(0x980502), PRAYER = new Color(0x3b2b58), RUN = new Color(0x919185),
-        SPECIAL = new Color(0x279cb9);
-    // The game only turns the run icon orange, and the bars have no icons.
-    private static final Color STAMINA = new Color(0xc8691e);
+    // Muted versions of the game's orb colours, to sit beside the stone panels.
+    // A setting with one of these follows a resource pack that has its own orbs.
+    static final Color HITPOINTS = new Color(0x741f1a), PRAYER = new Color(0x40345a), RUN = new Color(0x6b581f),
+        SPECIAL = new Color(0x2f5663);
+    private static final Color VENOM = new Color(0x1f4a38), POISON = new Color(0x3d6b2a), DISEASE = new Color(0x857838),
+        STAMINA = new Color(0x8f5426);
 
     private final Client client;
     private final ImmersiveUIConfig config;
@@ -34,36 +37,35 @@ final class MeterColours
         this.sprites = sprites;
     }
 
-    /** The colour of one of the player's own bars right now. */
+    /** The colour of one of the player's own meters right now. */
     Color of(Meter meter)
     {
         boolean states = config.characterStates();
         switch (meter)
         {
             case HITPOINTS:
-                if (states && effects.active(Effect.VENOM)) return colour(SpriteID.OrbFiller.HITPOINTS_VENOM, 0x1c4530);
-                if (states && effects.active(Effect.POISON)) return colour(SpriteID.OrbFiller.HITPOINTS_POISON, 0x13aa00);
-                if (states && effects.active(Effect.DISEASE)) return colour(SpriteID.OrbFiller.HITPOINTS_DISEASE, 0xc5b54f);
+                if (states && effects.active(Effect.VENOM)) return poison(OrbFiller.HITPOINTS_VENOM, VENOM);
+                if (states && effects.active(Effect.POISON)) return poison(OrbFiller.HITPOINTS_POISON, POISON);
+                if (states && effects.active(Effect.DISEASE)) return poison(OrbFiller.HITPOINTS_DISEASE, DISEASE);
                 return hitpoints();
             case PRAYER:
-                return states && praying() ? colour(SpriteID.OrbFiller.PRAYER_ACTIVATED, 0x6a69a5)
-                    : colour(config.prayerColor(), SpriteID.OrbFiller.PRAYER, PRAYER);
+                return colour(config.prayerColor(), PRAYER, Orbs.PRAYER_INDICATOR, OrbFiller.PRAYER,
+                    OrbFiller.PRAYER_ACTIVATED, states && praying());
             case RUN:
                 if (states && effects.stamina()) return STAMINA;
-                return states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1
-                    ? colour(SpriteID.OrbFiller.RUN_ACTIVATED, 0xd2aa00)
-                    : colour(config.runColor(), SpriteID.OrbFiller.RUN, RUN);
+                return colour(config.runColor(), RUN, Orbs.RUNENERGY_INDICATOR, OrbFiller.RUN,
+                    OrbFiller.RUN_ACTIVATED, states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1);
             default:
-                return states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1
-                    ? colour(SpriteID.OrbFiller.SPECIAL_ACTIVATED, 0x97a5a9)
-                    : colour(config.specialColor(), SpriteID.OrbFiller.SPECIAL, SPECIAL);
+                Color special = colour(config.specialColor(), SPECIAL, Orbs.SPECENERGY_INDICATOR, OrbFiller.SPECIAL,
+                    OrbFiller.SPECIAL_ACTIVATED, states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1);
+                return states && noSpecial() ? darker(special) : special;
         }
     }
 
     /** Hitpoints without poison, venom or disease, for the bars over everyone else. */
     Color hitpoints()
     {
-        return colour(config.hpColor(), SpriteID.OrbFiller.HITPOINTS, HITPOINTS);
+        return colour(config.hpColor(), HITPOINTS, Orbs.HEALTH_INDICATOR, OrbFiller.HITPOINTS, -1, false);
     }
 
     boolean praying()
@@ -72,15 +74,53 @@ final class MeterColours
             || client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE_RUINOUS) != 0;
     }
 
-    private Color colour(Color chosen, int id, Color usual)
+    // The game gives the special attack orb the grey run fill while your weapon has no special attack.
+    private boolean noSpecial()
     {
-        return chosen == null || chosen.equals(usual) ? colour(id, usual.getRGB()) : chosen;
+        Widget orb = client.getWidget(Orbs.SPECENERGY_INDICATOR);
+        return orb != null && orb.getSpriteId() == OrbFiller.RUN;
     }
 
-    // The fallbacks are the colours of the game's own orbs.
-    private Color colour(int id, int fallback)
+    private Color poison(int id, Color usual)
     {
-        BufferedImage sprite = sprites.get(id);
-        return sprite == null ? new Color(fallback) : colours.computeIfAbsent(sprite, StatusCells::meterColour);
+        Color pack = pack(Orbs.HEALTH_EXTRAPOISONHALF_CONTENTS, id);
+        return pack == null ? usual : pack;
+    }
+
+    private Color colour(Color chosen, Color usual, int widget, int id, int activeId, boolean active)
+    {
+        Color colour = chosen == null ? usual : chosen;
+        if (colour.equals(usual))
+        {
+            Color pack = active ? pack(widget, activeId) : null;
+            if (pack != null) return pack;
+            pack = pack(widget, id);
+            if (pack != null) colour = pack;
+        }
+        return active ? lighter(colour) : colour;
+    }
+
+    // Null unless a resource pack replaces the orb.
+    private Color pack(int widget, int id)
+    {
+        BufferedImage sprite = sprites.pack(widget, id);
+        return sprite == null ? null : colours.computeIfAbsent(sprite, StatusCells::meterColour);
+    }
+
+    // Brightens first, so muted colours do not turn pale.
+    private static Color lighter(Color c)
+    {
+        return new Color(lighter(c.getRed()), lighter(c.getGreen()), lighter(c.getBlue()), c.getAlpha());
+    }
+
+    private static int lighter(int part)
+    {
+        int bright = Math.min(255, part * 6 / 5);
+        return bright + (255 - bright) / 10;
+    }
+
+    private static Color darker(Color c)
+    {
+        return new Color(c.getRed() * 7 / 10, c.getGreen() * 7 / 10, c.getBlue() * 7 / 10, c.getAlpha());
     }
 }

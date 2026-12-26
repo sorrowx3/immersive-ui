@@ -12,11 +12,12 @@ import net.runelite.client.config.ConfigManager;
 final class LayoutSettings
 {
     private static final String GROUP = ImmersiveUIConfig.GROUP;
-    // RuneLite saves defaults like choices. These are every default the side panel colours have had.
+    // RuneLite saves defaults like choices. These are every earlier default of the shared colours.
     private static final Color GREEN = new Color(63, 196, 120, 210), GOLD = new Color(237, 198, 54, 210);
     private static final Color[] HITPOINTS = {new Color(205, 75, 70, 210), new Color(143, 6, 2), new Color(152, 5, 2)};
     private static final Color[] PRAYER = {new Color(87, 184, 209, 210), new Color(58, 42, 86), new Color(59, 43, 88)};
-    private static final Color[] RUN = {GREEN, GOLD, new Color(164, 133, 0), new Color(210, 170, 0)};
+    private static final Color[] RUN = {GREEN, GOLD, new Color(164, 133, 0), new Color(210, 170, 0),
+        new Color(0x919185)};
     private static final Color[] SPECIAL = {GREEN, GOLD, new Color(48, 122, 143), new Color(39, 156, 185)};
 
     private LayoutSettings() {}
@@ -28,6 +29,7 @@ final class LayoutSettings
         followModel(settings);
         lighten(settings);
         chooseSide(settings);
+        soften(settings);
         // This effect is no longer tracked.
         if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
     }
@@ -44,6 +46,23 @@ final class LayoutSettings
             side = "SIDE_PANEL".equals(settings.getConfiguration(GROUP, "anchor")) ? OrbSide.ABOVE : OrbSide.BELOW;
         settings.setConfiguration(GROUP, "orbSide", side);
         settings.unsetConfiguration(GROUP, "layout");
+    }
+
+    // The orbs and bars had the bright colours of the game's own orbs. Keep any other choice.
+    private static void soften(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "coloursImported") != null) return;
+        soften(settings, "hpColor", HITPOINTS, MeterColours.HITPOINTS);
+        soften(settings, "prayerColor", PRAYER, MeterColours.PRAYER);
+        soften(settings, "runColor", RUN, MeterColours.RUN);
+        soften(settings, "specialColor", SPECIAL, MeterColours.SPECIAL);
+        settings.setConfiguration(GROUP, "coloursImported", true);
+    }
+
+    private static void soften(ConfigManager settings, String key, Color[] defaults, Color usual)
+    {
+        if (Arrays.asList(defaults).contains(settings.getConfiguration(GROUP, key, Color.class)))
+            settings.setConfiguration(GROUP, key, usual);
     }
 
     // The background of the buff and debuff panels started at 60%.
@@ -80,10 +99,10 @@ final class LayoutSettings
     private static void regroup(ConfigManager settings)
     {
         if (settings.getConfiguration(GROUP, "layoutImported") != null) return;
-        shareColour(settings, "hpColor", "characterHpColor", HITPOINTS, MeterColours.HITPOINTS);
-        shareColour(settings, "prayerColor", "characterPrayerColor", PRAYER, MeterColours.PRAYER);
-        shareColour(settings, "runColor", "characterRunColor", RUN, MeterColours.RUN);
-        shareColour(settings, "specialColor", "characterSpecialColor", SPECIAL, MeterColours.SPECIAL);
+        shareColour(settings, "hpColor", "characterHpColor");
+        shareColour(settings, "prayerColor", "characterPrayerColor");
+        shareColour(settings, "runColor", "characterRunColor");
+        shareColour(settings, "specialColor", "characterSpecialColor");
 
         String delay = settings.getConfiguration(GROUP, "hideAfterCombatDelay");
         if (delay != null && !"0".equals(delay)) settings.setConfiguration(GROUP, "barsVisibility", BarVisibility.IN_COMBAT);
@@ -101,13 +120,10 @@ final class LayoutSettings
     }
 
     // Both sets of bars had their own colours. An overhead colour was always picked by hand, so it wins.
-    private static void shareColour(ConfigManager settings, String key, String overhead, Color[] defaults,
-        Color usual)
+    private static void shareColour(ConfigManager settings, String key, String overhead)
     {
         Color picked = settings.getConfiguration(GROUP, overhead, Color.class);
         if (picked != null) settings.setConfiguration(GROUP, key, picked);
-        else if (Arrays.asList(defaults).contains(settings.getConfiguration(GROUP, key, Color.class)))
-            settings.setConfiguration(GROUP, key, usual);
         settings.unsetConfiguration(GROUP, overhead);
     }
 }

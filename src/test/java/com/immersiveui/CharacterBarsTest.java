@@ -212,8 +212,12 @@ public class CharacterBarsTest
         for (int y = 0; y < 26; y++) for (int x = 0; x < 26; x++) orb.setRGB(x, y, Color.MAGENTA.getRGB());
         net.runelite.api.SpritePixels pixels = mock(net.runelite.api.SpritePixels.class);
         when(pixels.toBufferedImage()).thenReturn(orb);
-        when(client.getSprites(any(), eq(net.runelite.api.gameval.SpriteID.OrbFiller.HITPOINTS), eq(0)))
-            .thenReturn(new net.runelite.api.SpritePixels[]{pixels});
+        int id = net.runelite.api.gameval.SpriteID.OrbFiller.HITPOINTS;
+        // The game's own bright orb is left alone.
+        when(client.getSprites(any(), eq(id), eq(0))).thenReturn(new net.runelite.api.SpritePixels[]{pixels});
+        draw();
+        assertEquals(MeterColours.HITPOINTS.getRGB(), image.getRGB(area.x + 2, area.y + 2));
+        when(client.getSpriteOverrides()).thenReturn(java.util.Collections.singletonMap(id, pixels));
         draw();
         assertEquals(Color.MAGENTA.getRGB(), image.getRGB(area.x + 2, area.y + 2));
         config.hpColour = Color.GREEN;
@@ -233,10 +237,10 @@ public class CharacterBarsTest
         assertEquals(Color.GREEN.getRGB(), image.getRGB(x, hp));
         assertEquals(Color.PINK.getRGB(), image.getRGB(x, prayer));
         assertEquals(run, image.getRGB(x, prayer + 11));
-        // State colours still take over, unless they are off.
+        // An active prayer lightens the chosen colour, unless state colours are off.
         when(client.getVarbitValue(VarbitID.PRAYER_ALLACTIVE)).thenReturn(1);
         draw();
-        assertNotEquals(Color.PINK.getRGB(), image.getRGB(x, prayer));
+        assertEquals(new Color(255, 214, 214).getRGB(), image.getRGB(x, prayer));
         config.states = false;
         draw();
         assertEquals(Color.PINK.getRGB(), image.getRGB(x, prayer));
