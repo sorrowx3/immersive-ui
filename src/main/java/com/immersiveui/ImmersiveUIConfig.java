@@ -337,12 +337,12 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.PERCENT)
     default int orbTransparency() { return 20; }
 
-    @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit.",
+    @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit. Resizable Modern only.",
         position = 3, closedByDefault = true)
     String tabs = "tabs";
 
     @ConfigItem(keyName = "tabPreset", name = "Hide a group", section = tabs, position = 0,
-        description = "Hide every tab, or one of the two groups. None uses only the individual settings below. Clan to music includes the logout tab in Resizable Classic.")
+        description = "Hide every tab, or one of the two groups. None uses only the individual settings below.")
     default TabPreset tabPreset() { return TabPreset.NATIVE; }
 
     @ConfigItem(keyName = "hideTabsIdle", name = "Hide when idle", section = tabs, position = 1,
@@ -360,7 +360,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean showTabsCombat() { return false; }
 
     @ConfigItem(keyName = "tabLayout", name = "Side", section = tabs, position = 4,
-        description = "Native keeps the game rows. Left and right stack the tabs in a column on that side of the game view. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group. Classic keeps native rows unless the inventory already blocks clicks independently.")
+        description = "Native keeps the game rows. Left and right stack the tabs in a column on that side of the game view. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group.")
     default TabLayout tabLayout() { return TabLayout.NATIVE; }
 
     @ConfigItem(keyName = "closeTabGaps", name = "Close gaps", section = tabs, position = 5,

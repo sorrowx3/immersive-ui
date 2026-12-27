@@ -230,9 +230,11 @@ final class GameHud
 
     private void tabs()
     {
+        // Classic keeps the game's own tabs. The settings stay saved for Modern.
+        if (!modern) return;
         boolean show = config.showTabsCombat() && fighting;
         boolean idleHide = !show && config.hideTabsIdle() && idle();
-        menuTabs.update(modern, closed, fighting, idleHide, show);
+        menuTabs.update(closed, fighting, idleHide, show);
     }
 
     private void buttons(boolean shortcutHidesMap)

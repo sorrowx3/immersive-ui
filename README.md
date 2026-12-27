@@ -26,23 +26,31 @@ Change or clear any binding under **General**. Logging out or hopping worlds cle
 
 ## Features
 
-Pictures marked *In game* are screenshots. Those marked *Recoloured* are screenshots with the orbs and bars changed to the current default colours. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, icons and cells need a resizable layout and are off until you turn them on.
+Pictures marked *In game* are screenshots. Those marked *Illustration* are put together from screenshots and game artwork, with the plugin's own code drawing the bars, orbs, icons and messages. The *Mock-up* only shows an arrangement. The bars, icons and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
-<img src="docs/media/views.jpg" width="618" alt="Three recoloured screenshots: the minimap and side panel showing, the minimap hidden, and the side panel closed with the orbs hidden too">
+<img src="docs/media/views.jpg" width="618" alt="Three illustrations of the same view: minimap, side panel and orbs showing, then the minimap hidden, then the side panel closed with the orbs and bars gone too">
 
-*Recoloured: the minimap and side panel, then with the minimap hidden, then with the side panel closed. The orbs are on **With panel**, so they hide with it.*
+*Illustration: everything showing, then the minimap hidden with its shortcut, then the side panel closed. The orbs are on **With panel**, so they hide with it.*
 
 - **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
 - **Combat controls** appear when you attack or take damage, and stay for 20 seconds after the fight ends. Change the delay under **General → Combat ends after**.
-- **Side panel tabs** can hide as a group or when you are idle, stack on the left or right, or split into two groups that you can drag.
+- **Side panel tabs** can hide as a group or when you are idle, stack on the left or right, or split into two groups that you can drag. This works in **Resizable Modern** only.
 - **Map and compass frame** can keep the game's artwork, change to thin black rims or disappear.
 - **Mouseover text** in the top left can hide the actions you list, such as `Walk here`, or all of them.
 
-<img src="docs/media/minimap-rims.png" width="184" alt="In-game screenshot of the minimap and compass with thin black rims">
+<img src="docs/media/frames.jpg" width="636" alt="Three in-game screenshots of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
 
-*In game, with **Map & compass frame** on **Minimal** and the buttons around the map hidden.*
+*In game: the three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
+
+<img src="docs/media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
+
+*Illustration: overhead bars, orbs and side panel bars on **In combat**. The countdown is sped up.*
+
+<img src="docs/media/tabs.jpg" width="642" alt="Side panel tabs in their original rows, in one column at the left edge, and split into two separate columns">
+
+*Mock-up: the tabs in **Resizable Modern**, made from the game's tab artwork. **Free movement** lets you put each group where you like.*
 
 ### Status orbs
 
@@ -57,9 +65,9 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 
 ### Side panel bars
 
-<img src="docs/media/side-panel-bars.png" width="324" alt="Recoloured screenshot of the prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+<img src="docs/media/side-panel-bars.png" width="228" alt="Prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
 
-*Recoloured, with all four bars and Black cells above the panel.*
+*Illustration: all four bars with **Numbers** on, and Black cells above the panel.*
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
@@ -77,9 +85,9 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 
 ### Orb & bar colours
 
-<img src="docs/media/state-colours.png" width="471" alt="The usual colour of each bar, with its state colours beside it: poison, venom and disease for hitpoints, an active prayer, run on and stamina for run energy, and special attack switched on or missing">
+<img src="docs/media/state-colours.png" width="471" alt="An orb and an overhead bar in the usual colour of each stat, with its state colours beside it: poison, venom and disease, an active prayer, run on and stamina, and special attack switched on or missing">
 
-*Illustration: the default colour of each stat on the left, and its **State colours** beside it.*
+*Illustration: the default colour of each stat on the left, and its **State colours** beside it, on Black cells and overhead bars.*
 
 - Pick one colour and opacity for each stat. Its bars use it, and so does its orb in **Stone strip** or **Black cells**. **Native** orbs keep the game's colours.
 - The defaults are muted versions of the game's orb colours. If your resource pack has its own orbs, a setting left on its default uses the pack's colour.
@@ -94,18 +102,18 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 
 ### Bar effects
 
-<img src="docs/media/bar-effects.gif" width="339" alt="Animation of a low hitpoints bar breathing, and a line sweeping across a prayer bar">
+<img src="docs/media/bar-effects.gif" width="342" alt="Animation of low hitpoints breathing on an overhead bar and a side panel bar, and a line sweeping across a prayer bar">
 
-*Illustration: Breathing on low hitpoints, and the prayer bar tick.*
+*Illustration: **Breathing** on low hitpoints in both places, and the prayer bar tick.*
 
 - **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with it below 10%, and the overhead bars start with no effect.
 - **Overhead bars → Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. It never shows which prayer to use.
 
 ### Debuff icons
 
-<img src="docs/media/debuff-icons-overhead.png" width="268" alt="Illustration of overhead bars with freeze, teleblock, venom and burn icons to their right and a time under each"> <img src="docs/media/debuff-icons-panel.png" width="520" alt="Illustration of the same icons as a row above the status orbs, and as a column to the left of the side panel">
+<img src="docs/media/debuff-icons.gif" width="440" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
 
-*Illustration: beside the overhead bars, above the side panel and to its left.*
+*Illustration: a teleblock, venom, a freeze and a burn in both places. Venom also turns hitpoints dark green.*
 
 An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. They start off. Under **Debuff icons**, turn on **Beside overhead bars**, **Around side panel** or both.
 
@@ -115,9 +123,9 @@ An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, 
 
 ### Fading chat
 
-<img src="docs/media/chat.png" width="495" alt="Chat messages in different colours above a line being typed, with the two oldest messages fading out">
+<img src="docs/media/chat.gif" width="330" alt="Animation of chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
 
-*Illustration: example messages in the default colours, with the oldest fading out.*
+*Illustration: example messages in the default colours, sped up.*
 
 - With the chat box hidden, new messages stay for 20 seconds and fade over five.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
@@ -141,19 +149,19 @@ For keyboard camera control, pair the plugin with RuneLite’s optional [Key Rem
 | Detach the orbs | Choose **Status orbs → Attach to → Free movement** and Alt-drag the group from its current position. **Minimap** keeps the group with the minimap. |
 | Dock or reset the orbs | Drop them in a highlighted RuneLite snap zone to dock. Alt-right-click to reset. |
 | Follow the inventory | Set **Attach to** to **Side panel**, then choose **Left**, **Right**, **Above** or **Below** under **Side**. Drag outside snap zones to adjust the offset. |
-| Move tab groups | Choose **Side panel tabs → Side → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
+| Move tab groups | In Resizable Modern, choose **Side panel tabs → Side → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
 
 ## Layouts to try
 
-- **Hide idle tabs.** Enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after** below it.
-- **Show controls only in combat.** Set the minimap, chat box, status orbs or any tab or button to **In combat**. They stay for 20 seconds after the fight ends.
+- **Hide idle tabs.** In Resizable Modern, enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after** below it.
+- **Show controls only in combat.** Set the minimap, chat box, status orbs, any button or, in Resizable Modern, any tab to **In combat**. They stay for 20 seconds after the fight ends.
 - **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For slower breathing, raise [Breath length](docs/guide.md#bar-effects).
 
 ## Layout compatibility
 
-Everything works in **Resizable Modern**. **Resizable Classic** has a few differences. It can't use **With panel** visibility, its logout button is a normal tab, and its tabs return to their original rows whenever moving them could let clicks through the inventory. **Fixed Classic** restores the native interface and keeps your settings saved.
+Everything works in **Resizable Modern**. **Resizable Classic** has a few differences. It can't use **With panel** visibility, and it always keeps the game's own tabs. The settings under **Side panel tabs** have no effect there. **Fixed Classic** restores the native interface and keeps your settings saved.
 
 See [Compatibility](docs/guide.md#compatibility) for the full table.
 

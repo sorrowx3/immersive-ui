@@ -401,6 +401,46 @@ public class OverlayTest
     }
 
     @Test
+    public void numbersSitInTheMiddleOfEverySidePanelBar()
+    {
+        ImmersiveUIConfig config = new ImmersiveUIConfig()
+        {
+            public Edge runEdge() { return Edge.TOP; }
+            public boolean values() { return true; }
+            public BarEffect panelEffect() { return BarEffect.OFF; }
+        };
+        when(client.getRealSkillLevel(Skill.HITPOINTS)).thenReturn(99);
+        when(client.getBoostedSkillLevel(Skill.HITPOINTS)).thenReturn(88);
+        when(client.getRealSkillLevel(Skill.PRAYER)).thenReturn(99);
+        when(client.getBoostedSkillLevel(Skill.PRAYER)).thenReturn(88);
+        when(client.getEnergy()).thenReturn(8800);
+        Widget side = mock(Widget.class);
+        when(side.getBounds()).thenReturn(new Rectangle(500, 200, 204, 275));
+        when(side.getSpriteId()).thenReturn(-1);
+        g.setBackground(new Color(0, true));
+        g.clearRect(0, 0, 800, 600);
+        new PanelBars(client, config, colours(config)).draw(g, side, 800, 600, 0);
+        // Hitpoints, prayer and run energy, each with the centre of its bar.
+        int[][] centres = {{504, 337}, {700, 337}, {602, 204}};
+        for (int[] centre : centres)
+        {
+            Rectangle text = null;
+            for (int y = centre[1] - 60; y < centre[1] + 60; y++)
+            {
+                for (int x = centre[0] - 20; x < centre[0] + 20; x++)
+                {
+                    if (y < 0 || image.getRGB(x, y) != Color.WHITE.getRGB()) continue;
+                    if (text == null) text = new Rectangle(x, y, 1, 1);
+                    else text.add(new Rectangle(x, y, 1, 1));
+                }
+            }
+            assertNotNull(text);
+            assertEquals(centre[0], text.getCenterX(), 2);
+            assertEquals(centre[1], text.getCenterY(), 3);
+        }
+    }
+
+    @Test
     public void classicFillerBoundsSizeEachStackAndModernRestoresConfiguredThickness()
     {
         ImmersiveUIConfig config = new ImmersiveUIConfig()

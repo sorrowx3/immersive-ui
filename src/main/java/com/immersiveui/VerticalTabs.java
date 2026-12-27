@@ -8,11 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID.Chatbox;
-import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
 import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
 import net.runelite.api.widgets.Widget;
 
-/** Stack the real buttons and their artwork, leaving panel contents in place. */
+/** Stack the real buttons and their artwork in Resizable Modern, leaving panel contents in place. */
 final class VerticalTabs
 {
     private final Client client;
@@ -22,12 +21,9 @@ final class VerticalTabs
     private final Rectangle[] groups = {new Rectangle(), new Rectangle()};
     private final Widget[] layers = new Widget[2];
     private final Rectangle[] placed = new Rectangle[2];
-    private Widget menu;
-    private Widget[] panelChildren;
-    private Rectangle panel;
     final FreeGroupOverlay.Placement combatTabs = new FreeGroupOverlay.Placement(false);
     final FreeGroupOverlay.Placement socialTabs = new FreeGroupOverlay.Placement(false);
-    private boolean right, modern, free, nativeClassicBounds;
+    private boolean right, free;
     private int width;
     // Artwork around the orb widgets that the tabs should also clear.
     int orbBorder;
@@ -39,31 +35,21 @@ final class VerticalTabs
     }
 
     boolean active() { return !buttons.isEmpty(); }
-    Rectangle classicPanel() { return panel; }
 
     void clear()
     {
         if (active()) geometry.restore();
         combatTabs.clear();
         socialTabs.clear();
-        panel = null;
-        nativeClassicBounds = false;
         placed[0] = placed[1] = null;
         buttons.clear();
-        menu = null;
-        panelChildren = null;
         layers[0] = layers[1] = null;
     }
 
-    // Modern has independent tab roots. Classic shares a root with the inventory.
+    // Each row has its own root, which RuneLite lets the player drag.
     void overlayBounds(boolean before)
     {
         if (!active()) return;
-        if (!modern)
-        {
-            classicOverlayBounds(before);
-            return;
-        }
         for (int i = 0; i < layers.length; i++)
         {
             Widget root = layers[i];
@@ -83,48 +69,10 @@ final class VerticalTabs
         }
     }
 
-    private void classicOverlayBounds(boolean before)
+    void prepare(Row top, Row bottom, boolean[] hidden, ImmersiveUIConfig config)
     {
-        if (before == nativeClassicBounds) return;
-        nativeClassicBounds = before;
-        if (before)
-        {
-            // The inventory and fillers use offsets relative to the expanded
-            // menu. Restore their native offsets along with the drag rectangle.
-            geometry.place(menu, geometry.sampleGeometry(menu));
-            for (Widget child : panelChildren)
-            {
-                if (child != null && child != layers[0] && child != layers[1])
-                    geometry.place(child, geometry.sampleGeometry(child));
-            }
-            return;
-        }
-
-        // Recompute from the live panel so a native drag takes effect this frame.
-        geometry.sampleGeometry(menu);
-        panel = bounds(menu);
-        if (menu.getNoClickThrough() || !inventoryBlocksClicks(panelChildren))
-        {
-            clear();
-            return;
-        }
-        positionRows();
-    }
-
-    void prepare(Row top, Row bottom, boolean modern, boolean[] hidden, ImmersiveUIConfig config)
-    {
-        this.modern = modern;
         right = config.tabLayout() == TabLayout.VERTICAL_RIGHT;
         free = config.tabLayout() == TabLayout.FREE_MOVEMENT;
-        menu = modern ? null : client.getWidget(ToplevelOsrsStretch.SIDE_MENU);
-        // Expanding a click-blocking parent would swallow clicks across the
-        // viewport. Keep the original rows and panel intact in that case.
-        if (!modern)
-        {
-            if (menu == null || menu.getNoClickThrough()) return;
-            panelChildren = menu.getStaticChildren();
-            if (!inventoryBlocksClicks(panelChildren)) return;
-        }
         width = 0;
         measure(top, 0, hidden, config.closeTabGaps());
         measure(bottom, 1, hidden, config.closeTabGaps());
@@ -157,7 +105,6 @@ final class VerticalTabs
         if (!active()) return;
         geometry.begin();
         int cw = client.getCanvasWidth(), ch = client.getCanvasHeight();
-        if (menu != null) panel = bounds(menu);
         int available = ch;
         if (!right)
         {
@@ -207,10 +154,9 @@ final class VerticalTabs
     private int rightEdge(int canvas, int height)
     {
         int edge = canvas;
-        Widget side = menu != null ? menu : client.getWidget(ToplevelPreEoc.SIDE_CONTAINER);
+        Widget side = client.getWidget(ToplevelPreEoc.SIDE_CONTAINER);
         if (!visibility.hidden(side)) edge = avoid(edge, height, bounds(side));
-        Widget map = client.getWidget(modern ? ToplevelPreEoc.MINIMAP
-            : ToplevelOsrsStretch.MINIMAP);
+        Widget map = client.getWidget(ToplevelPreEoc.MINIMAP);
         if (!visibility.hidden(map)) edge = avoid(edge, height, bounds(map));
         // The native orbs extend past the left edge of the map. Check them
         // individually since detached orbs can be anywhere on the canvas.
@@ -231,40 +177,11 @@ final class VerticalTabs
             ? Math.min(edge, obstacle.x) : edge;
     }
 
-    // The game can be partway through rebuilding the panel on a layout change.
-    private static boolean inventoryBlocksClicks(Widget[] children)
-    {
-        if (children == null) return false;
-        for (Widget child : children)
-        {
-            if (child != null && child.getId() == ToplevelOsrsStretch.SIDE_CONTAINER)
-                return !child.isHidden() && child.getNoClickThrough() && child.getWidth() > 0 && child.getHeight() > 0;
-        }
-        return false;
-    }
-
     private void positionRows()
     {
-        if (menu != null) expandClassic();
         for (int i = 0; i < layers.length; i++)
         {
             if (groups[i].height > 0 && layers[i] != null) move(layers[i], groups[i]);
-        }
-    }
-
-    private void expandClassic()
-    {
-        // Both rows are clipped by SIDE_MENU in Classic. Grow that parent only,
-        // compensating its other children so the inventory and fillers stay put.
-        Rectangle expanded = new Rectangle(panel);
-        for (Rectangle box : groups) if (box.height > 0) expanded.add(box);
-        move(menu, expanded);
-        for (Widget child : panelChildren)
-        {
-            if (child == null || child == layers[0] || child == layers[1]) continue;
-            Rectangle local = geometry.sampleGeometry(child);
-            local.translate(panel.x - expanded.x, panel.y - expanded.y);
-            geometry.place(child, local);
         }
     }
 
