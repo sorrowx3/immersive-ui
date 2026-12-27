@@ -4,7 +4,7 @@
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
-Immersive UI works in **Resizable Modern** and **Resizable Classic**. Switching to Fixed Classic restores the native interface, clears temporary toggles and releases all four shortcuts. Your profile settings stay saved.
+Immersive UI works in **Resizable Modern** and **Resizable Classic**. Switching to Fixed Classic restores the native interface, clears temporary toggles and releases all three shortcuts. Your profile settings stay saved.
 
 For keyboard camera control, enable RuneLite’s [Key Remapping](https://github.com/runelite/runelite/wiki/Key-Remapping) plugin and turn on **Remap Camera** in its settings. It uses **WASD** by default. With Key Remapping enabled, press **Enter** before typing in chat.
 
@@ -14,16 +14,13 @@ For keyboard camera control, enable RuneLite’s [Key Remapping](https://github.
 | --- | --- |
 | Toggle the minimap | Ctrl + Shift + M |
 | Toggle the native chat box | Ctrl + Shift + C |
-| Toggle the HUD while keeping the side panel available | Ctrl + Shift + H |
 | Suspend Immersive UI and restore native controls, or resume | Ctrl + Shift + R |
 
 Open **General** to change a binding or clear it to disable the shortcut. **Minimap shortcut hides compass** starts on and **Minimap shortcut hides buttons** starts off. To hide the orbs with the map too, turn on **Minimap shortcut hides orbs**. Each switch works independently. The buttons switch covers XP, world map, store, activity adviser, Wiki and the Modern logout X. Showing the map restores individual visibility settings and the orbs' saved position.
 
 **Ctrl + Shift + M** temporarily overrides the normal minimap setting, so it can also reveal a map hidden by **Hidden** or **With panel**. The native frame hides with the map in resizable layouts. In Minimal mode, each rim follows its own control. Fixed Classic keeps its native frame. Changing the minimap binding or normal visibility clears the override.
 
-**Ctrl + Shift + H** hides the minimap, orbs, chat box and other HUD controls. The side panel and inventory stay in place. Tabs and attached bars follow their usual visibility settings, and a closed panel stays closed. Overhead bars also keep following their own settings, like the game's hitpoints bars. Fading messages and your typing line stay on screen if **Show fading messages** and **Show typing input** are on. Your buffs and debuffs hide with the HUD. To keep them on screen, turn off **HUD shortcut hides buffs** under **General**. Game prompts remain available. Press the shortcut again to restore the HUD.
-
-If you hide a control you need, press **Ctrl + Shift + R**. Suspending clears the HUD toggle. The chat toggle overrides your configured visibility until you press it again or change **Chat → Chat box**. If you closed the chat box by clicking its tab, the shortcut only hides and shows the tabs. Click one to open chat again. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
+If you hide a control you need, press **Ctrl + Shift + R**. The chat toggle overrides your configured visibility until you press it again or change **Chat → Chat box**. If you closed the chat box by clicking its tab, the shortcut only hides and shows the tabs. Click one to open chat again. Your minimap and chat choices also hold when a fight starts or ends. Logging out, hopping worlds or losing connection resets these temporary switches. Other RuneLite overlays have their own visibility settings.
 
 ## Finding settings
 
@@ -31,7 +28,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 
 | Section | What to change |
 | --- | --- |
-| General | Combat delay, side panel spacing, mouseover text, four shortcuts, and what hides with the HUD and minimap |
+| General | Combat delay, side panel spacing, mouseover text, three shortcuts, and what hides with the minimap |
 | Minimap & indicators | Map visibility and frame, the compass and buttons, then XP drops, multicombat icon and grave indicator |
 | Status orbs | Style, visibility, order, position, gap, fill brightness and background transparency |
 | Side panel tabs | Hiding a group, idle delay, combat visibility, side and 13 individual buttons |
@@ -57,7 +54,7 @@ The minimap, compass, chat box and each tab and button have their own visibility
 | With panel | While the Modern side panel is open. No effect in Classic. |
 | In combat | While you fight, in both resizable layouts. |
 
-**In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap, chat and HUD shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
+**In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
 ## A compact starting layout
 
@@ -253,7 +250,7 @@ If another plugin shows the same effects, turn them off in one place to avoid se
 
 | Feature | Resizable Modern | Resizable Classic |
 | --- | --- | --- |
-| HUD shortcut, orbs, chat and tab visibility | Yes | Yes |
+| Orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
 | Overhead bars, and buffs and debuffs | Yes | Yes |
 | Side panel bars and effects | Panel edges | Vertical bars fit the side pillars |
@@ -274,7 +271,7 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 3. Switch the tabs between **Left**, **Right** and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
 4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a breathing threshold.
 5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority. Then close chat by clicking its open tab. Check that the chat shortcut only hides and shows the tabs, and that clicking a tab opens chat again.
-6. Try each minimap inclusion switch separately. Press **Ctrl + Shift + H** with the panel open, then closed. Check that buffs and debuffs hide only while **HUD shortcut hides buffs** is on, and that the overhead bars stay. Type a draft and receive a message, and check that both show while the chat box stays hidden. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Restore the HUD, then suspend the plugin and check the original controls.
+6. Try each minimap inclusion switch separately. Hide the minimap and chat box with their shortcuts, with the panel open, then closed. Type a draft and receive a message, and check that both show while the chat box stays hidden. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Suspend the plugin and check the original controls.
 7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
 8. In Resizable Classic, try the tabs on both sides and with free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.
 9. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.

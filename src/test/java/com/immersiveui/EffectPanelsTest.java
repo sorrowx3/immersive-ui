@@ -46,7 +46,7 @@ public class EffectPanelsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean buffs = true, debuffs = true, icons = true, preview, teleblock = true, background = true, include = true;
+        boolean buffs = true, debuffs = true, icons = true, preview, teleblock = true, background = true;
         PanelAnchor anchor = PanelAnchor.CHARACTER;
         PanelSide buffSide = PanelSide.LEFT, debuffSide = PanelSide.RIGHT;
         PanelVisibility visibility = PanelVisibility.ALWAYS;
@@ -72,7 +72,6 @@ public class EffectPanelsTest
         @Override public int debuffDistance() { return distance; }
         @Override public int orbInset() { return inset; }
         @Override public OrbStyle orbStyle() { return style; }
-        @Override public boolean includeBuffs() { return include; }
         @Override public int panelSize() { return size; }
         @Override public boolean effectTeleblock() { return teleblock; }
     }
@@ -455,27 +454,6 @@ public class EffectPanelsTest
         assertNotNull(draw());
         plugin.paused = true;
         assertNull(draw());
-    }
-
-    @Test
-    public void theHudShortcutHidesThePanelsOnlyIfChosenAndKeepsTheBars()
-    {
-        bit(VarbitID.TELEBLOCK_CYCLES, 220);
-        tick(2);
-        config.bars = true;
-        Rectangle shown = draw();
-        assertNotNull(shown);
-        Integer top = bars.top();
-        assertNotNull(top);
-        hud.toggleHud();
-        assertTrue(hud.hidden);
-        assertNull(draw());
-        assertEquals(top, bars.top());
-        config.include = false;
-        assertEquals(shown, draw());
-        config.include = true;
-        hud.toggleHud();
-        assertEquals(shown, draw());
     }
 
     @Test

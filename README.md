@@ -18,12 +18,11 @@ It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** ke
 | --- | --- |
 | **Ctrl + Shift + M** | Toggle the minimap. Choose whether the compass, orbs and minimap buttons follow it. |
 | **Ctrl + Shift + C** | Toggle the chat box and its tabs. If you closed it with a chat tab, click a tab to open it. Game prompts take priority. |
-| **Ctrl + Shift + H** | Hide or restore HUD controls. The side panel, tabs, attached bars, overhead bars, fading messages and typing line keep their usual visibility. |
 | **Ctrl + Shift + R** | Return to the native interface. Press it again to resume with your saved settings. |
 
 Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
 
-> **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding only the chat box also leaves the game's split private chat on screen. Turn that off in the game settings, or press **Ctrl + Shift + H** to hide it with the rest of the HUD. Fading messages and your typing line stay on screen while the HUD is hidden, so these two settings still matter then.
+> **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding the chat box also leaves the game's split private chat on screen. Turn that off in the game settings.
 
 ## Features
 

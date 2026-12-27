@@ -1499,10 +1499,9 @@ public class HudTest
         {
             when(client.getTopLevelInterfaceId()).thenReturn(top);
             when(client.isResized()).thenReturn(top != InterfaceID.TOPLEVEL_PRE_EOC);
-            hud.toggleHud();
             hud.update();
             assertTrue(mouse);
-            assertFalse(hidden(map) || hidden(chat) || hidden(hp) || hud.hidden);
+            assertFalse(hidden(map) || hidden(chat) || hidden(hp));
             assertFalse(hud.menuTabs.vertical.active());
             assertEquals(516, stone.getRelativeX());
         }
@@ -1835,103 +1834,6 @@ public class HudTest
     }
 
     @Test
-    public void hudShortcutLeavesPanelsInventoryModalAndSceneAtNativePositions()
-    {
-        for (boolean modern : new boolean[]{true, false})
-        {
-            when(client.getTopLevelInterfaceId()).thenReturn(modern
-                ? InterfaceID.TOPLEVEL_PRE_EOC : InterfaceID.TOPLEVEL_OSRS_STRETCH);
-            Widget root = widget(100, null, 0, 0, 900, 600);
-            Widget scene = widget(modern ? ToplevelPreEoc.VIEWPORT : ToplevelOsrsStretch.VIEWPORT, root, 0, 0, 900, 600);
-            Widget panel = widget(modern ? ToplevelPreEoc.SIDE_CONTAINER : ToplevelOsrsStretch.SIDE_MENU, root, 700, 300, 200, 300);
-            Widget item = widget(12345, panel, 10, 10, 28, 28);
-            Widget logout = widget(modern ? ToplevelPreEoc.STONE10 : ToplevelOsrsStretch.STONE10,
-                modern ? root : panel, 140, 0, 25, 25);
-            Widget modal = widget(modern ? ToplevelPreEoc.MAINMODAL : ToplevelOsrsStretch.MAINMODAL, root, 150, 90, 400, 310);
-            Widget map = widget(modern ? ToplevelPreEoc.MAP_CONTAINER : ToplevelOsrsStretch.MAP_CONTAINER, root, 689, 0, 211, 207);
-            Widget box = widget(modern ? ToplevelPreEoc.CHAT_CONTAINER : ToplevelOsrsStretch.CHAT_CONTAINER, root, 0, 400, 500, 200);
-            Widget chat = widget(Chatbox.CHATAREA, box, 0, 0, 500, 130);
-            when(root.getStaticChildren()).thenReturn(new Widget[]{scene, panel, modal, map, box});
-            when(client.getWidgetRoots()).thenReturn(new Widget[]{root});
-            hud.update();
-            hud.toggleHud();
-            hud.update();
-            assertTrue(hidden(chat) && hidden(map));
-            assertEquals(modern, hidden(logout));
-            assertFalse(hidden(panel) || hidden(scene) || hidden(modal) || mouse);
-            assertEquals(new Point(710, 310), OrbLayout.origin(item));
-            when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(1);
-            hud.update();
-            assertFalse(hidden(chat));
-            when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(0);
-            map.setHidden(true);
-            hud.toggleHud();
-            hud.update();
-            assertTrue(map.isSelfHidden() && mouse);
-            assertFalse(hidden(logout));
-            assertEquals(689, map.getRelativeX());
-            assertEquals(new Point(710, 310), OrbLayout.origin(item));
-            verify(panel, never()).setNoClickThrough(anyBoolean());
-            verify(map, never()).setHidden(false);
-        }
-    }
-
-    @Test
-    public void hudShortcutKeepsModernPanelAndConfiguredTabsThroughSharedParents()
-    {
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public Visibility prayerTab() { return Visibility.HIDDEN; }
-        });
-        Widget root = widget(100, null, 0, 0, 900, 600);
-        Widget scene = widget(ToplevelPreEoc.VIEWPORT, root, 0, 0, 900, 600);
-        Widget shared = widget(ToplevelPreEoc.OVERLAY_HUD, root, 0, 0, 900, 600);
-        Widget panel = widget(ToplevelPreEoc.SIDE_CONTAINER, shared, 700, 250, 200, 300);
-        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, root, 500, 550, 190, 30);
-        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, shared, 700, 550, 190, 30);
-        Widget prayer = widget(ToplevelPreEoc.ICON5, top, 140, 0, 24, 24);
-        Widget inventory = widget(ToplevelPreEoc.STONE3, top, 90, 0, 30, 30);
-        Widget map = widget(ToplevelPreEoc.MAP_CONTAINER, shared, 700, 0, 200, 180);
-        Widget box = widget(ToplevelPreEoc.CHAT_CONTAINER, root, 0, 400, 500, 200);
-        Widget chat = widget(Chatbox.CHATAREA, box, 0, 0, 500, 130);
-        when(client.getWidgetRoots()).thenReturn(new Widget[]{root});
-        when(root.getStaticChildren()).thenReturn(new Widget[]{scene, shared, top, box});
-        when(shared.getStaticChildren()).thenReturn(new Widget[]{panel, bottom, map});
-        hud.update();
-        hud.toggleHud();
-        hud.update();
-        assertTrue(hud.hidden && hidden(chat) && hidden(map) && hidden(prayer));
-        assertFalse(hidden(panel) || hidden(inventory) || hidden(bottom) || hidden(scene));
-        hud.update();
-        assertFalse(hidden(panel) || hidden(inventory) || hidden(bottom));
-        assertTrue(hidden(map) && hidden(prayer));
-        hud.toggleHud();
-        hud.update();
-        assertFalse(hidden(chat) || hidden(map));
-        assertTrue(hidden(prayer));
-    }
-
-    @Test
-    public void hudShortcutPreservesClassicMenuAndNativeHiddenState()
-    {
-        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
-        Widget scene = widget(InterfaceID.ToplevelOsrsStretch.VIEWPORT, null, 0, 0, 900, 600);
-        Widget panel = widget(InterfaceID.ToplevelOsrsStretch.SIDE_MENU, null, 700, 300, 200, 300);
-        Widget map = widget(InterfaceID.ToplevelOsrsStretch.MAP_CONTAINER, null, 700, 0, 200, 180);
-        when(client.getWidgetRoots()).thenReturn(new Widget[]{scene, panel, map});
-        hud.update();
-        hud.toggleHud();
-        hud.update();
-        assertFalse(hidden(panel) || hidden(scene));
-        assertTrue(hidden(map));
-        panel.setHidden(true);
-        hud.update();
-        hud.suspend();
-        assertTrue(hidden(panel));
-        assertFalse(hidden(map));
-    }
-
-    @Test
     public void filtersOnlyTheTopActionAndRespectsExistingMouseSetting()
     {
         MenuEntry walk = mock(MenuEntry.class), use = mock(MenuEntry.class);
@@ -2240,39 +2142,6 @@ public class HudTest
     }
 
     @Test
-    public void draftShowsWhileTheHudIsHidden()
-    {
-        boolean[] typing = {true};
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public boolean showTypingInput() { return typing[0]; }
-        });
-        Widget box = widget(ToplevelPreEoc.CHAT_CONTAINER, null, 0, 400, 500, 200);
-        Widget chat = widget(Chatbox.CHATAREA, box, 0, 0, 500, 130);
-        when(client.getVarcStrValue(VarClientID.CHATINPUT)).thenReturn("draft");
-        hud.update();
-        assertNull(hud.typingLine());
-        hud.toggleHud();
-        hud.update();
-        // The container keeps the key listener for typing.
-        assertTrue(hud.chatHidden && hidden(chat));
-        assertFalse(hidden(box));
-        assertEquals("draft", hud.typingLine());
-        when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(1);
-        hud.update();
-        assertFalse(hud.chatHidden || hidden(chat));
-        assertNull(hud.typingLine());
-        when(client.getVarcIntValue(VarClientID.MESLAYERMODE)).thenReturn(0);
-        typing[0] = false;
-        hud.update();
-        assertTrue(hud.chatHidden && hidden(box));
-        assertNull(hud.typingLine());
-        hud.toggleHud();
-        hud.update();
-        assertFalse(hud.chatHidden || hidden(chat));
-    }
-
-    @Test
     public void draftShowsWithFadingMessagesOff()
     {
         Widget chat = widget(Chatbox.CHATAREA, null, 0, 0, 500, 130);
@@ -2368,10 +2237,6 @@ public class HudTest
         hud.resetChat();
         hud.update();
         assertFalse(hidden(chat));
-        hud.toggleHud();
-        hud.update();
-        fight(7, true);
-        assertTrue(hud.hidden);
     }
 
     @Test

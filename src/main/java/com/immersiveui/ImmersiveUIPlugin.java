@@ -59,7 +59,7 @@ public class ImmersiveUIPlugin extends Plugin
     private OrbGroupOverlay orbGroup;
     private FreeGroupOverlay[] freeGroups;
     private MapBoundsPass beforeMap, afterMap;
-    private HotkeyListener minimapKey, chatKey, hudKey, pauseKey;
+    private HotkeyListener minimapKey, chatKey, pauseKey;
     private volatile boolean running;
     private volatile boolean upgrading;
     // Read by the keyboard listener, updated on the client thread.
@@ -114,7 +114,6 @@ public class ImmersiveUIPlugin extends Plugin
         }, true);
         minimapKey = shortcut(config::toggleMinimap, hud::toggleMinimap, false);
         chatKey = shortcut(config::toggleChat, hud::toggleChat, false);
-        hudKey = shortcut(config::toggleHud, hud::toggleHud, false);
         overlays.add(beforeMap);
         overlays.add(afterMap);
         overlays.add(orbGroup);
@@ -158,7 +157,6 @@ public class ImmersiveUIPlugin extends Plugin
         keys.unregisterKeyListener(pauseKey);
         keys.unregisterKeyListener(minimapKey);
         keys.unregisterKeyListener(chatKey);
-        keys.unregisterKeyListener(hudKey);
         overlays.remove(effectPanels);
         overlays.remove(characterBars);
         overlays.remove(hitpointsBars);
