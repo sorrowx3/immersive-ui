@@ -38,7 +38,6 @@ final class MapBoundsPass extends Overlay
     public Dimension render(Graphics2D graphics)
     {
         if (!hud.supported()) return null;
-        hud.menuTabs.vertical.overlayBounds(before);
         if (before) hud.orbs.beforeMapLayout();
         else
         {

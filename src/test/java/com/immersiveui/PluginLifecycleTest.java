@@ -1,7 +1,6 @@
 package com.immersiveui;
 
 import com.google.inject.Guice;
-import com.immersiveui.ImmersiveUIConfig.TabPreset;
 import com.immersiveui.ImmersiveUIConfig.Visibility;
 import java.awt.Canvas;
 import java.awt.Color;
@@ -98,21 +97,14 @@ public class PluginLifecycleTest
             ImmersiveUIConfig.Anchor.SIDE_PANEL, ImmersiveUIConfig.Anchor.FREE_MOVEMENT},
             ImmersiveUIConfig.Anchor.values());
         assertEquals(3, ImmersiveUIConfig.OrbStyle.values().length);
-        assertEquals("tabs", groups.get("tabPreset"));
-        assertEquals("tabs", groups.get("closeTabGaps"));
-        assertEquals("tabs", groups.get("hideTabsIdle"));
-        assertEquals("tabs", groups.get("showTabsCombat"));
-        assertEquals("tabs", groups.get("tabLayout"));
-        assertFalse(defaults.hideTabsIdle() || defaults.showTabsCombat());
-        assertEquals(ImmersiveUIConfig.TabLayout.NATIVE, defaults.tabLayout());
-        assertEquals("tabs", groups.get("idleDelay"));
+        assertEquals("tabs", groups.get("combatTabs"));
+        assertEquals("tabs", groups.get("socialTabs"));
+        assertEquals(Visibility.NATIVE, defaults.combatTabs());
+        assertEquals(Visibility.NATIVE, defaults.socialTabs());
         for (String key : new String[]{"dim", "dimSidePanel", "shade", "idleShade", "brighten"})
             assertFalse(groups.containsKey(key));
-        assertEquals(19, groups.values().stream().filter("tabs"::equals).count());
+        assertEquals(2, groups.values().stream().filter("tabs"::equals).count());
         assertFalse(sections.contains("individualTabs"));
-        assertFalse(groups.containsKey("allTabs") || groups.containsKey("combatTabs") || groups.containsKey("socialTabs"));
-        assertEquals(4, TabPreset.values().length);
-        assertEquals(TabPreset.NATIVE, new ImmersiveUIConfig() {}.tabPreset());
         for (String meter : new String[]{"hp", "prayer", "run", "special"})
         {
             assertEquals("bars", groups.get(meter + "Edge"));
@@ -140,7 +132,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "debuffs", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 5, 15, 14};
+        int[] sizes = {10, 12, 2, 10, 17, 6, 12, 5, 15, 14};
         assertEquals(11, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -176,42 +168,70 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void importsEveryLegacyTabCombinationAndRetainsIndividualHides()
+    public void groupsWithoutLaterSettingsKeepTheirVisibility()
     {
-        String group = ImmersiveUIConfig.GROUP;
         for (Visibility all : Visibility.values())
         for (Visibility combat : Visibility.values())
         for (Visibility social : Visibility.values())
         {
-            ConfigManager settings = mock(ConfigManager.class);
-            when(settings.getConfiguration(group, "allTabs", Visibility.class)).thenReturn(all);
-            when(settings.getConfiguration(group, "combatTabs", Visibility.class)).thenReturn(combat);
-            when(settings.getConfiguration(group, "socialTabs", Visibility.class)).thenReturn(social);
-            when(settings.getConfiguration(group, "prayerTab", Visibility.class)).thenReturn(Visibility.HIDDEN);
-            when(settings.getConfiguration(group, "tabPreset", TabPreset.class)).thenReturn(TabPreset.NATIVE);
-            doAnswer(i -> {
-                String key = i.getArgument(1);
-                Object value = i.getArgument(2);
-                doReturn(value).when(settings).getConfiguration(group, key, value.getClass());
-                return null;
-            }).when(settings).setConfiguration(eq(group), anyString(), any(Object.class));
-            TabSettings.upgrade(settings);
-            TabPreset preset = settings.getConfiguration(group, "tabPreset", TabPreset.class);
-            Visibility inventory = settings.getConfiguration(group, "inventoryTab", Visibility.class);
-            Visibility music = settings.getConfiguration(group, "musicTab", Visibility.class);
+            if (all == Visibility.IN_COMBAT) continue; // Only came with the individual settings.
+            Map<String, String> saved = new HashMap<>(Map.of("allTabs", all.name(), "combatTabs", combat.name(),
+                "socialTabs", social.name()));
+            upgradeTabs(saved);
             for (boolean closed : new boolean[]{true, false})
             {
-                assertEquals(all.hide(closed, true) || combat.hide(closed, true), preset == TabPreset.HIDE_ALL
-                    || preset == TabPreset.HIDE_COMBAT || inventory != null && inventory.hide(closed, true));
-                assertEquals(all.hide(closed, true) || social.hide(closed, true), preset == TabPreset.HIDE_ALL
-                    || preset == TabPreset.HIDE_SOCIAL || music != null && music.hide(closed, true));
+                if (combat != Visibility.IN_COMBAT) assertEquals(all.hide(closed, true) || combat.hide(closed, true),
+                    Visibility.valueOf(saved.get("combatTabs")).hide(closed, true));
+                if (social != Visibility.IN_COMBAT) assertEquals(all.hide(closed, true) || social.hide(closed, true),
+                    Visibility.valueOf(saved.get("socialTabs")).hide(closed, true));
             }
-            assertEquals(Visibility.HIDDEN, settings.getConfiguration(group, "prayerTab", Visibility.class));
-            verify(settings).setConfiguration(group, "tabPresetImported", true);
-            when(settings.getConfiguration(group, "tabPresetImported")).thenReturn("true");
-            TabSettings.upgrade(settings);
-            verify(settings, times(1)).setConfiguration(group, "tabPresetImported", true);
+            assertEquals(Set.of("combatTabs", "socialTabs"), saved.keySet());
         }
+    }
+
+    @Test
+    public void individualTabsAndHiddenGroupsBecomeOneChoiceForEachGroup()
+    {
+        String[] combat = {"combatTab", "skillsTab", "questsTab", "inventoryTab", "equipmentTab", "prayerTab", "spellbookTab"};
+        // Preset, Show in combat, the choice of every combat tab, then what both groups become.
+        String[][] cases = {
+            {"NATIVE", "false", "NATIVE", "NATIVE", "NATIVE"},
+            {"NATIVE", "true", "IN_COMBAT", "IN_COMBAT", "NATIVE"},
+            {"NATIVE", "false", "WITH_PANEL", "WITH_PANEL", "NATIVE"},
+            {"HIDE_ALL", "false", "WITH_PANEL", "HIDDEN", "HIDDEN"},
+            {"HIDE_ALL", "true", "NATIVE", "IN_COMBAT", "IN_COMBAT"},
+            {"HIDE_COMBAT", "true", "HIDDEN", "HIDDEN", "NATIVE"},
+            {"HIDE_SOCIAL", "false", "NATIVE", "NATIVE", "HIDDEN"},
+        };
+        for (String[] row : cases)
+        {
+            // An older version left the last one behind.
+            Map<String, String> saved = new HashMap<>(Map.of("tabPreset", row[0], "showTabsCombat", row[1],
+                "tabPresetImported", "true", "hideTabsIdle", "true", "idleDelay", "300", "tabLayout", "VERTICAL_LEFT",
+                "closeTabGaps", "true", "musicTab", "NATIVE", "socialTabs", "WITH_PANEL"));
+            for (String key : combat) saved.put(key, row[2]);
+            upgradeTabs(saved);
+            Map<String, String> expected = Map.of("combatTabs", row[3], "socialTabs", row[4]);
+            assertEquals(expected, saved);
+            // Later starts keep the choices.
+            upgradeTabs(saved);
+            assertEquals(expected, saved);
+        }
+        // A mixed group shows, so no tab disappears unexpectedly.
+        Map<String, String> mixed = new HashMap<>(Map.of("tabPreset", "NATIVE", "prayerTab", "HIDDEN"));
+        upgradeTabs(mixed);
+        assertEquals(Map.of("combatTabs", "NATIVE", "socialTabs", "NATIVE"), mixed);
+    }
+
+    private static void upgradeTabs(Map<String, String> saved)
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        ConfigManager settings = mock(ConfigManager.class);
+        when(settings.getConfiguration(eq(group), anyString())).thenAnswer(i -> saved.get(i.<String>getArgument(1)));
+        doAnswer(i -> saved.put(i.getArgument(1), ((Enum<?>) i.getArgument(2)).name()))
+            .when(settings).setConfiguration(eq(group), anyString(), any(Object.class));
+        doAnswer(i -> saved.remove(i.<String>getArgument(1))).when(settings).unsetConfiguration(eq(group), anyString());
+        TabSettings.upgrade(settings);
     }
 
     @Test
@@ -591,8 +611,8 @@ public class PluginLifecycleTest
         ArgumentCaptor<KeyListener> listener = ArgumentCaptor.forClass(KeyListener.class);
         verify(keys, times(3)).registerKeyListener(listener.capture());
         ArgumentCaptor<Overlay> overlay = ArgumentCaptor.forClass(Overlay.class);
-        verify(overlays, times(10)).add(overlay.capture());
-        verify(overlays, times(3)).add(any(FreeGroupOverlay.class));
+        verify(overlays, times(8)).add(overlay.capture());
+        verify(overlays).add(any(FreeGroupOverlay.class));
         verify(overlays).add(any(HudOverlay.class));
         verify(overlays).add(any(CharacterBars.class));
         verify(overlays).add(any(DebuffIcons.class));

@@ -34,9 +34,8 @@ final class OrbLayout
     private final ImmersiveUIConfig config;
     private final WidgetChanges changes;
     private final MenuTabs menuTabs;
-    private final VerticalTabs tabs;
     final OrbCells cells;
-    final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
+    final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(this::visibleOrbs);
     private String lastOrder;
     private Rectangle reserved, reservedSide;
     private List<String> order;
@@ -53,14 +52,12 @@ final class OrbLayout
         this.config = config;
         this.changes = changes;
         this.menuTabs = menuTabs;
-        tabs = menuTabs.vertical;
         cells = new OrbCells(client, changes);
     }
 
     void clear()
     {
         cells.clear();
-        tabs.orbBorder = 0;
         activeMap = null;
         group = null;
         freeGroup.clear();
@@ -79,7 +76,6 @@ final class OrbLayout
         // cells do not fit. They return with the saved layout.
         if (config.orbStyle() == OrbStyle.NATIVE || path(map) == null) return;
         cells.prepare(config.orbSide(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
-        tabs.orbBorder = border();
     }
 
     private int cellGap()
@@ -152,8 +148,8 @@ final class OrbLayout
         if (panel == null) return null;
         // Classic insets the inventory's side artwork from the wider tab rows.
         if (side().column() && !modern) panel.grow(cells.style() == null ? 0 : -CLASSIC_INSET, -CLASSIC_TABS);
-        // Modern's tab rows are outside the panel. Vertical tabs move around the orbs instead.
-        List<Rectangle> rows = modern && !tabs.active() ? menuTabs.visible(true) : List.of();
+        // Modern's tab rows are outside the panel.
+        List<Rectangle> rows = modern ? menuTabs.visible(true) : List.of();
         return beside(panel, box, side().or(PanelSide.ABOVE), config.orbInset(), rows);
     }
 

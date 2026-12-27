@@ -80,9 +80,6 @@ final class DebuffIcons extends Overlay
             boolean mirrored = column && box.getCenterX() < side.getCenterX();
             if (column) drawColumn(g, active, box, mirrored);
             else drawRow(g, active, box.x, box.y);
-            // Away from the side panel.
-            drawPreview(g, mirrored ? box.x + box.width : box.x,
-                box.y >= side.y + side.height ? box.y + box.height + TIME_HEIGHT : box.y - GAP, mirrored);
         }
         finally
         {
@@ -146,14 +143,6 @@ final class DebuffIcons extends Overlay
         for (int dx = -1; dx <= 1; dx += 2)
             for (int dy = -1; dy <= 1; dy += 2) g.drawString(time, x + dx, baseline + dy);
         CharacterBars.drawText(g, time, x, baseline, colour);
-    }
-
-    // Marks the examples, so they are not mistaken for real debuffs.
-    private void drawPreview(Graphics2D g, int x, int y, boolean endsAt)
-    {
-        if (!effects.preview()) return;
-        String text = "Preview";
-        CharacterBars.drawText(g, text, endsAt ? x - g.getFontMetrics().stringWidth(text) : x, y, ENDING);
     }
 
     private void drawIcon(Graphics2D g, Effect effect, int x, int y)

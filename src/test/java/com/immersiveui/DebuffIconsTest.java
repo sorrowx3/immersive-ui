@@ -462,25 +462,6 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void theExampleIsMarkedOutsideTheIconsOnEverySide()
-    {
-        config.preview = true;
-        config.timer = EffectTimer.OFF;
-        // Only disease at first, which has no time either way.
-        for (PanelSide place : PanelSide.values())
-        {
-            config.place = place;
-            tick(2);
-            draw();
-            Rectangle icon = area(Color.PINK), mark = area(ENDING);
-            assertTrue(place + "", mark.width > icon.width && !mark.intersects(icon));
-            assertFalse(mark.intersects(new Rectangle(300, 200, 204, 275)));
-            assertEquals(place == PanelSide.BELOW, mark.y > icon.y);
-            assertEquals(place == PanelSide.LEFT, mark.x < icon.x);
-        }
-    }
-
-    @Test
     public void placesStepOverObstaclesAndUseTheOtherSideWithoutRoom()
     {
         Rectangle side = new Rectangle(500, 300, 200, 250);

@@ -49,31 +49,6 @@ public interface ImmersiveUIConfig extends Config
     }
 
     enum FrameStyle { NATIVE, MINIMAL, HIDDEN }
-    enum TabLayout
-    {
-        NATIVE("Native"), VERTICAL_LEFT("Left"), VERTICAL_RIGHT("Right"), FREE_MOVEMENT("Free movement");
-
-        private final String label;
-
-        TabLayout(String label) { this.label = label; }
-
-        @Override public String toString() { return label; }
-    }
-
-    enum TabPreset
-    {
-        NATIVE("None"),
-        HIDE_ALL("All tabs"),
-        HIDE_COMBAT("Combat to spellbook"),
-        HIDE_SOCIAL("Clan to music");
-
-        private final String label;
-
-        TabPreset(String label) { this.label = label; }
-
-        @Override public String toString() { return label; }
-    }
-
     enum MouseText
     {
         NATIVE, HIDE_LISTED, HIDE_ALL;
@@ -200,7 +175,7 @@ public interface ImmersiveUIConfig extends Config
     int MIN_COMBAT_SECONDS = 10;
 
     @ConfigItem(keyName = "combatSeconds", name = "Combat ends after", section = general, position = 0,
-        description = "Seconds to keep In combat controls and bars, and Show in combat tabs, visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
+        description = "Seconds to keep In combat controls and bars visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
     @Range(min = MIN_COMBAT_SECONDS, max = 60)
     @Units(Units.SECONDS)
     default int combatSeconds() { return 20; }
@@ -337,87 +312,17 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.PERCENT)
     default int orbTransparency() { return 20; }
 
-    @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit. Resizable Modern only.",
+    @ConfigSection(name = "Side panel tabs", description = "Choose when each group of tabs shows. Resizable Modern only.",
         position = 3, closedByDefault = true)
     String tabs = "tabs";
 
-    @ConfigItem(keyName = "tabPreset", name = "Hide a group", section = tabs, position = 0,
-        description = "Hide every tab, or one of the two groups. None uses only the individual settings below.")
-    default TabPreset tabPreset() { return TabPreset.NATIVE; }
+    @ConfigItem(keyName = "combatTabs", name = "Combat to spellbook", section = tabs, position = 0,
+        description = "Combat options, skills, quests, inventory, equipment, prayer and spellbook. With panel hides them when the Modern side panel closes. In combat shows them only while you fight. Game shortcuts still work.")
+    default Visibility combatTabs() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "hideTabsIdle", name = "Hide when idle", section = tabs, position = 1,
-        description = "Hide the tabs after the delay below. Mouse or keyboard activity brings them back.")
-    default boolean hideTabsIdle() { return false; }
-
-    @ConfigItem(keyName = "idleDelay", name = "Idle after", section = tabs, position = 2,
-        description = "Seconds without mouse or keyboard activity before Hide when idle takes effect.")
-    @Range(min = 5, max = 900)
-    @Units(Units.SECONDS)
-    default int idleDelay() { return 300; }
-
-    @ConfigItem(keyName = "showTabsCombat", name = "Show in combat", section = tabs, position = 3,
-        description = "Temporarily ignore idle hiding and Hide a group during combat. Individual button settings still apply.")
-    default boolean showTabsCombat() { return false; }
-
-    @ConfigItem(keyName = "tabLayout", name = "Side", section = tabs, position = 4,
-        description = "Native keeps the game rows. Left and right stack the tabs in a column on that side of the game view. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group.")
-    default TabLayout tabLayout() { return TabLayout.NATIVE; }
-
-    @ConfigItem(keyName = "closeTabGaps", name = "Close gaps", section = tabs, position = 5,
-        description = "Slide remaining buttons together in rows or columns. Turn off to keep the original slots.")
-    default boolean closeTabGaps() { return true; }
-
-    @ConfigItem(keyName = "combatTab", name = "Combat options", section = tabs, position = 6,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility combatTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "skillsTab", name = "Skills", section = tabs, position = 7,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility skillsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "questsTab", name = "Quests", section = tabs, position = 8,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility questsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "inventoryTab", name = "Inventory", section = tabs, position = 9,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility inventoryTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "equipmentTab", name = "Equipment", section = tabs, position = 10,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility equipmentTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "prayerTab", name = "Prayer", section = tabs, position = 11,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility prayerTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "spellbookTab", name = "Spellbook", section = tabs, position = 12,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility spellbookTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "clanTab", name = "Clan", section = tabs, position = 13,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility clanTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "accountTab", name = "Account management", section = tabs, position = 14,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility accountTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "friendsTab", name = "Friends", section = tabs, position = 15,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility friendsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "settingsTab", name = "Settings", section = tabs, position = 16,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility settingsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "emotesTab", name = "Emotes", section = tabs, position = 17,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility emotesTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "musicTab", name = "Music", section = tabs, position = 18,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility musicTab() { return Visibility.NATIVE; }
+    @ConfigItem(keyName = "socialTabs", name = "Clan to music", section = tabs, position = 1,
+        description = "Clan, account management, friends, settings, emotes and music. With panel hides them when the Modern side panel closes. In combat shows them only while you fight. Game shortcuts still work.")
+    default Visibility socialTabs() { return Visibility.NATIVE; }
 
     @ConfigSection(name = "Side panel bars", description = "Show your status as bars along the edges of the side panel. Resizable layouts only.",
         position = 4, closedByDefault = true)
@@ -664,7 +569,7 @@ public interface ImmersiveUIConfig extends Config
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
     @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 4,
-        description = "Play a loop of example debuffs, marked Preview, to try the settings above. It needs Show icons, and follows every setting except that In combat counts as fighting. The orbs and bars change with it if State colours is on, but Native orbs do not. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
+        description = "Play a loop of example debuffs to try the settings above. It needs Show icons, and follows every setting except that In combat counts as fighting. The orbs and bars change with it if State colours is on, but Native orbs do not. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
     default boolean panelPreview() { return false; }
 
     @ConfigSection(name = "Chat", description = "Choose when the chat box shows, then what fades in while it is hidden.",

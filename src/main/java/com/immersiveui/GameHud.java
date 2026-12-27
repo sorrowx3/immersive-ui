@@ -127,7 +127,6 @@ final class GameHud
     void suspend()
     {
         changes.clearMasks();
-        menuTabs.vertical.clear();
         orbs.clear();
         changes.restore();
         setMouseHidden(false);
@@ -143,7 +142,6 @@ final class GameHud
             return;
         }
         changes.clearMasks();
-        menuTabs.vertical.clear();
         orbs.clear();
         int top = client.getTopLevelInterfaceId();
         if (mode != top)
@@ -172,7 +170,8 @@ final class GameHud
             if (config.multi().hide(closed, fighting)) hide(modern ? ToplevelPreEoc.MULTIWAY_ICON : ToplevelOsrsStretch.MULTIWAY_ICON);
             if (config.grave().hide(closed, fighting)) hide(modern ? ToplevelPreEoc.GRAVESTONE : ToplevelOsrsStretch.GRAVESTONE);
             if (config.xpTracker().hide(closed, fighting)) hide(InterfaceID.XpDrops.CONTAINER);
-            tabs();
+            // Classic keeps the game's own tabs. The settings stay saved for Modern.
+            if (modern) menuTabs.update(closed, fighting);
             boolean hideMap = minimapHidden == null ? config.minimap().hide(closed, fighting) : minimapHidden;
             boolean shortcutHidesMap = Boolean.TRUE.equals(minimapHidden);
             buttons(shortcutHidesMap);
@@ -187,7 +186,6 @@ final class GameHud
         finally
         {
             changes.finish();
-            menuTabs.vertical.position();
             changes.applyMasks();
         }
     }
@@ -221,20 +219,6 @@ final class GameHud
         Widget messages = client.getWidget(Chatbox.MES_LAYER_HIDE);
         return (display != null && display.isSelfHidden() || messages != null && messages.isSelfHidden())
             && client.getVarcIntValue(VarClientID.CHAT_VIEW) != CHAT_CLOSED;
-    }
-
-    boolean idle()
-    {
-        return Math.min(client.getMouseIdleTicks(), client.getKeyboardIdleTicks()) >= 50 * config.idleDelay();
-    }
-
-    private void tabs()
-    {
-        // Classic keeps the game's own tabs. The settings stay saved for Modern.
-        if (!modern) return;
-        boolean show = config.showTabsCombat() && fighting;
-        boolean idleHide = !show && config.hideTabsIdle() && idle();
-        menuTabs.update(closed, fighting, idleHide, show);
     }
 
     private void buttons(boolean shortcutHidesMap)

@@ -54,7 +54,7 @@ public class ImmersiveUIPlugin extends Plugin
     private HitpointsBars hitpointsBars;
     private DebuffIcons debuffIcons;
     private OrbGroupOverlay orbGroup;
-    private FreeGroupOverlay[] freeGroups;
+    private FreeGroupOverlay freeOrbs;
     private MapBoundsPass beforeMap, afterMap;
     private HotkeyListener minimapKey, chatKey, pauseKey;
     private volatile boolean running;
@@ -87,12 +87,8 @@ public class ImmersiveUIPlugin extends Plugin
         characterBars = new CharacterBars(this, client, config, hud, colours);
         hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
-        // Keep the original overlay IDs so existing profiles retain their saved positions.
-        freeGroups = new FreeGroupOverlay[]{
-            new FreeGroupOverlay(this, "OledBuddyFreeOrbs", hud.orbs.freeGroup),
-            new FreeGroupOverlay(this, "OledBuddyCombatTabs", hud.menuTabs.vertical.combatTabs),
-            new FreeGroupOverlay(this, "OledBuddySocialTabs", hud.menuTabs.vertical.socialTabs)
-        };
+        // Keep the original overlay ID so existing profiles retain their saved position.
+        freeOrbs = new FreeGroupOverlay(this, "OledBuddyFreeOrbs", hud.orbs.freeGroup);
         beforeMap = new MapBoundsPass(this, hud, true);
         afterMap = new MapBoundsPass(this, hud, false);
         paused = false;
@@ -113,7 +109,7 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.add(beforeMap);
         overlays.add(afterMap);
         overlays.add(orbGroup);
-        for (FreeGroupOverlay group : freeGroups) overlays.add(group);
+        overlays.add(freeOrbs);
         overlays.add(overlay);
         overlays.add(hitpointsBars);
         overlays.add(characterBars);
@@ -146,7 +142,7 @@ public class ImmersiveUIPlugin extends Plugin
     {
         running = false;
         resizable = false;
-        for (FreeGroupOverlay group : freeGroups) overlays.remove(group);
+        overlays.remove(freeOrbs);
         overlays.remove(orbGroup);
         overlays.remove(afterMap);
         overlays.remove(beforeMap);
@@ -193,7 +189,7 @@ public class ImmersiveUIPlugin extends Plugin
             hud.effects.sample(client);
             orbGroup.saveOffset();
             hud.combat.sample(client);
-            // Without the icons, nothing would mark the example colours.
+            // Without the icons, the example would only change colours.
             effects.sample(client, config.debuffIcons() && config.panelPreview());
         }
     }

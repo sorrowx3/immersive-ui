@@ -12,8 +12,6 @@ import com.immersiveui.ImmersiveUIConfig.Anchor;
 import com.immersiveui.ImmersiveUIConfig.FrameStyle;
 import com.immersiveui.ImmersiveUIConfig.OrbSide;
 import com.immersiveui.ImmersiveUIConfig.Visibility;
-import com.immersiveui.ImmersiveUIConfig.TabLayout;
-import com.immersiveui.ImmersiveUIConfig.TabPreset;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.SpritePixels;
@@ -167,23 +165,16 @@ public class HudTest
         Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
         when(menu.getStaticChildren()).thenReturn(new Widget[]{top, content});
         menu.setNoClickThrough(true);
-        for (TabLayout mode : TabLayout.values())
-        {
-            hud = new GameHud(client, new ImmersiveUIConfig()
-            {
-                public TabLayout tabLayout() { return mode; }
-            });
-            hud.update();
-            hud.update();
-            assertFalse(hud.menuTabs.vertical.active());
-            assertEquals(241, menu.getWidth());
-            assertEquals(335, menu.getHeight());
-            assertEquals(new Point(659, 265), OrbLayout.origin(stone));
-            assertEquals(new Point(684, 302), OrbLayout.origin(content));
-            assertTrue(menu.getNoClickThrough());
-            hud.reset();
-            verify(menu, never()).setNoClickThrough(false);
-        }
+        hud.update();
+        hud.update();
+        assertEquals(241, menu.getWidth());
+        assertEquals(335, menu.getHeight());
+        assertEquals(new Point(659, 265), OrbLayout.origin(stone));
+        assertEquals(new Point(684, 302), OrbLayout.origin(content));
+        assertTrue(menu.getNoClickThrough());
+        hud.reset();
+        verify(menu, never()).setNoClickThrough(false);
+        hud.suspend();
     }
 
     private static final int[][] ORB_PARTS = {
@@ -1077,60 +1068,6 @@ public class HudTest
         }
     }
 
-    @Test
-    public void idleUsesBothInputsAndCombatOnlyOverridesGroupRules()
-    {
-        TabPreset[] preset = {TabPreset.NATIVE};
-        boolean[] show = {true};
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public int idleDelay() { return 5; }
-            public boolean hideTabsIdle() { return true; }
-            public boolean showTabsCombat() { return show[0]; }
-            public int combatSeconds() { return 10; }
-            public TabPreset tabPreset() { return preset[0]; }
-            public Visibility prayerTab() { return Visibility.HIDDEN; }
-        });
-        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 0, 0, 231, 36);
-        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 0, 36, 231, 36);
-        Widget prayer = widget(ToplevelPreEoc.STONE5, top, 165, 0, 33, 36);
-        Widget inventory = widget(ToplevelPreEoc.SIDE3, null, 0, 0, 190, 261);
-        when(client.getMouseIdleTicks()).thenReturn(250);
-        when(client.getKeyboardIdleTicks()).thenReturn(249);
-        hud.update();
-        assertFalse(hidden(top) || hidden(bottom));
-        when(client.getKeyboardIdleTicks()).thenReturn(250);
-        hud.update();
-        assertTrue(hidden(top) && hidden(bottom));
-        assertFalse(hidden(inventory));
-        when(client.getMouseIdleTicks()).thenReturn(0);
-        hud.update();
-        assertFalse(hidden(top) || hidden(bottom));
-        when(client.getMouseIdleTicks()).thenReturn(300);
-        Player player = mock(Player.class);
-        when(client.getLocalPlayer()).thenReturn(player);
-        when(player.getInteracting()).thenReturn(mock(Player.class));
-        when(client.getVarbitValue(VarbitID.PVP_AREA_CLIENT)).thenReturn(1);
-        when(client.getTickCount()).thenReturn(5);
-        hud.combat.sample(client);
-        hud.update();
-        assertFalse(hidden(top) || hidden(bottom));
-        assertTrue(hidden(prayer));
-        preset[0] = TabPreset.HIDE_ALL;
-        when(client.getKeyboardIdleTicks()).thenReturn(0);
-        hud.update();
-        assertFalse(hidden(top) || hidden(bottom));
-        show[0] = false;
-        hud.update();
-        assertTrue(hidden(top) && hidden(bottom));
-        show[0] = true;
-        when(player.getInteracting()).thenReturn(null);
-        when(client.getTickCount()).thenReturn(23);
-        hud.combat.sample(client);
-        hud.update();
-        assertTrue(hidden(top) && hidden(bottom));
-    }
-
     private void mockRenderedOrbs(Widget... orbs)
     {
         for (Widget orb : orbs)
@@ -1258,127 +1195,16 @@ public class HudTest
     }
 
     @Test
-    public void freeTabGroupsDragClampHideAndResetIndependently()
-    {
-        TabPreset[] preset = {TabPreset.NATIVE};
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabLayout tabLayout() { return TabLayout.FREE_MOVEMENT; }
-            public TabPreset tabPreset() { return preset[0]; }
-        });
-        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 471, 564, 231, 36);
-        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 669, 564, 231, 36);
-        Widget combat = widget(ToplevelPreEoc.STONE0, top, 0, 0, 33, 36);
-        Widget clan = widget(ToplevelPreEoc.STONE7, bottom, 99, 0, 33, 36);
-        Widget icon = widget(ToplevelPreEoc.ICON7, bottom, 101, 3, 28, 30);
-        ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
-        FreeGroupOverlay a = new FreeGroupOverlay(plugin, "combat", hud.menuTabs.vertical.combatTabs);
-        FreeGroupOverlay b = new FreeGroupOverlay(plugin, "social", hud.menuTabs.vertical.socialTabs);
-        hud.update();
-        a.setPreferredLocation(new Point(880, 580));
-        a.getBounds().setLocation(880, 580);
-        b.setPreferredLocation(new Point(20, 40));
-        b.getBounds().setLocation(20, 40);
-        assertFalse(a.isSnappable() || b.isSnappable());
-        assertEquals(new java.awt.Dimension(33, 36), a.render(null));
-        b.render(null);
-        hud.update();
-        assertEquals(new Point(867, 564), OrbLayout.origin(combat));
-        assertEquals(new Point(20, 40), OrbLayout.origin(clan));
-        assertEquals(new Point(22, 43), OrbLayout.origin(icon));
-        preset[0] = TabPreset.HIDE_COMBAT;
-        hud.update();
-        assertNull(a.render(null));
-        assertNotNull(b.render(null));
-        b.setPreferredLocation(null);
-        b.render(null);
-        preset[0] = TabPreset.NATIVE;
-        hud.update();
-        assertEquals(new Point(867, 564), OrbLayout.origin(combat));
-        assertEquals(new Point(33, 0), OrbLayout.origin(clan));
-        hud.suspend();
-        assertEquals(new Point(471, 564), OrbLayout.origin(combat));
-        assertEquals(new Point(768, 564), OrbLayout.origin(clan));
-        assertNull(a.render(null));
-        assertNull(b.render(null));
-    }
-
-    @Test
-    public void verticalModernMovesClickTargetsAndIconsAndRestoresNativeRows()
-    {
-        TabLayout[] layout = {TabLayout.VERTICAL_LEFT};
-        boolean[] compact = {true};
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabLayout tabLayout() { return layout[0]; }
-            public Visibility skillsTab() { return Visibility.HIDDEN; }
-            public boolean closeTabGaps() { return compact[0]; }
-        });
-        Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 471, 564, 231, 36);
-        Widget buttons = widget(ToplevelPreEoc.SIDE_MOVABLE, top, 0, 0, 231, 36);
-        Widget background = widget(ToplevelPreEoc.SIDE_MOVABLE_BACKGROUND, top, 0, 0, 231, 36);
-        Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 669, 564, 231, 36);
-        Widget lower = widget(ToplevelPreEoc.SIDE_STATIC, bottom, 33, 0, 198, 36);
-        Widget logout = widget(ToplevelPreEoc.STONE10, null, 872, 2, 26, 23);
-        for (int i = 0; i < 7; i++)
-        {
-            widget(ToplevelPreEoc.STONE0 + i, buttons, i * 33, 0, 33, 36);
-            widget(ToplevelPreEoc.ICON0 + i, buttons, i * 33 + 3, 2, 27, 30);
-            if (i < 6) widget(ToplevelPreEoc.STONE7 + i, lower, i * 33, 0, 33, 36);
-        }
-        for (int i = 0; i < 3; i++)
-        {
-            hud.update();
-            assertTrue(hidden(background));
-            assertTrue(hidden(widgets.get(ToplevelPreEoc.ICON1)));
-            assertEquals(new Point(0, 36), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE2)));
-            assertEquals(new Point(3, 38), OrbLayout.origin(widgets.get(ToplevelPreEoc.ICON2)));
-            assertEquals(new Point(0, 216), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE7)));
-            assertEquals(new Point(0, 396), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE13)));
-            assertEquals(new Point(872, 2), OrbLayout.origin(logout));
-            assertEquals(216, buttons.getHeight());
-            hud.menuTabs.vertical.overlayBounds(true);
-            assertEquals(new Point(471, 564), OrbLayout.origin(top));
-            hud.menuTabs.vertical.overlayBounds(false);
-            assertEquals(new Point(0, 0), OrbLayout.origin(top));
-        }
-        compact[0] = false;
-        layout[0] = TabLayout.VERTICAL_RIGHT;
-        when(client.getCanvasWidth()).thenReturn(800);
-        hud.update();
-        assertEquals(new Point(767, 72), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE2)));
-        widget(ToplevelPreEoc.SIDE_CONTAINER, null, 596, 289, 204, 275);
-        hud.update();
-        assertEquals(new Point(563, 0), OrbLayout.origin(top));
-        hud.menuTabs.vertical.overlayBounds(true);
-        top.setRelativeX(420);
-        hud.menuTabs.vertical.overlayBounds(false);
-        assertEquals(new Point(563, 0), OrbLayout.origin(top));
-        layout[0] = TabLayout.NATIVE;
-        hud.update();
-        assertEquals(new Point(486, 564), OrbLayout.origin(widgets.get(ToplevelPreEoc.STONE2)));
-        assertEquals(new Point(702, 564), OrbLayout.origin(lower));
-        assertEquals(36, buttons.getHeight());
-        hud.reset();
-        assertFalse(hidden(background));
-    }
-
-    @Test
     public void classicKeepsItsTabsWhateverTheTabSettings()
     {
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
-        for (TabLayout layout : TabLayout.values())
+        for (Visibility choice : Visibility.values())
         {
             hud = new GameHud(client, new ImmersiveUIConfig()
             {
-                public TabLayout tabLayout() { return layout; }
-                public TabPreset tabPreset() { return TabPreset.HIDE_ALL; }
-                public boolean hideTabsIdle() { return true; }
-                public Visibility skillsTab() { return Visibility.HIDDEN; }
-                public Visibility settingsTab() { return Visibility.IN_COMBAT; }
+                public Visibility combatTabs() { return choice; }
+                public Visibility socialTabs() { return choice; }
             });
-            when(client.getMouseIdleTicks()).thenReturn(Integer.MAX_VALUE);
-            when(client.getKeyboardIdleTicks()).thenReturn(Integer.MAX_VALUE);
             Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
             Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
             Widget bottom = widget(ToplevelOsrsStretch.SIDE_BOTTOM, menu, 0, 298, 241, 37);
@@ -1394,7 +1220,6 @@ public class HudTest
                 widget(ToplevelOsrsStretch.ICON7 + i, bottom, 33 * i + 3, 3, 27, 30);
             }
             hud.update();
-            assertFalse(hud.menuTabs.vertical.active());
             assertFalse(hidden(top) || hidden(bottom) || hidden(strip));
             assertEquals(new Point(659, 265), OrbLayout.origin(menu));
             assertEquals(241, menu.getWidth());
@@ -1413,7 +1238,6 @@ public class HudTest
     {
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
-            public TabLayout tabLayout() { return TabLayout.VERTICAL_RIGHT; }
             public Visibility minimap() { return Visibility.HIDDEN; }
             public Visibility chatMode() { return Visibility.HIDDEN; }
             public Visibility orbVisibility() { return Visibility.HIDDEN; }
@@ -1433,7 +1257,6 @@ public class HudTest
             hud.update();
             assertTrue(mouse);
             assertFalse(hidden(map) || hidden(chat) || hidden(hp));
-            assertFalse(hud.menuTabs.vertical.active());
             assertEquals(516, stone.getRelativeX());
         }
         when(client.isResized()).thenReturn(true);
@@ -1442,91 +1265,51 @@ public class HudTest
     }
 
     @Test
-    public void individualTabsCompactAndRestoreButtonsAndKeepPanelContents()
+    public void eachTabGroupFollowsItsOwnVisibilityAndKeepsPanelContents()
     {
-        boolean[] compact = {true};
+        Visibility[] choice = {Visibility.HIDDEN, Visibility.HIDDEN};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
-            public Visibility inventoryTab() { return Visibility.HIDDEN; }
-            public Visibility settingsTab() { return Visibility.HIDDEN; }
-            public boolean closeTabGaps() { return compact[0]; }
-        });
-        Widget inventory = widget(ToplevelPreEoc.STONE3, null, 90, 0, 30, 32);
-        Widget icon = widget(ToplevelPreEoc.ICON3, null, 95, 5, 20, 20);
-        Widget quests = widget(ToplevelPreEoc.STONE2, null, 60, 0, 30, 32);
-        Widget questIcon = widget(ToplevelPreEoc.ICON2, null, 65, 5, 20, 20);
-        Widget contents = widget(ToplevelPreEoc.SIDE3, null, 0, 0, 190, 260);
-        Widget settings = widget(ToplevelPreEoc.STONE11, null, 90, 0, 30, 32);
-        Widget settingsIcon = widget(ToplevelPreEoc.ICON11, null, 95, 5, 20, 20);
-        Widget logout = widget(ToplevelPreEoc.STONE10, null, 800, 0, 22, 22);
-        Widget music = widget(ToplevelPreEoc.STONE13, null, 150, 0, 30, 32);
-        Widget strip = widget(ToplevelPreEoc.SIDE_MOVABLE_BACKGROUND, null, 0, 0, 210, 32);
-        for (int i = 0; i < 3; i++)
-        {
-            hud.update();
-            assertTrue(hidden(inventory) && hidden(icon) && hidden(strip));
-            assertTrue(hidden(settings) && hidden(settingsIcon));
-            assertFalse(hidden(logout) || hidden(music) || hidden(contents));
-            assertEquals(90, quests.getRelativeX());
-            assertEquals(95, questIcon.getRelativeX());
-        }
-        compact[0] = false;
-        hud.update();
-        assertEquals(60, quests.getRelativeX());
-        assertEquals(65, questIcon.getRelativeX());
-        assertTrue(hidden(icon));
-        hud.suspend();
-        assertFalse(hidden(icon) || hidden(inventory) || hidden(strip) || hidden(settingsIcon));
-    }
-
-    @Test
-    public void tabPresetsPreserveIndividualChoicesWhenPanelReopens()
-    {
-        TabPreset[] preset = {TabPreset.HIDE_ALL};
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabPreset tabPreset() { return preset[0]; }
-            public Visibility skillsTab() { return Visibility.WITH_PANEL; }
-            public Visibility prayerTab() { return Visibility.HIDDEN; }
+            public Visibility combatTabs() { return choice[0]; }
+            public Visibility socialTabs() { return choice[1]; }
+            public int combatSeconds() { return 10; }
         });
         Widget top = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 0, 0, 210, 32);
         Widget bottom = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 0, 35, 180, 32);
-        Widget skills = widget(ToplevelPreEoc.STONE1, top, 30, 0, 30, 32);
         Widget prayer = widget(ToplevelPreEoc.STONE5, top, 150, 0, 30, 32);
-        Widget logout = widget(ToplevelPreEoc.ICON10, null, 800, 0, 20, 20);
+        Widget contents = widget(ToplevelPreEoc.SIDE3, null, 0, 0, 190, 260);
+        Widget logout = widget(ToplevelPreEoc.STONE10, null, 800, 0, 22, 22);
+        hud.update();
+        assertTrue(hidden(top) && hidden(bottom) && hidden(prayer));
+        assertFalse(hidden(contents) || hidden(logout));
+        choice[0] = Visibility.NATIVE;
+        hud.update();
+        assertFalse(hidden(top) || hidden(prayer));
+        assertTrue(hidden(bottom));
+        choice[0] = Visibility.WITH_PANEL;
+        choice[1] = Visibility.IN_COMBAT;
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         hud.update();
         assertTrue(hidden(top) && hidden(bottom));
-        assertFalse(hidden(logout));
-        preset[0] = TabPreset.NATIVE;
-        hud.update();
-        assertTrue(hidden(skills));
-        assertFalse(hidden(top) || hidden(bottom) || hidden(logout));
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
         hud.update();
-        assertFalse(hidden(top) || hidden(bottom) || hidden(logout));
-        assertTrue(hidden(prayer));
-        assertFalse(hidden(skills));
-        preset[0] = TabPreset.HIDE_COMBAT;
-        hud.update();
-        assertTrue(hidden(top));
-        assertFalse(hidden(bottom) || hidden(logout));
-        preset[0] = TabPreset.HIDE_SOCIAL;
-        hud.update();
-        assertTrue(hidden(bottom));
-        assertFalse(hidden(logout));
         assertFalse(hidden(top));
+        assertTrue(hidden(bottom));
+        fight(10, true);
+        assertFalse(hidden(top) || hidden(bottom));
+        fight(28, false);
+        assertTrue(hidden(bottom));
         hud.reset();
-        assertFalse(hidden(bottom) || hidden(logout) || hidden(prayer));
+        assertFalse(hidden(top) || hidden(bottom) || hidden(logout));
     }
 
     @Test
     public void hidingCombatTrimsOnlyTheSpareSocialTileAndRestoresItOnReset()
     {
-        TabPreset[] preset = {TabPreset.HIDE_COMBAT};
+        Visibility[] combatTabs = {Visibility.HIDDEN};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
-            public TabPreset tabPreset() { return preset[0]; }
+            public Visibility combatTabs() { return combatTabs[0]; }
         });
         Widget combat = widget(ToplevelPreEoc.SIDE_MOVABLE_LAYER, null, 471, 564, 231, 36);
         Widget social = widget(ToplevelPreEoc.SIDE_STATIC_LAYER, null, 669, 564, 231, 36);
@@ -1543,11 +1326,11 @@ public class HudTest
             assertEquals(36, strip.getHeight());
             assertEquals(0, first.getRelativeX());
         }
-        preset[0] = TabPreset.NATIVE;
+        combatTabs[0] = Visibility.NATIVE;
         hud.update();
         assertEquals(0, strip.getRelativeX());
         assertEquals(231, strip.getWidth());
-        preset[0] = TabPreset.HIDE_COMBAT;
+        combatTabs[0] = Visibility.HIDDEN;
         hud.update();
         hud.suspend();
         assertEquals(0, strip.getRelativeX());
@@ -2083,7 +1866,7 @@ public class HudTest
                 public Visibility store() { return Visibility.HIDDEN; }
                 public Visibility minimap() { return Visibility.IN_COMBAT; }
                 public Visibility chatMode() { return Visibility.IN_COMBAT; }
-                public Visibility prayerTab() { return Visibility.IN_COMBAT; }
+                public Visibility combatTabs() { return Visibility.IN_COMBAT; }
                 public int combatSeconds() { return 10; }
             });
             boolean modern = top == InterfaceID.TOPLEVEL_PRE_EOC;
@@ -2092,7 +1875,8 @@ public class HudTest
             Widget store = widget(Orbs.ORB_STORE, null, 0, 160, 34, 34), xp = widget(Orbs.XP_DROPS, null, 0, 200, 30, 30);
             Widget map = widget(modern ? ToplevelPreEoc.MINIMAP : ToplevelOsrsStretch.MINIMAP, null, 700, 0, 150, 150);
             Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 130);
-            Widget tab = widget(modern ? ToplevelPreEoc.STONE5 : ToplevelOsrsStretch.STONE5, null, 600, 300, 33, 36);
+            Widget tabs = widget(modern ? ToplevelPreEoc.SIDE_MOVABLE_LAYER : ToplevelOsrsStretch.SIDE_TOP, null, 600, 300, 231, 36);
+            Widget tab = widget(modern ? ToplevelPreEoc.STONE5 : ToplevelOsrsStretch.STONE5, tabs, 165, 0, 33, 36);
             hud.update();
             for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat}) assertTrue(hidden(w));
             // Classic keeps its tabs.

@@ -22,7 +22,7 @@ final class FreeGroupOverlay extends Overlay
         this.placement = placement;
         setPosition(OverlayPosition.DYNAMIC);
         setMovable(true);
-        setSnappable(placement.snappable);
+        setSnappable(true);
         setLayer(OverlayLayer.ABOVE_WIDGETS);
     }
 
@@ -31,8 +31,7 @@ final class FreeGroupOverlay extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        Rectangle group = placement.bounds;
-        if (group == null) return null;
+        if (!placement.placed) return null;
         // RuneLite resolves profile coordinates to canvas coordinates before render.
         // Snapping clears the free location. RuneLite then supplies the group's
         // position in the zone on each frame as neighbouring overlays move.
@@ -40,43 +39,31 @@ final class FreeGroupOverlay extends Overlay
             ? getBounds().getLocation() : null;
         // Save RuneLite's destination first, then outline the widgets where
         // they actually rendered this frame. The next client tick moves them.
-        if (placement.visibleBounds != null)
-        {
-            Rectangle drawn = placement.visibleBounds.get();
-            if (drawn == null) return null;
-            getBounds().setBounds(drawn);
-            return drawn.getSize();
-        }
-        if (placement.drag == null) getBounds().setLocation(group.getLocation());
-        return group.getSize();
+        Rectangle drawn = placement.visibleBounds.get();
+        if (drawn == null) return null;
+        getBounds().setBounds(drawn);
+        return drawn.getSize();
     }
 
     static final class Placement
     {
-        private final boolean snappable;
         private final Supplier<Rectangle> visibleBounds;
-        private Rectangle bounds;
+        private boolean placed;
         private Point drag;
 
-        Placement(boolean snappable)
+        Placement(Supplier<Rectangle> visibleBounds)
         {
-            this(snappable, null);
-        }
-
-        Placement(boolean snappable, Supplier<Rectangle> visibleBounds)
-        {
-            this.snappable = snappable;
             this.visibleBounds = visibleBounds;
         }
 
         // A hidden group loses its hitbox, but retains its last drag.
-        void clear() { bounds = null; }
+        void clear() { placed = false; }
 
         void place(Rectangle box, int cw, int ch)
         {
             if (drag != null) box.setLocation(drag);
             box.setLocation(HudMath.fit(box.x, box.width, cw), HudMath.fit(box.y, box.height, ch));
-            bounds = new Rectangle(box);
+            placed = true;
         }
     }
 }

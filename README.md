@@ -26,7 +26,7 @@ Change or clear any binding under **General**. Logging out or hopping worlds cle
 
 ## Features
 
-Pictures marked *In game* are screenshots. Those marked *Illustration* are put together from screenshots and game artwork, with the plugin's own code drawing the bars, orbs, icons and messages. The *Mock-up* only shows an arrangement. The bars, icons and cells need a resizable layout and are off until you turn them on.
+Pictures marked *In game* are screenshots. Those marked *Illustration* are put together from screenshots and game artwork, with the plugin's own code drawing the bars, orbs, icons and messages. The bars, icons and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
@@ -34,9 +34,9 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 *Illustration: everything showing, then the minimap hidden with its shortcut, then the side panel closed. The orbs are on **With panel**, so they hide with it.*
 
-- **Separate visibility settings** for the minimap, compass, chat box, 13 tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
+- **Separate visibility settings** for the minimap, compass, chat box, each group of tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
 - **Combat controls** appear when you attack or take damage, and stay for 20 seconds after the fight ends. Change the delay under **General → Combat ends after**.
-- **Side panel tabs** can hide as a group or when you are idle, stack on the left or right, or split into two groups that you can drag. This works in **Resizable Modern** only.
+- **Side panel tabs** hide in two groups, **Combat to spellbook** and **Clan to music**. This works in **Resizable Modern** only.
 - **Map and compass frame** can keep the game's artwork, change to thin black rims or disappear.
 - **Mouseover text** in the top left can hide the actions you list, such as `Walk here`, or all of them.
 
@@ -47,10 +47,6 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 <img src="docs/media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
 
 *Illustration: overhead bars, orbs and side panel bars on **In combat**. The countdown is sped up.*
-
-<img src="docs/media/tabs.jpg" width="642" alt="Side panel tabs in their original rows, in one column at the left edge, and split into two separate columns">
-
-*Mock-up: the tabs in **Resizable Modern**, made from the game's tab artwork. **Free movement** lets you put each group where you like.*
 
 ### Status orbs
 
@@ -153,14 +149,12 @@ For keyboard camera control, pair the plugin with RuneLite’s optional [Key Rem
 | Detach the orbs | Choose **Status orbs → Attach to → Free movement** and Alt-drag the group from its current position. **Minimap** keeps the group with the minimap. |
 | Dock or reset the orbs | Drop them in a highlighted RuneLite snap zone to dock. Alt-right-click to reset. |
 | Follow the inventory | Set **Attach to** to **Side panel**, then choose **Left**, **Right**, **Above** or **Below** under **Side**. Drag outside snap zones to adjust the offset. |
-| Move tab groups | In Resizable Modern, choose **Side panel tabs → Side → Free movement**. Alt-drag each group separately. Alt-right-click a group to reset it. |
 
 If you changed RuneLite’s overlay movement hotkey, use that modifier in place of Alt.
 
 ## Layouts to try
 
-- **Hide idle tabs.** In Resizable Modern, enable **Side panel tabs → Hide when idle**. Set the delay with **Idle after** below it.
-- **Show controls only in combat.** Set the minimap, chat box, status orbs, any button or, in Resizable Modern, any tab to **In combat**. They stay for 20 seconds after the fight ends.
+- **Show controls only in combat.** Set the minimap, chat box, status orbs, any button or, in Resizable Modern, either group of tabs to **In combat**. They stay for 20 seconds after the fight ends.
 - **Frame the inventory.** Enable **Side panel bars → Show bars**. Keep hitpoints on the left and prayer on the right. Set run energy to **Top** and special attack to **Bottom**. For slower breathing, raise [Breath length](docs/guide.md#bar-effects).
 
 ## Layout compatibility
