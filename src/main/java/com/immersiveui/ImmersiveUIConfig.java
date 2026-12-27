@@ -521,7 +521,7 @@ public interface ImmersiveUIConfig extends Config
     default int characterWidth() { return CharacterBars.OWN_WIDTH; }
 
     @ConfigItem(keyName = "characterBarHeight", name = "Height", section = overhead, position = 9,
-        description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
+        description = "Height of each of your bars, and of each debuff icon. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     @Units(Units.PIXELS)
     default int characterBarHeight() { return CharacterBars.OWN_HEIGHT; }
@@ -659,7 +659,7 @@ public interface ImmersiveUIConfig extends Config
     String debuffs = "debuffs";
 
     @ConfigItem(keyName = "debuffIcons", name = "Show icons", section = debuffs, position = 0,
-        description = "Show the icons where you choose below.")
+        description = "Show the icons where you choose below. Each is as tall as one overhead bar, set with Height under Overhead bars.")
     default boolean debuffIcons() { return false; }
 
     @ConfigItem(keyName = "iconVisibility", name = "Visibility", section = debuffs, position = 1,
@@ -671,7 +671,7 @@ public interface ImmersiveUIConfig extends Config
     default IconAnchor iconAnchor() { return IconAnchor.SIDE_PANEL; }
 
     @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 3,
-        description = "Where the icons sit around the side panel or overhead bars. At the side panel, left and right are columns outside the status orbs and tabs on the same side, and the icons use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left. At the overhead bars, every side is a row, and Below covers part of your character.")
+        description = "Where the icons sit around the side panel or overhead bars. At the side panel, left and right are columns outside the status orbs and tabs on the same side, and the icons use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left. At the overhead bars, left and right stack one icon beside each bar. Above and below have up to two rows, and Below covers part of your character.")
     default PanelSide iconSide() { return PanelSide.ABOVE; }
 
     @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 4,

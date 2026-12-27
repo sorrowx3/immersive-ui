@@ -26,8 +26,6 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 /** An icon and timer for each debuff on the player, around the side panel and beside the overhead bars. */
 final class DebuffIcons extends Overlay
 {
-    // Around the side panel. The game's own icons are 20 to 25 pixels.
-    static final int SIZE = 19;
     private static final Color TIME = new Color(0xf2ece0), ENDING = new Color(0xffdd00);
     private static final int TIME_HEIGHT = 12, GAP = HudMath.GAP;
     // A timer turns yellow for its last five seconds, rounded up to whole ticks.
@@ -73,15 +71,15 @@ final class DebuffIcons extends Overlay
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
-            int time = timeWidth(g.getFontMetrics()), step = SIZE + GAP;
-            Dimension size = column ? new Dimension(SIZE + (time == 0 ? 0 : time + GAP), active.size() * step - GAP)
-                : new Dimension(active.size() * cellWidth(SIZE, time), rowHeight(SIZE, time));
+            int icon = CharacterBars.tall(config), time = timeWidth(g.getFontMetrics());
+            Dimension size = column ? new Dimension(icon + (time == 0 ? 0 : time + GAP), active.size() * (icon + GAP) - GAP)
+                : new Dimension(active.size() * cellWidth(icon, time), rowHeight(icon, time));
             // As far away as the status orbs, and outside them on the same side.
             Rectangle box = HudMath.beside(side, size, position, Math.max(0, config.orbInset()), hud.besidePanel(),
                 client.getCanvasWidth(), client.getCanvasHeight());
             boolean mirrored = column && box.getCenterX() < side.getCenterX();
-            if (column) drawColumn(g, active, box, mirrored);
-            else drawRow(g, active, box.x, box.y);
+            if (column) drawColumn(g, active, box, icon, mirrored);
+            else drawRow(g, active, box.x, box.y, icon);
             // Away from the side panel.
             drawPreview(g, mirrored ? box.x + box.width : box.x,
                 box.y >= side.y + side.height ? box.y + box.height + TIME_HEIGHT : box.y - GAP, mirrored);
@@ -93,42 +91,49 @@ final class DebuffIcons extends Overlay
         return null;
     }
 
-    /** Draws a row at the overhead bars, as tall as the first two of them, with each time beside its icon.
-     *  The bars never move for it. The space is that of the bars together with the game's icons above or below them. */
-    void drawOverhead(Graphics2D graphics, Rectangle bars, Rectangle space, int barHeight)
+    /** Draws the icons at the overhead bars, each as tall as one bar and with its time beside it. At the left and right they
+     *  stack in a row for each bar, then start another column. Above and below have up to two rows.
+     *  The bars never move for them. The space is that of the bars together with the game's icons above or below them. */
+    void drawOverhead(Graphics2D graphics, Rectangle bars, Rectangle space, int step)
     {
         List<Effect> active = shown(IconAnchor.OVERHEAD_BARS) ? active() : List.of();
         if (active.isEmpty()) return;
         PanelSide side = config.iconSide();
-        boolean large = CharacterBars.large(barHeight), left = side == PanelSide.LEFT;
-        // Two bars without a gap share a line. Leave some space above and below.
-        int size = 2 * barHeight - 1 - barHeight / 3;
+        int size = CharacterBars.tall(config), rows = 1 + (bars.height - size) / step;
+        boolean large = CharacterBars.large(size), left = side == PanelSide.LEFT, above = side == PanelSide.ABOVE,
+            beside = left || side == PanelSide.RIGHT;
+        if (!beside)
+        {
+            rows = Math.min(rows, 2);
+            step = size + 1;
+        }
         Graphics2D g = (Graphics2D) graphics.create();
         try
         {
             g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
             FontMetrics font = g.getFontMetrics();
+            // Icons in one column line up, so the widest time sets its width.
+            int[] columns = new int[(active.size() + rows - 1) / rows];
+            for (int i = 0; i < active.size(); i++)
+                columns[i / rows] = Math.max(columns[i / rows], width(font, active.get(i), size));
             int total = -GAP;
-            for (Effect effect : active) total += width(font, effect, size) + GAP;
-            // A single bar has the icons around its middle.
-            int x = bars.x + bars.width + GAP, middle = bars.y + Math.floorDiv(bars.height - size, 2), y = middle;
-            if (left) x = bars.x - GAP;
-            else if (side != PanelSide.RIGHT) x = bars.x + Math.floorDiv(bars.width - total, 2);
-            if (side == PanelSide.ABOVE) y = space.y - GAP - size;
-            else if (side == PanelSide.BELOW) y = space.y + space.height + GAP;
-            int start = x, baseline = CharacterBars.baseline(bars.y, bars.height, large) + y - middle;
-            for (Effect effect : active)
+            for (int width : columns) total += width + GAP;
+            int x = left ? bars.x - GAP : beside ? bars.x + bars.width + GAP : bars.x + Math.floorDiv(bars.width - total, 2);
+            int y = beside ? bars.y : above ? space.y - GAP - size : space.y + space.height + GAP;
+            // The most important ones are closest to the bars, so the rows above them go up.
+            int start = x, last = (Math.min(rows, active.size()) - 1) * step, direction = above ? -step : step;
+            for (int i = 0; i < active.size(); i++)
             {
-                // On the left, the first one stays next to the bars and the others follow outwards.
-                int width = width(font, effect, size);
-                if (left) x -= width;
-                drawIcon(g, effect, x, y, size);
+                Effect effect = active.get(i);
+                int width = columns[i / rows], row = y + i % rows * direction;
+                if (left && i % rows == 0) x -= width;
+                drawIcon(g, effect, x, row, size);
                 String time = time(effect);
-                if (time != null) drawTime(g, time, x + size + GAP - 1, baseline, colour(effect));
-                x += left ? -GAP : width + GAP;
+                if (time != null) drawTime(g, time, x + size + GAP - 1, CharacterBars.baseline(row, size, large), colour(effect));
+                if (i % rows == rows - 1) x += left ? -GAP : width + GAP;
             }
             g.setFont(FontManager.getRunescapeSmallFont());
-            drawPreview(g, start, side == PanelSide.BELOW ? y + size + TIME_HEIGHT : y - GAP, left);
+            drawPreview(g, start, side == PanelSide.BELOW ? y + last + size + TIME_HEIGHT : y - (above ? last : 0) - GAP, left);
         }
         finally
         {
@@ -136,18 +141,17 @@ final class DebuffIcons extends Overlay
         }
     }
 
-    // Most times have one or two digits and only a teleblock lasts for minutes. The space stays the same as they count down.
-    private int room(FontMetrics font, Effect effect, String time)
+    // Digits have different widths. All count like zeros, and at least two, so nothing shifts each second.
+    private static int room(FontMetrics font, String time)
     {
-        String usual = effect != Effect.TELEBLOCK ? "00" : config.panelTimer() == EffectTimer.TICKS ? "000" : "0:00";
-        return Math.max(font.stringWidth(usual), font.stringWidth(time));
+        return font.stringWidth(time.length() < 2 ? "00" : time.replaceAll("[0-9]", "0"));
     }
 
     // The icon and the time beside it.
     private int width(FontMetrics font, Effect effect, int size)
     {
         String time = time(effect);
-        return size + (time == null ? 0 : GAP + room(font, effect, time));
+        return size + (time == null ? 0 : GAP + room(font, time));
     }
 
     // The example plays outside combat too.
@@ -165,36 +169,36 @@ final class DebuffIcons extends Overlay
         return active;
     }
 
-    private void drawRow(Graphics2D g, List<Effect> active, int x, int y)
+    private void drawRow(Graphics2D g, List<Effect> active, int x, int y, int size)
     {
         FontMetrics font = g.getFontMetrics();
-        int width = cellWidth(SIZE, timeWidth(font));
+        int width = cellWidth(size, timeWidth(font));
         for (Effect effect : active)
         {
-            drawIcon(g, effect, x + (width - SIZE) / 2, y, SIZE);
+            drawIcon(g, effect, x + (width - size) / 2, y, size);
             String time = time(effect);
             if (time != null)
             {
                 // Digits have different widths. Centre them all like zeros, so the number does not shift each second.
                 int wide = font.stringWidth(time.replaceAll("[0-9]", "0"));
-                drawTime(g, time, x + (width - wide + 1) / 2, y + SIZE + TIME_HEIGHT - 1, colour(effect));
+                drawTime(g, time, x + (width - wide + 1) / 2, y + size + TIME_HEIGHT - 1, colour(effect));
             }
             x += width;
         }
     }
 
     // On the left, the icons are on the right. The numbers are then on the outside on both sides.
-    private void drawColumn(Graphics2D g, List<Effect> active, Rectangle box, boolean mirrored)
+    private void drawColumn(Graphics2D g, List<Effect> active, Rectangle box, int size, boolean mirrored)
     {
-        int x = mirrored ? box.x + box.width - SIZE : box.x, y = box.y;
+        int x = mirrored ? box.x + box.width - size : box.x, y = box.y;
         for (Effect effect : active)
         {
-            drawIcon(g, effect, x, y, SIZE);
+            drawIcon(g, effect, x, y, size);
             String time = time(effect);
             if (time != null)
-                drawTime(g, time, mirrored ? x - GAP - g.getFontMetrics().stringWidth(time) : x + SIZE + GAP,
-                    y + SIZE / 2 + 6, colour(effect));
-            y += SIZE + GAP;
+                drawTime(g, time, mirrored ? x - GAP - g.getFontMetrics().stringWidth(time) : x + size + GAP,
+                    CharacterBars.baseline(y, size, false), colour(effect));
+            y += size + GAP;
         }
     }
 

@@ -85,8 +85,8 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            debuffs.drawOverhead(g, new Rectangle(x, y, width, Math.min(height, height(2))),
-                space(player, location, new Rectangle(x, y, width, height)), tall);
+            Rectangle area = new Rectangle(x, y, width, height);
+            debuffs.drawOverhead(g, area, space(player, location, area), step);
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
@@ -146,6 +146,11 @@ final class CharacterBars extends Overlay
 
     // The height of one bar.
     private int tall()
+    {
+        return tall(config);
+    }
+
+    static int tall(ImmersiveUIConfig config)
     {
         return Math.max(8, Math.min(40, config.characterBarHeight()));
     }
