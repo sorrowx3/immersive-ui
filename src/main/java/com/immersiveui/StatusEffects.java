@@ -40,16 +40,24 @@ final class StatusEffects
     // Every active burn deals one damage at this interval.
     private static final int BURN_TICKS = 4;
 
-    // Restrictions come first, then damage. Damage uses the hitsplats, which are unnamed for disease and corruption.
+    // The icons keep this order, from the longest an effect can last to the shortest.
+    // Damage uses the hitsplats, which are unnamed for disease and corruption.
     enum Effect
     {
-        FREEZE(SpriteID.Magicon2.ICE_BARRAGE),
-        TELEBLOCK(SpriteID.PvpwIcons._3),
-        CORRUPTION(SpriteID.Hitmark._17),
-        POISON(SpriteID.Hitmark.HITSPLAT_GREEN_POISON),
+        // Until cured.
         VENOM(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM),
+        // 100 hits, from a first one of 20 damage: 30 minutes.
+        POISON(SpriteID.Hitmark.HITSPLAT_GREEN_POISON),
+        // Drains that start at 15: 22.5 minutes.
         DISEASE(SpriteID.Hitmark._3),
-        BURN(SpriteID.Hitmark.BURN_DAMAGE);
+        // 5 minutes.
+        TELEBLOCK(SpriteID.PvpwIcons._3),
+        // 10 hits: 24 seconds.
+        BURN(SpriteID.Hitmark.BURN_DAMAGE),
+        // Ice Barrage with an ancient sceptre: 21 seconds.
+        FREEZE(SpriteID.Magicon2.ICE_BARRAGE),
+        // Three drains: 18 seconds.
+        CORRUPTION(SpriteID.Hitmark._17);
 
         final int icon;
 
@@ -321,22 +329,6 @@ final class StatusEffects
     boolean active(Effect effect)
     {
         return remaining(effect) != INACTIVE;
-    }
-
-    /** Game ticks until the effect is over, for sorting. Poison and venom last longer than the time to their next hit. */
-    int length(Effect effect)
-    {
-        int left = remaining(effect);
-        if (left == INACTIVE) return 0;
-        // Venom never ends by itself. Something without a known end can still take a while.
-        if (effect == Effect.VENOM) return Integer.MAX_VALUE;
-        if (effect == Effect.POISON)
-        {
-            // The value counts the hits left, but drops just before a hit shows.
-            int later = values[POISON_VALUE] - (steppedAt < 0 ? 1 : 0);
-            return (left == UNTIMED ? POISON_TICKS : left) + later * POISON_TICKS;
-        }
-        return left == UNTIMED ? Integer.MAX_VALUE - 1 : left;
     }
 
     /** Stamina only colours the run energy bar. */

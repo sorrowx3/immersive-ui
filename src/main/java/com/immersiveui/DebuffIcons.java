@@ -10,7 +10,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -120,12 +119,11 @@ final class DebuffIcons extends Overlay
         return Math.max(font.stringWidth(usual), font.stringWidth(time));
     }
 
-    // From the longest to the shortest. They all count down together, so they rarely change places.
+    // Each effect has a fixed place in the order.
     private List<Effect> active()
     {
         List<Effect> active = new ArrayList<>();
         for (Effect effect : Effect.values()) if (effects.active(effect)) active.add(effect);
-        active.sort(Comparator.comparingInt(effects::length).reversed());
         return active;
     }
 

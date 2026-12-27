@@ -299,8 +299,6 @@ public class DebuffIconsTest
                     {
                         for (int damage : new int[]{0, 8})
                         {
-                            // The longer of the two comes first.
-                            if (damage > 0 && left < 60) continue;
                             teleblock(left);
                             burn(damage);
                             tick(2);
@@ -380,38 +378,27 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void theLongestDebuffComesFirst()
+    public void theDebuffThatCanLastLongestComesFirst()
     {
         config.timer = EffectTimer.OFF;
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(0);
-        teleblock(120);
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(3);
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
+        teleblock(300);
         burn(8);
         tick(2);
         for (boolean overhead : new boolean[]{false, true})
         {
             config.bars = overhead;
-            assertOrder(Color.BLUE, Color.ORANGE);
+            assertOrder(Color.GREEN, Color.PINK, Color.BLUE, Color.ORANGE);
         }
-        teleblock(20);
-        tick(3);
-        assertOrder(Color.ORANGE, Color.BLUE);
-        // Three hits of poison take longer than the time to the next one.
-        teleblock(50);
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(3);
-        tick(4);
-        assertOrder(Color.GREEN, Color.BLUE, Color.ORANGE);
+        // The time left does not change the order.
+        teleblock(3);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1);
-        tick(5);
-        assertOrder(Color.BLUE, Color.GREEN);
-        // Venom lasts until it is cured, and nobody knows when disease ends.
-        teleblock(500);
+        tick(3);
+        assertOrder(Color.GREEN, Color.PINK, Color.BLUE, Color.ORANGE);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_000);
-        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
-        tick(6);
+        tick(4);
         assertOrder(Color.CYAN, Color.PINK, Color.BLUE, Color.ORANGE);
-        // Its place does not change with its hits.
-        tick(34);
-        assertOrder(Color.CYAN, Color.PINK, Color.BLUE);
     }
 
     private void assertOrder(Color... order)
