@@ -124,6 +124,10 @@ In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → S
 
 At **Move inward** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right pillars, leaving their caps uncovered. Bars on the same edge divide the width of the pillar. **Thickness** still applies to Modern bars, Classic top and bottom bars and any side where the pillar is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
 
+<img src="media/side-panel-bars.gif" width="640" alt="Animation of the hitpoints bar on the left of the side panel and the prayer bar on the right falling and refilling, at the panel edges in Resizable Modern and on the side pillars in Resizable Classic">
+
+*Hitpoints on the left and prayer on the right. The bars follow the panel edges in Resizable Modern and fill the side pillars in Resizable Classic.*
+
 Vertical bars fill upwards and span the full height. Horizontal bars fill from left to right between the vertical bars. Meters on the same edge stack inward in the order above. **Hide full bars** frees the space for the remaining meters.
 
 When upgrading from 1.3, the plugin imports the left and right meters with their colours. If both sides showed the same meter, the left one wins. The previous default **Strength** updates to the new default.

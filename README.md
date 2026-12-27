@@ -68,9 +68,9 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 ### Side panel bars
 
-<img src="docs/media/side-panel-bars.gif" width="400" alt="Animation of the hitpoints bar on the left of the inventory and the prayer bar on the right falling and refilling with the Black cells above">
+<img src="docs/media/side-panel-bars.gif" width="640" alt="Animation of the hitpoints bar on the left of the side panel and the prayer bar on the right falling and refilling, at the panel edges in Resizable Modern and on the side pillars in Resizable Classic">
 
-*Hitpoints on the left and prayer on the right, with **Black cells** above.*
+*Hitpoints on the left and prayer on the right. The bars follow the panel edges in Resizable Modern and fill the side pillars in Resizable Classic.*
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
@@ -152,6 +152,10 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 ## Layout compatibility
 
 Everything works in **Resizable Modern**. **Resizable Classic** has a few differences. It can't use **With panel** visibility, and it always keeps the game's own tabs. The settings under **Side panel tabs** have no effect there. **Fixed Classic** restores the native interface and keeps your settings saved.
+
+<img src="docs/media/classic.jpg" width="640" alt="A fight in Resizable Classic, with overhead bars over the character and a guard, Stone strip above the side panel, and hitpoints and prayer bars on its pillars">
+
+*Resizable Classic: overhead bars, **Stone strip** above the side panel, and side panel bars on the pillars. The prayer bar is empty because the character has no prayer points left.*
 
 See [Compatibility](docs/guide.md#compatibility) for the full table.
 
