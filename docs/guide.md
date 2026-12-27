@@ -56,10 +56,6 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 
 **In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
-<img src="media/combat.gif" width="654" alt="Animation of overhead bars appearing over a character and a guard when a fight starts, dropping as both take damage, then hiding after a 20 second countdown">
-
-*Your overhead bars on **In combat**. The countdown is sped up.*
-
 ## A compact starting layout
 
 <img src="media/frames.jpg" width="636" alt="Three views of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">

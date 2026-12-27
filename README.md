@@ -46,10 +46,6 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 *Resizable Modern: each group of tabs hidden on its own, then both.*
 
-<img src="docs/media/combat.gif" width="654" alt="Animation of overhead bars appearing over a character and a guard when a fight starts, dropping as both take damage, then hiding after a 20 second countdown">
-
-*Your overhead bars on **In combat**. The countdown is sped up.*
-
 ### Status orbs
 
 <img src="docs/media/orbs.jpg" width="820" alt="Native orbs beside the minimap, Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
