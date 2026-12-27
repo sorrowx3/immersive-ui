@@ -1,9 +1,7 @@
 package com.immersiveui;
 
-import java.awt.Rectangle;
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import net.runelite.api.Client;
@@ -91,15 +89,6 @@ final class GameHud
         // A tick lasts 0.6 seconds. Round up, so that the controls never hide early.
         // The range only limits new input, so a profile can still hold a shorter time.
         return combat.visible(1 + (Math.max(ImmersiveUIConfig.MIN_COMBAT_SECONDS, config.combatSeconds()) * 5 + 2) / 3);
-    }
-
-    /** Orbs and tabs that can sit next to the side panel. */
-    List<Rectangle> besidePanel()
-    {
-        List<Rectangle> bounds = menuTabs.visible(modern);
-        Rectangle reserved = orbs.reservedOrbs();
-        if (reserved != null) bounds.add(reserved);
-        return bounds;
     }
 
     void resetMinimap()

@@ -40,7 +40,7 @@ final class HudMath
         return new Point(index % cols * (width + gap), index / cols * (height + gap));
     }
 
-    // Step outwards past the orbs and tabs. Use the opposite side if the canvas ends first.
+    // Step outwards past the tabs. Use the opposite side if the canvas ends first.
     static Rectangle beside(Rectangle side, Dimension size, PanelSide position, int gap, List<Rectangle> obstacles,
         int canvasWidth, int canvasHeight)
     {

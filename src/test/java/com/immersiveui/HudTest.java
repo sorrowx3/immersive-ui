@@ -388,11 +388,10 @@ public class HudTest
     }
 
     @Test
-    public void panelsFindTheSidePanelItsOrbsAndWhetherItIsClosed()
+    public void theSidePanelIsFoundOpenOrClosed()
     {
         cellFixture(true, ImmersiveUIConfig.OrbSide.ABOVE, ImmersiveUIConfig.OrbStyle.STRIP);
-        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel());
-        assertEquals(List.of(hud.orbs.groupBounds()), hud.besidePanel());
+        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel(true));
         assertFalse(hud.sidePanelClosed());
         when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
         assertTrue(hud.sidePanelClosed());
@@ -400,10 +399,10 @@ public class HudTest
         widgets.get(ToplevelPreEoc.SIDE_CONTAINER).setHidden(true);
         assertTrue(hud.sidePanelClosed());
         // A closed panel still marks its place.
-        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel());
+        assertEquals(new Rectangle(600, 300, 204, 275), hud.orbs.sidePanel(true));
 
         cellFixture(false, ImmersiveUIConfig.OrbSide.LEFT, ImmersiveUIConfig.OrbStyle.STRIP);
-        assertEquals(new Rectangle(600, 250, 241, 335), hud.orbs.sidePanel());
+        assertEquals(new Rectangle(600, 250, 241, 335), hud.orbs.sidePanel(true));
         Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, null, 625, 287, 190, 261);
         assertFalse(hud.sidePanelClosed());
         content.setHidden(true);
@@ -534,16 +533,8 @@ public class HudTest
     }
 
     @Test
-    public void orbsOfferTheSameSidesAsTheDebuffIcons()
+    public void orbsSitOnEverySideOfThePanel()
     {
-        // The orbs name the four sides like the debuff icons do, in the same order.
-        List<String> sides = new java.util.ArrayList<>();
-        for (ImmersiveUIConfig.OrbSide side : ImmersiveUIConfig.OrbSide.values())
-            if (side.or(null) != null) sides.add(side.name());
-        List<String> icons = new java.util.ArrayList<>();
-        for (ImmersiveUIConfig.PanelSide side : ImmersiveUIConfig.PanelSide.values()) icons.add(side.name());
-        assertEquals(icons, sides);
-
         for (boolean modern : new boolean[]{true, false})
         {
             Rectangle frame = modern ? new Rectangle(300, 100, 204, 275) : new Rectangle(300, 100, 241, 335);
@@ -554,7 +545,9 @@ public class HudTest
                 panel.setRelativeX(frame.x);
                 panel.setRelativeY(frame.y);
                 hud.update();
-                Rectangle orbs = hud.orbs.groupBounds(), inner = hud.orbs.columnBorder();
+                Rectangle orbs = hud.orbs.groupBounds(), inner = new Rectangle(frame);
+                // Classic's tab rows stick out above, below and to the sides of the inventory.
+                if (!modern) inner.grow(-3, -37);
                 if (side == ImmersiveUIConfig.OrbSide.LEFT) assertEquals(new Point(inner.x - 39, inner.y), orbs.getLocation());
                 else if (side == ImmersiveUIConfig.OrbSide.RIGHT)
                     assertEquals(new Point(inner.x + inner.width + 3, inner.y), orbs.getLocation());
@@ -567,6 +560,34 @@ public class HudTest
                 assertEquals(side.column(), orbs.height > orbs.width);
             }
         }
+    }
+
+    @Test
+    public void placesStepOverObstaclesAndUseTheOtherSideWithoutRoom()
+    {
+        Rectangle side = new Rectangle(500, 300, 200, 250);
+        java.awt.Dimension column = new java.awt.Dimension(40, 100), row = new java.awt.Dimension(100, 38);
+        List<Rectangle> none = List.of();
+        assertEquals(new Rectangle(457, 300, 40, 100), beside(side, column, ImmersiveUIConfig.PanelSide.LEFT, none));
+        assertEquals(new Rectangle(703, 300, 40, 100), beside(side, column, ImmersiveUIConfig.PanelSide.RIGHT, none));
+        assertEquals(new Rectangle(500, 259, 100, 38), beside(side, row, ImmersiveUIConfig.PanelSide.ABOVE, none));
+        assertEquals(new Rectangle(500, 553, 100, 38), beside(side, row, ImmersiveUIConfig.PanelSide.BELOW, none));
+        // Something that only a longer column would reach still counts.
+        Rectangle far = new Rectangle(450, 480, 50, 60);
+        assertEquals(new Rectangle(407, 300, 40, 100), beside(side, column, ImmersiveUIConfig.PanelSide.LEFT, List.of(far)));
+        // In either order, tabs next to the panel and orbs beyond them.
+        Rectangle tabs = new Rectangle(500, 264, 200, 36), orbs = new Rectangle(500, 221, 200, 40);
+        for (List<Rectangle> both : List.of(List.of(tabs, orbs), List.of(orbs, tabs)))
+            assertEquals(new Rectangle(500, 180, 100, 38), beside(side, row, ImmersiveUIConfig.PanelSide.ABOVE, both));
+        Rectangle corner = new Rectangle(600, 350, 200, 250);
+        assertEquals(new Rectangle(557, 350, 40, 100), beside(corner, column, ImmersiveUIConfig.PanelSide.RIGHT, none));
+        assertEquals(new Rectangle(600, 309, 100, 38), beside(corner, row, ImmersiveUIConfig.PanelSide.BELOW, none));
+        for (ImmersiveUIConfig.PanelSide position : ImmersiveUIConfig.PanelSide.values()) assertEquals(position, position.opposite().opposite());
+    }
+
+    private static Rectangle beside(Rectangle side, java.awt.Dimension size, ImmersiveUIConfig.PanelSide position, List<Rectangle> obstacles)
+    {
+        return HudMath.beside(side, size, position, 3, obstacles, 800, 600);
     }
 
     @Test
@@ -722,7 +743,7 @@ public class HudTest
 
     private MeterColours colours()
     {
-        return new MeterColours(client, new ImmersiveUIConfig() {}, new StatusEffects(), new GameSprites(client));
+        return new MeterColours(client, new ImmersiveUIConfig() {});
     }
 
     private int orbCentre()
@@ -1945,6 +1966,38 @@ public class HudTest
     }
 
     @Test
+    public void poisonDiseaseAndStaminaColourTheirMeters()
+    {
+        boolean[] states = {true};
+        MeterColours colours = new MeterColours(client, new ImmersiveUIConfig()
+        {
+            public boolean characterStates() { return states[0]; }
+        });
+        Color healthy = colours.of(ImmersiveUIConfig.Meter.HITPOINTS), run = colours.of(ImmersiveUIConfig.Meter.RUN);
+        assertEquals(MeterColours.HITPOINTS, healthy);
+        java.util.Set<Color> seen = new java.util.HashSet<>(List.of(healthy));
+        // Disease, then poison and venom, which hide it.
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
+        assertTrue(seen.add(colours.of(ImmersiveUIConfig.Meter.HITPOINTS)));
+        for (int poison : new int[]{20, 1_000_000})
+        {
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(poison);
+            assertTrue(seen.add(colours.of(ImmersiveUIConfig.Meter.HITPOINTS)));
+            assertEquals(healthy, colours.hitpoints());
+        }
+        when(client.getVarbitValue(VarbitID.STAMINA_ACTIVE)).thenReturn(1);
+        assertNotEquals(run, colours.of(ImmersiveUIConfig.Meter.RUN));
+        states[0] = false;
+        assertEquals(healthy, colours.of(ImmersiveUIConfig.Meter.HITPOINTS));
+        assertEquals(run, colours.of(ImmersiveUIConfig.Meter.RUN));
+        states[0] = true;
+        // Immunity to poison and disease is negative.
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(-40);
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(-40);
+        assertEquals(healthy, colours.of(ImmersiveUIConfig.Meter.HITPOINTS));
+    }
+
+    @Test
     public void cellsUseChosenColoursInEveryState()
     {
         prepareTestOrb(ORB_PARTS[3]);
@@ -1955,7 +2008,7 @@ public class HudTest
         {
             public Color specialColor() { return new Color(200, 100, 50); }
             public boolean characterStates() { return states[0]; }
-        }, new StatusEffects(), new GameSprites(client));
+        });
         Widget fill = widgets.get(Orbs.SPECENERGY_INDICATOR);
         assertEquals(StatusCells.deep(new Color(200, 100, 50)).getRGB(), cellPixel(chosen));
         when(client.getVarpValue(VarPlayerID.SA_ATTACK)).thenReturn(1);

@@ -7,11 +7,9 @@ import java.util.function.Supplier;
 import javax.inject.Inject;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
-import net.runelite.api.events.ActorDeath;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
-import net.runelite.api.events.GraphicChanged;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.PostClientTick;
 import net.runelite.client.callback.ClientThread;
@@ -48,11 +46,9 @@ public class ImmersiveUIPlugin extends Plugin
     GameHud hud;
     private ChatFeed feed;
     private HudOverlay overlay;
-    StatusEffects effects;
     private NativeHealthBar nativeBar;
     private CharacterBars characterBars;
     private HitpointsBars hitpointsBars;
-    private DebuffIcons debuffIcons;
     private OrbGroupOverlay orbGroup;
     private FreeGroupOverlay freeOrbs;
     private MapBoundsPass beforeMap, afterMap;
@@ -73,17 +69,11 @@ public class ImmersiveUIPlugin extends Plugin
     protected void startUp()
     {
         upgradeSettings();
-        // The preview replaces your real effects, so it never outlasts a restart.
-        if ("true".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")))
-            settings.setConfiguration(ImmersiveUIConfig.GROUP, "panelPreview", false);
         hud = new GameHud(client, config);
         feed = new ChatFeed(config, client::macroExpand);
-        effects = new StatusEffects();
         nativeBar = new NativeHealthBar(client);
-        GameSprites sprites = new GameSprites(client);
-        MeterColours colours = new MeterColours(client, config, effects, sprites);
+        MeterColours colours = new MeterColours(client, config);
         overlay = new HudOverlay(this, client, config, hud, feed, colours);
-        debuffIcons = new DebuffIcons(this, client, config, hud, effects, sprites);
         characterBars = new CharacterBars(this, client, config, hud, colours);
         hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
@@ -113,7 +103,6 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.add(overlay);
         overlays.add(hitpointsBars);
         overlays.add(characterBars);
-        overlays.add(debuffIcons);
     }
 
     private HotkeyListener shortcut(Supplier<Keybind> binding, Runnable action, boolean always)
@@ -149,7 +138,6 @@ public class ImmersiveUIPlugin extends Plugin
         keys.unregisterKeyListener(pauseKey);
         keys.unregisterKeyListener(minimapKey);
         keys.unregisterKeyListener(chatKey);
-        overlays.remove(debuffIcons);
         overlays.remove(characterBars);
         overlays.remove(hitpointsBars);
         overlays.remove(overlay);
@@ -189,8 +177,6 @@ public class ImmersiveUIPlugin extends Plugin
             hud.effects.sample(client);
             orbGroup.saveOffset();
             hud.combat.sample(client);
-            // Without the icons, the example would only change colours.
-            effects.sample(client, config.debuffIcons() && config.panelPreview());
         }
     }
 
@@ -199,27 +185,11 @@ public class ImmersiveUIPlugin extends Plugin
     {
         if (!running || !resizable || paused || event.getActor() != client.getLocalPlayer()) return;
         hud.combat.hit(event.getHitsplat());
-        effects.hit(event.getHitsplat());
-    }
-
-    @Subscribe
-    public void onGraphicChanged(GraphicChanged event)
-    {
-        if (running && resizable && !paused && event.getActor() == client.getLocalPlayer())
-            effects.graphic(client, client.getLocalPlayer());
-    }
-
-    @Subscribe
-    public void onActorDeath(ActorDeath event)
-    {
-        if (!running || event.getActor() != client.getLocalPlayer()) return;
-        effects.death();
     }
 
     @Subscribe
     public void onChatMessage(ChatMessage event)
     {
-        if (running && resizable && !paused) effects.message(client, event);
         if (running && resizable && !paused && client.getGameState() == GameState.LOGGED_IN
             && MapWidgets.current(client) != null)
         {
@@ -245,7 +215,6 @@ public class ImmersiveUIPlugin extends Plugin
         hud.reset();
         nativeBar.show();
         feed.clear();
-        effects.reset();
         paused = false;
     }
 
@@ -322,8 +291,6 @@ public class ImmersiveUIPlugin extends Plugin
             thread.invokeLater(() ->
             {
                 if (!running) return;
-                // A new choice can move the orbs or hide them for good.
-                hud.orbs.forgetOrbs();
                 if ("toggleMinimap".equals(key) || "minimap".equals(key))
                 {
                     hud.resetMinimap();

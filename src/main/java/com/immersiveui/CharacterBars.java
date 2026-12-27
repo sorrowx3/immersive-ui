@@ -282,13 +282,13 @@ final class CharacterBars extends Overlay
     }
 
     /** Where to write digits in the middle of this height. They stand on a line three pixels above the baseline of either font. */
-    static int baseline(int y, int height, boolean large)
+    private static int baseline(int y, int height, boolean large)
     {
         int digit = large ? 10 : 8;
         return y + (height - digit) / 2 + digit + 2;
     }
 
-    static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)
+    private static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)
     {
         g.setColor(Color.BLACK);
         g.drawString(text, x - 1, baseline);

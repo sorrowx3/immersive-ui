@@ -146,8 +146,6 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum EffectTimer { OFF, SECONDS, TICKS }
-
     /** The sides of a panel, and two shapes that only the orbs have. */
     enum OrbSide
     {
@@ -181,7 +179,7 @@ public interface ImmersiveUIConfig extends Config
     default int combatSeconds() { return 20; }
 
     @ConfigItem(keyName = "orbInset", name = "Side panel spacing", section = general, position = 1,
-        description = "Space between the side panel and the status orbs and debuff icons around it.")
+        description = "Space between the side panel and the status orbs beside it.")
     @Range(min = 0, max = 60)
     @Units(Units.PIXELS)
     default int orbInset() { return 10; }
@@ -548,32 +546,8 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.PERCENT)
     default int glowStrength() { return 35; }
 
-    @ConfigSection(name = "Debuff icons", description = "Show an icon for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. Resizable layouts only.",
-        position = 8, closedByDefault = true)
-    String debuffs = "debuffs";
-
-    @ConfigItem(keyName = "debuffIcons", name = "Show icons", section = debuffs, position = 0,
-        description = "Show the icons around the side panel, with or without the status orbs.")
-    default boolean debuffIcons() { return false; }
-
-    @ConfigItem(keyName = "iconVisibility", name = "Visibility", section = debuffs, position = 1,
-        description = "Choose when the icons show. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under General.")
-    default PanelVisibility iconVisibility() { return PanelVisibility.ALWAYS; }
-
-    @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 2,
-        description = "Where the icons sit around the side panel, outside the status orbs and tabs on the same side. Left and right are columns. Above and below are rows. They use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left.")
-    default PanelSide iconSide() { return PanelSide.ABOVE; }
-
-    @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 3,
-        description = "Count in seconds or game ticks, or show only the icons. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
-    default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
-
-    @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 4,
-        description = "Play a loop of example debuffs to try the settings above. It needs Show icons, and follows every setting except that In combat counts as fighting. The orbs and bars change with it if State colours is on, but Native orbs do not. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
-    default boolean panelPreview() { return false; }
-
     @ConfigSection(name = "Chat", description = "Choose when the chat box shows, then what fades in while it is hidden.",
-        position = 9, closedByDefault = true)
+        position = 8, closedByDefault = true)
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box", section = chat, position = 0,
@@ -648,7 +622,7 @@ public interface ImmersiveUIConfig extends Config
     default int feedY() { return 35; }
 
     @ConfigSection(name = "Chat colours", description = "Colour each kind of message and the backdrop of the fading messages.",
-        position = 10, closedByDefault = true)
+        position = 9, closedByDefault = true)
     String chatColours = "chatColours";
 
     @ConfigItem(keyName = "gameColours", name = "Keep in-game colours", section = chatColours, position = 0,

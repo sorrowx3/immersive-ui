@@ -4,7 +4,6 @@ import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.Client;
-import net.runelite.api.gameval.InterfaceID.ToplevelOsrsStretch;
 import net.runelite.api.gameval.InterfaceID.ToplevelPreEoc;
 import net.runelite.api.widgets.Widget;
 
@@ -15,10 +14,6 @@ final class MenuTabs
         ToplevelPreEoc.SIDE_MOVABLE_BACKGROUND, ToplevelPreEoc.STONE0);
     private static final Row MODERN_BOTTOM = new Row(ToplevelPreEoc.SIDE_STATIC_LAYER,
         ToplevelPreEoc.SIDE_STATIC_BACKGROUND, ToplevelPreEoc.STONE7);
-    private static final Row CLASSIC_TOP = new Row(ToplevelOsrsStretch.SIDE_TOP,
-        ToplevelOsrsStretch.SIDE_MENU_GRAPHIC5, ToplevelOsrsStretch.STONE0);
-    private static final Row CLASSIC_BOTTOM = new Row(ToplevelOsrsStretch.SIDE_BOTTOM,
-        ToplevelOsrsStretch.SIDE_MENU_GRAPHIC3, ToplevelOsrsStretch.STONE7);
 
     private final Client client;
     private final ImmersiveUIConfig config;
@@ -48,11 +43,11 @@ final class MenuTabs
         changes.hide(client.getWidget(row.container));
     }
 
-    /** The canvas area of each row of buttons that still shows. */
-    List<Rectangle> visible(boolean modern)
+    /** The canvas area of each Resizable Modern row that still shows. */
+    List<Rectangle> visible()
     {
-        List<Rectangle> groups = new ArrayList<>(3);
-        for (Row row : modern ? new Row[]{MODERN_TOP, MODERN_BOTTOM} : new Row[]{CLASSIC_TOP, CLASSIC_BOTTOM})
+        List<Rectangle> groups = new ArrayList<>(2);
+        for (Row row : new Row[]{MODERN_TOP, MODERN_BOTTOM})
         {
             Rectangle group = null;
             for (int i = 0; i < row.count(); i++)

@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Debuff icons](#debuff-icons) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -36,7 +36,6 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Overhead bars | Your own bars, their size, background and position, then the bars over monsters and other players |
 | Orb & bar colours | One colour for each orb and its bars, state colours and prayer tick colour |
 | Bar effects | Breathing for each set of bars, a threshold for each stat, then speed and strength |
-| Debuff icons | Icons around the side panel, when they show, which side, timers and a preview |
 | Chat | Chat box and typing, then the sources, timing and placement of fading messages |
 | Chat colours | A colour for each kind of message, and the backdrop |
 
@@ -75,9 +74,9 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency** sets how much of the game shows through **Stone strip**, including its frame, and **Black cells**, including their borders. It starts at 20%. The overhead bars have their own setting, which starts at 40%. 0% is solid and 100% has no background. Times that other plugins write on an orb use the same font, and stay up while the game changes the number behind them.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are four dark boxes with a thin stone border and a gap between them. Each fills with a deeper shade of its colour as the resource goes up, with a brighter line where the fill ends. Both have a see-through background. The cells keep the game's own buttons and menus.
-- An outline marks run, quick prayers or special attack while it is on, in gold on **Stone strip** and bronze on **Black cells**, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing** sets the space between the inventory and the orbs and debuff icons around it. It starts at 10. **Native orb gap** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
+- An outline marks run, quick prayers or special attack while it is on, in gold on **Stone strip** and bronze on **Black cells**, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing** sets the space between the inventory and the orbs beside it. It starts at 10. **Native orb gap** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Attach to** offers the **Minimap**, the **Side panel** or **Free movement**. The minimap is the default. Profiles using the old screen-edge anchors switch to it.
-- **Side** has the same four choices as the debuff icons. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
+- **Side** chooses where the cells go. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
 - **Side** has two more choices. **Native** is the default and keeps the game's curve, or shows a row with **Stone strip** and **Black cells**. **Two rows** makes a compact block. At the side panel both sit above it. At the minimap, the curve stays in its original place and the others sit below.
 - **Attach to → Free movement** lets you Alt-drag the visible orbs as one group. **Side** then only sets the shape. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
@@ -191,42 +190,6 @@ The rules follow the meter when you swap sides. An effect never forces a hidden 
 
 The overhead bars breathe for hitpoints and prayer only. Run energy and special attack breathe only at the side panel.
 
-## Debuff icons
-
-<img src="media/debuff-icons.gif" width="224" alt="Animation of teleblock, venom, freeze and burn icons appearing above the side panel, counting down and leaving">
-
-*Illustration: icons appear as debuffs start, count down and leave.*
-
-An icon shows for each debuff on your own character. The icons start off. Turn them on with **Debuff icons → Show icons**.
-
-**Visibility** works like the one for the overhead bars. **Always** keeps the icons on, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight and for the **Combat ends after** delay under **General**.
-
-**Side** chooses where they go around the side panel, with or without the status orbs. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
-
-<img src="media/debuff-icons-panel.png" width="520" alt="Debuff icons as a row above the status orbs, and as a column to the left of the side panel">
-
-*Illustration: the icons on **Above** and **Left**.*
-
-The icons always keep the same order, with the most important first: freeze, teleblock, burn, Corruption, venom, poison and disease.
-
-**Timers** counts in seconds or game ticks. **Off** shows only the icons, closer together. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
-
-| Debuff | What it shows |
-| --- | --- |
-| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you. Clears if you move sooner or die. |
-| Teleblock | Time left |
-| Corruption on you | How long an opponent's Corruption keeps draining your prayer |
-| Poison, venom and disease | Time until the next hit. If you log in with one of them, the time appears after the first hit. Poison and disease turn yellow only before their last hit. Venom never does, because it does not wear off by itself. |
-| Burn | Time until the last burn ends |
-
-Poison, venom and disease also change the colour of the hitpoints orb and bars, under [Orb & bar colours](#orb--bar-colours). The other debuffs only have an icon, and the icons do not depend on **State colours**.
-
-To see everything without getting hurt, turn on **Preview**. It plays a loop of about a minute and follows the settings above, so **Show icons** has to be on. Change a setting to see it straight away. The loop counts as fighting, so you can also see it with **Visibility** on **In combat**. Each debuff appears, counts down and leaves, with long ones shortened. The hitpoints orb and bars change for disease, poison and venom, and the run energy ones for stamina, if **State colours** is on. **Native** orbs do not change. The example replaces your real effects, so turn it off before you play. It also turns off when you restart RuneLite.
-
-The icons replaced the buff and debuff panels. If you had **Show debuffs** on, **Show icons** turns on, and your choice of timer carries over. The same goes for the earlier **Beside overhead bars** and **Around side panel** switches. The icons no longer show beside the overhead bars.
-
-If another plugin shows the same effects, turn them off in one place to avoid seeing them twice.
-
 ## Display and input
 
 **Chat** shows fading messages while the chat box is hidden. Turn off **Only with chat hidden** to show them all the time.
@@ -267,7 +230,7 @@ With **Show typing input** on, your draft appears next to a blinking `>` below t
 | --- | --- | --- |
 | Orb and chat visibility | Yes | Yes |
 | Hiding tabs | Yes | No |
-| Overhead bars and debuff icons | Yes | Yes |
+| Overhead bars | Yes | Yes |
 | Side panel bars and effects | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
@@ -293,4 +256,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 10. In Resizable Modern, set one group of tabs to **With panel** and the other to **In combat**. Close and open the side panel, then fight something, and check that each group shows only when it should.
 11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-13. Enable **Overhead bars → Show bars**, then **Debuff icons → Show icons** and **Preview**. Check that every debuff shows with each choice of **Side** and **Visibility**, and that the hitpoints colour changes with disease, poison and venom, then turn the preview off. Attack with a tall weapon and check that the bars follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon and time with the game. Check that poison changes the hitpoints colour and that a freeze does not. Try each **Side** with the orbs on the same side, then close the side panel and check that the icons stay with **Visibility** on **Always**.
+13. Enable **Overhead bars → Show bars**. Attack with a tall weapon and check that the bars follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and check that the hitpoints colour changes on the orb, side panel bar and overhead bar, then turn **State colours** off and check that it goes back.

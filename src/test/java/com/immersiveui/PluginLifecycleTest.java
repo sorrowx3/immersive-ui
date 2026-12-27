@@ -131,9 +131,9 @@ public class PluginLifecycleTest
         for (String key : new String[]{"mouseText", "actions", "combatSeconds"}) assertEquals("general", groups.get(key));
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
-        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "debuffs", "chat", "chatColours"};
-        int[] sizes = {10, 12, 2, 10, 17, 6, 12, 5, 15, 14};
-        assertEquals(11, sections.size());
+        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "chat", "chatColours"};
+        int[] sizes = {10, 12, 2, 10, 17, 6, 12, 15, 14};
+        assertEquals(10, sections.size());
         for (int i = 0; i < order.length; i++)
         {
             String section = order[i];
@@ -142,7 +142,7 @@ public class PluginLifecycleTest
         assertEquals("general", groups.get("includeOrbs"));
         assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
         assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText());
-        assertFalse(defaults.characterBars() || defaults.debuffIcons());
+        assertFalse(defaults.characterBars());
         assertTrue(defaults.characterText());
         assertFalse(defaults.characterFixed());
         assertTrue(defaults.replaceBars());
@@ -433,27 +433,18 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void theDebuffPanelAndTheFirstIconSwitchesTurnTheIconsOn()
+    public void thePanelsAndDebuffIconsLeaveNoSettingsBehind()
     {
         String group = ImmersiveUIConfig.GROUP;
-        String[] keys = {"debuffPanel", "overheadIcons", "sideIcons", "debuffAnchor", "iconAnchor"};
-        for (String[] old : new String[][]{{"true", null, null, "CHARACTER", null}, {"true", null, null, null, null},
-            {null, "true", "false", null, null}, {null, "false", "true", null, null}, {"false", null, null, "CHARACTER", null},
-            {null, "false", "false", null, null}, {null, null, null, null, "OVERHEAD_BARS"}})
+        String[] old = {"buffPanel", "debuffPanel", "overheadIcons", "sideIcons", "iconAnchor",
+            "debuffIcons", "iconVisibility", "iconSide", "panelTimer", "panelPreview"};
+        ConfigManager settings = mock(ConfigManager.class);
+        for (String key : old) when(settings.getConfiguration(group, key)).thenReturn("true");
+        LayoutSettings.upgrade(settings);
+        for (String key : old)
         {
-            ConfigManager settings = mock(ConfigManager.class);
-            for (int i = 0; i < keys.length; i++) when(settings.getConfiguration(group, keys[i])).thenReturn(old[i]);
-            when(settings.getConfiguration(group, "buffPanel")).thenReturn("true");
-            when(settings.getConfiguration(group, "iconSide")).thenReturn("LEFT");
-            when(settings.getConfiguration(group, "panelTimer")).thenReturn("TICKS");
-            LayoutSettings.upgrade(settings);
-            boolean on = "true".equals(old[0]) || "true".equals(old[1]) || "true".equals(old[2]);
-            verify(settings, times(on ? 1 : 0)).setConfiguration(group, "debuffIcons", true);
-            verify(settings).unsetConfiguration(group, "buffPanel");
-            for (int i = 0; i < keys.length; i++)
-                verify(settings, times(old[i] == null ? 0 : 1)).unsetConfiguration(group, keys[i]);
-            verify(settings, never()).unsetConfiguration(group, "iconSide");
-            verify(settings, never()).unsetConfiguration(group, "panelTimer");
+            verify(settings).unsetConfiguration(group, key);
+            verify(settings, never()).setConfiguration(eq(group), eq(key), any(Object.class));
         }
     }
 
@@ -578,14 +569,10 @@ public class PluginLifecycleTest
         ConfigManager config = mock(ConfigManager.class);
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
-        when(config.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")).thenReturn("true");
-        boolean[] icons = {false};
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
         {
             public MouseText mouseText() { return MouseText.HIDE_ALL; }
-            public boolean debuffIcons() { return icons[0]; }
-            public boolean panelPreview() { return true; }
         });
         OverlayManager overlays = mock(OverlayManager.class);
         ClientThread thread = mock(ClientThread.class);
@@ -611,12 +598,10 @@ public class PluginLifecycleTest
         ArgumentCaptor<KeyListener> listener = ArgumentCaptor.forClass(KeyListener.class);
         verify(keys, times(3)).registerKeyListener(listener.capture());
         ArgumentCaptor<Overlay> overlay = ArgumentCaptor.forClass(Overlay.class);
-        verify(overlays, times(8)).add(overlay.capture());
+        verify(overlays, times(7)).add(overlay.capture());
         verify(overlays).add(any(FreeGroupOverlay.class));
         verify(overlays).add(any(HudOverlay.class));
         verify(overlays).add(any(CharacterBars.class));
-        verify(overlays).add(any(DebuffIcons.class));
-        verify(config).setConfiguration(ImmersiveUIConfig.GROUP, "panelPreview", false);
         verify(overlays).add(any(HitpointsBars.class));
         assertTrue(overlay.getAllValues().stream().anyMatch(o -> o instanceof OrbGroupOverlay && o.isMovable()));
         verify(overlays, times(2)).add(any(MapBoundsPass.class));
@@ -648,13 +633,7 @@ public class PluginLifecycleTest
         bus.post(hit);
         plugin.hud.combat.sample(client);
         assertTrue(plugin.hud.fighting());
-        // The preview needs the icons.
-        for (boolean shown : new boolean[]{false, true, false})
-        {
-            icons[0] = shown;
-            bus.post(new GameTick());
-            assertEquals(shown, plugin.effects.preview());
-        }
+        bus.post(new GameTick());
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL);
         when(client.isResized()).thenReturn(false);
         bus.post(new PostClientTick());

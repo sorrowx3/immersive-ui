@@ -21,13 +21,13 @@ final class LayoutSettings
         new Color(0x919185)};
     private static final Color[] SPECIAL = {GREEN, GOLD, new Color(48, 122, 143), new Color(39, 156, 185)};
 
-    // The settings of the panels and each effect they tracked, then the first switches of the icons.
+    // The settings of the panels and each effect they tracked, then those of the debuff icons that replaced them.
     private static final String[] PANELS = {"buffPanel", "debuffPanel", "panelVisibility", "buffAnchor", "buffSide", "buffDistance",
         "debuffAnchor", "debuffSide", "debuffDistance", "panelSize", "panelIcons", "panelBackground", "panelTransparency",
         "transparencyImported", "panelWarning", "panelReady", "buffThrall", "buffVengeance", "buffDeathCharge",
         "buffMark", "buffCorruption", "buffWard", "buffHeart", "effectImmunity", "effectFreeze", "effectTeleblock",
         "effectCorruption", "effectPoison", "effectBurn", "effectPrayerLock", "overheadIcons",
-        "sideIcons", "iconAnchor"};
+        "sideIcons", "iconAnchor", "debuffIcons", "iconVisibility", "iconSide", "panelTimer", "panelPreview"};
 
     private LayoutSettings() {}
 
@@ -47,15 +47,12 @@ final class LayoutSettings
         raiseInset(settings);
         separateInset(settings);
         useSeconds(settings);
-        replacePanels(settings);
+        removePanels(settings);
     }
 
-    // Icons around the side panel replaced the buff and debuff panels, and for a short time also icons at the overhead bars.
-    // Someone who showed the debuffs anywhere keeps the icons.
-    private static void replacePanels(ConfigManager settings)
+    // The panels and icons are gone, so nothing carries over.
+    private static void removePanels(ConfigManager settings)
     {
-        for (String key : new String[]{"debuffPanel", "overheadIcons", "sideIcons"})
-            if ("true".equals(settings.getConfiguration(GROUP, key))) settings.setConfiguration(GROUP, "debuffIcons", true);
         for (String key : PANELS) if (settings.getConfiguration(GROUP, key) != null) settings.unsetConfiguration(GROUP, key);
     }
 
