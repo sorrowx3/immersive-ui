@@ -73,6 +73,9 @@ public class ImmersiveUIPlugin extends Plugin
     protected void startUp()
     {
         upgradeSettings();
+        // The preview replaces your real effects, so it never outlasts a restart.
+        if ("true".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")))
+            settings.setConfiguration(ImmersiveUIConfig.GROUP, "panelPreview", false);
         hud = new GameHud(client, config);
         feed = new ChatFeed(config, client::macroExpand);
         effects = new StatusEffects();
@@ -190,7 +193,7 @@ public class ImmersiveUIPlugin extends Plugin
             hud.effects.sample(client);
             orbGroup.saveOffset();
             hud.combat.sample(client);
-            effects.sample(client);
+            effects.sample(client, config.panelPreview());
         }
     }
 

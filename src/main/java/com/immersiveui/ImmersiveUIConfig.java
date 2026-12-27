@@ -663,6 +663,10 @@ public interface ImmersiveUIConfig extends Config
         description = "Count in seconds or game ticks, or show only the icons. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
+    @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 4,
+        description = "Play a loop of example debuffs, marked Preview, in both places. The orbs and bars change with them if State colours is on. The overhead bars and side panel have to be showing for you to see theirs, and Native orbs do not change. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
+    default boolean panelPreview() { return false; }
+
     @ConfigSection(name = "Chat", description = "Choose when the chat box shows, then what fades in while it is hidden.",
         position = 9, closedByDefault = true)
     String chat = "chat";

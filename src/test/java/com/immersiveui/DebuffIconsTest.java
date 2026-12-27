@@ -44,13 +44,14 @@ public class DebuffIconsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean around = true, overhead = true, bars, prayer = true, orbs;
+        boolean around = true, overhead = true, bars, prayer = true, orbs, preview;
         PanelSide place = PanelSide.ABOVE;
         EffectTimer timer = EffectTimer.TICKS;
         int tall = CharacterBars.HEIGHT, inset = 3;
 
         @Override public boolean sideIcons() { return around; }
         @Override public boolean overheadIcons() { return overhead; }
+        @Override public boolean panelPreview() { return preview; }
         @Override public PanelSide iconSide() { return place; }
         @Override public EffectTimer panelTimer() { return timer; }
         @Override public boolean characterBars() { return bars; }
@@ -106,7 +107,7 @@ public class DebuffIconsTest
     private void tick(int tick)
     {
         when(client.getTickCount()).thenReturn(tick);
-        effects.sample(client);
+        effects.sample(client, config.preview);
     }
 
     // The icons around the side panel, or the bars with those beside them.
@@ -156,7 +157,7 @@ public class DebuffIconsTest
     public void everythingStartsOffAndAboveTheSidePanel()
     {
         ImmersiveUIConfig fresh = new ImmersiveUIConfig() {};
-        assertFalse(fresh.sideIcons() || fresh.overheadIcons());
+        assertFalse(fresh.sideIcons() || fresh.overheadIcons() || fresh.panelPreview());
         assertEquals(PanelSide.ABOVE, fresh.iconSide());
         assertEquals(EffectTimer.SECONDS, fresh.panelTimer());
     }
@@ -466,6 +467,65 @@ public class DebuffIconsTest
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(-40);
         tick(3);
         assertNull(draw());
+    }
+
+    @Test
+    public void previewPlaysEveryDebuffInBothPlacesWithoutTheirSwitches()
+    {
+        config.around = config.overhead = false;
+        teleblock(500);
+        config.preview = true;
+        MeterColours colours = new MeterColours(client, config, effects, new GameSprites(client));
+        for (boolean overhead : new boolean[]{false, true})
+        {
+            config.bars = overhead;
+            List<StatusEffects.Effect> effectsLeft = new ArrayList<>(List.of(StatusEffects.Effect.values()));
+            java.util.Set<Color> hitpoints = new java.util.HashSet<>(), run = new java.util.HashSet<>();
+            boolean ended = false;
+            for (int i = 0; i < EffectPreview.LOOP; i++)
+            {
+                tick(2 + i);
+                effectsLeft.removeIf(effects::active);
+                hitpoints.add(colours.of(ImmersiveUIConfig.Meter.HITPOINTS));
+                run.add(colours.of(ImmersiveUIConfig.Meter.RUN));
+                draw();
+                ended |= effects.ending(StatusEffects.Effect.POISON, 9);
+                assertEquals(effects.active(StatusEffects.Effect.TELEBLOCK), contains(Color.BLUE));
+                assertEquals(effects.active(StatusEffects.Effect.VENOM), contains(Color.CYAN));
+            }
+            assertTrue(effectsLeft.isEmpty() && ended);
+            // Poison, venom, disease and none, then with and without stamina.
+            assertEquals(4, hitpoints.size());
+            assertEquals(2, run.size());
+        }
+        // The real teleblock was tracked all along.
+        config.preview = false;
+        config.bars = false;
+        tick(150);
+        assertNull(draw());
+        config.around = true;
+        draw();
+        assertTrue(contains(Color.BLUE));
+        assertEquals(500 - 148, effects.remaining(StatusEffects.Effect.TELEBLOCK));
+    }
+
+    @Test
+    public void theExampleIsMarkedOutsideTheIconsOnEverySide()
+    {
+        config.preview = true;
+        config.timer = EffectTimer.OFF;
+        // Only disease at first, which has no time either way.
+        for (PanelSide place : PanelSide.values())
+        {
+            config.place = place;
+            tick(2);
+            draw();
+            Rectangle icon = area(Color.PINK), mark = area(ENDING);
+            assertTrue(place + "", mark.width > icon.width && !mark.intersects(icon));
+            assertFalse(mark.intersects(new Rectangle(300, 200, 204, 275)));
+            assertEquals(place == PanelSide.BELOW, mark.y > icon.y);
+            assertEquals(place == PanelSide.LEFT, mark.x < icon.x);
+        }
     }
 
     @Test

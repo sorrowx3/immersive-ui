@@ -80,6 +80,8 @@ final class StatusEffects
     // Hits left of the longest burn, or zero when unknown, and the tick of the last hit.
     private int burnHits, burnedAt;
     private WorldPoint location;
+    // While it plays, it stands in for the real effects. Those are still tracked underneath.
+    private final EffectPreview example = new EffectPreview();
 
     void reset()
     {
@@ -91,6 +93,7 @@ final class StatusEffects
         burnHits = 0;
         death();
         location = null;
+        example.update(false, 0);
     }
 
     /** The game clears its own counters. These timers need clearing here. */
@@ -161,9 +164,10 @@ final class StatusEffects
         else if (type == HitsplatID.DISEASE || type == HitsplatID.DISEASE_BLOCKED) disease.shown = true;
     }
 
-    void sample(Client client)
+    void sample(Client client, boolean preview)
     {
         tick = client.getTickCount();
+        example.update(preview, tick);
         now = time.getAsLong();
         Player player = client.getLocalPlayer();
         WorldPoint current = player == null ? null : player.getWorldLocation();
@@ -244,6 +248,7 @@ final class StatusEffects
     /** Whether the effect ends within this many ticks. Venom lasts until cured, and poison and disease until their last hit. */
     boolean ending(Effect effect, int warningTicks)
     {
+        if (example.on()) return example.ending(effect, warningTicks);
         int left = remaining(effect);
         return left >= 0 && left <= warningTicks && effect != Effect.VENOM
             && (effect != Effect.POISON || poison.last()) && (effect != Effect.DISEASE || disease.last());
@@ -259,6 +264,7 @@ final class StatusEffects
     /** Game ticks left, UNTIMED for an active effect without a known end, or INACTIVE. */
     int remaining(Effect effect)
     {
+        if (example.on()) return example.remaining(effect);
         switch (effect)
         {
             case FREEZE:
@@ -290,7 +296,12 @@ final class StatusEffects
     /** Stamina only colours the run energy bar. */
     boolean stamina()
     {
-        return stamina;
+        return example.on() ? example.stamina() : stamina;
+    }
+
+    boolean preview()
+    {
+        return example.on();
     }
 
     // Fill in the ticks since the counter last changed.

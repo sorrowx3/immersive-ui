@@ -60,7 +60,7 @@ final class DebuffIcons extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (!config.sideIcons() || client.getGameState() != GameState.LOGGED_IN || plugin.paused
+        if (!config.sideIcons() && !config.panelPreview() || client.getGameState() != GameState.LOGGED_IN || plugin.paused
             || MapWidgets.current(client) == null) return null;
         List<Effect> active = active();
         if (active.isEmpty()) return null;
@@ -78,8 +78,12 @@ final class DebuffIcons extends Overlay
             // As far away as the status orbs, and outside them on the same side.
             Rectangle box = HudMath.beside(side, size, position, Math.max(0, config.orbInset()), hud.besidePanel(),
                 client.getCanvasWidth(), client.getCanvasHeight());
-            if (column) drawColumn(g, active, box, box.getCenterX() < side.getCenterX());
+            boolean mirrored = column && box.getCenterX() < side.getCenterX();
+            if (column) drawColumn(g, active, box, mirrored);
             else drawRow(g, active, box.x, box.y);
+            // Away from the side panel.
+            drawPreview(g, mirrored ? box.x + box.width : box.x,
+                box.y >= side.y + side.height ? box.y + box.height + TIME_HEIGHT : box.y - GAP, mirrored);
         }
         finally
         {
@@ -98,7 +102,7 @@ final class DebuffIcons extends Overlay
         // Two bars without a gap share a line. Leave some space above and below.
         int size = 2 * barHeight - 1 - barHeight / 3;
         // A single bar has the icons around its middle.
-        int x = bars.x + bars.width + GAP, y = bars.y + Math.floorDiv(bars.height - size, 2);
+        int left = bars.x + bars.width + GAP, x = left, y = bars.y + Math.floorDiv(bars.height - size, 2);
         int baseline = CharacterBars.baseline(bars.y, bars.height, large);
         g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
         for (Effect effect : active)
@@ -110,6 +114,8 @@ final class DebuffIcons extends Overlay
             drawTime(g, time, x - 1, baseline, colour(effect));
             x += room(g.getFontMetrics(), effect, time) + GAP;
         }
+        g.setFont(FontManager.getRunescapeSmallFont());
+        drawPreview(g, left, y - GAP, false);
     }
 
     // Most times have one or two digits and only a teleblock lasts for minutes. The space stays the same as they count down.
@@ -167,6 +173,14 @@ final class DebuffIcons extends Overlay
         for (int dx = -1; dx <= 1; dx += 2)
             for (int dy = -1; dy <= 1; dy += 2) g.drawString(time, x + dx, baseline + dy);
         CharacterBars.drawText(g, time, x, baseline, colour);
+    }
+
+    // Marks the examples, so they are not mistaken for real debuffs.
+    private void drawPreview(Graphics2D g, int x, int y, boolean endsAt)
+    {
+        if (!effects.preview()) return;
+        String text = "Preview";
+        CharacterBars.drawText(g, text, endsAt ? x - g.getFontMetrics().stringWidth(text) : x, y, ENDING);
     }
 
     private void drawIcon(Graphics2D g, Effect effect, int x, int y, int size)

@@ -121,6 +121,7 @@ An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, 
 - The most important debuffs come first: freezes and teleblock, then burn, Corruption, venom, poison and disease.
 - **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
 - The icons come from the game and follow your resource pack.
+- **Preview** plays a loop of example debuffs in both places, with the state colours that go with them.
 
 ### Fading chat
 

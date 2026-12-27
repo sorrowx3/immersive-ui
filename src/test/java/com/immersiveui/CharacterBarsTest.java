@@ -156,7 +156,7 @@ public class CharacterBarsTest
     private void tick(int tick)
     {
         when(client.getTickCount()).thenReturn(tick);
-        effects.sample(client);
+        effects.sample(client, false);
     }
 
     @Test
