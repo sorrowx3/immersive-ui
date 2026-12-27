@@ -91,67 +91,23 @@ final class DebuffIcons extends Overlay
         return null;
     }
 
-    /** Draws the icons at the overhead bars, each as tall as one bar and with its time beside it. At the left and right they
-     *  stack in a row for each bar, then start another column. Above and below have up to two rows.
-     *  The bars never move for them. The space is that of the bars together with the game's icons above or below them. */
-    void drawOverhead(Graphics2D graphics, Rectangle bars, Rectangle space, int step)
+    /** Draws a row centred on the overhead bars, as tall as one of them and without times. The bars never move for it.
+     *  The space is that of the bars together with the game's icons above or below them. */
+    void drawOverhead(Graphics2D g, Rectangle bars, Rectangle space)
     {
         List<Effect> active = shown(IconAnchor.OVERHEAD_BARS) ? active() : List.of();
         if (active.isEmpty()) return;
         PanelSide side = config.iconSide();
-        int size = CharacterBars.tall(config), rows = 1 + (bars.height - size) / step;
-        boolean large = CharacterBars.large(size), left = side == PanelSide.LEFT, above = side == PanelSide.ABOVE,
-            beside = left || side == PanelSide.RIGHT;
-        if (!beside)
-        {
-            rows = Math.min(rows, 2);
-            step = size + 1;
-        }
-        Graphics2D g = (Graphics2D) graphics.create();
-        try
-        {
-            g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
-            FontMetrics font = g.getFontMetrics();
-            // Icons in one column line up, so the widest time sets its width.
-            int[] columns = new int[(active.size() + rows - 1) / rows];
-            for (int i = 0; i < active.size(); i++)
-                columns[i / rows] = Math.max(columns[i / rows], width(font, active.get(i), size));
-            int total = -GAP;
-            for (int width : columns) total += width + GAP;
-            int x = left ? bars.x - GAP : beside ? bars.x + bars.width + GAP : bars.x + Math.floorDiv(bars.width - total, 2);
-            int y = beside ? bars.y : above ? space.y - GAP - size : space.y + space.height + GAP;
-            // The most important ones are closest to the bars, so the rows above them go up.
-            int start = x, last = (Math.min(rows, active.size()) - 1) * step, direction = above ? -step : step;
-            for (int i = 0; i < active.size(); i++)
-            {
-                Effect effect = active.get(i);
-                int width = columns[i / rows], row = y + i % rows * direction;
-                if (left && i % rows == 0) x -= width;
-                drawIcon(g, effect, x, row, size);
-                String time = time(effect);
-                if (time != null) drawTime(g, time, x + size + GAP - 1, CharacterBars.baseline(row, size, large), colour(effect));
-                if (i % rows == rows - 1) x += left ? -GAP : width + GAP;
-            }
-            g.setFont(FontManager.getRunescapeSmallFont());
-            drawPreview(g, start, side == PanelSide.BELOW ? y + last + size + TIME_HEIGHT : y - (above ? last : 0) - GAP, left);
-        }
-        finally
-        {
-            g.dispose();
-        }
-    }
-
-    // Digits have different widths. All count like zeros, and at least two, so nothing shifts each second.
-    private static int room(FontMetrics font, String time)
-    {
-        return font.stringWidth(time.length() < 2 ? "00" : time.replaceAll("[0-9]", "0"));
-    }
-
-    // The icon and the time beside it.
-    private int width(FontMetrics font, Effect effect, int size)
-    {
-        String time = time(effect);
-        return size + (time == null ? 0 : GAP + room(font, time));
+        boolean left = side == PanelSide.LEFT;
+        int size = CharacterBars.tall(config), step = size + GAP;
+        int x = bars.x + bars.width + GAP, y = bars.y + (bars.height - size) / 2;
+        if (left) x = bars.x - step;
+        else if (side != PanelSide.RIGHT) x = bars.x + Math.floorDiv(bars.width - active.size() * step + GAP, 2);
+        if (side == PanelSide.ABOVE) y = space.y - step;
+        else if (side == PanelSide.BELOW) y = space.y + space.height + GAP;
+        // On the left, the first one stays next to the bars and the others follow outwards.
+        for (int i = 0; i < active.size(); i++) drawIcon(g, active.get(i), left ? x - i * step : x + i * step, y, size);
+        drawPreview(g, left ? x + size : x, side == PanelSide.BELOW ? y + size + TIME_HEIGHT : y - GAP, left);
     }
 
     // The example plays outside combat too.

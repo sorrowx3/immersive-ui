@@ -46,12 +46,12 @@ public class DebuffIconsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean show = true, bars, prayer = true, run, orbs, preview, fixed;
+        boolean show = true, bars, prayer = true, orbs, preview, fixed;
         IconAnchor anchor = IconAnchor.SIDE_PANEL;
         PanelSide place = PanelSide.ABOVE;
         PanelVisibility visibility = PanelVisibility.ALWAYS;
         EffectTimer timer = EffectTimer.TICKS;
-        int tall = CharacterBars.OWN_HEIGHT, inset = 3, gap;
+        int tall = CharacterBars.OWN_HEIGHT, inset = 3;
 
         @Override public boolean debuffIcons() { return show; }
         @Override public IconAnchor iconAnchor() { return anchor; }
@@ -63,8 +63,6 @@ public class DebuffIconsTest
         @Override public boolean characterBars() { return bars; }
         @Override public boolean characterPrayer() { return prayer; }
         @Override public int characterBarHeight() { return tall; }
-        @Override public boolean characterRun() { return run; }
-        @Override public int characterGap() { return gap; }
         @Override public Anchor anchor() { return orbs ? Anchor.SIDE_PANEL : Anchor.NATIVE; }
         @Override public int orbInset() { return inset; }
     }
@@ -311,23 +309,19 @@ public class DebuffIconsTest
                 {
                     config.place = place;
                     draw();
-                    Rectangle first = area(Color.BLUE), second = area(Color.ORANGE), time = area(TIME);
-                    Rectangle row = first.union(second).union(time);
+                    Rectangle first = area(Color.BLUE), second = area(Color.ORANGE), row = first.union(second);
                     String at = place + " " + fixed + " " + prayer;
                     assertFalse(at, row.intersects(alone));
                     if (prayer) assertFalse(at, row.intersects(head));
-                    // They share a column. The first is at the top bar, or else closest to the bars.
-                    assertEquals(at, first.x, second.x);
-                    if (place == PanelSide.ABOVE) assertEquals(at, first.y - 13, second.y);
-                    else assertEquals(at, first.y + (place == PanelSide.BELOW ? 13 : 11), second.y);
-                    // Each time follows its icon.
-                    assertTrue(at, time.x > first.x + 11);
-                    if (place == PanelSide.LEFT) assertTrue(at, row.getMaxX() <= alone.x);
+                    assertEquals(at, first.y, second.y);
+                    assertFalse(at, contains(TIME));
+                    if (place == PanelSide.LEFT) assertTrue(at, row.getMaxX() <= alone.x && second.x < first.x);
+                    else assertTrue(at, first.x < second.x);
                     if (place == PanelSide.RIGHT) assertTrue(at, row.x >= alone.getMaxX());
                     if (place == PanelSide.ABOVE) assertTrue(at, row.getMaxY() <= alone.y);
                     if (place == PanelSide.BELOW) assertTrue(at, row.y >= alone.getMaxY());
                     if (place == PanelSide.ABOVE || place == PanelSide.BELOW)
-                        assertEquals(at, alone.getCenterX(), row.getCenterX(), 6);
+                        assertEquals(at, alone.getCenterX(), row.getCenterX(), .5);
                 }
             }
         }
@@ -395,21 +389,20 @@ public class DebuffIconsTest
                 for (PanelSide place : PanelSide.values())
                 {
                     config.place = place;
+                    // Rows above and below the overhead bars are centred, so another debuff widens them both ways.
+                    boolean centred = overhead && (place == PanelSide.ABOVE || place == PanelSide.BELOW);
                     Rectangle first = null;
-                    // At the bars, a time under a minute takes up less room.
-                    for (int left : overhead ? new int[]{98, 20, 10, 9, 1} : new int[]{500, 211, 120, 99, 20, 10, 9, 1})
+                    for (int left : new int[]{500, 211, 120, 99, 20, 10, 9, 1})
                     {
-                        for (int damage : new int[]{0, 8})
+                        for (int damage : centred ? new int[]{8} : new int[]{0, 8})
                         {
                             teleblock(left);
                             burn(damage);
                             tick(2);
                             draw();
                             Rectangle now = area(Color.BLUE);
-                            // The icon below covers the line that they share.
                             if (first == null) first = now;
-                            assertEquals(timer + " " + place + " " + left, first.getLocation(), now.getLocation());
-                            assertEquals(first.width, now.width);
+                            assertEquals(timer + " " + place + " " + left, first, now);
                             assertEquals(damage > 0, contains(Color.ORANGE));
                         }
                     }
@@ -422,7 +415,6 @@ public class DebuffIconsTest
     public void iconsLineUpWithTheOverheadBarsAndNeverMoveThem()
     {
         attach(true);
-        // The larger numbers start at 18.
         for (int tall : new int[]{8, 10, 12, 17, 18, 30})
         {
             config.tall = tall;
@@ -436,16 +428,15 @@ public class DebuffIconsTest
             tick(2);
             Rectangle all = draw();
             Rectangle first = area(Color.BLUE), second = area(Color.ORANGE);
-            // One beside each bar. They share a line, like the bars, and the second one covers it.
-            assertEquals(new Rectangle(alone.x + alone.width + 3, alone.y, tall, tall - 1), first);
-            assertEquals(new Rectangle(first.x, alone.y + tall - 1, tall, tall), second);
-            if (tall >= 10)
-            {
-                assertEquals(alone.y, all.y);
-                assertEquals(alone.height, all.height);
-            }
-            Rectangle time = area(TIME);
-            assertTrue(time.x >= first.x + first.width);
+            assertEquals(alone.y, all.y);
+            assertEquals(alone.height, all.height);
+            // As tall as one bar, around the middle of both.
+            assertEquals(new Dimension(tall, tall), first.getSize());
+            assertEquals(alone.x + alone.width + 3, first.x);
+            assertEquals(alone.getCenterY(), first.getCenterY(), .5);
+            assertEquals(first.y, second.y);
+            assertEquals(first.x + tall + 3, second.x);
+            assertFalse(contains(TIME));
             for (int y = alone.y; y < alone.y + alone.height; y++)
                 for (int x = alone.x; x < alone.x + alone.width; x++) assertEquals(without.getRGB(x, y), image.getRGB(x, y));
         }
@@ -457,7 +448,7 @@ public class DebuffIconsTest
             draw();
             assertEquals(new Dimension(12, 12), area(Color.ORANGE).getSize());
         }
-        // A single bar has them in one row. Without timers they close up.
+        // A single bar lines up with them.
         config.prayer = false;
         config.show = false;
         Rectangle single = draw();
@@ -465,13 +456,6 @@ public class DebuffIconsTest
         draw();
         assertEquals(single.y, area(Color.BLUE).y);
         assertEquals(single.y, area(Color.ORANGE).y);
-        int apart = area(Color.ORANGE).x;
-        config.timer = EffectTimer.OFF;
-        draw();
-        assertFalse(contains(TIME));
-        assertTrue(area(Color.ORANGE).x < apart);
-        assertEquals(area(Color.BLUE).x + 15, area(Color.ORANGE).x);
-        config.timer = EffectTimer.TICKS;
         // Without bars there is nothing beside them.
         config.bars = false;
         Graphics2D g = image.createGraphics();
@@ -493,8 +477,6 @@ public class DebuffIconsTest
         for (boolean overhead : new boolean[]{false, true})
         {
             attach(overhead);
-            // One bar, so one row.
-            config.prayer = false;
             assertOrder(Color.BLUE, Color.ORANGE, Color.GREEN, Color.PINK);
         }
         // The time left does not change the order.
@@ -505,43 +487,6 @@ public class DebuffIconsTest
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_000);
         tick(4);
         assertOrder(Color.BLUE, Color.ORANGE, Color.CYAN, Color.PINK);
-    }
-
-    @Test
-    public void iconsStackBesideTheirBarsAndThenStartAnotherColumn()
-    {
-        attach(true);
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(3);
-        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
-        teleblock(300);
-        burn(8);
-        tick(2);
-        for (EffectTimer timer : EffectTimer.values())
-        {
-            config.timer = timer;
-            for (PanelSide place : PanelSide.values())
-            {
-                config.place = place;
-                draw();
-                Rectangle one = area(Color.BLUE), two = area(Color.ORANGE), three = area(Color.GREEN), four = area(Color.PINK);
-                String at = timer + " " + place;
-                assertTrue(at, one.x == two.x && three.x == four.x && one.y == three.y && two.y == four.y && one.y != two.y);
-                assertTrue(at, place == PanelSide.LEFT ? three.x + 12 < one.x : one.x + 12 < three.x);
-            }
-        }
-        // Three bars, set apart, fit three in the first column. Above them there are still two rows.
-        config.run = true;
-        config.gap = 4;
-        config.place = PanelSide.RIGHT;
-        draw();
-        Rectangle one = area(Color.BLUE), two = area(Color.ORANGE), three = area(Color.GREEN), four = area(Color.PINK);
-        assertTrue(one.x == two.x && two.x == three.x && one.x < four.x && one.y == four.y);
-        assertEquals(one.y + 15, two.y);
-        assertEquals(two.y + 15, three.y);
-        config.place = PanelSide.ABOVE;
-        draw();
-        assertEquals(area(Color.BLUE).y, area(Color.GREEN).y);
-        assertEquals(area(Color.BLUE).y - 13, area(Color.PINK).y);
     }
 
     private void attach(boolean overhead)

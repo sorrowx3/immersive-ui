@@ -120,9 +120,9 @@ An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, 
 
 - **Attach to** puts the icons at the side panel or at your overhead bars, and **Side** puts them above, below, to the left or to the right of it.
 - **Visibility** shows them always, only with the side panel open, or only in combat.
-- Each icon is as tall as one overhead bar. At the overhead bars they stack, one row beside each bar.
+- Each icon is as tall as one overhead bar. At the overhead bars they are a row centred on the bars.
 - The most important debuffs come first: freezes and teleblock, then burn, Corruption, venom, poison and disease.
-- **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
+- **Timers** counts in seconds or game ticks at the side panel, or shows only the icons. The overhead bars show only the icons. A time turns yellow for its last five seconds.
 - The icons come from the game and follow your resource pack.
 - **Preview** plays a loop of example debuffs with the settings you chose, and the state colours that go with them.
 

@@ -214,7 +214,7 @@ An icon shows for each debuff on your own character. The icons start off. Turn t
 **Attach to** chooses one place for the icons, and **Side** puts them above, below, to the left or to the right of it. In both places an icon is as tall as one overhead bar, so **Overhead bars → Height** sizes them, even while the bars are off. They keep their size when you zoom the camera.
 
 - **Side panel** shows the icons with or without the status orbs. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
-- **Overhead bars** shows the icons on any side of your own bars, with each time beside its icon. It needs **Overhead bars → Show bars**, and the icons also hide whenever the bars do. On the **Left** and **Right**, the icons stack with one beside each bar, starting at the top, and then start another column further out. **Above** and **Below** show up to two centred rows that stay clear of overhead prayers and skulls. The most important debuffs are closest to the bars. **Below** covers part of your character. The bars never move for the icons.
+- **Overhead bars** shows only the icons, without times, on any side of your own bars. It needs **Overhead bars → Show bars**, and the icons also hide whenever the bars do. Every side is a single row centred on the bars. On the **Left**, the most important debuff is closest to them. **Above** and **Below** stay clear of overhead prayers and skulls. **Below** covers part of your character. The bars never move for the icons.
 
 <img src="media/debuff-icons-panel.png" width="520" alt="Debuff icons as a row above the status orbs, and as a column to the left of the side panel">
 
@@ -222,7 +222,7 @@ An icon shows for each debuff on your own character. The icons start off. Turn t
 
 The icons always keep the same order, with the most important first: freeze, teleblock, burn, Corruption, venom, poison and disease.
 
-**Timers** counts in seconds or game ticks. **Off** shows only the icons, closer together. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
+**Timers** sets the times at the side panel, in seconds or game ticks. **Off** shows only the icons, closer together. The icons at the overhead bars never have times. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 
 | Debuff | What it shows |
 | --- | --- |

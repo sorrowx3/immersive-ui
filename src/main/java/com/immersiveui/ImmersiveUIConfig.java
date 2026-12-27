@@ -671,11 +671,11 @@ public interface ImmersiveUIConfig extends Config
     default IconAnchor iconAnchor() { return IconAnchor.SIDE_PANEL; }
 
     @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 3,
-        description = "Where the icons sit around the side panel or overhead bars. At the side panel, left and right are columns outside the status orbs and tabs on the same side, and the icons use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left. At the overhead bars, left and right stack one icon beside each bar. Above and below have up to two rows, and Below covers part of your character.")
+        description = "Where the icons sit around the side panel or overhead bars. At the side panel, left and right are columns outside the status orbs and tabs on the same side, and the icons use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left. At the overhead bars, every side is a row centred on the bars, and Below covers part of your character.")
     default PanelSide iconSide() { return PanelSide.ABOVE; }
 
     @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 4,
-        description = "Count in seconds or game ticks, or show only the icons. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
+        description = "Count in seconds or game ticks at the side panel, or show only the icons. The icons at the overhead bars never have timers. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
     @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 5,
