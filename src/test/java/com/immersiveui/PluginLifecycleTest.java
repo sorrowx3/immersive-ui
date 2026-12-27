@@ -91,7 +91,7 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.OrbSide.NATIVE, defaults.orbSide());
         assertEquals(ImmersiveUIConfig.OrbStyle.NATIVE, defaults.orbStyle());
         assertEquals(100, defaults.orbBrightness());
-        assertEquals(40, defaults.orbTransparency());
+        assertEquals(20, defaults.orbTransparency());
         assertEquals("orbs", groups.get("orbTransparency"));
         assertEquals(ImmersiveUIConfig.Anchor.NATIVE, defaults.anchor());
         assertArrayEquals(new ImmersiveUIConfig.Anchor[]{ImmersiveUIConfig.Anchor.NATIVE,
@@ -164,7 +164,8 @@ public class PluginLifecycleTest
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
-        assertEquals(defaults.orbTransparency(), defaults.characterTransparency());
+        assertEquals(40, defaults.characterTransparency());
+        assertEquals(5, defaults.characterHeight());
         assertEquals(MeterColours.HITPOINTS, defaults.hpColor());
         assertEquals(MeterColours.PRAYER, defaults.prayerColor());
         assertEquals(MeterColours.RUN, defaults.runColor());
@@ -305,7 +306,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "orbTransparency")).thenReturn(old[0]);
             when(settings.getConfiguration(group, "orbBackgroundImported")).thenReturn(old[1]);
             LayoutSettings.upgrade(settings);
-            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 40);
+            verify(settings, times("60".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 20);
         }
     }
 
@@ -425,16 +426,31 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void theOldOrbBackgroundCarriesOverOnce()
+    public void orbsThatWereLightenedGoBack()
     {
         String group = ImmersiveUIConfig.GROUP;
-        for (String[] old : new String[][]{{"20", null}, {"35", null}, {"20", "true"}})
+        for (String[] old : new String[][]{{"40", "true"}, {"35", "true"}, {"40", null}})
         {
             ConfigManager settings = mock(ConfigManager.class);
             when(settings.getConfiguration(group, "orbTransparency")).thenReturn(old[0]);
             when(settings.getConfiguration(group, "orbsLightened")).thenReturn(old[1]);
             LayoutSettings.upgrade(settings);
-            verify(settings, times("20".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "orbTransparency", 40);
+            verify(settings, times("40".equals(old[0]) && old[1] != null ? 1 : 0)).setConfiguration(group, "orbTransparency", 20);
+            verify(settings, times(old[1] == null ? 0 : 1)).unsetConfiguration(group, "orbsLightened");
+        }
+    }
+
+    @Test
+    public void overheadBarsRiseOnce()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"0", null}, {"-10", null}, {"0", "true"}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "characterHeight")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "overheadRaised")).thenReturn(old[1]);
+            LayoutSettings.upgrade(settings);
+            verify(settings, times("0".equals(old[0]) && old[1] == null ? 1 : 0)).setConfiguration(group, "characterHeight", 5);
         }
     }
 

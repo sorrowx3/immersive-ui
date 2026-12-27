@@ -27,11 +27,12 @@ final class LayoutSettings
     {
         regroup(settings);
         compactOverhead(settings);
+        raiseOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
         lighten(settings);
         darkenOrbs(settings);
-        lightenOrbs(settings);
+        restoreOrbs(settings);
         darkenOverhead(settings);
         chooseSide(settings);
         soften(settings);
@@ -120,13 +121,13 @@ final class LayoutSettings
         settings.setConfiguration(GROUP, "orbBackgroundImported", true);
     }
 
-    // It then started at 20%, darker than the overhead bars.
-    private static void lightenOrbs(ConfigManager settings)
+    // For a short time it started at 40%, and profiles with this marker switched to that.
+    private static void restoreOrbs(ConfigManager settings)
     {
-        if (settings.getConfiguration(GROUP, "orbsLightened") != null) return;
-        if ("20".equals(settings.getConfiguration(GROUP, "orbTransparency")))
+        if (settings.getConfiguration(GROUP, "orbsLightened") == null) return;
+        if ("40".equals(settings.getConfiguration(GROUP, "orbTransparency")))
             settings.setConfiguration(GROUP, "orbTransparency", new ImmersiveUIConfig() {}.orbTransparency());
-        settings.setConfiguration(GROUP, "orbsLightened", true);
+        settings.unsetConfiguration(GROUP, "orbsLightened");
     }
 
     // The background of the overhead bars started at 60%.
@@ -151,6 +152,15 @@ final class LayoutSettings
         if ("20".equals(settings.getConfiguration(GROUP, "characterTransparency")))
             settings.setConfiguration(GROUP, "characterTransparency", defaults.characterTransparency());
         settings.setConfiguration(GROUP, "overheadCompacted", true);
+    }
+
+    // The overhead bars started without a raise.
+    private static void raiseOverhead(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "overheadRaised") != null) return;
+        if ("0".equals(settings.getConfiguration(GROUP, "characterHeight")))
+            settings.setConfiguration(GROUP, "characterHeight", new ImmersiveUIConfig() {}.characterHeight());
+        settings.setConfiguration(GROUP, "overheadRaised", true);
     }
 
     // Fixed position was on by default, and now starts off.

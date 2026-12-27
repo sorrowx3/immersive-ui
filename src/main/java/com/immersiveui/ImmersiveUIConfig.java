@@ -346,7 +346,7 @@ public interface ImmersiveUIConfig extends Config
         description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
     @Range(min = 0, max = 100)
     @Units(Units.PERCENT)
-    default int orbTransparency() { return 40; }
+    default int orbTransparency() { return 20; }
 
     @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit.",
         position = 3, closedByDefault = true)
@@ -542,7 +542,7 @@ public interface ImmersiveUIConfig extends Config
         description = "Positive moves the bars up and negative moves them down.")
     @Range(min = -200, max = 200)
     @Units(Units.PIXELS)
-    default int characterHeight() { return 0; }
+    default int characterHeight() { return 5; }
 
     @ConfigItem(keyName = "characterFixed", name = "Fixed position", section = overhead, position = 13,
         description = "Keep the bars at one height above your tile. When off, they follow the height of your character's model, including weapons and animations.")
