@@ -82,6 +82,8 @@ final class StatusEffects
     // Hits left of the longest burn, or zero when unknown, and the tick of the last hit.
     private int burnHits, burnedAt;
     private WorldPoint location;
+    // While it plays, it stands in for the real effects. Those are still tracked underneath.
+    private final EffectPreview example = new EffectPreview();
 
     void reset()
     {
@@ -92,6 +94,7 @@ final class StatusEffects
         burnHits = 0;
         death();
         location = null;
+        example.update(false, 0);
     }
 
     /** The game clears its own counters. These timers need clearing here. */
@@ -161,9 +164,10 @@ final class StatusEffects
         if (type == HitsplatID.POISON || type == HitsplatID.VENOM) poisonHit = true;
     }
 
-    void sample(Client client)
+    void sample(Client client, boolean preview)
     {
         tick = client.getTickCount();
+        example.update(preview, tick);
         now = time.getAsLong();
         Player player = client.getLocalPlayer();
         WorldPoint current = player == null ? null : player.getWorldLocation();
@@ -279,6 +283,7 @@ final class StatusEffects
      * The value of poison drops just before each hit shows, so the hit before the last does not count. */
     boolean ending(Effect effect, int warningTicks)
     {
+        if (example.on()) return example.ending(effect, warningTicks);
         int left = remaining(effect);
         return left >= 0 && left <= warningTicks && effect != Effect.VENOM
             && (effect != Effect.POISON || values[POISON_VALUE] == 1 && steppedAt < 0);
@@ -294,6 +299,7 @@ final class StatusEffects
     /** Game ticks left, UNTIMED for an active effect without a known end, or INACTIVE. */
     int remaining(Effect effect)
     {
+        if (example.on()) return example.remaining(effect);
         int poison = values[POISON_VALUE];
         switch (effect)
         {
@@ -326,7 +332,12 @@ final class StatusEffects
     /** Stamina only colours the run energy bar. */
     boolean stamina()
     {
-        return stamina;
+        return example.on() ? example.stamina() : stamina;
+    }
+
+    boolean preview()
+    {
+        return example.on();
     }
 
     // A late hit waits on the last tick.

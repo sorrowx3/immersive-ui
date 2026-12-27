@@ -61,7 +61,7 @@ final class DebuffIcons extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (!config.sideIcons() || client.getGameState() != GameState.LOGGED_IN || plugin.paused
+        if (!config.sideIcons() && !config.panelPreview() || client.getGameState() != GameState.LOGGED_IN || plugin.paused
             || MapWidgets.current(client) == null) return null;
         List<Effect> active = active();
         if (active.isEmpty()) return null;
@@ -79,8 +79,12 @@ final class DebuffIcons extends Overlay
             // As far away as the status orbs, and outside them on the same side.
             Rectangle box = HudMath.beside(side, size, position, Math.max(0, config.orbInset()), hud.besidePanel(),
                 client.getCanvasWidth(), client.getCanvasHeight());
-            if (column) drawColumn(g, active, box, box.getCenterX() < side.getCenterX());
+            boolean mirrored = column && box.getCenterX() < side.getCenterX();
+            if (column) drawColumn(g, active, box, mirrored);
             else drawRow(g, active, box.x, box.y, SIZE);
+            // Away from the side panel.
+            drawPreview(g, mirrored ? box.x + box.width : box.x,
+                box.y >= side.y + side.height ? box.y + box.height + TIME_HEIGHT : box.y - GAP, mirrored);
         }
         finally
         {
@@ -99,6 +103,7 @@ final class DebuffIcons extends Overlay
         int y = bars.y + Math.min(0, (bars.height - size) / 2);
         g.setFont(FontManager.getRunescapeSmallFont());
         drawRow(g, active, bars.x + bars.width + GAP, y, size);
+        drawPreview(g, bars.x + bars.width + GAP, y - GAP, false);
     }
 
     private List<Effect> active()
@@ -139,6 +144,14 @@ final class DebuffIcons extends Overlay
                     y + SIZE / 2 + 6, colour(effect));
             y += SIZE + GAP;
         }
+    }
+
+    // Marks the examples, so they are not mistaken for real debuffs.
+    private void drawPreview(Graphics2D g, int x, int y, boolean endsAt)
+    {
+        if (!effects.preview()) return;
+        String text = "Preview";
+        CharacterBars.drawText(g, text, endsAt ? x - g.getFontMetrics().stringWidth(text) : x, y, ENDING);
     }
 
     private void drawIcon(Graphics2D g, Effect effect, int x, int y, int size)

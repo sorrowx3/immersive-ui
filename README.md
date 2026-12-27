@@ -120,6 +120,7 @@ An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, 
 - Put the icons above, to the left, to the right or below the side panel. They sit outside the status orbs.
 - **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
 - The icons come from the game and follow your resource pack.
+- **Preview** plays a loop of example debuffs in both places, with the state colours that go with them.
 
 ### Fading chat
 

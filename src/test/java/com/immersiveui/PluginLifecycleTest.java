@@ -139,7 +139,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "debuffs", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 4, 15, 14};
+        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 5, 15, 14};
         assertEquals(11, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -537,6 +537,7 @@ public class PluginLifecycleTest
         ConfigManager config = mock(ConfigManager.class);
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
+        when(config.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")).thenReturn("true");
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
         {
@@ -571,6 +572,7 @@ public class PluginLifecycleTest
         verify(overlays).add(any(HudOverlay.class));
         verify(overlays).add(any(CharacterBars.class));
         verify(overlays).add(any(DebuffIcons.class));
+        verify(config).setConfiguration(ImmersiveUIConfig.GROUP, "panelPreview", false);
         verify(overlays).add(any(HitpointsBars.class));
         assertTrue(overlay.getAllValues().stream().anyMatch(o -> o instanceof OrbGroupOverlay && o.isMovable()));
         verify(overlays, times(2)).add(any(MapBoundsPass.class));

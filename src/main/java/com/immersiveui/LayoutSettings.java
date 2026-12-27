@@ -24,7 +24,7 @@ final class LayoutSettings
     // The settings of the panels, their preview and each effect they tracked.
     private static final String[] PANELS = {"buffPanel", "debuffPanel", "panelVisibility", "buffAnchor", "buffSide", "buffDistance",
         "debuffAnchor", "debuffSide", "debuffDistance", "panelSize", "panelIcons", "panelBackground", "panelTransparency",
-        "transparencyImported", "panelWarning", "panelReady", "panelPreview", "buffThrall", "buffVengeance", "buffDeathCharge",
+        "transparencyImported", "panelWarning", "panelReady", "buffThrall", "buffVengeance", "buffDeathCharge",
         "buffMark", "buffCorruption", "buffWard", "buffHeart", "effectImmunity", "effectFreeze", "effectTeleblock",
         "effectCorruption", "effectPoison", "effectBurn", "effectPrayerLock"};
 

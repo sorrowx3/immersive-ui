@@ -83,7 +83,7 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            if (config.overheadIcons()) debuffs.drawBeside(g, new Rectangle(x, y, width, height), height(2));
+            if (config.overheadIcons() || config.panelPreview()) debuffs.drawBeside(g, new Rectangle(x, y, width, height), height(2));
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
