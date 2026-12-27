@@ -651,7 +651,7 @@ public class HudTest
             Rectangle run = widgets.get(Orbs.ORB_RUNENERGY).getBounds();
             int meter = run.y + run.height - 4;
             hud.orbs.cells.draw(g, colours());
-            assertEquals(0xff000001, canvas.getRGB(600, 266));
+            assertEquals(StatusCells.alpha(20), canvas.getRGB(600, 266) >>> 24);
             assertEquals(MeterColours.RUN.getRGB(), canvas.getRGB(run.x + 3, meter));
             assertEquals(MeterColours.RUN.getRGB(), canvas.getRGB(run.x + 23, meter));
             assertNotEquals(MeterColours.RUN.getRGB(), canvas.getRGB(run.x + 24, meter));
@@ -659,7 +659,7 @@ public class HudTest
             when(client.getVarpValue(VarPlayerID.OPTION_RUN)).thenReturn(1);
             hud.orbs.cells.draw(g, colours());
             assertNotEquals(off, canvas.getRGB(run.x, run.y));
-            // Leave the opaque frame out if the game has taken one control back.
+            // Leave the frame out if the game has taken one control back.
             widgets.get(ORB_PARTS[0][5]).setHidden(true);
             g.setBackground(new Color(0, true));
             g.clearRect(0, 0, 900, 600);
@@ -670,6 +670,45 @@ public class HudTest
         finally
         {
             g.dispose();
+        }
+    }
+
+    @Test
+    public void stripBackgroundIsEvenlySeeThrough()
+    {
+        ImmersiveUIConfig.OrbSide[] sides = {ImmersiveUIConfig.OrbSide.ABOVE, ImmersiveUIConfig.OrbSide.LEFT,
+            ImmersiveUIConfig.OrbSide.TWO_ROWS};
+        for (ImmersiveUIConfig.OrbSide side : sides)
+        {
+            stripFixture(true, side);
+            // Two rows of three orbs leave a gap in the strip.
+            if (side == ImmersiveUIConfig.OrbSide.TWO_ROWS) widgets.get(Orbs.ORB_SPECENERGY).setHidden(true);
+            BufferedImage blank = new BufferedImage(26, 26, BufferedImage.TYPE_INT_ARGB);
+            SpritePixels sprite = mock(SpritePixels.class);
+            when(sprite.toBufferedImage()).thenReturn(blank);
+            when(client.getSprites(any(), anyInt(), eq(0))).thenReturn(new SpritePixels[]{sprite});
+            for (int[] ids : ORB_PARTS) when(widgets.get(ids[3]).getText()).thenReturn("");
+            for (int transparency : new int[]{0, 20, 60, 100})
+            {
+                hud.reset();
+                hud = new GameHud(client, new ImmersiveUIConfig()
+                {
+                    public OrbStyle orbStyle() { return OrbStyle.STRIP; }
+                    public Anchor anchor() { return Anchor.SIDE_PANEL; }
+                    public OrbSide orbSide() { return side; }
+                    public int orbTransparency() { return transparency; }
+                });
+                hud.update();
+                Rectangle strip = hud.orbs.groupBounds();
+                BufferedImage canvas = new BufferedImage(900, 600, BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g = canvas.createGraphics();
+                hud.orbs.cells.draw(g, colours());
+                g.dispose();
+                for (int y = strip.y; y < strip.y + strip.height; y++)
+                    for (int x = strip.x; x < strip.x + strip.width; x++)
+                        assertEquals(side + " " + transparency + " at " + x + ", " + y,
+                            StatusCells.alpha(transparency), canvas.getRGB(x, y) >>> 24);
+            }
         }
     }
 
@@ -728,14 +767,20 @@ public class HudTest
             doAnswer(call -> { opacity[index] = call.getArgument(0); return null; }).when(layers[i]).setOpacity(anyInt());
         }
         ImmersiveUIConfig.OrbStyle[] style = {ImmersiveUIConfig.OrbStyle.BLACK_CELLS};
+        int[] transparency = {20};
         hud = new GameHud(client, new ImmersiveUIConfig()
         {
             public OrbStyle orbStyle() { return style[0]; }
+            public int orbTransparency() { return transparency[0]; }
         });
         hud.update();
         hud.update();
         assertArrayEquals(new int[]{255, 255, 255, 255}, opacity);
+        // Stone hides the orb by itself only when it is solid.
         style[0] = ImmersiveUIConfig.OrbStyle.STRIP;
+        hud.update();
+        assertArrayEquals(new int[]{255, 255, 255, 255}, opacity);
+        transparency[0] = 0;
         hud.update();
         assertArrayEquals(new int[]{10, 20, 30, 40}, opacity);
         style[0] = ImmersiveUIConfig.OrbStyle.BLACK_CELLS;

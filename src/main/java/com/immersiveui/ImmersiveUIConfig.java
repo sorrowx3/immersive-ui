@@ -343,7 +343,7 @@ public interface ImmersiveUIConfig extends Config
     default int orbBrightness() { return 100; }
 
     @ConfigItem(keyName = "orbTransparency", name = "Background transparency", section = orbs, position = 7,
-        description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
+        description = "How much of the game shows through the background of Stone strip, including its frame, and Black cells. 0% is solid and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native.")
     @Range(min = 0, max = 100)
     @Units(Units.PERCENT)
     default int orbTransparency() { return 20; }

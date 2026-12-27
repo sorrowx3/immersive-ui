@@ -61,7 +61,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on.
 - Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
-- Set their order, fill brightness and the transparency of **Black cells**. **General → Side panel spacing** sets the space between the side panel and the orbs and debuff icons around it.
+- Set their order, fill brightness and background transparency. **General → Side panel spacing** sets the space between the side panel and the orbs and debuff icons around it.
 
 ### Side panel bars
 

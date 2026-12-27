@@ -7,8 +7,10 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.runelite.api.Client;
@@ -137,7 +139,6 @@ final class OrbCells
             changes.transparent(frame);
             changes.transparent(text);
             // Keep the game indicators, empty masks and regen anchors together.
-            // An opaque stone cell covers these layers, including at zero energy.
             move(indicator, dx, dy);
             move(icon, dx, dy);
             move(client.getWidget(kind.empty), dx, dy);
@@ -147,9 +148,9 @@ final class OrbCells
                 move(client.getWidget(Orbs.HEALTH_EXTRAPOISONHALF), dx, dy);
             }
             if (kind == Kind.SPECIAL) move(client.getWidget(Orbs.SPEC_REGEN), dx, dy);
-            if (style == OrbStyle.BLACK_CELLS)
+            // A solid stone cell covers the native orb. It would show through any other cell.
+            if (style == OrbStyle.BLACK_CELLS || alpha < 255)
             {
-                // The native orb would show through a black cell.
                 fade(indicator);
                 fade(icon);
                 fade(client.getWidget(kind.empty));
@@ -234,7 +235,7 @@ final class OrbCells
             double fraction = fraction(face.kind);
             Color fill = dim(colours.of(face.kind.meter));
             if (style == OrbStyle.STRIP)
-                StatusCells.drawStone(g, box, face.icon, fill, fraction, on(face.kind));
+                StatusCells.drawStone(g, box, face.icon, fill, fraction, on(face.kind), alpha);
             else StatusCells.drawBlack(g, box, face.icon, fill, fraction, on(face.kind), alpha);
             drawValue(g, face, fraction, StatusCells.valueX(box), StatusCells.valueTop(box));
         }
@@ -259,21 +260,24 @@ final class OrbCells
     private void drawFrame(Graphics2D g)
     {
         Rectangle group = null;
+        List<Rectangle> cells = new ArrayList<>();
         for (Kind kind : Kind.values())
         {
             Widget root = client.getWidget(kind.root);
             if (changes.hidden(root)) continue;
             Face face = faces.get(kind.root);
-            // The frame is opaque, so leave it out if a native orb is inside it.
+            // Leave the frame out if a native orb is inside it.
             if (face == null || !face.current())
             {
                 group = null;
                 break;
             }
-            if (group == null) group = new Rectangle(root.getBounds());
-            else group.add(root.getBounds());
+            Rectangle cell = root.getBounds();
+            cells.add(cell);
+            if (group == null) group = new Rectangle(cell);
+            else group.add(cell);
         }
-        if (group != null && !group.isEmpty()) StatusCells.drawFrame(g, group);
+        if (group != null && !group.isEmpty()) StatusCells.drawFrame(g, group, cells, alpha);
     }
 
     private Color dim(Color colour)
