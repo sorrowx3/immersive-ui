@@ -1,7 +1,9 @@
 package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
+import com.immersiveui.ImmersiveUIConfig.IconAnchor;
 import com.immersiveui.ImmersiveUIConfig.PanelSide;
+import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -44,13 +46,17 @@ public class DebuffIconsTest
 
     private static final class Settings implements ImmersiveUIConfig
     {
-        boolean around = true, overhead = true, bars, prayer = true, orbs, preview;
+        boolean show = true, bars, prayer = true, orbs, preview, fixed;
+        IconAnchor anchor = IconAnchor.SIDE_PANEL;
         PanelSide place = PanelSide.ABOVE;
+        PanelVisibility visibility = PanelVisibility.ALWAYS;
         EffectTimer timer = EffectTimer.TICKS;
         int tall = CharacterBars.HEIGHT, inset = 3;
 
-        @Override public boolean sideIcons() { return around; }
-        @Override public boolean overheadIcons() { return overhead; }
+        @Override public boolean debuffIcons() { return show; }
+        @Override public IconAnchor iconAnchor() { return anchor; }
+        @Override public PanelVisibility iconVisibility() { return visibility; }
+        @Override public boolean characterFixed() { return fixed; }
         @Override public boolean panelPreview() { return preview; }
         @Override public PanelSide iconSide() { return place; }
         @Override public EffectTimer panelTimer() { return timer; }
@@ -157,7 +163,9 @@ public class DebuffIconsTest
     public void everythingStartsOffAndAboveTheSidePanel()
     {
         ImmersiveUIConfig fresh = new ImmersiveUIConfig() {};
-        assertFalse(fresh.sideIcons() || fresh.overheadIcons() || fresh.panelPreview());
+        assertFalse(fresh.debuffIcons() || fresh.panelPreview());
+        assertEquals(IconAnchor.SIDE_PANEL, fresh.iconAnchor());
+        assertEquals(PanelVisibility.ALWAYS, fresh.iconVisibility());
         assertEquals(PanelSide.ABOVE, fresh.iconSide());
         assertEquals(EffectTimer.SECONDS, fresh.panelTimer());
     }
@@ -229,8 +237,96 @@ public class DebuffIconsTest
         plugin.paused = true;
         assertNull(draw());
         plugin.paused = false;
-        config.around = false;
+        config.show = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void visibilityAndAttachToApplyToTheIconsAndTheirExample()
+    {
+        when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_CONTAINER)).thenReturn(side);
+        hud.modern = true;
+        for (boolean preview : new boolean[]{false, true})
+        {
+            config.preview = preview;
+            config.visibility = PanelVisibility.ALWAYS;
+            when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+            teleblock(120);
+            tick(2);
+            // The teleblock of the example.
+            tick(2 + 24);
+            for (boolean overhead : new boolean[]{false, true})
+            {
+                config.bars = overhead;
+                config.anchor = overhead ? IconAnchor.OVERHEAD_BARS : IconAnchor.SIDE_PANEL;
+                assertShown(true);
+                config.anchor = overhead ? IconAnchor.SIDE_PANEL : IconAnchor.OVERHEAD_BARS;
+                assertShown(false);
+                config.anchor = overhead ? IconAnchor.OVERHEAD_BARS : IconAnchor.SIDE_PANEL;
+                config.visibility = PanelVisibility.WITH_PANEL;
+                assertShown(true);
+                when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+                assertShown(false);
+                when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(3);
+                // Only the example shows without a fight.
+                config.visibility = PanelVisibility.IN_COMBAT;
+                assertShown(preview);
+                config.visibility = PanelVisibility.ALWAYS;
+                config.show = false;
+                assertShown(false);
+                config.show = true;
+            }
+        }
+    }
+
+    private void assertShown(boolean shown)
+    {
+        draw();
+        assertEquals(shown, contains(Color.BLUE));
+    }
+
+    @Test
+    public void overheadIconsSitOnEverySideAndClearOfTheGamesOwnIcons()
+    {
+        config.bars = true;
+        config.anchor = IconAnchor.OVERHEAD_BARS;
+        teleblock(120);
+        burn(8);
+        tick(2);
+        for (boolean fixed : new boolean[]{false, true})
+        {
+            config.fixed = fixed;
+            for (boolean prayer : new boolean[]{false, true})
+            {
+                when(player.getOverheadIcon()).thenReturn(prayer ? net.runelite.api.HeadIcon.MELEE : null);
+                config.show = false;
+                draw();
+                Rectangle alone = draw();
+                config.show = true;
+                int game = CharacterBars.overhead(client, player, player.getLocalLocation()).getY() - 6;
+                Rectangle head = new Rectangle(388, game - 25, 24, 25);
+                for (PanelSide place : PanelSide.values())
+                {
+                    config.place = place;
+                    draw();
+                    Rectangle first = area(Color.BLUE), second = area(Color.ORANGE), time = area(TIME);
+                    Rectangle row = first.union(second).union(time);
+                    String at = place + " " + fixed + " " + prayer;
+                    assertFalse(at, row.intersects(alone));
+                    if (prayer) assertFalse(at, row.intersects(head));
+                    assertEquals(at, first.y, second.y);
+                    // Each time follows its icon.
+                    assertTrue(at, time.x > Math.min(first.x, second.x) + 18);
+                    if (place == PanelSide.LEFT) assertTrue(at, row.getMaxX() <= alone.x && second.x < first.x);
+                    else assertTrue(at, first.x < second.x);
+                    if (place == PanelSide.RIGHT) assertTrue(at, row.x >= alone.getMaxX());
+                    if (place == PanelSide.ABOVE) assertTrue(at, row.getMaxY() <= alone.y);
+                    if (place == PanelSide.BELOW) assertTrue(at, row.y >= alone.getMaxY());
+                    if (place == PanelSide.ABOVE || place == PanelSide.BELOW)
+                        assertEquals(at, alone.getCenterX(), row.getCenterX(), 6);
+                }
+            }
+        }
     }
 
     @Test
@@ -291,14 +387,16 @@ public class DebuffIconsTest
             config.timer = timer;
             for (boolean overhead : new boolean[]{false, true})
             {
-                config.bars = overhead;
+                attach(overhead);
                 for (PanelSide place : PanelSide.values())
                 {
                     config.place = place;
+                    // Rows above and below the overhead bars are centred, so another debuff widens them both ways.
+                    boolean centred = overhead && (place == PanelSide.ABOVE || place == PanelSide.BELOW);
                     Rectangle first = null;
                     for (int left : new int[]{500, 211, 120, 99, 20, 10, 9, 1})
                     {
-                        for (int damage : new int[]{0, 8})
+                        for (int damage : centred ? new int[]{8} : new int[]{0, 8})
                         {
                             teleblock(left);
                             burn(damage);
@@ -318,16 +416,16 @@ public class DebuffIconsTest
     @Test
     public void iconsAndTimesFitInsideTwoOverheadBarsAndNeverMoveThem()
     {
-        config.bars = true;
+        attach(true);
         // The larger numbers start at 18.
         for (int tall : new int[]{8, 10, 12, 17, 18, 30})
         {
             config.tall = tall;
-            config.overhead = false;
+            config.show = false;
             Rectangle alone = draw();
             assertEquals(2 * tall - 1, alone.height);
             BufferedImage without = image;
-            config.overhead = true;
+            config.show = true;
             teleblock(120);
             burn(8);
             tick(2);
@@ -363,9 +461,9 @@ public class DebuffIconsTest
         config.timer = EffectTimer.TICKS;
         // A single bar has the icons around its middle.
         config.prayer = false;
-        config.overhead = false;
+        config.show = false;
         Rectangle single = draw();
-        config.overhead = true;
+        config.show = true;
         draw();
         assertEquals(19, area(Color.BLUE).height);
         assertEquals(single.getCenterY(), area(Color.BLUE).getCenterY(), .5);
@@ -374,7 +472,7 @@ public class DebuffIconsTest
         Graphics2D g = image.createGraphics();
         bars.render(g);
         g.dispose();
-        config.around = false;
+        config.show = false;
         assertNull(draw());
     }
 
@@ -389,7 +487,7 @@ public class DebuffIconsTest
         tick(2);
         for (boolean overhead : new boolean[]{false, true})
         {
-            config.bars = overhead;
+            attach(overhead);
             assertOrder(Color.BLUE, Color.ORANGE, Color.GREEN, Color.PINK);
         }
         // The time left does not change the order.
@@ -400,6 +498,13 @@ public class DebuffIconsTest
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_000);
         tick(4);
         assertOrder(Color.BLUE, Color.ORANGE, Color.CYAN, Color.PINK);
+    }
+
+    private void attach(boolean overhead)
+    {
+        config.bars = overhead;
+        config.anchor = overhead ? IconAnchor.OVERHEAD_BARS : IconAnchor.SIDE_PANEL;
+        config.place = overhead ? PanelSide.RIGHT : PanelSide.ABOVE;
     }
 
     private void assertOrder(Color... order)
@@ -470,15 +575,14 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void previewPlaysEveryDebuffInBothPlacesWithoutTheirSwitches()
+    public void previewPlaysEveryDebuffInTheChosenPlace()
     {
-        config.around = config.overhead = false;
         teleblock(500);
         config.preview = true;
         MeterColours colours = new MeterColours(client, config, effects, new GameSprites(client));
         for (boolean overhead : new boolean[]{false, true})
         {
-            config.bars = overhead;
+            attach(overhead);
             List<StatusEffects.Effect> effectsLeft = new ArrayList<>(List.of(StatusEffects.Effect.values()));
             java.util.Set<Color> hitpoints = new java.util.HashSet<>(), run = new java.util.HashSet<>();
             boolean ended = false;
@@ -500,10 +604,8 @@ public class DebuffIconsTest
         }
         // The real teleblock was tracked all along.
         config.preview = false;
-        config.bars = false;
+        attach(false);
         tick(150);
-        assertNull(draw());
-        config.around = true;
         draw();
         assertTrue(contains(Color.BLUE));
         assertEquals(500 - 148, effects.remaining(StatusEffects.Effect.TELEBLOCK));
@@ -525,6 +627,15 @@ public class DebuffIconsTest
             assertFalse(mark.intersects(new Rectangle(300, 200, 204, 275)));
             assertEquals(place == PanelSide.BELOW, mark.y > icon.y);
             assertEquals(place == PanelSide.LEFT, mark.x < icon.x);
+        }
+        attach(true);
+        for (PanelSide place : PanelSide.values())
+        {
+            config.place = place;
+            draw();
+            Rectangle icon = area(Color.PINK), mark = area(ENDING);
+            assertFalse(place + "", mark.intersects(icon));
+            assertEquals(place == PanelSide.BELOW, mark.y > icon.y);
         }
     }
 

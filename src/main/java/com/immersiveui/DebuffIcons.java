@@ -1,6 +1,7 @@
 package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
+import com.immersiveui.ImmersiveUIConfig.IconAnchor;
 import com.immersiveui.ImmersiveUIConfig.PanelSide;
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
@@ -60,7 +61,7 @@ final class DebuffIcons extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (!config.sideIcons() && !config.panelPreview() || client.getGameState() != GameState.LOGGED_IN || plugin.paused
+        if (!shown(IconAnchor.SIDE_PANEL) || client.getGameState() != GameState.LOGGED_IN || plugin.paused
             || MapWidgets.current(client) == null) return null;
         List<Effect> active = active();
         if (active.isEmpty()) return null;
@@ -92,30 +93,47 @@ final class DebuffIcons extends Overlay
         return null;
     }
 
-    /** Draws the icons to the right of the overhead bars, inside the height of the first two, with each time beside its icon.
-     *  The bars never move for them. */
-    void drawBeside(Graphics2D g, Rectangle bars, int barHeight)
+    /** Draws a row at the overhead bars, as tall as the first two of them, with each time beside its icon.
+     *  The bars never move for it. The space is that of the bars together with the game's icons above or below them. */
+    void drawOverhead(Graphics2D graphics, Rectangle bars, Rectangle space, int barHeight)
     {
-        List<Effect> active = active();
+        List<Effect> active = shown(IconAnchor.OVERHEAD_BARS) ? active() : List.of();
         if (active.isEmpty()) return;
-        boolean large = CharacterBars.large(barHeight);
+        PanelSide side = config.iconSide();
+        boolean large = CharacterBars.large(barHeight), left = side == PanelSide.LEFT;
         // Two bars without a gap share a line. Leave some space above and below.
         int size = 2 * barHeight - 1 - barHeight / 3;
-        // A single bar has the icons around its middle.
-        int left = bars.x + bars.width + GAP, x = left, y = bars.y + Math.floorDiv(bars.height - size, 2);
-        int baseline = CharacterBars.baseline(bars.y, bars.height, large);
-        g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
-        for (Effect effect : active)
+        Graphics2D g = (Graphics2D) graphics.create();
+        try
         {
-            drawIcon(g, effect, x, y, size);
-            x += size + GAP;
-            String time = time(effect);
-            if (time == null) continue;
-            drawTime(g, time, x - 1, baseline, colour(effect));
-            x += room(g.getFontMetrics(), effect, time) + GAP;
+            g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
+            FontMetrics font = g.getFontMetrics();
+            int total = -GAP;
+            for (Effect effect : active) total += width(font, effect, size) + GAP;
+            // A single bar has the icons around its middle.
+            int x = bars.x + bars.width + GAP, middle = bars.y + Math.floorDiv(bars.height - size, 2), y = middle;
+            if (left) x = bars.x - GAP;
+            else if (side != PanelSide.RIGHT) x = bars.x + Math.floorDiv(bars.width - total, 2);
+            if (side == PanelSide.ABOVE) y = space.y - GAP - size;
+            else if (side == PanelSide.BELOW) y = space.y + space.height + GAP;
+            int start = x, baseline = CharacterBars.baseline(bars.y, bars.height, large) + y - middle;
+            for (Effect effect : active)
+            {
+                // On the left, the first one stays next to the bars and the others follow outwards.
+                int width = width(font, effect, size);
+                if (left) x -= width;
+                drawIcon(g, effect, x, y, size);
+                String time = time(effect);
+                if (time != null) drawTime(g, time, x + size + GAP - 1, baseline, colour(effect));
+                x += left ? -GAP : width + GAP;
+            }
+            g.setFont(FontManager.getRunescapeSmallFont());
+            drawPreview(g, start, side == PanelSide.BELOW ? y + size + TIME_HEIGHT : y - GAP, left);
         }
-        g.setFont(FontManager.getRunescapeSmallFont());
-        drawPreview(g, left, y - GAP, false);
+        finally
+        {
+            g.dispose();
+        }
     }
 
     // Most times have one or two digits and only a teleblock lasts for minutes. The space stays the same as they count down.
@@ -123,6 +141,20 @@ final class DebuffIcons extends Overlay
     {
         String usual = effect != Effect.TELEBLOCK ? "00" : config.panelTimer() == EffectTimer.TICKS ? "000" : "0:00";
         return Math.max(font.stringWidth(usual), font.stringWidth(time));
+    }
+
+    // The icon and the time beside it.
+    private int width(FontMetrics font, Effect effect, int size)
+    {
+        String time = time(effect);
+        return size + (time == null ? 0 : GAP + room(font, effect, time));
+    }
+
+    // The example plays outside combat too.
+    private boolean shown(IconAnchor place)
+    {
+        return config.debuffIcons() && config.iconAnchor() == place
+            && !config.iconVisibility().hide(hud.sidePanelClosed(), effects.preview() || hud.fighting());
     }
 
     // Each effect has a fixed place in the order.

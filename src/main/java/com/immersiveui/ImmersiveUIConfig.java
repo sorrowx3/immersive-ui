@@ -125,6 +125,17 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
+    enum IconAnchor
+    {
+        SIDE_PANEL("Side panel"), OVERHEAD_BARS("Overhead bars");
+
+        private final String label;
+
+        IconAnchor(String label) { this.label = label; }
+
+        @Override public String toString() { return label; }
+    }
+
     enum PanelSide
     {
         LEFT, RIGHT, ABOVE, BELOW;
@@ -647,24 +658,28 @@ public interface ImmersiveUIConfig extends Config
         position = 8, closedByDefault = true)
     String debuffs = "debuffs";
 
-    @ConfigItem(keyName = "overheadIcons", name = "Beside overhead bars", section = debuffs, position = 0,
-        description = "Show the icons to the right of your own overhead bars, while those show. Turn the bars on with Show bars under Overhead bars.")
-    default boolean overheadIcons() { return false; }
+    @ConfigItem(keyName = "debuffIcons", name = "Show icons", section = debuffs, position = 0,
+        description = "Show the icons where you choose below.")
+    default boolean debuffIcons() { return false; }
 
-    @ConfigItem(keyName = "sideIcons", name = "Around side panel", section = debuffs, position = 1,
-        description = "Show the icons next to the side panel, also while it is closed. They sit outside the status orbs and tabs on the same side.")
-    default boolean sideIcons() { return false; }
+    @ConfigItem(keyName = "iconVisibility", name = "Visibility", section = debuffs, position = 1,
+        description = "Choose when the icons show. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under General. Icons at the overhead bars also hide whenever the bars do.")
+    default PanelVisibility iconVisibility() { return PanelVisibility.ALWAYS; }
 
-    @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 2,
-        description = "Where the icons sit around the side panel. Left and right are columns. Above and below are rows. They use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left.")
+    @ConfigItem(keyName = "iconAnchor", name = "Attach to", section = debuffs, position = 2,
+        description = "Attach the icons to the side panel or to your own overhead bars. The overhead bars need Show bars under Overhead bars.")
+    default IconAnchor iconAnchor() { return IconAnchor.SIDE_PANEL; }
+
+    @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 3,
+        description = "Where the icons sit around the side panel or overhead bars. At the side panel, left and right are columns outside the status orbs and tabs on the same side, and the icons use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left. At the overhead bars, every side is a row, and Below covers part of your character.")
     default PanelSide iconSide() { return PanelSide.ABOVE; }
 
-    @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 3,
+    @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 4,
         description = "Count in seconds or game ticks, or show only the icons. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
-    @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 4,
-        description = "Play a loop of example debuffs, marked Preview, in both places. The orbs and bars change with them if State colours is on. The overhead bars and side panel have to be showing for you to see theirs, and Native orbs do not change. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
+    @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 5,
+        description = "Play a loop of example debuffs, marked Preview, to try the settings above. It needs Show icons, and follows every setting except that In combat counts as fighting. The orbs and bars change with it if State colours is on, but Native orbs do not. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
     default boolean panelPreview() { return false; }
 
     @ConfigSection(name = "Chat", description = "Choose when the chat box shows, then what fades in while it is hidden.",

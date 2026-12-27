@@ -139,7 +139,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "debuffs", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 5, 15, 14};
+        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 6, 15, 14};
         assertEquals(11, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -149,7 +149,7 @@ public class PluginLifecycleTest
         assertEquals("general", groups.get("includeOrbs"));
         assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
         assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText());
-        assertFalse(defaults.characterBars() || defaults.overheadIcons() || defaults.sideIcons());
+        assertFalse(defaults.characterBars() || defaults.debuffIcons());
         assertTrue(defaults.characterText());
         assertFalse(defaults.characterFixed());
         assertTrue(defaults.replaceBars());
@@ -412,24 +412,33 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void theDebuffPanelBecomesIconsInTheSameArea()
+    public void theDebuffPanelAndTheFirstIconSwitchesBecomeAPlace()
     {
         String group = ImmersiveUIConfig.GROUP;
-        for (String[] old : new String[][]{{"true", "CHARACTER", "overheadIcons"}, {"true", "SIDE_PANEL", "sideIcons"},
-            {"true", null, "sideIcons"}, {"false", "CHARACTER", null}, {null, null, null}})
+        ImmersiveUIConfig.IconAnchor side = ImmersiveUIConfig.IconAnchor.SIDE_PANEL,
+            overhead = ImmersiveUIConfig.IconAnchor.OVERHEAD_BARS;
+        // The panel and where it was attached, then the switches beside the bars and around the side panel.
+        for (Object[] old : new Object[][]{{"true", "CHARACTER", null, null, overhead}, {"true", "SIDE_PANEL", null, null, side},
+            {"true", null, null, null, side}, {"false", "CHARACTER", null, null, null}, {null, null, null, null, null},
+            {null, null, "true", "false", overhead}, {null, null, "false", "true", side}, {null, null, "true", "true", side},
+            {null, null, "false", "false", null}})
         {
             ConfigManager settings = mock(ConfigManager.class);
-            when(settings.getConfiguration(group, "debuffPanel")).thenReturn(old[0]);
-            when(settings.getConfiguration(group, "debuffAnchor")).thenReturn(old[1]);
+            String[] keys = {"debuffPanel", "debuffAnchor", "overheadIcons", "sideIcons"};
+            for (int i = 0; i < keys.length; i++) when(settings.getConfiguration(group, keys[i])).thenReturn((String) old[i]);
             when(settings.getConfiguration(group, "buffPanel")).thenReturn("true");
+            when(settings.getConfiguration(group, "iconSide")).thenReturn("LEFT");
             when(settings.getConfiguration(group, "panelTimer")).thenReturn("TICKS");
             LayoutSettings.upgrade(settings);
-            for (String key : new String[]{"overheadIcons", "sideIcons"})
-                verify(settings, times(key.equals(old[2]) ? 1 : 0)).setConfiguration(group, key, true);
+            verify(settings, times(old[4] == null ? 0 : 1)).setConfiguration(group, "debuffIcons", true);
+            // The side panel is the default place and keeps its side.
+            verify(settings, times(old[4] == overhead ? 1 : 0)).setConfiguration(group, "iconAnchor", overhead);
+            verify(settings, times(old[4] == overhead ? 1 : 0)).setConfiguration(group, "iconSide",
+                ImmersiveUIConfig.PanelSide.RIGHT);
             verify(settings).unsetConfiguration(group, "buffPanel");
-            verify(settings, times(old[0] == null ? 0 : 1)).unsetConfiguration(group, "debuffPanel");
-            verify(settings, times(old[1] == null ? 0 : 1)).unsetConfiguration(group, "debuffAnchor");
-            // Both used the same choice of timer.
+            for (int i = 0; i < keys.length; i++)
+                verify(settings, times(old[i] == null ? 0 : 1)).unsetConfiguration(group, keys[i]);
+            verify(settings, never()).unsetConfiguration(group, "iconSide");
             verify(settings, never()).unsetConfiguration(group, "panelTimer");
         }
     }

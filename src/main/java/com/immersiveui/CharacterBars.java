@@ -85,8 +85,8 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            if (config.overheadIcons() || config.panelPreview())
-                debuffs.drawBeside(g, new Rectangle(x, y, width, Math.min(height, height(2))), tall);
+            debuffs.drawOverhead(g, new Rectangle(x, y, width, Math.min(height, height(2))),
+                space(player, location, new Rectangle(x, y, width, height)), tall);
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
@@ -192,6 +192,15 @@ final class CharacterBars extends Overlay
         // Icons are above the bars, or below them where they would overlap.
         return icons(player) == 0 || overhead == null ? top
             : Math.min(top, overhead.getY() - NATIVE_BAR - icons(player) * NATIVE_ICON);
+    }
+
+    // The bars together with the game's icons, which can be on either side of them.
+    private Rectangle space(Player player, LocalPoint location, Rectangle bars)
+    {
+        Point overhead = overhead(client, player, location);
+        int icons = icons(player) * NATIVE_ICON;
+        if (icons == 0 || overhead == null) return bars;
+        return bars.union(new Rectangle(bars.x, overhead.getY() - NATIVE_BAR - icons, bars.width, icons));
     }
 
     private int count()
