@@ -378,7 +378,7 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void theDebuffThatCanLastLongestComesFirst()
+    public void theDebuffsKeepTheirOrder()
     {
         config.timer = EffectTimer.OFF;
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(3);
@@ -389,16 +389,16 @@ public class DebuffIconsTest
         for (boolean overhead : new boolean[]{false, true})
         {
             config.bars = overhead;
-            assertOrder(Color.GREEN, Color.PINK, Color.BLUE, Color.ORANGE);
+            assertOrder(Color.BLUE, Color.PINK, Color.GREEN, Color.ORANGE);
         }
         // The time left does not change the order.
         teleblock(3);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1);
         tick(3);
-        assertOrder(Color.GREEN, Color.PINK, Color.BLUE, Color.ORANGE);
+        assertOrder(Color.BLUE, Color.PINK, Color.GREEN, Color.ORANGE);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_000);
         tick(4);
-        assertOrder(Color.CYAN, Color.PINK, Color.BLUE, Color.ORANGE);
+        assertOrder(Color.CYAN, Color.BLUE, Color.PINK, Color.ORANGE);
     }
 
     private void assertOrder(Color... order)

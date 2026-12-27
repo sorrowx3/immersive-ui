@@ -218,7 +218,7 @@ An icon shows for each debuff on your own character. Choose where under **Debuff
 
 *Illustration: the icons on **Above** and **Left**.*
 
-The icons keep the same order, from the debuff that can last longest to the shortest: venom, poison, disease, teleblock, burn, freeze and Corruption. The time left does not change it.
+The icons always keep the same order: venom, teleblock, disease, poison, burn, Corruption and freeze. It follows the shortest time each debuff can last, with the longest first. The time left does not change it.
 
 **Timers** counts in seconds or game ticks. **Off** shows only the icons, closer together. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 
