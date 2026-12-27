@@ -323,6 +323,22 @@ final class StatusEffects
         return remaining(effect) != INACTIVE;
     }
 
+    /** Game ticks until the effect is over, for sorting. Poison and venom last longer than the time to their next hit. */
+    int length(Effect effect)
+    {
+        int left = remaining(effect);
+        if (left == INACTIVE) return 0;
+        // Venom never ends by itself. Something without a known end can still take a while.
+        if (effect == Effect.VENOM) return Integer.MAX_VALUE;
+        if (effect == Effect.POISON)
+        {
+            // The value counts the hits left, but drops just before a hit shows.
+            int later = values[POISON_VALUE] - (steppedAt < 0 ? 1 : 0);
+            return (left == UNTIMED ? POISON_TICKS : left) + later * POISON_TICKS;
+        }
+        return left == UNTIMED ? Integer.MAX_VALUE - 1 : left;
+    }
+
     /** Stamina only colours the run energy bar. */
     boolean stamina()
     {

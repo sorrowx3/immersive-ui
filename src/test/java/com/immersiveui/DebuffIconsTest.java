@@ -149,6 +149,7 @@ public class DebuffIconsTest
     private void burn(int damage)
     {
         bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, damage);
+        bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE, damage > 0 ? 1 : 0);
     }
 
     @Test
@@ -298,6 +299,8 @@ public class DebuffIconsTest
                     {
                         for (int damage : new int[]{0, 8})
                         {
+                            // The longer of the two comes first.
+                            if (damage > 0 && left < 60) continue;
                             teleblock(left);
                             burn(damage);
                             tick(2);
@@ -314,53 +317,59 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void iconsAndTimesBesideTheOverheadBarsFollowTheirSizeAndNeverMoveThem()
+    public void iconsAndTimesFitInsideTwoOverheadBarsAndNeverMoveThem()
     {
         config.bars = true;
-        Rectangle alone = draw();
-        assertEquals(19, alone.height);
-        teleblock(120);
-        burn(8);
-        tick(2);
-        draw();
-        Rectangle first = area(Color.BLUE);
-        assertEquals(alone.y, first.y);
-        assertEquals(new Dimension(19, 19), first.getSize());
-        assertTrue(first.x >= alone.x + alone.width + 3);
-        assertEquals(first.y, area(Color.ORANGE).y);
-        assertTrue(area(TIME).y >= first.y + first.height);
-        BufferedImage with = image;
-        config.overhead = false;
-        assertEquals(alone, draw());
-        for (int y = alone.y; y < alone.y + alone.height; y++)
-            for (int x = alone.x; x < alone.x + alone.width; x++) assertEquals(image.getRGB(x, y), with.getRGB(x, y));
-        config.overhead = true;
-        // A single bar has the icons around its middle.
-        config.prayer = false;
-        draw();
-        assertEquals(19, area(Color.BLUE).height);
-        assertEquals(alone.y + 5, area(Color.BLUE).y);
-        // Taller bars make the icons grow, and the times with their numbers.
-        config.prayer = true;
-        int small = 0;
-        for (int tall : new int[]{8, 10, 17, 18, 30})
+        // The larger numbers start at 18.
+        for (int tall : new int[]{8, 10, 12, 17, 18, 30})
         {
             config.tall = tall;
-            draw();
-            assertEquals(new Dimension(2 * tall - 1, 2 * tall - 1), area(Color.BLUE).getSize());
-            Rectangle time = area(TIME);
-            assertTrue(time.y > area(Color.BLUE).y + area(Color.BLUE).height);
-            if (tall < 18) small = time.height;
-            else assertTrue(time.height > small);
+            config.overhead = false;
+            Rectangle alone = draw();
+            assertEquals(2 * tall - 1, alone.height);
+            BufferedImage without = image;
+            config.overhead = true;
+            teleblock(120);
+            burn(8);
+            tick(2);
+            Rectangle all = draw();
+            Rectangle first = area(Color.BLUE), second = area(Color.ORANGE), time = area(TIME);
+            assertEquals(alone.y, all.y);
+            assertEquals(alone.height, all.height);
+            assertTrue(first.x >= alone.x + alone.width + 3);
+            assertEquals(first.width, first.height);
+            assertEquals(alone.getCenterY(), first.getCenterY(), .5);
+            assertEquals(first.y, second.y);
+            // Each time is beside its icon, around the same middle.
+            assertTrue(time.x >= first.x + first.width && second.x > first.x + first.width + 10);
+            assertEquals(first.getCenterY(), time.getCenterY(), 1.5);
+            for (int y = alone.y; y < alone.y + alone.height; y++)
+                for (int x = alone.x; x < alone.x + alone.width; x++) assertEquals(without.getRGB(x, y), image.getRGB(x, y));
         }
+        config.tall = 12;
         // The icons keep their size when the camera zooms, like the bars.
-        config.tall = 10;
         for (int zoom : new int[]{200, 512, 1400})
         {
             when(client.getScale()).thenReturn(zoom);
             draw();
             assertEquals(new Dimension(19, 19), area(Color.BLUE).getSize());
         }
+        // Without timers the icons close up.
+        int apart = area(Color.ORANGE).x;
+        config.timer = EffectTimer.OFF;
+        draw();
+        assertFalse(contains(TIME));
+        assertTrue(area(Color.ORANGE).x < apart);
+        assertEquals(area(Color.BLUE).x + 22, area(Color.ORANGE).x);
+        config.timer = EffectTimer.TICKS;
+        // A single bar has the icons around its middle.
+        config.prayer = false;
+        config.overhead = false;
+        Rectangle single = draw();
+        config.overhead = true;
+        draw();
+        assertEquals(19, area(Color.BLUE).height);
+        assertEquals(single.getCenterY(), area(Color.BLUE).getCenterY(), .5);
         // Without bars there is nothing beside them.
         config.bars = false;
         Graphics2D g = image.createGraphics();
@@ -368,6 +377,48 @@ public class DebuffIconsTest
         g.dispose();
         config.around = false;
         assertNull(draw());
+    }
+
+    @Test
+    public void theLongestDebuffComesFirst()
+    {
+        config.timer = EffectTimer.OFF;
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(0);
+        teleblock(120);
+        burn(8);
+        tick(2);
+        for (boolean overhead : new boolean[]{false, true})
+        {
+            config.bars = overhead;
+            assertOrder(Color.BLUE, Color.ORANGE);
+        }
+        teleblock(20);
+        tick(3);
+        assertOrder(Color.ORANGE, Color.BLUE);
+        // Three hits of poison take longer than the time to the next one.
+        teleblock(50);
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(3);
+        tick(4);
+        assertOrder(Color.GREEN, Color.BLUE, Color.ORANGE);
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1);
+        tick(5);
+        assertOrder(Color.BLUE, Color.GREEN);
+        // Venom lasts until it is cured, and nobody knows when disease ends.
+        teleblock(500);
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_000);
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
+        tick(6);
+        assertOrder(Color.CYAN, Color.PINK, Color.BLUE, Color.ORANGE);
+        // Its place does not change with its hits.
+        tick(34);
+        assertOrder(Color.CYAN, Color.PINK, Color.BLUE);
+    }
+
+    private void assertOrder(Color... order)
+    {
+        draw();
+        for (int i = 1; i < order.length; i++)
+            assertTrue(i + "", contains(order[i]) && area(order[i - 1]).x + area(order[i - 1]).width <= area(order[i]).x);
     }
 
     @Test

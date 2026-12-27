@@ -507,13 +507,13 @@ public interface ImmersiveUIConfig extends Config
         description = "Width of your bars.")
     @Range(min = 32, max = 200)
     @Units(Units.PIXELS)
-    default int characterWidth() { return CharacterBars.WIDTH; }
+    default int characterWidth() { return CharacterBars.OWN_WIDTH; }
 
     @ConfigItem(keyName = "characterBarHeight", name = "Height", section = overhead, position = 9,
         description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     @Units(Units.PIXELS)
-    default int characterBarHeight() { return CharacterBars.HEIGHT; }
+    default int characterBarHeight() { return CharacterBars.OWN_HEIGHT; }
 
     @ConfigItem(keyName = "characterGap", name = "Gap", section = overhead, position = 10,
         description = "Space between the stacked bars. At zero they share a border.")

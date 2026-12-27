@@ -34,6 +34,7 @@ final class LayoutSettings
     {
         regroup(settings);
         compactOverhead(settings);
+        enlargeOverhead(settings);
         raiseOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
@@ -157,6 +158,18 @@ final class LayoutSettings
         if ("20".equals(settings.getConfiguration(GROUP, "characterTransparency")))
             settings.setConfiguration(GROUP, "characterTransparency", defaults.characterTransparency());
         settings.setConfiguration(GROUP, "overheadCompacted", true);
+    }
+
+    // They then started at 40 by 10.
+    private static void enlargeOverhead(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "overheadEnlarged") != null) return;
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        if ("40".equals(settings.getConfiguration(GROUP, "characterWidth")))
+            settings.setConfiguration(GROUP, "characterWidth", defaults.characterWidth());
+        if ("10".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
+            settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
+        settings.setConfiguration(GROUP, "overheadEnlarged", true);
     }
 
     // The overhead bars started without a raise.

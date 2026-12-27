@@ -111,13 +111,14 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 ### Debuff icons
 
-<img src="docs/media/debuff-icons.gif" width="440" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
+<img src="docs/media/debuff-icons.gif" width="464" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
 
 *Illustration: a teleblock, venom, a freeze and a burn in both places. Venom also turns hitpoints dark green.*
 
 An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. They start off. Under **Debuff icons**, turn on **Beside overhead bars**, **Around side panel** or both.
 
 - Put the icons above, to the left, to the right or below the side panel. They sit outside the status orbs.
+- The longest debuff comes first and the shortest last.
 - **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
 - The icons come from the game and follow your resource pack.
 

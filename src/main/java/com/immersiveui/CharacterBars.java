@@ -31,6 +31,8 @@ final class CharacterBars extends Overlay
     private static final int NUMBER = 10, LARGE = 18;
     // As low as a number allows. The game's own bars are 30 by 5.
     static final int WIDTH = 40, HEIGHT = NUMBER;
+    // Your own start a little larger, with room for the debuff icons beside two of them.
+    static final int OWN_WIDTH = 48, OWN_HEIGHT = 12;
     // Height of a standing character. It does not change with equipment or animations.
     static final int HEAD = 200;
     // The game draws its hitpoints bar this far above the model, with 25 pixels for each icon over it.
@@ -83,7 +85,7 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            if (config.overheadIcons()) debuffs.drawBeside(g, new Rectangle(x, y, width, height), tall);
+            if (config.overheadIcons()) debuffs.drawBeside(g, new Rectangle(x, y, width, Math.min(height, height(2))), tall);
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
@@ -283,6 +285,13 @@ final class CharacterBars extends Overlay
         return height >= LARGE;
     }
 
+    /** Where to write digits in the middle of this height. They stand on a line three pixels above the baseline of either font. */
+    static int baseline(int y, int height, boolean large)
+    {
+        int digit = large ? 10 : 8;
+        return y + (height - digit) / 2 + digit + 2;
+    }
+
     static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)
     {
         g.setColor(Color.BLACK);
@@ -307,10 +316,8 @@ final class CharacterBars extends Overlay
         }
         if (text == null || height < NUMBER) return;
         boolean large = large(height);
-        // Digits stand on a line three pixels above the baseline of either font.
-        int digit = large ? 10 : 8, baseline = y + (height - digit) / 2 + digit + 2;
         g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
-        drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, baseline, low ? LOW : GOLD);
+        drawText(g, text, x + (width - g.getFontMetrics().stringWidth(text) + 1) / 2, baseline(y, height, large), low ? LOW : GOLD);
     }
 
     private static final class Bar

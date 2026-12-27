@@ -139,7 +139,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 *Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
 
-Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 40 by 10 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
+Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 48 by 12 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
 
 The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise** moves the bars up or down in both modes, and starts at 5 pixels up. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
@@ -147,7 +147,7 @@ The bars follow the height of your character's model, which changes with animati
 
 **Replace everyone's bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. When several share a tile, their bars stack upwards so that each stays readable. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
 
-The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 10 pixels wider to keep its shape. The smallest are 40 by 10, the same as your own bars start at.
+The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 10 pixels wider to keep its shape. The smallest are 40 by 10, a little smaller than your own bars start at.
 
 **Monster numbers** can show **Hitpoints**, **Percent** or nothing. The game sends how full a bar is, not the hitpoints:
 
@@ -203,13 +203,13 @@ The overhead bars breathe for hitpoints and prayer only. Run energy and special 
 
 ## Debuff icons
 
-<img src="media/debuff-icons.gif" width="440" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
+<img src="media/debuff-icons.gif" width="464" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
 
 *Illustration: icons appear as debuffs start, count down and leave.*
 
 An icon shows for each debuff on your own character. Choose where under **Debuff icons**. Both places start off, and you can use them together:
 
-- **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. The icons are as tall as two bars, and the timers grow with the numbers on the bars, so **Overhead bars → Height** sizes them all together. Like the bars, they keep their size when you zoom the camera. The bars never move for them.
+- **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. Each timer is beside its icon, and both fit inside the height of two bars, so **Overhead bars → Height** sizes them too. They keep their size when you zoom the camera, like the bars. The bars never move for them.
 - **Around side panel** shows the icons next to the side panel, with or without the status orbs. They stay while the panel is closed.
 
 **Side** chooses where they go around the side panel. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
@@ -218,7 +218,9 @@ An icon shows for each debuff on your own character. Choose where under **Debuff
 
 *Illustration: the icons on **Above** and **Left**.*
 
-**Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
+The debuffs are sorted from the longest to the shortest, by the time until each one is over. Venom comes first because it lasts until you cure it, followed by any debuff without a known end, such as disease. For poison, every hit that is still to come counts, although its timer shows the next one.
+
+**Timers** counts in seconds or game ticks. **Off** shows only the icons, closer together. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 
 | Debuff | What it shows |
 | --- | --- |
