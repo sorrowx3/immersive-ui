@@ -2,9 +2,7 @@ package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.BarVisibility;
-import com.immersiveui.ImmersiveUIConfig.IconAnchor;
 import com.immersiveui.ImmersiveUIConfig.OrbSide;
-import com.immersiveui.ImmersiveUIConfig.PanelSide;
 import com.immersiveui.ImmersiveUIConfig.OrbStyle;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import java.awt.Color;
@@ -29,7 +27,7 @@ final class LayoutSettings
         "transparencyImported", "panelWarning", "panelReady", "buffThrall", "buffVengeance", "buffDeathCharge",
         "buffMark", "buffCorruption", "buffWard", "buffHeart", "effectImmunity", "effectFreeze", "effectTeleblock",
         "effectCorruption", "effectPoison", "effectBurn", "effectPrayerLock", "overheadIcons",
-        "sideIcons"};
+        "sideIcons", "iconAnchor"};
 
     private LayoutSettings() {}
 
@@ -52,21 +50,12 @@ final class LayoutSettings
         replacePanels(settings);
     }
 
-    // Icons replaced the buff and debuff panels. Someone who showed the debuffs gets the icons in the same area.
-    // For a short time the icons had a switch for each place. Those at the overhead bars were always on the right.
+    // Icons around the side panel replaced the buff and debuff panels, and for a short time also icons at the overhead bars.
+    // Someone who showed the debuffs anywhere keeps the icons.
     private static void replacePanels(ConfigManager settings)
     {
-        boolean panel = "true".equals(settings.getConfiguration(GROUP, "debuffPanel")),
-            character = "CHARACTER".equals(settings.getConfiguration(GROUP, "debuffAnchor")),
-            overhead = panel && character || "true".equals(settings.getConfiguration(GROUP, "overheadIcons")),
-            side = panel && !character || "true".equals(settings.getConfiguration(GROUP, "sideIcons"));
-        if (overhead || side) settings.setConfiguration(GROUP, "debuffIcons", true);
-        // With both on, the side panel keeps its icons and their side.
-        if (overhead && !side)
-        {
-            settings.setConfiguration(GROUP, "iconAnchor", IconAnchor.OVERHEAD_BARS);
-            settings.setConfiguration(GROUP, "iconSide", PanelSide.RIGHT);
-        }
+        for (String key : new String[]{"debuffPanel", "overheadIcons", "sideIcons"})
+            if ("true".equals(settings.getConfiguration(GROUP, key))) settings.setConfiguration(GROUP, "debuffIcons", true);
         for (String key : PANELS) if (settings.getConfiguration(GROUP, key) != null) settings.unsetConfiguration(GROUP, key);
     }
 

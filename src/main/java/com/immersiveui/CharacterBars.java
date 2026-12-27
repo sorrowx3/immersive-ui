@@ -31,7 +31,7 @@ final class CharacterBars extends Overlay
     private static final int NUMBER = 10, LARGE = 18;
     // As low as a number allows. The game's own bars are 30 by 5.
     static final int WIDTH = 40, HEIGHT = NUMBER;
-    // Your own start a little larger, with room for the debuff icons beside two of them.
+    // Your own start a little larger.
     static final int OWN_WIDTH = 50, OWN_HEIGHT = 12;
     // Height of a standing character. It does not change with equipment or animations.
     static final int HEAD = 200;
@@ -46,11 +46,9 @@ final class CharacterBars extends Overlay
     private final ImmersiveUIConfig config;
     private final GameHud hud;
     private final MeterColours colours;
-    private final DebuffIcons debuffs;
     private int lift, liftFor, liftScale;
 
-    CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, MeterColours colours,
-        DebuffIcons debuffs)
+    CharacterBars(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, MeterColours colours)
     {
         super(plugin);
         this.plugin = plugin;
@@ -58,7 +56,6 @@ final class CharacterBars extends Overlay
         this.config = config;
         this.hud = hud;
         this.colours = colours;
-        this.debuffs = debuffs;
         // Above the game's own overhead bars, below every interface.
         setLayer(OverlayLayer.UNDER_WIDGETS);
         setPosition(OverlayPosition.DYNAMIC);
@@ -85,8 +82,6 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            Rectangle area = new Rectangle(x, y, width, height);
-            debuffs.drawOverhead(g, area, space(player, location, area));
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
@@ -147,11 +142,6 @@ final class CharacterBars extends Overlay
     // The height of one bar.
     private int tall()
     {
-        return tall(config);
-    }
-
-    static int tall(ImmersiveUIConfig config)
-    {
         return Math.max(8, Math.min(40, config.characterBarHeight()));
     }
 
@@ -197,15 +187,6 @@ final class CharacterBars extends Overlay
         // Icons are above the bars, or below them where they would overlap.
         return icons(player) == 0 || overhead == null ? top
             : Math.min(top, overhead.getY() - NATIVE_BAR - icons(player) * NATIVE_ICON);
-    }
-
-    // The bars together with the game's icons, which can be on either side of them.
-    private Rectangle space(Player player, LocalPoint location, Rectangle bars)
-    {
-        Point overhead = overhead(client, player, location);
-        int icons = icons(player) * NATIVE_ICON;
-        if (icons == 0 || overhead == null) return bars;
-        return bars.union(new Rectangle(bars.x, overhead.getY() - NATIVE_BAR - icons, bars.width, icons));
     }
 
     private int count()

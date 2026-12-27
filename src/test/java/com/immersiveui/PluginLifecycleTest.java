@@ -140,7 +140,7 @@ public class PluginLifecycleTest
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
         String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "debuffs", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 6, 15, 14};
+        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 5, 15, 14};
         assertEquals(11, sections.size());
         for (int i = 0; i < order.length; i++)
         {
@@ -413,29 +413,22 @@ public class PluginLifecycleTest
     }
 
     @Test
-    public void theDebuffPanelAndTheFirstIconSwitchesBecomeAPlace()
+    public void theDebuffPanelAndTheFirstIconSwitchesTurnTheIconsOn()
     {
         String group = ImmersiveUIConfig.GROUP;
-        ImmersiveUIConfig.IconAnchor side = ImmersiveUIConfig.IconAnchor.SIDE_PANEL,
-            overhead = ImmersiveUIConfig.IconAnchor.OVERHEAD_BARS;
-        // The panel and where it was attached, then the switches beside the bars and around the side panel.
-        for (Object[] old : new Object[][]{{"true", "CHARACTER", null, null, overhead}, {"true", "SIDE_PANEL", null, null, side},
-            {"true", null, null, null, side}, {"false", "CHARACTER", null, null, null}, {null, null, null, null, null},
-            {null, null, "true", "false", overhead}, {null, null, "false", "true", side}, {null, null, "true", "true", side},
-            {null, null, "false", "false", null}})
+        String[] keys = {"debuffPanel", "overheadIcons", "sideIcons", "debuffAnchor", "iconAnchor"};
+        for (String[] old : new String[][]{{"true", null, null, "CHARACTER", null}, {"true", null, null, null, null},
+            {null, "true", "false", null, null}, {null, "false", "true", null, null}, {"false", null, null, "CHARACTER", null},
+            {null, "false", "false", null, null}, {null, null, null, null, "OVERHEAD_BARS"}})
         {
             ConfigManager settings = mock(ConfigManager.class);
-            String[] keys = {"debuffPanel", "debuffAnchor", "overheadIcons", "sideIcons"};
-            for (int i = 0; i < keys.length; i++) when(settings.getConfiguration(group, keys[i])).thenReturn((String) old[i]);
+            for (int i = 0; i < keys.length; i++) when(settings.getConfiguration(group, keys[i])).thenReturn(old[i]);
             when(settings.getConfiguration(group, "buffPanel")).thenReturn("true");
             when(settings.getConfiguration(group, "iconSide")).thenReturn("LEFT");
             when(settings.getConfiguration(group, "panelTimer")).thenReturn("TICKS");
             LayoutSettings.upgrade(settings);
-            verify(settings, times(old[4] == null ? 0 : 1)).setConfiguration(group, "debuffIcons", true);
-            // The side panel is the default place and keeps its side.
-            verify(settings, times(old[4] == overhead ? 1 : 0)).setConfiguration(group, "iconAnchor", overhead);
-            verify(settings, times(old[4] == overhead ? 1 : 0)).setConfiguration(group, "iconSide",
-                ImmersiveUIConfig.PanelSide.RIGHT);
+            boolean on = "true".equals(old[0]) || "true".equals(old[1]) || "true".equals(old[2]);
+            verify(settings, times(on ? 1 : 0)).setConfiguration(group, "debuffIcons", true);
             verify(settings).unsetConfiguration(group, "buffPanel");
             for (int i = 0; i < keys.length; i++)
                 verify(settings, times(old[i] == null ? 0 : 1)).unsetConfiguration(group, keys[i]);

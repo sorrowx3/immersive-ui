@@ -1,7 +1,6 @@
 package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.EffectTimer;
-import com.immersiveui.ImmersiveUIConfig.IconAnchor;
 import com.immersiveui.ImmersiveUIConfig.PanelSide;
 import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
@@ -11,7 +10,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -23,9 +21,11 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
-/** An icon and timer for each debuff on the player, around the side panel and beside the overhead bars. */
+/** An icon and timer for each debuff on the player, around the side panel. */
 final class DebuffIcons extends Overlay
 {
+    // As tall as one of the overhead bars starts.
+    static final int SIZE = CharacterBars.OWN_HEIGHT;
     private static final Color TIME = new Color(0xf2ece0), ENDING = new Color(0xffdd00);
     private static final int TIME_HEIGHT = 12, GAP = HudMath.GAP;
     // A timer turns yellow for its last five seconds, rounded up to whole ticks.
@@ -37,8 +37,8 @@ final class DebuffIcons extends Overlay
     private final GameHud hud;
     private final StatusEffects effects;
     private final GameSprites sprites;
-    // Resized icons for each size in use.
-    private final Map<Integer, Map<BufferedImage, BufferedImage>> icons = new HashMap<>();
+    // The resized icons.
+    private final Map<BufferedImage, BufferedImage> icons = new WeakHashMap<>();
 
     DebuffIcons(ImmersiveUIPlugin plugin, Client client, ImmersiveUIConfig config, GameHud hud, StatusEffects effects,
         GameSprites sprites)
@@ -59,7 +59,7 @@ final class DebuffIcons extends Overlay
     @Override
     public Dimension render(Graphics2D graphics)
     {
-        if (!shown(IconAnchor.SIDE_PANEL) || client.getGameState() != GameState.LOGGED_IN || plugin.paused
+        if (!shown() || client.getGameState() != GameState.LOGGED_IN || plugin.paused
             || MapWidgets.current(client) == null) return null;
         List<Effect> active = active();
         if (active.isEmpty()) return null;
@@ -71,15 +71,15 @@ final class DebuffIcons extends Overlay
         try
         {
             g.setFont(FontManager.getRunescapeSmallFont());
-            int icon = CharacterBars.tall(config), time = timeWidth(g.getFontMetrics());
-            Dimension size = column ? new Dimension(icon + (time == 0 ? 0 : time + GAP), active.size() * (icon + GAP) - GAP)
-                : new Dimension(active.size() * cellWidth(icon, time), rowHeight(icon, time));
+            int time = timeWidth(g.getFontMetrics());
+            Dimension size = column ? new Dimension(SIZE + (time == 0 ? 0 : time + GAP), active.size() * (SIZE + GAP) - GAP)
+                : new Dimension(active.size() * cellWidth(time), rowHeight(time));
             // As far away as the status orbs, and outside them on the same side.
             Rectangle box = HudMath.beside(side, size, position, Math.max(0, config.orbInset()), hud.besidePanel(),
                 client.getCanvasWidth(), client.getCanvasHeight());
             boolean mirrored = column && box.getCenterX() < side.getCenterX();
-            if (column) drawColumn(g, active, box, icon, mirrored);
-            else drawRow(g, active, box.x, box.y, icon);
+            if (column) drawColumn(g, active, box, mirrored);
+            else drawRow(g, active, box.x, box.y);
             // Away from the side panel.
             drawPreview(g, mirrored ? box.x + box.width : box.x,
                 box.y >= side.y + side.height ? box.y + box.height + TIME_HEIGHT : box.y - GAP, mirrored);
@@ -91,29 +91,10 @@ final class DebuffIcons extends Overlay
         return null;
     }
 
-    /** Draws a row centred on the overhead bars, as tall as one of them and without times. The bars never move for it.
-     *  The space is that of the bars together with the game's icons above or below them. */
-    void drawOverhead(Graphics2D g, Rectangle bars, Rectangle space)
-    {
-        List<Effect> active = shown(IconAnchor.OVERHEAD_BARS) ? active() : List.of();
-        if (active.isEmpty()) return;
-        PanelSide side = config.iconSide();
-        boolean left = side == PanelSide.LEFT;
-        int size = CharacterBars.tall(config), step = size + GAP;
-        int x = bars.x + bars.width + GAP, y = bars.y + (bars.height - size) / 2;
-        if (left) x = bars.x - step;
-        else if (side != PanelSide.RIGHT) x = bars.x + Math.floorDiv(bars.width - active.size() * step + GAP, 2);
-        if (side == PanelSide.ABOVE) y = space.y - step;
-        else if (side == PanelSide.BELOW) y = space.y + space.height + GAP;
-        // On the left, the first one stays next to the bars and the others follow outwards.
-        for (int i = 0; i < active.size(); i++) drawIcon(g, active.get(i), left ? x - i * step : x + i * step, y, size);
-        drawPreview(g, left ? x + size : x, side == PanelSide.BELOW ? y + size + TIME_HEIGHT : y - GAP, left);
-    }
-
     // The example plays outside combat too.
-    private boolean shown(IconAnchor place)
+    private boolean shown()
     {
-        return config.debuffIcons() && config.iconAnchor() == place
+        return config.debuffIcons()
             && !config.iconVisibility().hide(hud.sidePanelClosed(), effects.preview() || hud.fighting());
     }
 
@@ -125,36 +106,36 @@ final class DebuffIcons extends Overlay
         return active;
     }
 
-    private void drawRow(Graphics2D g, List<Effect> active, int x, int y, int size)
+    private void drawRow(Graphics2D g, List<Effect> active, int x, int y)
     {
         FontMetrics font = g.getFontMetrics();
-        int width = cellWidth(size, timeWidth(font));
+        int width = cellWidth(timeWidth(font));
         for (Effect effect : active)
         {
-            drawIcon(g, effect, x + (width - size) / 2, y, size);
+            drawIcon(g, effect, x + (width - SIZE) / 2, y);
             String time = time(effect);
             if (time != null)
             {
                 // Digits have different widths. Centre them all like zeros, so the number does not shift each second.
                 int wide = font.stringWidth(time.replaceAll("[0-9]", "0"));
-                drawTime(g, time, x + (width - wide + 1) / 2, y + size + TIME_HEIGHT - 1, colour(effect));
+                drawTime(g, time, x + (width - wide + 1) / 2, y + SIZE + TIME_HEIGHT - 1, colour(effect));
             }
             x += width;
         }
     }
 
     // On the left, the icons are on the right. The numbers are then on the outside on both sides.
-    private void drawColumn(Graphics2D g, List<Effect> active, Rectangle box, int size, boolean mirrored)
+    private void drawColumn(Graphics2D g, List<Effect> active, Rectangle box, boolean mirrored)
     {
-        int x = mirrored ? box.x + box.width - size : box.x, y = box.y;
+        int x = mirrored ? box.x + box.width - SIZE : box.x, y = box.y;
         for (Effect effect : active)
         {
-            drawIcon(g, effect, x, y, size);
+            drawIcon(g, effect, x, y);
             String time = time(effect);
             if (time != null)
-                drawTime(g, time, mirrored ? x - GAP - g.getFontMetrics().stringWidth(time) : x + size + GAP,
-                    CharacterBars.baseline(y, size, false), colour(effect));
-            y += size + GAP;
+                drawTime(g, time, mirrored ? x - GAP - g.getFontMetrics().stringWidth(time) : x + SIZE + GAP,
+                    CharacterBars.baseline(y, SIZE, false), colour(effect));
+            y += SIZE + GAP;
         }
     }
 
@@ -175,12 +156,12 @@ final class DebuffIcons extends Overlay
         CharacterBars.drawText(g, text, endsAt ? x - g.getFontMetrics().stringWidth(text) : x, y, ENDING);
     }
 
-    private void drawIcon(Graphics2D g, Effect effect, int x, int y, int size)
+    private void drawIcon(Graphics2D g, Effect effect, int x, int y)
     {
         BufferedImage sprite = sprites.get(effect.icon);
         if (sprite == null) return;
-        BufferedImage icon = icons.computeIfAbsent(size, key -> new WeakHashMap<>()).computeIfAbsent(sprite, key -> fit(key, size));
-        g.drawImage(icon, x + (size - icon.getWidth()) / 2, y + (size - icon.getHeight()) / 2, null);
+        BufferedImage icon = icons.computeIfAbsent(sprite, key -> fit(key, SIZE));
+        g.drawImage(icon, x + (SIZE - icon.getWidth()) / 2, y + (SIZE - icon.getHeight()) / 2, null);
     }
 
     // Every size comes from the settings and not from the times, so nothing moves as they count down.
@@ -190,14 +171,14 @@ final class DebuffIcons extends Overlay
         return unit == EffectTimer.OFF ? 0 : font.stringWidth(unit == EffectTimer.TICKS ? "000" : "0:00") + 2;
     }
 
-    private static int cellWidth(int size, int time)
+    private static int cellWidth(int time)
     {
-        return Math.max(size + 2, time + 1);
+        return Math.max(SIZE + 2, time + 1);
     }
 
-    private static int rowHeight(int size, int time)
+    private static int rowHeight(int time)
     {
-        return size + (time == 0 ? 0 : TIME_HEIGHT);
+        return SIZE + (time == 0 ? 0 : TIME_HEIGHT);
     }
 
     private Color colour(Effect effect)

@@ -92,8 +92,7 @@ public class CharacterBarsTest
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
         hud = new GameHud(client, config);
         GameSprites sprites = new GameSprites(client);
-        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, sprites),
-            new DebuffIcons(plugin, client, config, hud, effects, sprites));
+        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, sprites));
     }
 
     /** Stand the player in the middle of an 800 by 600 view. */

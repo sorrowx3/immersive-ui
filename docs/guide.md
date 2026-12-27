@@ -36,7 +36,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Overhead bars | Your own bars, their size, background and position, then the bars over monsters and other players |
 | Orb & bar colours | One colour for each orb and its bars, state colours and prayer tick colour |
 | Bar effects | Breathing for each set of bars, a threshold for each stat, then speed and strength |
-| Debuff icons | Icons at the side panel or overhead bars, when they show, which side, timers and a preview |
+| Debuff icons | Icons around the side panel, when they show, which side, timers and a preview |
 | Chat | Chat box and typing, then the sources, timing and placement of fading messages |
 | Chat colours | A colour for each kind of message, and the backdrop |
 
@@ -203,26 +203,23 @@ The overhead bars breathe for hitpoints and prayer only. Run energy and special 
 
 ## Debuff icons
 
-<img src="media/debuff-icons.gif" width="464" alt="Animation of teleblock, venom, freeze and burn icons appearing, counting down and leaving, attached to the overhead bars on the left and to the side panel on the right">
+<img src="media/debuff-icons.gif" width="224" alt="Animation of teleblock, venom, freeze and burn icons appearing above the side panel, counting down and leaving">
 
-*Illustration: icons appear as debuffs start, count down and leave. They are attached to the overhead bars on the left, and to the side panel on the right.*
+*Illustration: icons appear as debuffs start, count down and leave.*
 
 An icon shows for each debuff on your own character. The icons start off. Turn them on with **Debuff icons → Show icons**.
 
 **Visibility** works like the one for the overhead bars. **Always** keeps the icons on, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight and for the **Combat ends after** delay under **General**.
 
-**Attach to** chooses one place for the icons, and **Side** puts them above, below, to the left or to the right of it. In both places an icon is as tall as one overhead bar, so **Overhead bars → Height** sizes them, even while the bars are off. They keep their size when you zoom the camera.
-
-- **Side panel** shows the icons with or without the status orbs. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
-- **Overhead bars** shows only the icons, without times, on any side of your own bars. It needs **Overhead bars → Show bars**, and the icons also hide whenever the bars do. Every side is a single row centred on the bars. On the **Left**, the most important debuff is closest to them. **Above** and **Below** stay clear of overhead prayers and skulls. **Below** covers part of your character. The bars never move for the icons.
+**Side** chooses where they go around the side panel, with or without the status orbs. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
 
 <img src="media/debuff-icons-panel.png" width="520" alt="Debuff icons as a row above the status orbs, and as a column to the left of the side panel">
 
-*Illustration: the icons attached to the side panel, on **Above** and **Left**.*
+*Illustration: the icons on **Above** and **Left**.*
 
 The icons always keep the same order, with the most important first: freeze, teleblock, burn, Corruption, venom, poison and disease.
 
-**Timers** sets the times at the side panel, in seconds or game ticks. **Off** shows only the icons, closer together. The icons at the overhead bars never have times. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
+**Timers** counts in seconds or game ticks. **Off** shows only the icons, closer together. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 
 | Debuff | What it shows |
 | --- | --- |
@@ -234,9 +231,9 @@ The icons always keep the same order, with the most important first: freeze, tel
 
 Poison, venom and disease also change the colour of the hitpoints orb and bars, under [Orb & bar colours](#orb--bar-colours). The other debuffs only have an icon, and the icons do not depend on **State colours**.
 
-To see everything without getting hurt, turn on **Preview**. It plays a loop of about a minute, marked Preview, and follows the settings above, so **Show icons** has to be on. Change a setting to see it straight away. The loop counts as fighting, so you can also see it with **Visibility** on **In combat**. Each debuff appears, counts down and leaves, with long ones shortened. The hitpoints orb and bars change for disease, poison and venom, and the run energy ones for stamina, if **State colours** is on. **Native** orbs do not change. With **Attach to** on **Overhead bars**, the bars have to be showing. The example replaces your real effects, so turn it off before you play. It also turns off when you restart RuneLite.
+To see everything without getting hurt, turn on **Preview**. It plays a loop of about a minute, marked Preview, and follows the settings above, so **Show icons** has to be on. Change a setting to see it straight away. The loop counts as fighting, so you can also see it with **Visibility** on **In combat**. Each debuff appears, counts down and leaves, with long ones shortened. The hitpoints orb and bars change for disease, poison and venom, and the run energy ones for stamina, if **State colours** is on. **Native** orbs do not change. The example replaces your real effects, so turn it off before you play. It also turns off when you restart RuneLite.
 
-The icons replaced the buff and debuff panels. If you had **Show debuffs** on, **Show icons** turns on, with the icons to the right of the overhead bars if the panel was beside your character, or else at the side panel. Your choice of timer carries over. If you used the earlier **Beside overhead bars** or **Around side panel** switches, the icons stay where they were. If both were on, they stay at the side panel.
+The icons replaced the buff and debuff panels. If you had **Show debuffs** on, **Show icons** turns on, and your choice of timer carries over. The same goes for the earlier **Beside overhead bars** and **Around side panel** switches. The icons no longer show beside the overhead bars.
 
 If another plugin shows the same effects, turn them off in one place to avoid seeing them twice.
 
@@ -306,4 +303,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 10. In Resizable Modern, enable **Side panel tabs → Hide when idle**, set **Idle after** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-13. Enable **Overhead bars → Show bars**, then **Debuff icons → Show icons** and **Preview**. Check that every debuff shows with each choice of **Attach to**, **Side** and **Visibility**, and that the hitpoints colour changes with disease, poison and venom, then turn the preview off. Set **Attach to** to **Overhead bars**. Attack with a tall weapon and check that the bars and icons follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible with each **Side**. Get poisoned and get frozen, and compare each icon and time with the game. Check that poison changes the hitpoints colour and that a freeze does not. Set **Attach to** to **Side panel** and try each **Side** with the orbs on the same side, then close the side panel and check that the icons stay with **Visibility** on **Always**.
+13. Enable **Overhead bars → Show bars**, then **Debuff icons → Show icons** and **Preview**. Check that every debuff shows with each choice of **Side** and **Visibility**, and that the hitpoints colour changes with disease, poison and venom, then turn the preview off. Attack with a tall weapon and check that the bars follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon and time with the game. Check that poison changes the hitpoints colour and that a freeze does not. Try each **Side** with the orbs on the same side, then close the side panel and check that the icons stay with **Visibility** on **Always**.

@@ -6,9 +6,9 @@
 
 It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** keeps the native interface.
 
-<img src="docs/media/in-game.png" width="700" alt="Illustration of a character with overhead bars and four debuff icons beside them, next to a side panel with Black cells above it">
+<img src="docs/media/in-game.png" width="700" alt="Illustration of a character with overhead bars, next to a side panel with Black cells above it and four debuff icons above those">
 
-*Illustration: overhead bars with debuff icons beside them, and Black cells above a side panel with two bars. The character is frozen, teleblocked, venomed and burning, and venom turns hitpoints dark green.*
+*Illustration: overhead bars, and Black cells with debuff icons above a side panel with two bars. The character is frozen, teleblocked, venomed and burning, and venom turns hitpoints dark green.*
 
 [Shortcuts](#shortcuts) · [Features](#features) · [Getting started](#getting-started) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
@@ -112,17 +112,16 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 ### Debuff icons
 
-<img src="docs/media/debuff-icons.gif" width="464" alt="Animation of teleblock, venom, freeze and burn icons appearing, counting down and leaving, attached to the overhead bars on the left and to the side panel on the right">
+<img src="docs/media/debuff-icons.gif" width="224" alt="Animation of teleblock, venom, freeze and burn icons appearing above the side panel, counting down and leaving">
 
-*Illustration: a teleblock, venom, a freeze and a burn, with the icons attached to the overhead bars or to the side panel. Venom also turns hitpoints dark green.*
+*Illustration: a teleblock, venom, a freeze and a burn. Venom also turns hitpoints dark green.*
 
 An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. They start off. Turn them on with **Debuff icons → Show icons**.
 
-- **Attach to** puts the icons at the side panel or at your overhead bars, and **Side** puts them above, below, to the left or to the right of it.
+- **Side** puts the icons above, below, to the left or to the right of the side panel. They sit outside the status orbs.
 - **Visibility** shows them always, only with the side panel open, or only in combat.
-- Each icon is as tall as one overhead bar. At the overhead bars they are a row centred on the bars.
 - The most important debuffs come first: freezes and teleblock, then burn, Corruption, venom, poison and disease.
-- **Timers** counts in seconds or game ticks at the side panel, or shows only the icons. The overhead bars show only the icons. A time turns yellow for its last five seconds.
+- **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
 - The icons come from the game and follow your resource pack.
 - **Preview** plays a loop of example debuffs with the settings you chose, and the state colours that go with them.
 

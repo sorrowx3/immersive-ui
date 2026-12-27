@@ -125,17 +125,6 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum IconAnchor
-    {
-        SIDE_PANEL("Side panel"), OVERHEAD_BARS("Overhead bars");
-
-        private final String label;
-
-        IconAnchor(String label) { this.label = label; }
-
-        @Override public String toString() { return label; }
-    }
-
     enum PanelSide
     {
         LEFT, RIGHT, ABOVE, BELOW;
@@ -521,7 +510,7 @@ public interface ImmersiveUIConfig extends Config
     default int characterWidth() { return CharacterBars.OWN_WIDTH; }
 
     @ConfigItem(keyName = "characterBarHeight", name = "Height", section = overhead, position = 9,
-        description = "Height of each of your bars, and of each debuff icon. Numbers need at least 10, and get larger from 18.")
+        description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     @Units(Units.PIXELS)
     default int characterBarHeight() { return CharacterBars.OWN_HEIGHT; }
@@ -659,26 +648,22 @@ public interface ImmersiveUIConfig extends Config
     String debuffs = "debuffs";
 
     @ConfigItem(keyName = "debuffIcons", name = "Show icons", section = debuffs, position = 0,
-        description = "Show the icons where you choose below. Each is as tall as one overhead bar, set with Height under Overhead bars.")
+        description = "Show the icons around the side panel, with or without the status orbs.")
     default boolean debuffIcons() { return false; }
 
     @ConfigItem(keyName = "iconVisibility", name = "Visibility", section = debuffs, position = 1,
-        description = "Choose when the icons show. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under General. Icons at the overhead bars also hide whenever the bars do.")
+        description = "Choose when the icons show. With panel hides them while the side panel is closed. In combat shows them only while you fight, and for the Combat ends after delay under General.")
     default PanelVisibility iconVisibility() { return PanelVisibility.ALWAYS; }
 
-    @ConfigItem(keyName = "iconAnchor", name = "Attach to", section = debuffs, position = 2,
-        description = "Attach the icons to the side panel or to your own overhead bars. The overhead bars need Show bars under Overhead bars.")
-    default IconAnchor iconAnchor() { return IconAnchor.SIDE_PANEL; }
-
-    @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 3,
-        description = "Where the icons sit around the side panel or overhead bars. At the side panel, left and right are columns outside the status orbs and tabs on the same side, and the icons use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left. At the overhead bars, every side is a row centred on the bars, and Below covers part of your character.")
+    @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 2,
+        description = "Where the icons sit around the side panel, outside the status orbs and tabs on the same side. Left and right are columns. Above and below are rows. They use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left.")
     default PanelSide iconSide() { return PanelSide.ABOVE; }
 
-    @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 4,
-        description = "Count in seconds or game ticks at the side panel, or show only the icons. The icons at the overhead bars never have timers. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
+    @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 3,
+        description = "Count in seconds or game ticks, or show only the icons. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
-    @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 5,
+    @ConfigItem(keyName = "panelPreview", name = "Preview", section = debuffs, position = 4,
         description = "Play a loop of example debuffs, marked Preview, to try the settings above. It needs Show icons, and follows every setting except that In combat counts as fighting. The orbs and bars change with it if State colours is on, but Native orbs do not. It replaces your real effects until you turn this off. It also turns off when you restart RuneLite.")
     default boolean panelPreview() { return false; }
 

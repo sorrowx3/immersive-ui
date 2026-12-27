@@ -84,7 +84,7 @@ public class ImmersiveUIPlugin extends Plugin
         MeterColours colours = new MeterColours(client, config, effects, sprites);
         overlay = new HudOverlay(this, client, config, hud, feed, colours);
         debuffIcons = new DebuffIcons(this, client, config, hud, effects, sprites);
-        characterBars = new CharacterBars(this, client, config, hud, colours, debuffIcons);
+        characterBars = new CharacterBars(this, client, config, hud, colours);
         hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.
