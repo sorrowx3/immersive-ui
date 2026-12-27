@@ -27,9 +27,8 @@ final class DebuffIcons extends Overlay
 {
     // As tall as the two overhead bars that start on. The game's own icons are 20 to 25 pixels.
     static final int SIZE = 19;
-    private static final int LARGEST = 24;
     private static final Color TIME = new Color(0xf2ece0), ENDING = new Color(0xffdd00);
-    private static final int TIME_HEIGHT = 12, GAP = HudMath.GAP;
+    private static final int TIME_HEIGHT = 12, LARGE_TIME_HEIGHT = 16, GAP = HudMath.GAP;
     // A timer turns yellow for its last five seconds, rounded up to whole ticks.
     private static final int WARNING_TICKS = 9;
 
@@ -80,7 +79,7 @@ final class DebuffIcons extends Overlay
             Rectangle box = HudMath.beside(side, size, position, Math.max(0, config.orbInset()), hud.besidePanel(),
                 client.getCanvasWidth(), client.getCanvasHeight());
             if (column) drawColumn(g, active, box, box.getCenterX() < side.getCenterX());
-            else drawRow(g, active, box.x, box.y, SIZE);
+            else drawRow(g, active, box.x, box.y, SIZE, TIME_HEIGHT);
         }
         finally
         {
@@ -89,16 +88,19 @@ final class DebuffIcons extends Overlay
         return null;
     }
 
-    /** Draws the icons to the right of the overhead bars. The space is that of the bars, which never move for them. */
-    void drawBeside(Graphics2D g, Rectangle bars, int twoBars)
+    /** Draws the icons to the right of the overhead bars, as tall as two of them and with timers the size of their numbers.
+     *  The bars never move for them. */
+    void drawBeside(Graphics2D g, Rectangle bars, int barHeight)
     {
         List<Effect> active = active();
         if (active.isEmpty()) return;
-        int size = Math.max(CharacterBars.HEIGHT, Math.min(LARGEST, twoBars));
+        // Two bars without a gap share a line.
+        int size = 2 * barHeight - 1;
+        boolean large = CharacterBars.large(barHeight);
         // Level with the top of the bars, or around the middle of a single one.
         int y = bars.y + Math.min(0, (bars.height - size) / 2);
-        g.setFont(FontManager.getRunescapeSmallFont());
-        drawRow(g, active, bars.x + bars.width + GAP, y, size);
+        g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());
+        drawRow(g, active, bars.x + bars.width + GAP, y, size, large ? LARGE_TIME_HEIGHT : TIME_HEIGHT);
     }
 
     private List<Effect> active()
@@ -108,7 +110,7 @@ final class DebuffIcons extends Overlay
         return active;
     }
 
-    private void drawRow(Graphics2D g, List<Effect> active, int x, int y, int size)
+    private void drawRow(Graphics2D g, List<Effect> active, int x, int y, int size, int timeHeight)
     {
         FontMetrics font = g.getFontMetrics();
         int width = cellWidth(size, timeWidth(font));
@@ -120,7 +122,7 @@ final class DebuffIcons extends Overlay
             {
                 // Digits have different widths. Centre them all like zeros, so the number does not shift each second.
                 int wide = font.stringWidth(time.replaceAll("[0-9]", "0"));
-                CharacterBars.drawText(g, time, x + (width - wide + 1) / 2, y + size + TIME_HEIGHT - 1, colour(effect));
+                drawTime(g, time, x + (width - wide + 1) / 2, y + size + timeHeight - 1, colour(effect));
             }
             x += width;
         }
@@ -135,10 +137,19 @@ final class DebuffIcons extends Overlay
             drawIcon(g, effect, x, y, SIZE);
             String time = time(effect);
             if (time != null)
-                CharacterBars.drawText(g, time, mirrored ? x - GAP - g.getFontMetrics().stringWidth(time) : x + SIZE + GAP,
+                drawTime(g, time, mirrored ? x - GAP - g.getFontMetrics().stringWidth(time) : x + SIZE + GAP,
                     y + SIZE / 2 + 6, colour(effect));
             y += SIZE + GAP;
         }
+    }
+
+    // Nothing is behind the timers, so the outline also fills the corners that the numbers on bars leave open.
+    private static void drawTime(Graphics2D g, String time, int x, int baseline, Color colour)
+    {
+        g.setColor(Color.BLACK);
+        for (int dx = -1; dx <= 1; dx += 2)
+            for (int dy = -1; dy <= 1; dy += 2) g.drawString(time, x + dx, baseline + dy);
+        CharacterBars.drawText(g, time, x, baseline, colour);
     }
 
     private void drawIcon(Graphics2D g, Effect effect, int x, int y, int size)
@@ -187,13 +198,13 @@ final class DebuffIcons extends Overlay
         return seconds / 60 + (seconds % 60 < 10 ? ":0" : ":") + seconds % 60;
     }
 
-    /** The picture without its empty border, averaged down to the given size. Enlarging uses whole steps to stay sharp. */
+    /** The picture without its empty border, averaged to the given size. */
     static BufferedImage fit(BufferedImage image, int size)
     {
         BufferedImage source = trim(image);
         if (source == null) return image;
-        int width = source.getWidth(), height = source.getHeight(), longest = Math.max(width, height);
-        double scale = size >= longest ? size / longest : size / (double) longest;
+        int width = source.getWidth(), height = source.getHeight();
+        double scale = size / (double) Math.max(width, height);
         int w = Math.max(1, (int) Math.round(width * scale)), h = Math.max(1, (int) Math.round(height * scale));
         BufferedImage result = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
         for (int y = 0; y < h; y++)

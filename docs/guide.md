@@ -209,7 +209,7 @@ The overhead bars breathe for hitpoints and prayer only. Run energy and special 
 
 An icon shows for each debuff on your own character. Choose where under **Debuff icons**. Both places start off, and you can use them together:
 
-- **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. The icons are as tall as two bars, up to 24 pixels, and the bars never move for them.
+- **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. The icons are as tall as two bars, and the timers grow with the numbers on the bars, so **Overhead bars → Height** sizes them all together. Like the bars, they keep their size when you zoom the camera. The bars never move for them.
 - **Around side panel** shows the icons next to the side panel, with or without the status orbs. They stay while the panel is closed.
 
 **Side** chooses where they go around the side panel. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.

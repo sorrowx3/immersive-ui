@@ -83,7 +83,7 @@ final class CharacterBars extends Overlay
         {
             g.setFont(FontManager.getRunescapeSmallFont());
             int x = head.getX() - width / 2, y = bottom - height;
-            if (config.overheadIcons()) debuffs.drawBeside(g, new Rectangle(x, y, width, height), height(2));
+            if (config.overheadIcons()) debuffs.drawBeside(g, new Rectangle(x, y, width, height), tall);
             if (config.overheadEffect() == BarEffect.BREATHING) breathe(bars);
             Rectangle covered = config.characterHp() && !config.replaceBars() ? nativeBar(player, location) : null;
             for (int i = 0; i < bars.size(); i++)
@@ -277,6 +277,12 @@ final class CharacterBars extends Overlay
         return StatusCells.alpha(config.characterTransparency());
     }
 
+    /** Whether a bar of this height has the larger numbers. */
+    static boolean large(int height)
+    {
+        return height >= LARGE;
+    }
+
     static void drawText(Graphics2D g, String text, int x, int baseline, Color colour)
     {
         g.setColor(Color.BLACK);
@@ -300,7 +306,7 @@ final class CharacterBars extends Overlay
             g.fillRect(x + 1, y + 1, width - 2, height - 2);
         }
         if (text == null || height < NUMBER) return;
-        boolean large = height >= LARGE;
+        boolean large = large(height);
         // Digits stand on a line three pixels above the baseline of either font.
         int digit = large ? 10 : 8, baseline = y + (height - digit) / 2 + digit + 2;
         g.setFont(large ? FontManager.getRunescapeFont() : FontManager.getRunescapeSmallFont());

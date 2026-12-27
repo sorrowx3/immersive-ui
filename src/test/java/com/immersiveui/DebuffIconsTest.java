@@ -314,7 +314,7 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void iconsBesideTheOverheadBarsAreAsTallAsTwoBarsAndNeverMoveThem()
+    public void iconsAndTimesBesideTheOverheadBarsFollowTheirSizeAndNeverMoveThem()
     {
         config.bars = true;
         Rectangle alone = draw();
@@ -340,11 +340,27 @@ public class DebuffIconsTest
         draw();
         assertEquals(19, area(Color.BLUE).height);
         assertEquals(alone.y + 5, area(Color.BLUE).y);
-        // Tall bars stop at the size of the game's own icons.
+        // Taller bars make the icons grow, and the times with their numbers.
         config.prayer = true;
-        config.tall = 30;
-        draw();
-        assertEquals(24, area(Color.BLUE).height);
+        int small = 0;
+        for (int tall : new int[]{8, 10, 17, 18, 30})
+        {
+            config.tall = tall;
+            draw();
+            assertEquals(new Dimension(2 * tall - 1, 2 * tall - 1), area(Color.BLUE).getSize());
+            Rectangle time = area(TIME);
+            assertTrue(time.y > area(Color.BLUE).y + area(Color.BLUE).height);
+            if (tall < 18) small = time.height;
+            else assertTrue(time.height > small);
+        }
+        // The icons keep their size when the camera zooms, like the bars.
+        config.tall = 10;
+        for (int zoom : new int[]{200, 512, 1400})
+        {
+            when(client.getScale()).thenReturn(zoom);
+            draw();
+            assertEquals(new Dimension(19, 19), area(Color.BLUE).getSize());
+        }
         // Without bars there is nothing beside them.
         config.bars = false;
         Graphics2D g = image.createGraphics();
@@ -448,7 +464,7 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void iconsShrinkWithoutDarkEdgesAndGrowInWholeSteps()
+    public void iconsShrinkWithoutDarkEdgesAndGrowToTheGivenSize()
     {
         BufferedImage icon = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
         for (int y = 2; y < 22; y++) for (int x = 2; x < 22; x++) if (x + y < 24) icon.setRGB(x, y, 0xff40c080);
@@ -459,7 +475,7 @@ public class DebuffIconsTest
         assertEquals(0, small.getRGB(13, 13));
         for (int y = 0; y < 14; y++)
             for (int x = 0; x < 14; x++) if (small.getRGB(x, y) != 0) assertEquals(0x40c080, small.getRGB(x, y) & 0xffffff);
-        assertEquals(20, DebuffIcons.fit(icon, 30).getWidth());
-        assertEquals(40, DebuffIcons.fit(icon, 45).getWidth());
+        assertEquals(30, DebuffIcons.fit(icon, 30).getWidth());
+        assertEquals(45, DebuffIcons.fit(icon, 45).getWidth());
     }
 }
