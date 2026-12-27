@@ -139,7 +139,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 *Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
 
-Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 48 by 12 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
+Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 50 by 12 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
 
 The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise** moves the bars up or down in both modes, and starts at 5 pixels up. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
@@ -218,7 +218,7 @@ An icon shows for each debuff on your own character. Choose where under **Debuff
 
 *Illustration: the icons on **Above** and **Left**.*
 
-The icons always keep the same order: venom, teleblock, disease, poison, burn, Corruption and freeze. It follows the shortest time each debuff can last, with the longest first. The time left does not change it.
+The icons always keep the same order, with the most important first: freeze, teleblock, burn, Corruption, venom, poison and disease.
 
 **Timers** counts in seconds or game ticks. **Off** shows only the icons, closer together. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 

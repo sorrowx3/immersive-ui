@@ -32,7 +32,7 @@ final class CharacterBars extends Overlay
     // As low as a number allows. The game's own bars are 30 by 5.
     static final int WIDTH = 40, HEIGHT = NUMBER;
     // Your own start a little larger, with room for the debuff icons beside two of them.
-    static final int OWN_WIDTH = 48, OWN_HEIGHT = 12;
+    static final int OWN_WIDTH = 50, OWN_HEIGHT = 12;
     // Height of a standing character. It does not change with equipment or animations.
     static final int HEAD = 200;
     // The game draws its hitpoints bar this far above the model, with 25 pixels for each icon over it.

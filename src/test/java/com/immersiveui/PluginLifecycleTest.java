@@ -155,7 +155,7 @@ public class PluginLifecycleTest
         assertTrue(defaults.replaceBars());
         assertEquals(ImmersiveUIConfig.BarEffect.BREATHING, defaults.panelEffect());
         assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
-        assertEquals(48, defaults.characterWidth());
+        assertEquals(50, defaults.characterWidth());
         assertEquals(12, defaults.characterBarHeight());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
@@ -396,7 +396,7 @@ public class PluginLifecycleTest
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterVisibility", ImmersiveUIConfig.PanelVisibility.IN_COMBAT);
         verify(settings, times(1)).setConfiguration(group, "characterBarHeight", 12);
-        verify(settings, times(1)).setConfiguration(group, "characterWidth", 48);
+        verify(settings, times(1)).setConfiguration(group, "characterWidth", 50);
         verify(settings, times(1)).setConfiguration(group, "panelEffect", ImmersiveUIConfig.BarEffect.OFF);
         verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
         verify(settings, times(1)).setConfiguration(group, "characterFixed", false);
@@ -477,7 +477,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "overheadCompacted")).thenReturn(old[3]);
             LayoutSettings.upgrade(settings);
             boolean first = old[3] == null;
-            verify(settings, times(first && "54".equals(old[0]) ? 1 : 0)).setConfiguration(group, "characterWidth", 48);
+            verify(settings, times(first && "54".equals(old[0]) ? 1 : 0)).setConfiguration(group, "characterWidth", 50);
             verify(settings, times(first && !"16".equals(old[1]) ? 1 : 0)).setConfiguration(group, "characterBarHeight", 12);
             verify(settings, times(first && "20".equals(old[2]) ? 1 : 0)).setConfiguration(group, "characterTransparency", 40);
         }
@@ -496,7 +496,7 @@ public class PluginLifecycleTest
             when(settings.getConfiguration(group, "overheadEnlarged")).thenReturn(old[2]);
             LayoutSettings.upgrade(settings);
             int times = "40".equals(old[0]) && old[2] == null ? 1 : 0;
-            verify(settings, times(times)).setConfiguration(group, "characterWidth", 48);
+            verify(settings, times(times)).setConfiguration(group, "characterWidth", 50);
             verify(settings, times(times)).setConfiguration(group, "characterBarHeight", 12);
         }
     }

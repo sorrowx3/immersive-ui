@@ -389,16 +389,16 @@ public class DebuffIconsTest
         for (boolean overhead : new boolean[]{false, true})
         {
             config.bars = overhead;
-            assertOrder(Color.BLUE, Color.PINK, Color.GREEN, Color.ORANGE);
+            assertOrder(Color.BLUE, Color.ORANGE, Color.GREEN, Color.PINK);
         }
         // The time left does not change the order.
         teleblock(3);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1);
         tick(3);
-        assertOrder(Color.BLUE, Color.PINK, Color.GREEN, Color.ORANGE);
+        assertOrder(Color.BLUE, Color.ORANGE, Color.GREEN, Color.PINK);
         when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(1_000_000);
         tick(4);
-        assertOrder(Color.CYAN, Color.BLUE, Color.PINK, Color.ORANGE);
+        assertOrder(Color.BLUE, Color.ORANGE, Color.CYAN, Color.PINK);
     }
 
     private void assertOrder(Color... order)

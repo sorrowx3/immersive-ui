@@ -118,7 +118,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. They start off. Under **Debuff icons**, turn on **Beside overhead bars**, **Around side panel** or both.
 
 - Put the icons above, to the left, to the right or below the side panel. They sit outside the status orbs.
-- The icons always keep the same order, starting with venom and teleblock and ending with freezes.
+- The most important debuffs come first: freezes and teleblock, then burn, Corruption, venom, poison and disease.
 - **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
 - The icons come from the game and follow your resource pack.
 

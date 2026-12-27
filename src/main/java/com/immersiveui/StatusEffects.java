@@ -40,24 +40,17 @@ final class StatusEffects
     // Every active burn deals one damage at this interval.
     private static final int BURN_TICKS = 4;
 
-    // The icons keep this order, by the shortest time each effect can last on a player, from the longest down.
-    // Damage uses the hitsplats, which are unnamed for disease and corruption.
+    // The icons keep this order, from the most to the least important: what holds the player, then what needs a quick
+    // reaction, then slow damage. Damage uses the hitsplats, which are unnamed for disease and corruption.
     enum Effect
     {
-        // Until cured.
-        VENOM(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM),
-        // Halved by Protect from Magic: 2.5 minutes.
+        FREEZE(SpriteID.Magicon2.ICE_BARRAGE),
         TELEBLOCK(SpriteID.PvpwIcons._3),
-        // Drains that start at 1: 90 seconds.
-        DISEASE(SpriteID.Hitmark._3),
-        // A first hit of 1 damage: at most 90 seconds.
-        POISON(SpriteID.Hitmark.HITSPLAT_GREEN_POISON),
-        // 10 hits: 24 seconds.
         BURN(SpriteID.Hitmark.BURN_DAMAGE),
-        // Three drains, from a caster with Mark of Darkness: 9 seconds.
         CORRUPTION(SpriteID.Hitmark._17),
-        // Ghostly Grasp: 1.2 seconds.
-        FREEZE(SpriteID.Magicon2.ICE_BARRAGE);
+        VENOM(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM),
+        POISON(SpriteID.Hitmark.HITSPLAT_GREEN_POISON),
+        DISEASE(SpriteID.Hitmark._3);
 
         final int icon;
 
