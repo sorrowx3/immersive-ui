@@ -20,6 +20,10 @@ It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** ke
 | **Ctrl + Shift + C** | Toggle the chat box and its tabs. If you closed it with a chat tab, click a tab to open it. Game prompts take priority. |
 | **Ctrl + Shift + R** | Return to the native interface. Press it again to resume with your saved settings. |
 
+<img src="docs/media/shortcuts.gif" width="620" alt="Animation of the minimap hiding with Ctrl + Shift + M, then the side panel closing with the orbs and bars around it, while the overhead bars stay above the character. Then everything comes back">
+
+*Illustration: hiding the minimap with its shortcut, then closing the side panel. The orbs are on **With panel**, so they hide with it. The overhead bars stay.*
+
 Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
 
 > **Before streaming**, turn off **Chat → Private chat** and **Show typing input**. Both start enabled, so private messages and unsent drafts can appear even with the chat box hidden. Hiding the chat box also leaves the game's split private chat on screen. Turn that off in the game settings.
@@ -30,10 +34,6 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 ### Hide, show and move the interface
 
-<img src="docs/media/views.jpg" width="618" alt="Three illustrations of the same view: minimap, side panel and orbs showing, then the minimap hidden, then the side panel closed with the orbs and bars gone too">
-
-*Illustration: everything showing, then the minimap hidden with its shortcut, then the side panel closed. The orbs are on **With panel**, so they hide with it.*
-
 - **Separate visibility settings** for the minimap, compass, chat box, each group of tabs, XP drops, world map, store, Wiki and other buttons. Choose **Native**, **Hidden**, **With panel** or **In combat** for each. The four status orbs share one.
 - **Combat controls** appear when you attack or take damage, and stay for 20 seconds after the fight ends. Change the delay under **General → Combat ends after**.
 - **Side panel tabs** hide in two groups, **Combat to spellbook** and **Clan to music**. This works in **Resizable Modern** only.
@@ -43,6 +43,10 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 <img src="docs/media/frames.jpg" width="636" alt="Three in-game screenshots of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
 
 *In game: the three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
+
+<img src="docs/media/tab-groups.png" width="494" alt="Four views of the bottom of the side panel: both rows of tabs, only Clan to music, only Combat to spellbook, and no tabs">
+
+*Illustration: each group of tabs hidden on its own, then both.*
 
 <img src="docs/media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
 
@@ -59,6 +63,10 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 - An outline marks run, quick prayers or special attack while it is on.
 - Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
 - Set their order, fill brightness and background transparency. **General → Side panel spacing** sets the space between the side panel and the orbs beside it.
+
+<img src="docs/media/transparency.png" width="462" alt="Stone strip and Black cells at 0, 20, 60 and 100% background transparency. The fills, icons and numbers stay the same">
+
+*Illustration: **Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
 
 ### Side panel bars
 
@@ -77,7 +85,8 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 - Stack your own bars above your character with **Overhead bars → Show bars**. Hitpoints and prayer start on. Run energy and special attack are optional.
 - The hitpoints bars over monsters and other players change to the same style. Turn off **Replace everyone's bars** to keep the native ones.
-- Monsters can show hitpoints or a percentage. The hitpoints of larger monsters are usually an estimate.
+- Monsters can show hitpoints or a percentage. The hitpoints of larger monsters are usually an estimate. **Opponent numbers** adds a percentage over the player you target.
+- Show your bars always, only while the side panel is open, or only in combat.
 - Set the width, height, gap and background transparency of your bars, and raise them or keep them at a fixed height.
 
 ### Orb & bar colours
@@ -112,7 +121,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 *Illustration: example messages in the default colours, sped up.*
 
-- With the chat box hidden, new messages stay for 20 seconds and fade over five.
+- With the chat box hidden, new messages stay for 20 seconds and fade over five. Change both times, the number of lines, their width and their position under **Chat**.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
 - What you type appears below the messages, in the colour of the channel it will go to.
 

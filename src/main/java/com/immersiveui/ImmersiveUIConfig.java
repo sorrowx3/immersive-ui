@@ -355,7 +355,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean hideFull() { return false; }
 
     @ConfigItem(keyName = "values", name = "Numbers", section = bars, position = 7,
-        description = "Show points at the top of vertical bars and in the centre of horizontal bars.")
+        description = "Show the current points in the middle of each bar.")
     default boolean values() { return false; }
 
     @ConfigItem(keyName = "barWidth", name = "Thickness", section = bars, position = 8,

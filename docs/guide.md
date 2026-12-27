@@ -70,6 +70,10 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 
 *Illustration: **Stone strip** and **Black cells** above the side panel and on its left.*
 
+<img src="media/transparency.png" width="462" alt="Stone strip and Black cells at 0, 20, 60 and 100% background transparency. The fills, icons and numbers stay the same">
+
+*Illustration: **Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
+
 - In either resizable layout, under **Minimap & indicators → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency** sets how much of the game shows through **Stone strip**, including its frame, and **Black cells**, including their borders. It starts at 20%. The overhead bars have their own setting, which starts at 40%. 0% is solid and 100% has no background. Times that other plugins write on an orb use the same font, and stay up while the game changes the number behind them.
@@ -92,6 +96,10 @@ The tabs hide in two groups, each with the usual [visibility options](#visibilit
 
 - **Combat to spellbook** covers combat options, skills, quests, inventory, equipment, prayer and spellbook.
 - **Clan to music** covers clan, account management, friends, settings, emotes and music.
+
+<img src="media/tab-groups.png" width="494" alt="Four views of the bottom of the side panel: both rows of tabs, only Clan to music, only Combat to spellbook, and no tabs">
+
+*Illustration: each group of tabs hidden on its own, then both.*
 
 Use **Minimap & indicators → Logout X (Modern)** to control the logout X, which stays beside the minimap.
 
