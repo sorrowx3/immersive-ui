@@ -311,7 +311,7 @@ public interface ImmersiveUIConfig extends Config
     String orbs = "orbs";
 
     @ConfigItem(keyName = "orbStyle", name = "Style", section = orbs, position = 0,
-        description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells fill with colour. Both keep the game's buttons. Resizable layouts only.")
+        description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells are four separate dark boxes that fill with a deeper shade of each colour. Both keep the game's buttons. Resizable layouts only.")
     default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
     @ConfigItem(keyName = "orbVisibility", name = "Visibility", section = orbs, position = 1,
@@ -331,19 +331,19 @@ public interface ImmersiveUIConfig extends Config
     default OrbSide orbSide() { return OrbSide.NATIVE; }
 
     @ConfigItem(keyName = "gap", name = "Native orb gap", section = orbs, position = 5,
-        description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells always sit together.")
+        description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells have their own fixed spacing.")
     @Range(min = 0, max = 60)
     @Units(Units.PIXELS)
     default int gap() { return 3; }
 
     @ConfigItem(keyName = "orbBrightness", name = "Fill brightness", section = orbs, position = 6,
-        description = "Dims the Stone strip meters and Black cells. 100% matches the bars. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
+        description = "Dims the Stone strip meters and Black cells. 100% is their usual strength. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     @Units(Units.PERCENT)
     default int orbBrightness() { return 100; }
 
     @ConfigItem(keyName = "orbTransparency", name = "Background transparency", section = orbs, position = 7,
-        description = "How much of the game shows through the background of Stone strip, including its frame, and Black cells. 0% is solid and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native.")
+        description = "How much of the game shows through the background of Stone strip and Black cells, including their frames. 0% is solid and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native.")
     @Range(min = 0, max = 100)
     @Units(Units.PERCENT)
     default int orbTransparency() { return 20; }

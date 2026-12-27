@@ -85,7 +85,7 @@ final class OrbLayout
     private int cellGap()
     {
         if (cells.style() == null) return config.gap();
-        return cells.style() == OrbStyle.STRIP ? 0 : 1;
+        return cells.style() == OrbStyle.STRIP ? 0 : StatusCells.GAP;
     }
 
     private int border()

@@ -59,7 +59,8 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 *Illustration: both styles above the side panel and on its left.*
 
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
-- A gold outline marks run, quick prayers or special attack while it is on.
+- **Black cells** are four separate dark boxes that fill with a deep shade of each colour. **Stone strip** is one framed strip with thin meters.
+- An outline marks run, quick prayers or special attack while it is on.
 - Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
 - Set their order, fill brightness and background transparency. **General → Side panel spacing** sets the space between the side panel and the orbs and debuff icons around it.
 
@@ -89,7 +90,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 *Illustration: the default colour of each stat on the left, and its **State colours** beside it, on Black cells and overhead bars.*
 
-- Pick one colour and opacity for each stat. Its bars use it, and so does its orb in **Stone strip** or **Black cells**. **Native** orbs keep the game's colours.
+- Pick one colour and opacity for each stat. Its bars use it, and so does its orb in **Stone strip**. **Black cells** fill with a deeper shade of it. **Native** orbs keep the game's colours.
 - The defaults are muted versions of the game's orb colours. If your resource pack has its own orbs, a setting left on its default uses the pack's colour.
 - **State colours** change the colour while a state lasts. They start on.
 
