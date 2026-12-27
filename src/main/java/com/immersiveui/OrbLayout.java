@@ -159,10 +159,10 @@ final class OrbLayout
         return beside(panel, box, side().or(PanelSide.ABOVE), config.orbInset(), rows);
     }
 
-    // The same places as the buff and debuff panels, except that rows are centred.
+    // The same places as the debuff icons, except that rows are centred.
     private Point beside(Rectangle target, Rectangle box, PanelSide side, int gap, List<Rectangle> obstacles)
     {
-        Rectangle place = EffectPanels.beside(target, box.getSize(), side, gap, obstacles,
+        Rectangle place = HudMath.beside(target, box.getSize(), side, gap, obstacles,
             client.getCanvasWidth(), client.getCanvasHeight());
         if (!side().column()) place.x = target.x + (target.width - box.width) / 2;
         return place.getLocation();

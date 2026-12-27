@@ -2,13 +2,13 @@
 
 **Less interface. More immersion.**
 
-**Immersive UI** is a minimalist, utilitarian interface for RuneLite, made to be used with hotkeys. Hide the parts of the game's interface you don't need, and keep your hitpoints, prayer, buffs and debuffs where you're already looking.
+**Immersive UI** is a minimalist, utilitarian interface for RuneLite, made to be used with hotkeys. Hide the parts of the game's interface you don't need, and keep your hitpoints, prayer and debuffs where you're already looking.
 
 It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** keeps the native interface.
 
-<img src="docs/media/in-game.png" width="692" alt="Recoloured screenshot of a character with overhead bars, buffs and debuffs, next to a side panel with Black cells above it and bars on its left and right">
+<img src="docs/media/in-game.png" width="700" alt="Illustration of a character with overhead bars and four debuff icons beside them, next to a side panel with Black cells and the same icons above it">
 
-*Recoloured: overhead bars with buffs and debuffs beside the character, and Black cells above a side panel with two bars. **Preview** is on, so the effects are examples.*
+*Illustration: overhead bars with debuff icons beside them, and Black cells with the same icons above a side panel with two bars. The character is frozen, teleblocked, venomed and burning, and venom turns hitpoints dark green.*
 
 [Shortcuts](#shortcuts) · [Features](#features) · [Getting started](#getting-started) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
@@ -26,7 +26,7 @@ Change or clear any binding under **General**. Logging out or hopping worlds cle
 
 ## Features
 
-Pictures marked *In game* are screenshots. Those marked *Recoloured* are screenshots with the orbs and bars changed to the current default colours. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, panels and cells need a resizable layout and are off until you turn them on.
+Pictures marked *In game* are screenshots. Those marked *Recoloured* are screenshots with the orbs and bars changed to the current default colours. Those marked *Illustration* are screenshots with the bars, orbs or messages drawn on top by the plugin's own code. The bars, icons and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
@@ -53,7 +53,7 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - A gold outline marks run, quick prayers or special attack while it is on.
 - Attach the orbs to the minimap or the side panel, on the left, right, above or below, or move them freely.
-- Set their order, fill brightness and the transparency of **Black cells**. **General → Side panel spacing** sets the space between the side panel and the orbs, buffs and debuffs attached to it.
+- Set their order, fill brightness and the transparency of **Black cells**. **General → Side panel spacing** sets the space between the side panel and the orbs and debuff icons around it.
 
 ### Side panel bars
 
@@ -101,24 +101,17 @@ Pictures marked *In game* are screenshots. Those marked *Recoloured* are screens
 - **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with it below 10%, and the overhead bars start with no effect.
 - **Overhead bars → Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. It never shows which prayer to use.
 
-### Buffs and debuffs
+### Debuff icons
 
-<img src="docs/media/character-in-game.png" width="358" alt="Recoloured screenshot of a character with overhead bars, buffs on the left and debuffs on the right"> <img src="docs/media/side-panel-in-game.png" width="442" alt="Recoloured screenshot of the side panel with Black cells in a column on the left, and the buff and debuff panels on the right">
+<img src="docs/media/debuff-icons-overhead.png" width="268" alt="Illustration of overhead bars with freeze, teleblock, venom and burn icons to their right and a time under each"> <img src="docs/media/debuff-icons-panel.png" width="520" alt="Illustration of the same icons as a row above the status orbs, and as a column to the left of the side panel">
 
-*Recoloured, with **Preview** on: beside your character, and on the right of the side panel.*
+*Illustration: beside the overhead bars, above the side panel and to its left.*
 
-Two panels track your own effects, at the side panel or beside your character. Turn on **Show buffs** and **Show debuffs** under **Buffs & debuffs**.
+An icon shows for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. They start off. Under **Debuff icons**, turn on **Beside overhead bars**, **Around side panel** or both.
 
-| Panel | What it tracks |
-| --- | --- |
-| Buffs | Thrall, Vengeance, Death Charge, Mark of Darkness, Corruption cooldown, Ward of Arceuus, heart cooldown, and freeze and teleblock immunity |
-| Debuffs | Freezes and binds, teleblock, Corruption, poison, venom, disease and burn |
-
-Green numbers count down a buff, red ones a debuff and grey ones a cooldown. They turn yellow when an effect is about to end. White numbers on an icon show the damage to come, or the prayer drain for Corruption. **Preview** plays an example of every effect so you can place the panels.
-
-- Attach each panel to the side panel or your character, on the left, right, above or below.
-- Choose which effects to track under **Tracked effects**, and count in seconds or game ticks.
-- Change the icon size, or add a see-through background.
+- Put the icons above, to the left, to the right or below the side panel. They sit outside the status orbs.
+- **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds.
+- The icons come from the game and follow your resource pack.
 
 ### Fading chat
 

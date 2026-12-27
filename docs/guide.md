@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Buffs and debuffs](#buffs-and-debuffs) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Debuff icons](#debuff-icons) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -36,8 +36,7 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | Overhead bars | Your own bars, their size, background and position, then the bars over monsters and other players |
 | Orb & bar colours | One colour for each orb and its bars, state colours and prayer tick colour |
 | Bar effects | Breathing for each set of bars, a threshold for each stat, then speed and strength |
-| Buffs & debuffs | Both panels, where they attach, distance, visibility, icons, timers, warning and ready times |
-| Tracked effects | A switch for each buff, then each debuff |
+| Debuff icons | Icons beside the overhead bars and around the side panel, which side, and timers |
 | Chat | Chat box and typing, then the sources, timing and placement of fading messages |
 | Chat colours | A colour for each kind of message, and the backdrop |
 
@@ -62,9 +61,9 @@ The minimap, compass, chat box and each tab and button have their own visibility
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
 - **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency** sets how much of the game shows through **Black cells**. It starts at 20%. The overhead bars have their own setting, which starts at 40%. 0% is solid black and 100% has no background. Times that other plugins write on an orb use the same font, and stay up while the game changes the number behind them.
 - The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
-- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing** sets the space between the inventory and the orbs, buffs and debuffs attached to it. It starts at 10. **Native orb gap** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
+- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing** sets the space between the inventory and the orbs and debuff icons around it. It starts at 10. **Native orb gap** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Attach to** offers the **Minimap**, the **Side panel** or **Free movement**. The minimap is the default. Profiles using the old screen-edge anchors switch to it.
-- **Side** has the same four choices as the buff and debuff panels. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
+- **Side** has the same four choices as the debuff icons. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
 - **Side** has two more choices. **Native** is the default and keeps the game's curve, or shows a row with **Stone strip** and **Black cells**. **Two rows** makes a compact block. At the side panel both sit above it. At the minimap, the curve stays in its original place and the others sit below.
 - **Attach to → Free movement** lets you Alt-drag the visible orbs as one group. **Side** then only sets the shape. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
@@ -168,73 +167,29 @@ The rules follow the meter when you swap sides. An effect never forces a hidden 
 
 The overhead bars breathe for hitpoints and prayer only. Run energy and special attack breathe only at the side panel.
 
-## Buffs and debuffs
+## Debuff icons
 
-Two panels track your own character. **Buffs** holds your spells, heart and immunities. **Debuffs** holds what is harming or restricting you. Turn on **Show buffs**, **Show debuffs** or both under **Buffs & debuffs**. They work with or without the bars. If you used the earlier **Status effects** section, turn the panels on here, because its icon, timer and position choices do not carry over.
+An icon shows for each debuff on your own character. Choose where under **Debuff icons**. Both places start off, and you can use them together:
 
-Each entry is an icon with at most one number beside it. Debuffs that hurt you also show an amount on the icon:
+- **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. The icons are as tall as two bars, up to 24 pixels, and the bars never move for them.
+- **Around side panel** shows the icons next to the side panel, with or without the status orbs. They stay while the panel is closed.
 
-| Look | Meaning |
-| --- | --- |
-| Green number | Time left on a buff |
-| Yellow number | About to end. **Turn yellow at** sets how early, five seconds by default. Poison turns yellow before its last hit. Venom never does, because it does not wear off by itself. |
-| Grey number, dark icon | Cooldown |
-| Bright buff icon without a number | Ready again. **Keep when ready** sets how long it stays, ten seconds by default. |
-| Red number | A debuff |
-| White number on the icon | Damage to come, or prayer drain for corruption |
-| Question mark | Active, but the time is not known. This can happen when you log in part-way through. |
+**Side** chooses where they go around the side panel. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
 
-**Timers** counts in seconds or game ticks, or turns the numbers off. **Icon size** starts at 20, close to the game's own icons. At 10, each row is about as tall as the overhead bars. Like the bars, the panels keep their size when you zoom. Turn on **Background** to put a see-through black panel behind them, and set how see-through it is with **Background transparency**. It starts at 90%. The icons come from the game and follow your resource pack.
-
-### Panel position
-
-Each panel has its own **attach to**, **side** and **distance** settings. Both start on the right of the side panel.
-
-- **Attach to** chooses the **Side panel** or your **Character**.
-- **Side** offers the same four choices for both. **Left** and **Right** show a column. **Above** and **Below** show a row with each number under its icon.
-- **Distance** moves a panel further away, or closer with a negative number. At the side panel, a negative number closes the space and stops at the edge.
-
-**Visibility** covers both panels. **Always** keeps them on screen, **With panel** hides them while the side panel is closed, and **In combat** shows them only while you fight. It starts on **Always** and works the same beside your character.
-
-At the side panel, a panel keeps the same space as the status orbs, set with **General → Side panel spacing**. Columns start level with its top, and rows with its left edge. It moves outwards past the status orbs and menu tabs if they are in the way, and to the opposite side if it does not fit on screen. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
-
-Beside your character, columns are around its middle and stay close to the edge of your tile at any zoom. **Above** clears your bars and overhead icons, and **Below** starts under your tile. Raise the distance if a long weapon swings into a panel. Hitpoints bars, hits and overhead icons are drawn on top of the panels, so a panel never hides them.
-
-If the orbs are on the same side, they stay next to the side panel with the panels outside them. That space stays reserved while the orbs are hidden for a moment, such as outside combat. If both panels share a place, the debuffs sit outside the buffs. The space for the buffs stays reserved while there are none, so the debuffs do not move.
-
-The panels are made to stay still:
-
-- The space for a number has a fixed width. On the left of your character or the side panel, the icons are on the inside and the numbers on the outside, so the gap looks the same on both sides.
-- Columns start at a fixed height and grow downwards. Rows start at a fixed point and grow to the right. Beside your character, three entries are centred.
-- When an entry ends, the ones after it move up to close the gap.
-- **Above** your character stays raised for about ten seconds after an overhead prayer or skull goes away, so switching prayers does not move it.
-
-To test the setup, turn on **Preview**. It plays a loop of about a minute in both panels, marked Preview, even when the panels are switched off or set to **In combat**. Buffs and debuffs appear, count down, turn yellow, go on cooldown and leave, and the damage changes with each hit. Long effects are shortened. The example replaces your real effects, so turn it off before you play. It also turns off when you restart RuneLite.
-
-### Tracked effects
-
-Each has its own switch under **Tracked effects**. All start on.
-
-| Buff | What it shows |
-| --- | --- |
-| Thrall | Time left, including the moment it takes to appear, then the cooldown. Recasting restarts the time. |
-| Vengeance | A red skull without a number while active. A white skull once it is spent, with the cooldown until you can cast it again. |
-| Death Charge | Time left, then the cooldown once it is used or runs out. |
-| Mark of Darkness | Time left. The number turns yellow at the game's warning message, and the icon darkens when it fades. |
-| Corruption cooldown | The cooldown of your own spell. |
-| Ward of Arceuus | Time left, then the cooldown. |
-| Heart cooldown | The cooldown that the Imbued and Saturated hearts share. |
-| Freeze and teleblock immunity | The time after a freeze or teleblock runs out when another cannot land. |
-
-Times for thralls, Mark of Darkness and Ward of Arceuus are worked out from your Magic level when you cast. After you log out or hop worlds, thrall, Death Charge and cooldown times carry on if the game says they are still running. Mark of Darkness and Ward of Arceuus do not come back, because the game does not say whether they are still running. Mark of Darkness shows again for its last six seconds, when the game warns that it is running out.
+**Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 
 | Debuff | What it shows |
 | --- | --- |
 | Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you. Clears if you move sooner or die. |
 | Teleblock | Time left |
-| Corruption on you | How long an opponent's Corruption keeps draining your prayer, with the prayer points it will still take on the icon. |
-| Poison, venom and disease | Time until the next poison or venom hit, with its damage on the icon. If you log in while poisoned, the time appears after the first hit. Disease has no number. |
-| Burn | Time until the last burn ends, with the damage left from all of them on the icon. |
+| Corruption on you | How long an opponent's Corruption keeps draining your prayer |
+| Poison and venom | Time until the next hit. If you log in while poisoned, the time appears after the first hit. Poison turns yellow only before its last hit. Venom never does, because it does not wear off by itself. |
+| Disease | An icon without a time |
+| Burn | Time until the last burn ends |
+
+Poison, venom and disease also change the colour of the hitpoints orb and bars, under [Orb & bar colours](#orb--bar-colours). The other debuffs only have an icon, and the icons do not depend on **State colours**.
+
+The icons replaced the buff and debuff panels. If you had **Show debuffs** on, the icons turn on in the same area: beside the overhead bars if the panel was beside your character, or around the side panel. Your choice of timer carries over.
 
 If another plugin shows the same effects, turn them off in one place to avoid seeing them twice.
 
@@ -252,7 +207,7 @@ If another plugin shows the same effects, turn them off in one place to avoid se
 | --- | --- | --- |
 | Orbs, chat and tab visibility | Yes | Yes |
 | Vertical and movable tabs | Yes | Requires independent inventory click protection |
-| Overhead bars, and buffs and debuffs | Yes | Yes |
+| Overhead bars and debuff icons | Yes | Yes |
 | Side panel bars and effects | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
@@ -278,4 +233,4 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 10. Enable **Side panel tabs → Hide when idle**, set **Idle after** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-13. Enable **Overhead bars → Show bars**, then **Buffs & debuffs → Show buffs** and **Show debuffs**. Attack with a tall weapon and check that the bars follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon, colour and timer with the game. Cast a thrall, Vengeance, Death Charge, Mark of Darkness and Ward of Arceuus, and compare their times and cooldowns with the game. Try every panel position while zooming and rotating the camera, then set **Visibility** to **With panel**, close the side panel and check that both panels hide.
+13. Enable **Overhead bars → Show bars**, then **Debuff icons → Beside overhead bars** and **Around side panel**. Attack with a tall weapon and check that the bars and icons follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon and time with the game. Check that poison changes the hitpoints colour and that a freeze does not. Try each **Side** with the orbs on the same side, then close the side panel and check that the icons stay.

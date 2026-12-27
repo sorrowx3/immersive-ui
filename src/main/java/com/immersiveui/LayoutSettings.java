@@ -21,6 +21,13 @@ final class LayoutSettings
         new Color(0x919185)};
     private static final Color[] SPECIAL = {GREEN, GOLD, new Color(48, 122, 143), new Color(39, 156, 185)};
 
+    // The settings of the panels, their preview and each effect they tracked.
+    private static final String[] PANELS = {"buffPanel", "debuffPanel", "panelVisibility", "buffAnchor", "buffSide", "buffDistance",
+        "debuffAnchor", "debuffSide", "debuffDistance", "panelSize", "panelIcons", "panelBackground", "panelTransparency",
+        "transparencyImported", "panelWarning", "panelReady", "panelPreview", "buffThrall", "buffVengeance", "buffDeathCharge",
+        "buffMark", "buffCorruption", "buffWard", "buffHeart", "effectImmunity", "effectFreeze", "effectTeleblock",
+        "effectCorruption", "effectPoison", "effectBurn", "effectPrayerLock"};
+
     private LayoutSettings() {}
 
     static void upgrade(ConfigManager settings)
@@ -30,7 +37,6 @@ final class LayoutSettings
         raiseOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
-        lighten(settings);
         darkenOrbs(settings);
         restoreOrbs(settings);
         darkenOverhead(settings);
@@ -39,8 +45,16 @@ final class LayoutSettings
         raiseInset(settings);
         separateInset(settings);
         useSeconds(settings);
-        // This effect is no longer tracked.
-        if (settings.getConfiguration(GROUP, "effectPrayerLock") != null) settings.unsetConfiguration(GROUP, "effectPrayerLock");
+        replacePanels(settings);
+    }
+
+    // Icons replaced the buff and debuff panels. Someone who showed the debuffs gets the icons in the same area.
+    private static void replacePanels(ConfigManager settings)
+    {
+        if ("true".equals(settings.getConfiguration(GROUP, "debuffPanel")))
+            settings.setConfiguration(GROUP,
+                "CHARACTER".equals(settings.getConfiguration(GROUP, "debuffAnchor")) ? "overheadIcons" : "sideIcons", true);
+        for (String key : PANELS) if (settings.getConfiguration(GROUP, key) != null) settings.unsetConfiguration(GROUP, key);
     }
 
     // The combat delay was in game ticks and started at 5. Keep any other choice, in seconds and within the range.
@@ -101,15 +115,6 @@ final class LayoutSettings
     {
         if (Arrays.asList(defaults).contains(settings.getConfiguration(GROUP, key, Color.class)))
             settings.setConfiguration(GROUP, key, usual);
-    }
-
-    // The background of the buff and debuff panels started at 60%.
-    private static void lighten(ConfigManager settings)
-    {
-        if (settings.getConfiguration(GROUP, "transparencyImported") != null) return;
-        if ("60".equals(settings.getConfiguration(GROUP, "panelTransparency")))
-            settings.setConfiguration(GROUP, "panelTransparency", new ImmersiveUIConfig() {}.panelTransparency());
-        settings.setConfiguration(GROUP, "transparencyImported", true);
     }
 
     // The background of the orbs started at 60%.
@@ -180,8 +185,6 @@ final class LayoutSettings
             settings.setConfiguration(GROUP, "panelEffect", BarEffect.OFF);
         settings.unsetConfiguration(GROUP, "glowEnabled");
         settings.unsetConfiguration(GROUP, "characterGlow");
-        if ("14".equals(settings.getConfiguration(GROUP, "panelSize")))
-            settings.setConfiguration(GROUP, "panelSize", new ImmersiveUIConfig() {}.panelSize());
         settings.setConfiguration(GROUP, "effectsImported", true);
     }
 
@@ -200,8 +203,6 @@ final class LayoutSettings
             settings.setConfiguration(GROUP, "characterVisibility", PanelVisibility.IN_COMBAT);
         settings.unsetConfiguration(GROUP, "characterCombat");
 
-        if (PanelVisibility.WITH_PANEL.name().equals(settings.getConfiguration(GROUP, "panelVisibility")))
-            settings.setConfiguration(GROUP, "panelVisibility", new ImmersiveUIConfig() {}.panelVisibility());
         settings.setConfiguration(GROUP, "layoutImported", true);
     }
 
