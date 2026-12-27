@@ -202,9 +202,9 @@ The overhead bars breathe for hitpoints and prayer only. Run energy and special 
 
 **Chat** shows fading messages while the chat box is hidden. Turn off **Only with chat hidden** to show them all the time.
 
-<img src="media/chat.gif" width="330" alt="Animation of chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
+<img src="media/chat.gif" width="640" alt="Animation of the chat box hiding, then chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
 
-*Example messages in the default colours, sped up.*
+*The chat box hides, then example messages arrive in the default colours, sped up.*
 
 | Setting | Default | What it does |
 | --- | --- | --- |

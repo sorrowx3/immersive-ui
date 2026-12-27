@@ -115,9 +115,9 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 ### Fading chat
 
-<img src="docs/media/chat.gif" width="330" alt="Animation of chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
+<img src="docs/media/chat.gif" width="640" alt="Animation of the chat box hiding, then chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
 
-*Example messages in the default colours, sped up.*
+*The chat box hides, then example messages arrive in the default colours, sped up.*
 
 - With the chat box hidden, new messages stay for 20 seconds and fade over five. Change both times, the number of lines, their width and their position under **Chat**.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
