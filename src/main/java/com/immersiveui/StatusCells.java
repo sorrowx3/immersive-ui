@@ -5,12 +5,16 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.geom.Area;
 import java.awt.image.BufferedImage;
+import java.util.List;
 
-/** Rectangular status cells: a stone strip framed like the inventory panel, or separate see-through cells. */
+/** Rectangular status cells: a stone strip framed like the inventory panel, or separate dark boxes. */
 final class StatusCells
 {
     static final int BORDER = 6;
+    // Space between two separate boxes. Four and their gaps match the width of the Modern inventory.
+    static final int GAP = 4;
     // The background that EDGE is made for. Others scale the edge to match.
     static final int BACKDROP = 102;
     static final Color EDGE = new Color(0, 0, 0, 140);
@@ -25,6 +29,13 @@ final class StatusCells
     private static final Color SEAM = new Color(0x282218);
     private static final Color TRACK = new Color(0x0c0a08);
     private static final Color GOLD = new Color(0xe1c079);
+    private static final Color BOX_EDGE = new Color(0x000001);
+    private static final Color BOX_STONE = new Color(0x5e5644);
+    private static final Color BOX_EMPTY = new Color(0x100e0b);
+    private static final Color BRONZE = new Color(0xa88c50);
+    // Mixed into every fill, so that its colour sits with the stone.
+    private static final Color SHADE = new Color(0x211d17);
+    private static final double STRENGTH = .72;
 
     private StatusCells() {}
 
@@ -33,19 +44,27 @@ final class StatusCells
     static Dimension size(OrbStyle style, boolean column)
     {
         if (column) return new Dimension(COLUMN_WIDTH, 34);
-        return style == OrbStyle.STRIP ? new Dimension(48, 28) : new Dimension(50, 32);
+        return style == OrbStyle.STRIP ? new Dimension(48, 28) : new Dimension(48, 34);
     }
 
-    static void drawFrame(Graphics2D g, Rectangle cells)
+    // The gaps are the parts of the strip without a cell. Each cell draws its own stone.
+    static void drawFrame(Graphics2D g, Rectangle strip, List<Rectangle> cells, int alpha)
     {
         for (int i = 0; i < BORDER; i++)
         {
             int out = BORDER - i;
-            g.setColor(FRAME[i]);
-            g.drawRect(cells.x - out, cells.y - out, cells.width + 2 * out - 1, cells.height + 2 * out - 1);
+            g.setColor(fade(FRAME[i], alpha));
+            g.drawRect(strip.x - out, strip.y - out, strip.width + 2 * out - 1, strip.height + 2 * out - 1);
         }
-        g.setColor(STONE);
-        g.fillRect(cells.x, cells.y, cells.width, cells.height);
+        Area gaps = new Area(strip);
+        for (Rectangle cell : cells) gaps.subtract(new Area(cell));
+        g.setColor(fade(STONE, alpha));
+        g.fill(gaps);
+    }
+
+    private static Color fade(Color colour, int alpha)
+    {
+        return new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), alpha);
     }
 
     private static boolean column(Rectangle cell)
@@ -55,37 +74,39 @@ final class StatusCells
 
     static int valueX(Rectangle cell)
     {
-        return cell.x + (column(cell) ? 20 : 35);
+        return cell.x + (column(cell) ? 20 : cell.height == 28 ? 35 : 34);
     }
 
     static int valueTop(Rectangle cell)
     {
-        return cell.y + (column(cell) ? 23 : cell.height == 28 ? 7 : 12);
+        return cell.y + (column(cell) ? 23 : cell.height == 28 ? 7 : 13);
     }
 
-    static void drawStone(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on)
+    static void drawStone(Graphics2D g, Rectangle cell, BufferedImage icon, Color colour, double fraction, boolean on,
+        int alpha)
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
-        g.setColor(on ? LIT : STONE);
-        g.fillRect(x, y, w, h);
-        g.setColor(SEAM);
-        if (column(cell)) g.fillRect(x, y + h - 1, w, 1);
-        else g.fillRect(x + w - 1, y, 1, h);
+        Rectangle seam = column(cell) ? new Rectangle(x, y + h - 1, w, 1) : new Rectangle(x + w - 1, y, 1, h);
+        Rectangle track = column(cell) ? new Rectangle(x + 2, y + 2, 5, h - 4) : new Rectangle(x + 2, y + h - 7, w - 4, 5);
+        // See-through layers must not overlap, or the game shows through them unevenly.
+        Area stone = new Area(cell);
+        stone.subtract(new Area(seam));
+        stone.subtract(new Area(track));
+        g.setColor(fade(on ? LIT : STONE, alpha));
+        g.fill(stone);
+        g.setColor(fade(SEAM, alpha));
+        g.fill(seam);
+        g.setColor(fade(TRACK, alpha));
+        g.fill(track);
 
-        g.setColor(TRACK);
+        g.setColor(colour);
         if (column(cell))
         {
             int fill = level(fraction, h - 6);
-            g.fillRect(x + 2, y + 2, 5, h - 4);
-            g.setColor(colour);
             g.fillRect(x + 3, y + h - 3 - fill, 3, fill);
         }
         else
-        {
-            g.fillRect(x + 2, y + h - 7, w - 4, 5);
-            g.setColor(colour);
             g.fillRect(x + 3, y + h - 6, level(fraction, w - 6), 3);
-        }
         int cx = x + (column(cell) ? 20 : 13);
         g.drawImage(icon, cx - icon.getWidth() / 2, y + 11 - icon.getHeight() / 2, null);
         if (on)
@@ -125,21 +146,63 @@ final class StatusCells
         int alpha)
     {
         int x = cell.x, y = cell.y, w = cell.width, h = cell.height;
-        drawBackdrop(g, x, y, w, h, false, alpha);
-        g.setColor(colour);
-        if (column(cell))
-        {
-            int fill = level(fraction, h - 2);
-            g.fillRect(x + 1, y + h - 1 - fill, w - 2, fill);
-        }
-        else g.fillRect(x + 1, y + 1, level(fraction, w - 2), h - 2);
-        int cx = x + (column(cell) ? 18 : 13), cy = y + (column(cell) ? 11 : h / 2);
+        g.setColor(fade(BOX_EDGE, alpha));
+        g.drawRect(x, y, w - 1, h - 1);
+        g.setColor(on ? BRONZE : fade(BOX_STONE, alpha));
+        g.drawRect(x + 1, y + 1, w - 3, h - 3);
+        Rectangle inside = new Rectangle(x + 2, y + 2, w - 4, h - 4);
+        g.setColor(fade(BOX_EMPTY, alpha));
+        g.fill(inside);
+        drawFill(g, inside, colour, fraction, column(cell));
+        int cx = x + (column(cell) ? 18 : 13), cy = y + (column(cell) ? 12 : h / 2);
         g.drawImage(icon, cx - icon.getWidth() / 2, cy - icon.getHeight() / 2, null);
-        if (on)
+    }
+
+    // The parts never overlap, because the chosen colour can be see-through.
+    private static void drawFill(Graphics2D g, Rectangle inside, Color colour, double fraction, boolean column)
+    {
+        int level = level(fraction, column ? inside.height : inside.width);
+        if (level == 0) return;
+        Rectangle fill = column ? new Rectangle(inside.x, inside.y + inside.height - level, inside.width, level)
+            : new Rectangle(inside.x, inside.y, level, inside.height);
+        if (!fill.equals(inside))
         {
-            g.setColor(GOLD);
-            g.drawRect(x, y, w - 1, h - 1);
+            // A bright line where the fill ends.
+            g.setColor(shade(colour, 1.3));
+            if (column) g.fillRect(fill.x, fill.y++, fill.width, 1);
+            else g.fillRect(fill.x + fill.width - 1, fill.y, 1, fill.height);
+            if (column) fill.height--;
+            else fill.width--;
         }
+        Color deep = deep(colour);
+        if (fill.height > 2)
+        {
+            g.setColor(shade(deep, 1.25));
+            g.fillRect(fill.x, fill.y, fill.width, 1);
+            g.setColor(shade(deep, .74));
+            g.fillRect(fill.x, fill.y + fill.height - 1, fill.width, 1);
+            fill.grow(0, -1);
+        }
+        g.setColor(deep);
+        g.fill(fill);
+    }
+
+    /** The colour that fills a dark box for this meter colour. */
+    static Color deep(Color colour)
+    {
+        return new Color(mix(SHADE.getRed(), colour.getRed()), mix(SHADE.getGreen(), colour.getGreen()),
+            mix(SHADE.getBlue(), colour.getBlue()), colour.getAlpha());
+    }
+
+    private static int mix(int from, int to)
+    {
+        return (int) Math.round(from + (to - from) * STRENGTH);
+    }
+
+    private static Color shade(Color colour, double times)
+    {
+        return new Color((int) Math.min(255, colour.getRed() * times), (int) Math.min(255, colour.getGreen() * times),
+            (int) Math.min(255, colour.getBlue() * times), colour.getAlpha());
     }
 
     // Reserve an empty or full meter for a truly empty or full resource.

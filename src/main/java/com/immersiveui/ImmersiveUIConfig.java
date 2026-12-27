@@ -49,31 +49,6 @@ public interface ImmersiveUIConfig extends Config
     }
 
     enum FrameStyle { NATIVE, MINIMAL, HIDDEN }
-    enum TabLayout
-    {
-        NATIVE("Native"), VERTICAL_LEFT("Left"), VERTICAL_RIGHT("Right"), FREE_MOVEMENT("Free movement");
-
-        private final String label;
-
-        TabLayout(String label) { this.label = label; }
-
-        @Override public String toString() { return label; }
-    }
-
-    enum TabPreset
-    {
-        NATIVE("None"),
-        HIDE_ALL("All tabs"),
-        HIDE_COMBAT("Combat to spellbook"),
-        HIDE_SOCIAL("Clan to music");
-
-        private final String label;
-
-        TabPreset(String label) { this.label = label; }
-
-        @Override public String toString() { return label; }
-    }
-
     enum MouseText
     {
         NATIVE, HIDE_LISTED, HIDE_ALL;
@@ -171,8 +146,6 @@ public interface ImmersiveUIConfig extends Config
         @Override public String toString() { return label; }
     }
 
-    enum EffectTimer { OFF, SECONDS, TICKS }
-
     /** The sides of a panel, and two shapes that only the orbs have. */
     enum OrbSide
     {
@@ -200,13 +173,13 @@ public interface ImmersiveUIConfig extends Config
     int MIN_COMBAT_SECONDS = 10;
 
     @ConfigItem(keyName = "combatSeconds", name = "Combat ends after", section = general, position = 0,
-        description = "Seconds to keep In combat controls and bars, and Show in combat tabs, visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
+        description = "Seconds to keep In combat controls and bars visible after you last attacked or took damage. Below 18, they hide and return between poison hits.")
     @Range(min = MIN_COMBAT_SECONDS, max = 60)
     @Units(Units.SECONDS)
     default int combatSeconds() { return 20; }
 
     @ConfigItem(keyName = "orbInset", name = "Side panel spacing", section = general, position = 1,
-        description = "Space between the side panel and the status orbs and debuff icons around it.")
+        description = "Space between the side panel and the status orbs beside it.")
     @Range(min = 0, max = 60)
     @Units(Units.PIXELS)
     default int orbInset() { return 10; }
@@ -300,7 +273,7 @@ public interface ImmersiveUIConfig extends Config
     String orbs = "orbs";
 
     @ConfigItem(keyName = "orbStyle", name = "Style", section = orbs, position = 0,
-        description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells fill with colour. Both keep the game's buttons. Resizable layouts only.")
+        description = "Stone strip frames the four values like the inventory, with a meter in each cell. Black cells are four separate dark boxes that fill with a deeper shade of each colour. Both keep the game's buttons. Resizable layouts only.")
     default OrbStyle orbStyle() { return OrbStyle.NATIVE; }
 
     @ConfigItem(keyName = "orbVisibility", name = "Visibility", section = orbs, position = 1,
@@ -320,104 +293,34 @@ public interface ImmersiveUIConfig extends Config
     default OrbSide orbSide() { return OrbSide.NATIVE; }
 
     @ConfigItem(keyName = "gap", name = "Native orb gap", section = orbs, position = 5,
-        description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells always sit together.")
+        description = "Space between neighbouring Native orbs, except in the game's curve. Stone strip and Black cells have their own fixed spacing.")
     @Range(min = 0, max = 60)
     @Units(Units.PIXELS)
     default int gap() { return 3; }
 
     @ConfigItem(keyName = "orbBrightness", name = "Fill brightness", section = orbs, position = 6,
-        description = "Dims the Stone strip meters and Black cells. 100% matches the bars. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
+        description = "Dims the Stone strip meters and Black cells. 100% is their usual strength. Pick the colours themselves under Orb & bar colours. Icons, numbers and status bars are unaffected.")
     @Range(min = 20, max = 100)
     @Units(Units.PERCENT)
     default int orbBrightness() { return 100; }
 
     @ConfigItem(keyName = "orbTransparency", name = "Background transparency", section = orbs, position = 7,
-        description = "How much of the game shows through the black background of Black cells. 0% is solid black and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native or Stone strip.")
+        description = "How much of the game shows through the background of Stone strip and Black cells, including their frames. 0% is solid and 100% has no background. Fills, icons and numbers are unaffected. Has no effect on Native.")
     @Range(min = 0, max = 100)
     @Units(Units.PERCENT)
     default int orbTransparency() { return 20; }
 
-    @ConfigSection(name = "Side panel tabs", description = "Hide tabs as a group, when idle or one by one, and choose where they sit. Resizable Modern only.",
+    @ConfigSection(name = "Side panel tabs", description = "Choose when each group of tabs shows. Resizable Modern only.",
         position = 3, closedByDefault = true)
     String tabs = "tabs";
 
-    @ConfigItem(keyName = "tabPreset", name = "Hide a group", section = tabs, position = 0,
-        description = "Hide every tab, or one of the two groups. None uses only the individual settings below.")
-    default TabPreset tabPreset() { return TabPreset.NATIVE; }
+    @ConfigItem(keyName = "combatTabs", name = "Combat to spellbook", section = tabs, position = 0,
+        description = "Combat options, skills, quests, inventory, equipment, prayer and spellbook. With panel hides them when the Modern side panel closes. In combat shows them only while you fight. Game shortcuts still work.")
+    default Visibility combatTabs() { return Visibility.NATIVE; }
 
-    @ConfigItem(keyName = "hideTabsIdle", name = "Hide when idle", section = tabs, position = 1,
-        description = "Hide the tabs after the delay below. Mouse or keyboard activity brings them back.")
-    default boolean hideTabsIdle() { return false; }
-
-    @ConfigItem(keyName = "idleDelay", name = "Idle after", section = tabs, position = 2,
-        description = "Seconds without mouse or keyboard activity before Hide when idle takes effect.")
-    @Range(min = 5, max = 900)
-    @Units(Units.SECONDS)
-    default int idleDelay() { return 300; }
-
-    @ConfigItem(keyName = "showTabsCombat", name = "Show in combat", section = tabs, position = 3,
-        description = "Temporarily ignore idle hiding and Hide a group during combat. Individual button settings still apply.")
-    default boolean showTabsCombat() { return false; }
-
-    @ConfigItem(keyName = "tabLayout", name = "Side", section = tabs, position = 4,
-        description = "Native keeps the game rows. Left and right stack the tabs in a column on that side of the game view. Free movement lets you Alt-drag the two vertical groups separately. Alt-right-click resets one group.")
-    default TabLayout tabLayout() { return TabLayout.NATIVE; }
-
-    @ConfigItem(keyName = "closeTabGaps", name = "Close gaps", section = tabs, position = 5,
-        description = "Slide remaining buttons together in rows or columns. Turn off to keep the original slots.")
-    default boolean closeTabGaps() { return true; }
-
-    @ConfigItem(keyName = "combatTab", name = "Combat options", section = tabs, position = 6,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility combatTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "skillsTab", name = "Skills", section = tabs, position = 7,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility skillsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "questsTab", name = "Quests", section = tabs, position = 8,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility questsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "inventoryTab", name = "Inventory", section = tabs, position = 9,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility inventoryTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "equipmentTab", name = "Equipment", section = tabs, position = 10,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility equipmentTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "prayerTab", name = "Prayer", section = tabs, position = 11,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility prayerTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "spellbookTab", name = "Spellbook", section = tabs, position = 12,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility spellbookTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "clanTab", name = "Clan", section = tabs, position = 13,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility clanTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "accountTab", name = "Account management", section = tabs, position = 14,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility accountTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "friendsTab", name = "Friends", section = tabs, position = 15,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility friendsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "settingsTab", name = "Settings", section = tabs, position = 16,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility settingsTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "emotesTab", name = "Emotes", section = tabs, position = 17,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility emotesTab() { return Visibility.NATIVE; }
-
-    @ConfigItem(keyName = "musicTab", name = "Music", section = tabs, position = 18,
-        description = "With panel hides this button when the Modern side panel closes. In combat shows it only while you fight. Game shortcuts still work.")
-    default Visibility musicTab() { return Visibility.NATIVE; }
+    @ConfigItem(keyName = "socialTabs", name = "Clan to music", section = tabs, position = 1,
+        description = "Clan, account management, friends, settings, emotes and music. With panel hides them when the Modern side panel closes. In combat shows them only while you fight. Game shortcuts still work.")
+    default Visibility socialTabs() { return Visibility.NATIVE; }
 
     @ConfigSection(name = "Side panel bars", description = "Show your status as bars along the edges of the side panel. Resizable layouts only.",
         position = 4, closedByDefault = true)
@@ -452,7 +355,7 @@ public interface ImmersiveUIConfig extends Config
     default boolean hideFull() { return false; }
 
     @ConfigItem(keyName = "values", name = "Numbers", section = bars, position = 7,
-        description = "Show points at the top of vertical bars and in the centre of horizontal bars.")
+        description = "Show the current points in the middle of each bar.")
     default boolean values() { return false; }
 
     @ConfigItem(keyName = "barWidth", name = "Thickness", section = bars, position = 8,
@@ -507,13 +410,13 @@ public interface ImmersiveUIConfig extends Config
         description = "Width of your bars.")
     @Range(min = 32, max = 200)
     @Units(Units.PIXELS)
-    default int characterWidth() { return CharacterBars.WIDTH; }
+    default int characterWidth() { return CharacterBars.OWN_WIDTH; }
 
     @ConfigItem(keyName = "characterBarHeight", name = "Height", section = overhead, position = 9,
         description = "Height of each of your bars. Numbers need at least 10, and get larger from 18.")
     @Range(min = 8, max = 40)
     @Units(Units.PIXELS)
-    default int characterBarHeight() { return CharacterBars.HEIGHT; }
+    default int characterBarHeight() { return CharacterBars.OWN_HEIGHT; }
 
     @ConfigItem(keyName = "characterGap", name = "Gap", section = overhead, position = 10,
         description = "Space between the stacked bars. At zero they share a border.")
@@ -643,28 +546,8 @@ public interface ImmersiveUIConfig extends Config
     @Units(Units.PERCENT)
     default int glowStrength() { return 35; }
 
-    @ConfigSection(name = "Debuff icons", description = "Show an icon for each debuff on you: freezes and binds, teleblock, Corruption, burn, poison, venom and disease. Resizable layouts only.",
-        position = 8, closedByDefault = true)
-    String debuffs = "debuffs";
-
-    @ConfigItem(keyName = "overheadIcons", name = "Beside overhead bars", section = debuffs, position = 0,
-        description = "Show the icons to the right of your own overhead bars, while those show. Turn the bars on with Show bars under Overhead bars.")
-    default boolean overheadIcons() { return false; }
-
-    @ConfigItem(keyName = "sideIcons", name = "Around side panel", section = debuffs, position = 1,
-        description = "Show the icons next to the side panel, also while it is closed. They sit outside the status orbs and tabs on the same side.")
-    default boolean sideIcons() { return false; }
-
-    @ConfigItem(keyName = "iconSide", name = "Side", section = debuffs, position = 2,
-        description = "Where the icons sit around the side panel. Left and right are columns. Above and below are rows. They use the opposite side if they do not fit. In the default layout the side panel touches the right edge of the screen, so Right shows on its left.")
-    default PanelSide iconSide() { return PanelSide.ABOVE; }
-
-    @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 3,
-        description = "Count in seconds or game ticks, or show only the icons. Poison and venom count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in. Disease has no timer.")
-    default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
-
     @ConfigSection(name = "Chat", description = "Choose when the chat box shows, then what fades in while it is hidden.",
-        position = 9, closedByDefault = true)
+        position = 8, closedByDefault = true)
     String chat = "chat";
 
     @ConfigItem(keyName = "chatMode", name = "Chat box", section = chat, position = 0,
@@ -739,7 +622,7 @@ public interface ImmersiveUIConfig extends Config
     default int feedY() { return 35; }
 
     @ConfigSection(name = "Chat colours", description = "Colour each kind of message and the backdrop of the fading messages.",
-        position = 10, closedByDefault = true)
+        position = 9, closedByDefault = true)
     String chatColours = "chatColours";
 
     @ConfigItem(keyName = "gameColours", name = "Keep in-game colours", section = chatColours, position = 0,

@@ -832,6 +832,6 @@ public class OverlayTest
 
     private MeterColours colours(ImmersiveUIConfig config)
     {
-        return new MeterColours(client, config, new StatusEffects(), new GameSprites(client));
+        return new MeterColours(client, config);
     }
 }

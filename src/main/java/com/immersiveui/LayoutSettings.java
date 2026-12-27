@@ -21,12 +21,13 @@ final class LayoutSettings
         new Color(0x919185)};
     private static final Color[] SPECIAL = {GREEN, GOLD, new Color(48, 122, 143), new Color(39, 156, 185)};
 
-    // The settings of the panels, their preview and each effect they tracked.
+    // The settings of the panels and each effect they tracked, then those of the debuff icons that replaced them.
     private static final String[] PANELS = {"buffPanel", "debuffPanel", "panelVisibility", "buffAnchor", "buffSide", "buffDistance",
         "debuffAnchor", "debuffSide", "debuffDistance", "panelSize", "panelIcons", "panelBackground", "panelTransparency",
-        "transparencyImported", "panelWarning", "panelReady", "panelPreview", "buffThrall", "buffVengeance", "buffDeathCharge",
+        "transparencyImported", "panelWarning", "panelReady", "buffThrall", "buffVengeance", "buffDeathCharge",
         "buffMark", "buffCorruption", "buffWard", "buffHeart", "effectImmunity", "effectFreeze", "effectTeleblock",
-        "effectCorruption", "effectPoison", "effectBurn", "effectPrayerLock"};
+        "effectCorruption", "effectPoison", "effectBurn", "effectPrayerLock", "overheadIcons",
+        "sideIcons", "iconAnchor", "debuffIcons", "iconVisibility", "iconSide", "panelTimer", "panelPreview"};
 
     private LayoutSettings() {}
 
@@ -34,6 +35,7 @@ final class LayoutSettings
     {
         regroup(settings);
         compactOverhead(settings);
+        enlargeOverhead(settings);
         raiseOverhead(settings);
         chooseEffects(settings);
         followModel(settings);
@@ -45,15 +47,12 @@ final class LayoutSettings
         raiseInset(settings);
         separateInset(settings);
         useSeconds(settings);
-        replacePanels(settings);
+        removePanels(settings);
     }
 
-    // Icons replaced the buff and debuff panels. Someone who showed the debuffs gets the icons in the same area.
-    private static void replacePanels(ConfigManager settings)
+    // The panels and icons are gone, so nothing carries over.
+    private static void removePanels(ConfigManager settings)
     {
-        if ("true".equals(settings.getConfiguration(GROUP, "debuffPanel")))
-            settings.setConfiguration(GROUP,
-                "CHARACTER".equals(settings.getConfiguration(GROUP, "debuffAnchor")) ? "overheadIcons" : "sideIcons", true);
         for (String key : PANELS) if (settings.getConfiguration(GROUP, key) != null) settings.unsetConfiguration(GROUP, key);
     }
 
@@ -157,6 +156,18 @@ final class LayoutSettings
         if ("20".equals(settings.getConfiguration(GROUP, "characterTransparency")))
             settings.setConfiguration(GROUP, "characterTransparency", defaults.characterTransparency());
         settings.setConfiguration(GROUP, "overheadCompacted", true);
+    }
+
+    // They then started at 40 by 10.
+    private static void enlargeOverhead(ConfigManager settings)
+    {
+        if (settings.getConfiguration(GROUP, "overheadEnlarged") != null) return;
+        ImmersiveUIConfig defaults = new ImmersiveUIConfig() {};
+        if ("40".equals(settings.getConfiguration(GROUP, "characterWidth")))
+            settings.setConfiguration(GROUP, "characterWidth", defaults.characterWidth());
+        if ("10".equals(settings.getConfiguration(GROUP, "characterBarHeight")))
+            settings.setConfiguration(GROUP, "characterBarHeight", defaults.characterBarHeight());
+        settings.setConfiguration(GROUP, "overheadEnlarged", true);
     }
 
     // The overhead bars started without a raise.

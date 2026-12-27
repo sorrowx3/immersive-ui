@@ -1,6 +1,6 @@
 # Immersive UI settings guide
 
-[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Debuff icons](#debuff-icons) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
+[Back to Immersive UI](../README.md) · [Shortcuts](#shortcuts) · [Side panel tabs](#side-panel-tabs) · [Side panel bars](#side-panel-bars) · [Overhead bars](#overhead-bars) · [Orb & bar colours](#orb--bar-colours) · [Bar effects](#bar-effects) · [Display and input](#display-and-input) · [Compatibility](#compatibility) · [Testing](#testing)
 
 Open the cog beside **Immersive UI** in RuneLite. Settings apply to your current RuneLite profile.
 
@@ -31,12 +31,11 @@ RuneLite keeps saved choices across upgrades. New profiles and reset settings us
 | General | Combat delay, side panel spacing, mouseover text, three shortcuts, and what hides with the minimap |
 | Minimap & indicators | Map visibility and frame, the compass and buttons, then XP drops, multicombat icon and grave indicator |
 | Status orbs | Style, visibility, order, position, gap, fill brightness and background transparency |
-| Side panel tabs | Hiding a group, idle delay, combat visibility, side and 13 individual buttons |
+| Side panel tabs | When each of the two groups of tabs shows |
 | Side panel bars | Which bars show and on which edge, when they show, numbers and size |
 | Overhead bars | Your own bars, their size, background and position, then the bars over monsters and other players |
 | Orb & bar colours | One colour for each orb and its bars, state colours and prayer tick colour |
 | Bar effects | Breathing for each set of bars, a threshold for each stat, then speed and strength |
-| Debuff icons | Icons beside the overhead bars and around the side panel, which side, and timers |
 | Chat | Chat box and typing, then the sources, timing and placement of fading messages |
 | Chat colours | A colour for each kind of message, and the backdrop |
 
@@ -44,7 +43,7 @@ Settings that moved or have a new name keep their saved values. Settings still o
 
 ### Visibility options
 
-The minimap, compass, chat box and each tab and button have their own visibility setting. The four status orbs share one.
+The minimap, compass, chat box, each button and each group of tabs have their own visibility setting. The four status orbs share one.
 
 | Option | When the control shows |
 | --- | --- |
@@ -55,7 +54,7 @@ The minimap, compass, chat box and each tab and button have their own visibility
 
 In Resizable Classic, the tabs always show and these options have no effect on them.
 
-**In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
+**In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
 <img src="media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
 
@@ -71,13 +70,17 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 
 *Illustration: **Stone strip** and **Black cells** above the side panel and on its left.*
 
+<img src="media/transparency.png" width="462" alt="Stone strip and Black cells at 0, 20, 60 and 100% background transparency. The fills, icons and numbers stay the same">
+
+*Illustration: **Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
+
 - In either resizable layout, under **Minimap & indicators → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
-- **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency** sets how much of the game shows through **Black cells**. It starts at 20%. The overhead bars have their own setting, which starts at 40%. 0% is solid black and 100% has no background. Times that other plugins write on an orb use the same font, and stay up while the game changes the number behind them.
-- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are separate and fill with colour as the resource goes up. Their background is see-through. The cells keep the game's own buttons and menus.
-- A gold outline marks run, quick prayers or special attack while it is on, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing** sets the space between the inventory and the orbs and debuff icons around it. It starts at 10. **Native orb gap** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
+- **Status orbs → Style** defaults to **Native** in both resizable layouts. Fixed Classic always uses the native style. Icons use your resource pack’s artwork when one is active. The fills of the other two styles have their own colours, under [Orb & bar colours](#orb--bar-colours). **Fill brightness** dims them to as little as 20% without changing icons, numbers or status bars. **Background transparency** sets how much of the game shows through **Stone strip**, including its frame, and **Black cells**, including their borders. It starts at 20%. The overhead bars have their own setting, which starts at 40%. 0% is solid and 100% has no background. Times that other plugins write on an orb use the same font, and stay up while the game changes the number behind them.
+- The other two choices replace the orbs with four rectangular cells that look the same in both resizable layouts. **Stone strip** has the inventory panel's frame, with a meter in each cell. **Black cells** are four dark boxes with a thin stone border and a gap between them. Each fills with a deeper shade of its colour as the resource goes up, with a brighter line where the fill ends. Both have a see-through background. The cells keep the game's own buttons and menus.
+- An outline marks run, quick prayers or special attack while it is on, in gold on **Stone strip** and bronze on **Black cells**, and the hitpoints colour changes when you are poisoned. To attach the cells to the inventory, set **Attach to** to **Side panel**, then pick a **Side**. **General → Side panel spacing** sets the space between the inventory and the orbs beside it. It starts at 10. **Native orb gap** only separates **Native** orbs from each other. If you had changed the old **Gap (px)** for the cells, that space carries over to the side panel spacing. If the game blocks the orbs from moving, the native orbs return until it stops. Profiles that used one of the old Minimal styles switch to Black cells.
 - **Attach to** offers the **Minimap**, the **Side panel** or **Free movement**. The minimap is the default. Profiles using the old screen-edge anchors switch to it.
-- **Side** has the same four choices as the debuff icons. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
+- **Side** chooses where the cells go. **Left** and **Right** show a column. **Above** and **Below** show a centred row. If the orbs do not fit there, they use the opposite side. In the default layout, the side panel and minimap touch the right edge of the screen, so **Right** shows on the left. The minimap is also at the top, so **Above** shows below it.
 - **Side** has two more choices. **Native** is the default and keeps the game's curve, or shows a row with **Stone strip** and **Black cells**. **Two rows** makes a compact block. At the side panel both sit above it. At the minimap, the curve stays in its original place and the others sit below.
 - **Attach to → Free movement** lets you Alt-drag the visible orbs as one group. **Side** then only sets the shape. The outline follows the orbs. Drop them into a highlighted RuneLite zone to snap, or outside the zones for free placement. Alt-right-click resets the group to its minimap position. Use your RuneLite overlay drag key in place of Alt if you changed it.
 - The game controls which clicks pass through the orbs. If a minimap container blocks clicks, the orbs temporarily return to the map. Your saved layout resumes automatically when the container stops blocking clicks.
@@ -87,28 +90,22 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 
 ## Side panel tabs
 
-<img src="media/tabs.jpg" width="642" alt="Side panel tabs in their original rows, in one column at the left edge, and split into two separate columns">
+These settings only work in **Resizable Modern**. **Resizable Classic** always shows the game's own tabs. Your settings stay saved for when you switch back.
 
-*Mock-up: the choices under **Side**, made from the game's tab artwork. **Right** is a column on the other side.*
+The tabs hide in two groups, each with the usual [visibility options](#visibility-options):
 
-These settings only work in **Resizable Modern**. **Resizable Classic** always shows the game's own tabs in their original rows. Your settings stay saved for when you switch back.
+- **Combat to spellbook** covers combat options, skills, quests, inventory, equipment, prayer and spellbook.
+- **Clan to music** covers clan, account management, friends, settings, emotes and music.
 
-In **Side panel tabs**, choose what to hide under **Hide a group**. **None** uses only your individual choices. **All tabs**, **Combat to spellbook** and **Clan to music** also hide that group. Use **Minimap & indicators → Logout X (Modern)** to control the logout X independently of hidden groups and idle hiding.
+<img src="media/tab-groups.png" width="494" alt="Four views of the bottom of the side panel: both rows of tabs, only Clan to music, only Combat to spellbook, and no tabs">
 
-**Side** starts on **Native**. Choose **Left** or **Right** to stack the buttons along the chosen side of the game view. The right column moves inward to clear the side panel, minimap and nearby orbs. If a single column is too tall or would overlap the open chat box on the left, the two groups sit side by side. The logout X stays beside the minimap.
+*Illustration: each group of tabs hidden on its own, then both.*
 
-Choose **Side panel tabs → Side → Free movement** for two movable vertical groups. **Combat to spellbook** and **Clan to music** start side by side at the top left. Alt-drag each group separately. RuneLite saves each position, and Alt-right-click resets just that group.
+Use **Minimap & indicators → Logout X (Modern)** to control the logout X, which stays beside the minimap.
 
-Both automatic visibility settings start off.
+Hiding tabs keeps their panels available through in-game shortcuts. Set those up first. Press **Ctrl + Shift + R** to restore the native controls if you need a hidden tab.
 
-- **Hide when idle** hides the tabs after **Idle after**, which defaults to 300 seconds. Moving the mouse or pressing a key restores the usual tab layout.
-- **Show in combat** temporarily overrides idle hiding and the hidden group during combat and for the **Combat ends after** delay. It respects individual button settings. To show tabs only during combat, set **Hide a group** to **All tabs** and enable **Show in combat**.
-
-The 13 individual tab settings offer the usual [visibility options](#visibility-options). **With panel** hides that button when the Modern side panel closes. Hiding a group keeps your individual settings for later. When upgrading, earlier group hides carry over, and existing group **With panel** choices carry over to the individual buttons.
-
-Hidden buttons lose their icons and click targets. A partially hidden row loses its shared background strip. **Close gaps** moves the remaining buttons together within each row or column. Turn it off to leave their positions unchanged.
-
-Hiding a tab keeps its panel available through in-game shortcuts. Set those up first. Press **Ctrl + Shift + R** to restore the native controls if you need a hidden button.
+Earlier versions had a setting for each tab. When upgrading, a choice that every tab in a group shared carries over, and mixed choices switch to **Native**. A group hidden with **Hide a group** stays hidden, or switches to **In combat** if **Show in combat** was on. Tabs that were moved to a side or dragged return to their rows, and tabs no longer hide when you are idle.
 
 ## Side panel bars
 
@@ -139,7 +136,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 *Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
 
-Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 40 by 10 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
+Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 50 by 12 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
 
 The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise** moves the bars up or down in both modes, and starts at 5 pixels up. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
@@ -147,7 +144,7 @@ The bars follow the height of your character's model, which changes with animati
 
 **Replace everyone's bars** starts on. While **Show bars** is on, the game's hitpoints bars over you, other players and monsters of every size are replaced with cells, in the same place and for as long as the game would show them. When several share a tile, their bars stack upwards so that each stays readable. Turn it off to keep the native bars over everyone else. Shield, armour and charge bars stay, and a few monsters with such a bar can show the wrong fill.
 
-The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 10 pixels wider to keep its shape. The smallest are 40 by 10, the same as your own bars start at.
+The game's hitpoints bars are 30 pixels wide for players and most monsters, and up to 160 for the largest. The cells are taller than those bars, so each is 10 pixels wider to keep its shape. The smallest are 40 by 10, a little smaller than your own bars start at.
 
 **Monster numbers** can show **Hitpoints**, **Percent** or nothing. The game sends how full a bar is, not the hitpoints:
 
@@ -167,7 +164,7 @@ If another plugin changes the same native bars, turn that off while you use this
 
 *Illustration: the default colour of each stat on the left, and its **State colours** beside it.*
 
-Each stat has one colour, shared by its orb, side panel bar and overhead bar. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with muted versions of the game's orb colours, and you can pick any other colour and opacity. The hitpoints colour also applies to the bars over monsters and other players. **Native** orbs are drawn by the game and keep its colours.
+Each stat has one colour, shared by its orb, side panel bar and overhead bar. **Black cells** fill with a deeper shade of it. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with muted versions of the game's orb colours, and you can pick any other colour and opacity. The hitpoints colour also applies to the bars over monsters and other players. **Native** orbs are drawn by the game and keep its colours.
 
 If your resource pack has its own orbs, a setting left on its default uses the pack's colour. To go back to the default, right-click the setting's name and choose **Reset**.
 
@@ -200,40 +197,6 @@ Both sets of bars use the same thresholds, below 10% by default. Set a separate 
 The rules follow the meter when you swap sides. An effect never forces a hidden bar to appear.
 
 The overhead bars breathe for hitpoints and prayer only. Run energy and special attack breathe only at the side panel.
-
-## Debuff icons
-
-<img src="media/debuff-icons.gif" width="440" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
-
-*Illustration: icons appear as debuffs start, count down and leave.*
-
-An icon shows for each debuff on your own character. Choose where under **Debuff icons**. Both places start off, and you can use them together:
-
-- **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. The icons are as tall as two bars, up to 24 pixels, and the bars never move for them.
-- **Around side panel** shows the icons next to the side panel, with or without the status orbs. They stay while the panel is closed.
-
-**Side** chooses where they go around the side panel. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
-
-<img src="media/debuff-icons-panel.png" width="520" alt="Debuff icons as a row above the status orbs, and as a column to the left of the side panel">
-
-*Illustration: the icons on **Above** and **Left**.*
-
-**Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
-
-| Debuff | What it shows |
-| --- | --- |
-| Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you. Clears if you move sooner or die. |
-| Teleblock | Time left |
-| Corruption on you | How long an opponent's Corruption keeps draining your prayer |
-| Poison and venom | Time until the next hit. If you log in while poisoned, the time appears after the first hit. Poison turns yellow only before its last hit. Venom never does, because it does not wear off by itself. |
-| Disease | An icon without a time |
-| Burn | Time until the last burn ends |
-
-Poison, venom and disease also change the colour of the hitpoints orb and bars, under [Orb & bar colours](#orb--bar-colours). The other debuffs only have an icon, and the icons do not depend on **State colours**.
-
-The icons replaced the buff and debuff panels. If you had **Show debuffs** on, the icons turn on in the same area: beside the overhead bars if the panel was beside your character, or around the side panel. Your choice of timer carries over.
-
-If another plugin shows the same effects, turn them off in one place to avoid seeing them twice.
 
 ## Display and input
 
@@ -274,8 +237,8 @@ With **Show typing input** on, your draft appears next to a blinking `>` below t
 | Feature | Resizable Modern | Resizable Classic |
 | --- | --- | --- |
 | Orb and chat visibility | Yes | Yes |
-| Hiding and moving tabs | Yes | No |
-| Overhead bars and debuff icons | Yes | Yes |
+| Hiding tabs | Yes | No |
+| Overhead bars | Yes | Yes |
 | Side panel bars and effects | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
 
@@ -291,14 +254,14 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 
 1. Resize both supported layouts. Check that the logout X setting only affects Modern. Switch to Fixed Classic and verify that the native interface returns and Immersive UI no longer responds to shortcuts.
 2. Try all three frame styles and check that Fixed Classic keeps its original frame. Drag the map and orbs separately and drop the orbs into a snap zone using **Free movement**. Reset the orbs, choose **Side panel**, try each **Side**, then move the panel. Check the orb menus, click targets and the space between the orbs and the minimap. Switch weapons and verify that the special attack orb never displays artwork the game has removed.
-3. In Resizable Modern, switch the tabs between **Left**, **Right** and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
+3. In Resizable Modern, hide each group of tabs separately. Check that the other group keeps its place and opens the expected panels, and that the game's own shortcuts still open the hidden ones.
 4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a breathing threshold.
 5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority. Then close chat by clicking its open tab. Check that the chat shortcut only hides and shows the tabs, and that clicking a tab opens chat again.
 6. Try each minimap inclusion switch separately. Hide the minimap and chat box with their shortcuts, with the panel open, then closed. Type a draft and receive a message, and check that both show while the chat box stays hidden. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Suspend the plugin and check the original controls.
 7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
-8. In Resizable Classic, hide a group of tabs and try each **Side**. Check that the tabs stay as the game shows them, then switch to Modern and check that your settings apply. Drag the Classic panel and check that the bars and orbs beside it follow.
+8. In Resizable Classic, hide both groups of tabs. Check that the tabs stay as the game shows them, then switch to Modern and check that your settings apply. Drag the Classic panel and check that the bars and orbs beside it follow.
 9. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.
-10. In Resizable Modern, enable **Side panel tabs → Hide when idle**, set **Idle after** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
+10. In Resizable Modern, set one group of tabs to **With panel** and the other to **In combat**. Close and open the side panel, then fight something, and check that each group shows only when it should.
 11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
-13. Enable **Overhead bars → Show bars**, then **Debuff icons → Beside overhead bars** and **Around side panel**. Attack with a tall weapon and check that the bars and icons follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon and time with the game. Check that poison changes the hitpoints colour and that a freeze does not. Try each **Side** with the orbs on the same side, then close the side panel and check that the icons stay.
+13. Enable **Overhead bars → Show bars**. Attack with a tall weapon and check that the bars follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and check that the hitpoints colour changes on the orb, side panel bar and overhead bar, then turn **State colours** off and check that it goes back.

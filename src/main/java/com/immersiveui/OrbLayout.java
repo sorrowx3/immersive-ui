@@ -34,11 +34,9 @@ final class OrbLayout
     private final ImmersiveUIConfig config;
     private final WidgetChanges changes;
     private final MenuTabs menuTabs;
-    private final VerticalTabs tabs;
     final OrbCells cells;
-    final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(true, this::visibleOrbs);
+    final FreeGroupOverlay.Placement freeGroup = new FreeGroupOverlay.Placement(this::visibleOrbs);
     private String lastOrder;
-    private Rectangle reserved, reservedSide;
     private List<String> order;
     private Widget activeMap;
     private Rectangle expandedMap;
@@ -53,14 +51,12 @@ final class OrbLayout
         this.config = config;
         this.changes = changes;
         this.menuTabs = menuTabs;
-        tabs = menuTabs.vertical;
         cells = new OrbCells(client, changes);
     }
 
     void clear()
     {
         cells.clear();
-        tabs.orbBorder = 0;
         activeMap = null;
         group = null;
         freeGroup.clear();
@@ -79,13 +75,12 @@ final class OrbLayout
         // cells do not fit. They return with the saved layout.
         if (config.orbStyle() == OrbStyle.NATIVE || path(map) == null) return;
         cells.prepare(config.orbSide(), config.orbBrightness(), config.orbTransparency(), config.orbStyle());
-        tabs.orbBorder = border();
     }
 
     private int cellGap()
     {
         if (cells.style() == null) return config.gap();
-        return cells.style() == OrbStyle.STRIP ? 0 : 1;
+        return cells.style() == OrbStyle.STRIP ? 0 : StatusCells.GAP;
     }
 
     private int border()
@@ -121,21 +116,7 @@ final class OrbLayout
     }
 
     /** The side panel on the canvas, even while it is closed. Classic includes its tab rows. */
-    Rectangle sidePanel()
-    {
-        return sidePanel(true);
-    }
-
-    /** The border that a column beside the side panel lines up with. */
-    Rectangle columnBorder()
-    {
-        Rectangle panel = sidePanel();
-        // Classic's tab rows stick out above, below and to the sides of the inventory.
-        if (panel != null && client.getTopLevelInterfaceId() != InterfaceID.TOPLEVEL_PRE_EOC) panel.grow(-CLASSIC_INSET, -CLASSIC_TABS);
-        return panel;
-    }
-
-    private Rectangle sidePanel(boolean outer)
+    Rectangle sidePanel(boolean outer)
     {
         boolean modern = client.getTopLevelInterfaceId() == InterfaceID.TOPLEVEL_PRE_EOC;
         Widget side = client.getWidget(modern ? ToplevelPreEoc.SIDE_BACKGROUND : ToplevelOsrsStretch.SIDE_MENU);
@@ -152,12 +133,12 @@ final class OrbLayout
         if (panel == null) return null;
         // Classic insets the inventory's side artwork from the wider tab rows.
         if (side().column() && !modern) panel.grow(cells.style() == null ? 0 : -CLASSIC_INSET, -CLASSIC_TABS);
-        // Modern's tab rows are outside the panel. Vertical tabs move around the orbs instead.
-        List<Rectangle> rows = modern && !tabs.active() ? menuTabs.visible(true) : List.of();
+        // Modern's tab rows are outside the panel.
+        List<Rectangle> rows = modern ? menuTabs.visible() : List.of();
         return beside(panel, box, side().or(PanelSide.ABOVE), config.orbInset(), rows);
     }
 
-    // The same places as the debuff icons, except that rows are centred.
+    // Columns start level with the top of the panel, and rows are centred.
     private Point beside(Rectangle target, Rectangle box, PanelSide side, int gap, List<Rectangle> obstacles)
     {
         Rectangle place = HudMath.beside(target, box.getSize(), side, gap, obstacles,
@@ -194,32 +175,6 @@ final class OrbLayout
 
     // Use the live canvas rectangles for the Alt outline. RuneLite can resolve a
     // new drag or snap position after the game has already drawn these widgets.
-    /** The orbs beside the side panel. They keep their place while they are hidden for now, such as outside combat. */
-    Rectangle reservedOrbs()
-    {
-        Rectangle visible = visibleOrbs(), side = followsPanel() ? sidePanel() : null;
-        if (side == null)
-        {
-            forgetOrbs();
-            return visible;
-        }
-        if (visible != null)
-        {
-            reserved = visible;
-            reservedSide = side;
-        }
-        else if (reserved != null && !side.getSize().equals(reservedSide.getSize())) forgetOrbs();
-        if (reserved == null) return null;
-        Rectangle place = new Rectangle(reserved);
-        place.translate(side.x - reservedSide.x, side.y - reservedSide.y);
-        return place;
-    }
-
-    void forgetOrbs()
-    {
-        reserved = reservedSide = null;
-    }
-
     Rectangle visibleOrbs()
     {
         Rectangle visible = null;

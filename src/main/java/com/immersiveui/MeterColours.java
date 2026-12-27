@@ -1,7 +1,6 @@
 package com.immersiveui;
 
 import com.immersiveui.ImmersiveUIConfig.Meter;
-import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.util.Map;
@@ -22,19 +21,18 @@ final class MeterColours
         SPECIAL = new Color(0x2f5663);
     private static final Color VENOM = new Color(0x1f4a38), POISON = new Color(0x3d6b2a), DISEASE = new Color(0x857838),
         STAMINA = new Color(0x8f5426);
+    private static final int VENOM_VALUE = 1_000_000;
 
     private final Client client;
     private final ImmersiveUIConfig config;
-    private final StatusEffects effects;
     private final GameSprites sprites;
     private final Map<BufferedImage, Color> colours = new WeakHashMap<>();
 
-    MeterColours(Client client, ImmersiveUIConfig config, StatusEffects effects, GameSprites sprites)
+    MeterColours(Client client, ImmersiveUIConfig config)
     {
         this.client = client;
         this.config = config;
-        this.effects = effects;
-        this.sprites = sprites;
+        sprites = new GameSprites(client);
     }
 
     /** The colour of one of the player's own meters right now. */
@@ -44,15 +42,12 @@ final class MeterColours
         switch (meter)
         {
             case HITPOINTS:
-                if (states && effects.active(Effect.VENOM)) return poison(OrbFiller.HITPOINTS_VENOM, VENOM);
-                if (states && effects.active(Effect.POISON)) return poison(OrbFiller.HITPOINTS_POISON, POISON);
-                if (states && effects.active(Effect.DISEASE)) return poison(OrbFiller.HITPOINTS_DISEASE, DISEASE);
-                return hitpoints();
+                return states ? ailing() : hitpoints();
             case PRAYER:
                 return colour(config.prayerColor(), PRAYER, Orbs.PRAYER_INDICATOR, OrbFiller.PRAYER,
                     OrbFiller.PRAYER_ACTIVATED, states && praying());
             case RUN:
-                if (states && effects.stamina()) return STAMINA;
+                if (states && client.getVarbitValue(VarbitID.STAMINA_ACTIVE) == 1) return STAMINA;
                 return colour(config.runColor(), RUN, Orbs.RUNENERGY_INDICATOR, OrbFiller.RUN,
                     OrbFiller.RUN_ACTIVATED, states && client.getVarpValue(VarPlayerID.OPTION_RUN) == 1);
             default:
@@ -60,6 +55,16 @@ final class MeterColours
                     OrbFiller.SPECIAL_ACTIVATED, states && client.getVarpValue(VarPlayerID.SA_ATTACK) == 1);
                 return states && noSpecial() ? darker(special) : special;
         }
+    }
+
+    // The game shares one value between venom, poison and the immunity to them, which is negative.
+    private Color ailing()
+    {
+        int poison = client.getVarpValue(VarPlayerID.POISON);
+        if (poison >= VENOM_VALUE) return poison(OrbFiller.HITPOINTS_VENOM, VENOM);
+        if (poison > 0) return poison(OrbFiller.HITPOINTS_POISON, POISON);
+        if (client.getVarpValue(VarPlayerID.DISEASE) > 0) return poison(OrbFiller.HITPOINTS_DISEASE, DISEASE);
+        return hitpoints();
     }
 
     /** Hitpoints without poison, venom or disease, for the bars over everyone else. */

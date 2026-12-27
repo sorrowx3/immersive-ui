@@ -3,27 +3,20 @@ package com.immersiveui;
 import com.immersiveui.ImmersiveUIConfig.BarEffect;
 import com.immersiveui.ImmersiveUIConfig.PanelVisibility;
 import com.immersiveui.ImmersiveUIConfig.PrayerFlick;
-import com.immersiveui.StatusEffects.Effect;
 import java.awt.Color;
-import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.HashMap;
-import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.HeadIcon;
-import net.runelite.api.Hitsplat;
-import net.runelite.api.HitsplatID;
 import net.runelite.api.Player;
 import net.runelite.api.Skill;
 import net.runelite.api.SkullIcon;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
-import net.runelite.api.coords.WorldPoint;
-import net.runelite.api.events.ChatMessage;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
@@ -39,7 +32,6 @@ public class CharacterBarsTest
     private static final int BLACK = Color.BLACK.getRGB();
     private final Client client = mock(Client.class);
     private final Player player = mock(Player.class);
-    private final StatusEffects effects = new StatusEffects();
     private final Settings config = new Settings();
     private final ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
     private GameHud hud;
@@ -91,9 +83,7 @@ public class CharacterBarsTest
         when(client.getEnergy()).thenReturn(10000);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
         hud = new GameHud(client, config);
-        GameSprites sprites = new GameSprites(client);
-        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, sprites),
-            new DebuffIcons(plugin, client, config, hud, effects, sprites));
+        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config));
     }
 
     /** Stand the player in the middle of an 800 by 600 view. */
@@ -156,7 +146,6 @@ public class CharacterBarsTest
     private void tick(int tick)
     {
         when(client.getTickCount()).thenReturn(tick);
-        effects.sample(client);
     }
 
     @Test
@@ -515,253 +504,4 @@ public class CharacterBarsTest
         return false;
     }
 
-    @Test
-    public void aSpentTeleblockIsOver()
-    {
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(60);
-        tick(1);
-        assertFalse(effects.active(Effect.TELEBLOCK));
-    }
-
-    @Test
-    public void countersBecomeRemainingTicks()
-    {
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(150);
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(-40);
-        tick(10);
-        assertEquals(50, effects.remaining(Effect.TELEBLOCK));
-        assertFalse(effects.active(Effect.POISON) || effects.active(Effect.VENOM) || effects.active(Effect.DISEASE));
-        tick(14);
-        assertEquals(46, effects.remaining(Effect.TELEBLOCK));
-        when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(100);
-        tick(20);
-        assertFalse(effects.active(Effect.TELEBLOCK));
-        effects.reset();
-        for (Effect effect : Effect.values()) assertFalse(effects.active(effect));
-    }
-
-    private void poison(int tick, int value, boolean hitsplat)
-    {
-        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(value);
-        if (hitsplat)
-        {
-            Hitsplat hit = mock(Hitsplat.class);
-            when(hit.getHitsplatType()).thenReturn(value < 1_000_000 ? HitsplatID.POISON : HitsplatID.VENOM);
-            effects.hit(hit);
-        }
-        tick(tick);
-    }
-
-    @Test
-    public void poisonTimerWaitsForAHitAfterLogin()
-    {
-        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
-        poison(5, 20, false);
-        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.POISON));
-        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.DISEASE));
-        // A stronger poison says nothing about the time.
-        poison(7, 30, false);
-        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.POISON));
-        poison(9, 29, false);
-        assertEquals(1, effects.remaining(Effect.POISON));
-        poison(10, 29, true);
-        assertEquals(30, effects.remaining(Effect.POISON));
-    }
-
-    @Test
-    public void onlyRealHitsRestartThePoisonTimer()
-    {
-        poison(1, 0, false);
-        poison(2, 20, false);
-        assertEquals(31, effects.remaining(Effect.POISON));
-        // Other attacks share the hitsplat.
-        poison(10, 20, true);
-        assertEquals(23, effects.remaining(Effect.POISON));
-        poison(12, 30, false);
-        assertEquals(21, effects.remaining(Effect.POISON));
-        poison(14, 1_000_000, false);
-        assertEquals(19, effects.remaining(Effect.VENOM));
-        assertFalse(effects.active(Effect.POISON));
-        poison(32, 1_000_001, false);
-        assertEquals(1, effects.remaining(Effect.VENOM));
-        poison(33, 1_000_001, true);
-        assertEquals(30, effects.remaining(Effect.VENOM));
-        // An antipoison turns venom into poison.
-        poison(43, 25, false);
-        assertEquals(20, effects.remaining(Effect.POISON));
-        // A late hit waits, and one without a hitsplat uses the usual delay.
-        poison(66, 25, false);
-        assertEquals(1, effects.remaining(Effect.POISON));
-        poison(67, 24, false);
-        poison(68, 24, false);
-        assertEquals(1, effects.remaining(Effect.POISON));
-        poison(69, 24, false);
-        assertEquals(29, effects.remaining(Effect.POISON));
-        poison(70, 24, false);
-        assertEquals(28, effects.remaining(Effect.POISON));
-        // Curing it ends the timer, and the next poison starts a new one.
-        poison(75, -5, false);
-        assertFalse(effects.active(Effect.POISON));
-        poison(80, 20, false);
-        assertEquals(31, effects.remaining(Effect.POISON));
-    }
-
-    @Test
-    public void poisonTimerCatchesUpAfterLag()
-    {
-        long[] seconds = {0};
-        effects.time = () -> seconds[0] * 1_000_000_000L;
-        poison(1, 0, false);
-        poison(2, 20, false);
-        // Five ticks passed in the game, but the client only counted one.
-        seconds[0] = 3;
-        poison(3, 20, false);
-        assertEquals(26, effects.remaining(Effect.POISON));
-        // The late ones can still arrive together.
-        poison(7, 20, false);
-        assertEquals(26, effects.remaining(Effect.POISON));
-        seconds[0] = 6;
-        poison(12, 20, false);
-        assertEquals(21, effects.remaining(Effect.POISON));
-    }
-
-    @Test
-    public void corruptionLearnsItsDrainIntervalAndBurnStartsUntimed()
-    {
-        when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(3);
-        tick(1);
-        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.CORRUPTION));
-        when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(3);
-        tick(2);
-        assertFalse(effects.active(Effect.CORRUPTION));
-
-        when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(0);
-        tick(10);
-        assertEquals(30, effects.remaining(Effect.CORRUPTION));
-        tick(14);
-        assertEquals(26, effects.remaining(Effect.CORRUPTION));
-        when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(1);
-        tick(15);
-        assertEquals(10, effects.remaining(Effect.CORRUPTION));
-
-        when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(0);
-        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
-        tick(16);
-        assertFalse(effects.active(Effect.CORRUPTION));
-        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
-    }
-
-    private void burn(int tick, int total, int burns)
-    {
-        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(total);
-        when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE)).thenReturn(burns);
-        tick(tick);
-    }
-
-    @Test
-    public void burnTimeFollowsTheLongestOfOverlappingBurns()
-    {
-        burn(1, 0, 0);
-        burn(2, 10, 1);
-        assertEquals(40, effects.remaining(Effect.BURN));
-        burn(6, 9, 1);
-        burn(8, 9, 1);
-        assertEquals(34, effects.remaining(Effect.BURN));
-        // A second burn of ten joins the nine left of the first.
-        burn(9, 19, 2);
-        assertEquals(37, effects.remaining(Effect.BURN));
-        for (int hit = 1; hit <= 9; hit++) burn(6 + 4 * hit, 19 - 2 * hit, hit == 9 ? 1 : 2);
-        assertEquals(4, effects.remaining(Effect.BURN));
-        burn(46, 0, 0);
-        assertFalse(effects.active(Effect.BURN));
-
-        // After login, overlapping burns can share the damage in several ways.
-        effects.reset();
-        burn(50, 12, 2);
-        assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
-        burn(54, 3, 1);
-        assertEquals(12, effects.remaining(Effect.BURN));
-    }
-
-    private void frozenMessage(ChatMessageType type)
-    {
-        ChatMessage message = new ChatMessage();
-        message.setType(type);
-        message.setMessage("<col=ef1020>You have been frozen!</col>");
-        effects.message(client, message);
-    }
-
-    @Test
-    public void freezeNeedsTheMessageForIceSpellsAndEndsOnMovement()
-    {
-        when(player.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 0));
-        tick(1);
-        when(player.hasSpotAnim(361)).thenReturn(true);
-        effects.graphic(client, player);
-        assertFalse(effects.active(Effect.FREEZE));
-        frozenMessage(ChatMessageType.PUBLICCHAT);
-        assertFalse(effects.active(Effect.FREEZE));
-        frozenMessage(ChatMessageType.GAMEMESSAGE);
-        assertEquals(8, effects.remaining(Effect.FREEZE));
-        tick(4);
-        assertEquals(5, effects.remaining(Effect.FREEZE));
-        when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
-        tick(5);
-        assertFalse(effects.active(Effect.FREEZE));
-
-        when(player.hasSpotAnim(361)).thenReturn(false);
-        when(client.getTickCount()).thenReturn(6);
-        frozenMessage(ChatMessageType.GAMEMESSAGE);
-        assertEquals(32, effects.remaining(Effect.FREEZE));
-        when(player.hasSpotAnim(367)).thenReturn(true);
-        effects.graphic(client, player);
-        assertEquals(24, effects.remaining(Effect.FREEZE));
-        tick(30);
-        assertFalse(effects.active(Effect.FREEZE));
-
-        when(player.hasSpotAnim(367)).thenReturn(false);
-        when(player.hasSpotAnim(179)).thenReturn(true);
-        effects.graphic(client, player);
-        assertFalse(effects.active(Effect.FREEZE));
-        tick(35);
-        effects.graphic(client, player);
-        tick(45);
-        effects.graphic(client, player);
-        assertEquals(14, effects.remaining(Effect.FREEZE));
-        frozenMessage(ChatMessageType.GAMEMESSAGE);
-        assertEquals(14, effects.remaining(Effect.FREEZE));
-        effects.death();
-        tick(46);
-        assertFalse(effects.active(Effect.FREEZE));
-    }
-
-    @Test
-    public void graspAndTentacleFreezesUseTheirOwnLengths()
-    {
-        int[][] hits = {{1857, 2, 2}, {1860, 3, 2}, {1863, 4, 2}, {341, 8, 5}};
-        int now = 10;
-        for (int[] hit : hits)
-        {
-            when(player.hasSpotAnim(hit[0])).thenReturn(true);
-            tick(now);
-            effects.graphic(client, player);
-            assertFalse(effects.active(Effect.FREEZE));
-            frozenMessage(ChatMessageType.GAMEMESSAGE);
-            assertEquals(hit[1], effects.remaining(Effect.FREEZE));
-            tick(now + hit[1]);
-            assertFalse(effects.active(Effect.FREEZE));
-            when(player.hasSpotAnim(hit[0])).thenReturn(false);
-            // The next bind only works once the immunity is over.
-            when(player.hasSpotAnim(179)).thenReturn(true);
-            tick(now + hit[1] + hit[2] - 1);
-            effects.graphic(client, player);
-            assertFalse(effects.active(Effect.FREEZE));
-            tick(now + hit[1] + hit[2]);
-            effects.graphic(client, player);
-            assertTrue(effects.active(Effect.FREEZE));
-            when(player.hasSpotAnim(179)).thenReturn(false);
-            effects.death();
-            now += 20;
-        }
-    }
 }
