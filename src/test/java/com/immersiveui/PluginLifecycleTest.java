@@ -15,6 +15,7 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Hitsplat;
 import net.runelite.api.Player;
+import net.runelite.api.events.GameTick;
 import net.runelite.api.events.HitsplatApplied;
 import net.runelite.api.events.PostClientTick;
 import net.runelite.api.gameval.InterfaceID;
@@ -565,10 +566,13 @@ public class PluginLifecycleTest
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")).thenReturn("true");
+        boolean[] icons = {false};
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
         {
             public MouseText mouseText() { return MouseText.HIDE_ALL; }
+            public boolean debuffIcons() { return icons[0]; }
+            public boolean panelPreview() { return true; }
         });
         OverlayManager overlays = mock(OverlayManager.class);
         ClientThread thread = mock(ClientThread.class);
@@ -631,6 +635,13 @@ public class PluginLifecycleTest
         bus.post(hit);
         plugin.hud.combat.sample(client);
         assertTrue(plugin.hud.fighting());
+        // The preview needs the icons.
+        for (boolean shown : new boolean[]{false, true, false})
+        {
+            icons[0] = shown;
+            bus.post(new GameTick());
+            assertEquals(shown, plugin.effects.preview());
+        }
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL);
         when(client.isResized()).thenReturn(false);
         bus.post(new PostClientTick());

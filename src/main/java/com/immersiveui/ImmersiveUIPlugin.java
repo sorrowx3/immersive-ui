@@ -48,7 +48,7 @@ public class ImmersiveUIPlugin extends Plugin
     GameHud hud;
     private ChatFeed feed;
     private HudOverlay overlay;
-    private StatusEffects effects;
+    StatusEffects effects;
     private NativeHealthBar nativeBar;
     private CharacterBars characterBars;
     private HitpointsBars hitpointsBars;
@@ -193,7 +193,8 @@ public class ImmersiveUIPlugin extends Plugin
             hud.effects.sample(client);
             orbGroup.saveOffset();
             hud.combat.sample(client);
-            effects.sample(client, config.panelPreview());
+            // Without the icons, nothing would mark the example colours.
+            effects.sample(client, config.debuffIcons() && config.panelPreview());
         }
     }
 
