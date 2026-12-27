@@ -141,9 +141,7 @@ final class OrbLayout
         Widget side = client.getWidget(modern ? ToplevelPreEoc.SIDE_BACKGROUND : ToplevelOsrsStretch.SIDE_MENU);
         if (side == null || side.getWidth() <= 0) return null;
         if (modern && outer) side = PanelBars.panelFrame(side);
-        Rectangle panel = tabs.classicPanel();
-        return panel != null ? new Rectangle(panel)
-            : new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
+        return new Rectangle(origin(side), new Dimension(side.getWidth(), side.getHeight()));
     }
 
     Point panelAnchor(Rectangle box)

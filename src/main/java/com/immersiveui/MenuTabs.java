@@ -36,7 +36,8 @@ final class MenuTabs
         vertical = new VerticalTabs(client, changes);
     }
 
-    void update(boolean modern, boolean closed, boolean fighting, boolean idleHide, boolean show)
+    /** Resizable Modern only. Classic keeps its own rows. */
+    void update(boolean closed, boolean fighting, boolean idleHide, boolean show)
     {
         TabPreset preset = idleHide ? TabPreset.HIDE_ALL : show ? TabPreset.NATIVE : config.tabPreset();
         boolean combat = preset == TabPreset.HIDE_ALL || preset == TabPreset.HIDE_COMBAT;
@@ -51,18 +52,15 @@ final class MenuTabs
         hidden[7] = social || config.clanTab().hide(closed, fighting);
         hidden[8] = social || config.accountTab().hide(closed, fighting);
         hidden[9] = social || config.friendsTab().hide(closed, fighting);
-        hidden[10] = social; // Only Classic has a logout tab in this row.
         hidden[11] = social || config.settingsTab().hide(closed, fighting);
         hidden[12] = social || config.emotesTab().hide(closed, fighting);
         hidden[13] = social || config.musicTab().hide(closed, fighting);
-        Row top = modern ? MODERN_TOP : CLASSIC_TOP;
-        Row bottom = modern ? MODERN_BOTTOM : CLASSIC_BOTTOM;
         if (config.tabLayout() != ImmersiveUIConfig.TabLayout.NATIVE && !idleHide)
         {
-            vertical.prepare(top, bottom, modern, hidden, config);
+            vertical.prepare(MODERN_TOP, MODERN_BOTTOM, hidden, config);
         }
-        row(top, 0, modern);
-        row(bottom, 7, modern);
+        row(MODERN_TOP, 0);
+        row(MODERN_BOTTOM, 7);
     }
 
     /** The canvas area of each row or column of buttons that still shows. */
@@ -85,7 +83,7 @@ final class MenuTabs
         return groups;
     }
 
-    private void row(Row row, int first, boolean rightAligned)
+    private void row(Row row, int first)
     {
         int count = row.count();
         int removed = 0;
@@ -122,14 +120,13 @@ final class MenuTabs
             Widget stone = client.getWidget(row.stone + i);
             if (stone == null) continue;
             // The physical order of the social buttons can differ from
-            // their widget IDs. Only remove gaps on the anchored side.
+            // their widget IDs. Rows are anchored on the right.
             Rectangle original = changes.original(stone);
             int shift = 0;
             for (int j = 0; j < gapCount; j++)
             {
                 Rectangle gap = gaps[j];
-                if (rightAligned && gap.x > original.x) shift += gap.width;
-                if (!rightAligned && gap.x < original.x) shift -= gap.width;
+                if (gap.x > original.x) shift += gap.width;
             }
             if (shift == 0) continue;
             original.x += shift;

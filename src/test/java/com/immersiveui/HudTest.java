@@ -1319,162 +1319,48 @@ public class HudTest
     }
 
     @Test
-    public void classicFreeTabsAdaptToChangingPanelProtection()
+    public void classicKeepsItsTabsWhateverTheTabSettings()
     {
         when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabLayout tabLayout() { return TabLayout.FREE_MOVEMENT; }
-        });
-        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
-        Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
-        widget(ToplevelOsrsStretch.STONE0, top, 0, 0, 33, 36);
-        when(menu.getStaticChildren()).thenReturn(new Widget[]{top});
-        hud.update();
-        assertFalse(hud.menuTabs.vertical.active());
-        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
-        when(menu.getStaticChildren()).thenReturn(new Widget[]{top, content});
-        hud.update();
-        assertFalse(hud.menuTabs.vertical.active());
-        verify(content, never()).setNoClickThrough(anyBoolean());
-        content.setNoClickThrough(true);
-        hud.update();
-        assertTrue(hud.menuTabs.vertical.active());
-        menu.setNoClickThrough(true);
-        hud.update();
-        assertFalse(hud.menuTabs.vertical.active());
-        assertEquals(241, menu.getWidth());
-        assertEquals(new Point(684, 302), OrbLayout.origin(content));
-        hud.reset();
-        assertTrue(menu.getNoClickThrough() && content.getNoClickThrough());
-        verify(menu, never()).setNoClickThrough(false);
-        verify(content, never()).setNoClickThrough(false);
-    }
-
-    @Test
-    @SuppressWarnings("deprecation")
-    public void classicInventoryStaysInPlaceThroughoutOverlayLayoutAndFollowsNativeDrags()
-    {
-        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
-        for (TabLayout layout : new TabLayout[]{TabLayout.VERTICAL_LEFT, TabLayout.VERTICAL_RIGHT, TabLayout.FREE_MOVEMENT})
+        for (TabLayout layout : TabLayout.values())
         {
             hud = new GameHud(client, new ImmersiveUIConfig()
             {
                 public TabLayout tabLayout() { return layout; }
+                public TabPreset tabPreset() { return TabPreset.HIDE_ALL; }
+                public boolean hideTabsIdle() { return true; }
+                public Visibility skillsTab() { return Visibility.HIDDEN; }
+                public Visibility settingsTab() { return Visibility.IN_COMBAT; }
             });
+            when(client.getMouseIdleTicks()).thenReturn(Integer.MAX_VALUE);
+            when(client.getKeyboardIdleTicks()).thenReturn(Integer.MAX_VALUE);
             Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
-            Widget row = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
-            Widget tab = widget(ToplevelOsrsStretch.STONE0, row, 0, 0, 33, 36);
+            Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
+            Widget bottom = widget(ToplevelOsrsStretch.SIDE_BOTTOM, menu, 0, 298, 241, 37);
+            Widget strip = widget(ToplevelOsrsStretch.SIDE_MENU_GRAPHIC5, top, 0, 0, 241, 37);
             Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
-            Widget item = widget(12345, content, 10, 7, 28, 28);
-            Widget filler = widget(ToplevelOsrsStretch.SIDE_MENU_GRAPHIC1, menu, 2, 37, 26, 261);
             content.setNoClickThrough(true);
-            when(menu.getStaticChildren()).thenReturn(new Widget[]{row, content, filler});
-            ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
-            MapBoundsPass before = new MapBoundsPass(plugin, hud, true);
-            MapBoundsPass after = new MapBoundsPass(plugin, hud, false);
-            hud.update();
-            assertTrue(hud.menuTabs.vertical.active());
-            Point tabPosition = OrbLayout.origin(tab);
-            for (int i = 0; i < 3; i++)
+            when(menu.getStaticChildren()).thenReturn(new Widget[]{top, bottom, content});
+            for (int i = 0; i < 7; i++)
             {
-                assertEquals(new Point(694, 309), OrbLayout.origin(item));
-                before.render(null);
-                assertEquals(new Point(684, 302), OrbLayout.origin(content));
-                assertEquals(new Point(694, 309), OrbLayout.origin(item));
-                assertEquals(new Point(661, 302), OrbLayout.origin(filler));
-                after.render(null);
-                assertEquals(new Point(694, 309), OrbLayout.origin(item));
-                assertEquals(tabPosition, OrbLayout.origin(tab));
+                widget(ToplevelOsrsStretch.STONE0 + i, top, 33 * i, 0, 33, 36);
+                widget(ToplevelOsrsStretch.ICON0 + i, top, 33 * i + 3, 3, 27, 30);
+                widget(ToplevelOsrsStretch.STONE7 + i, bottom, 33 * i, 0, 33, 36);
+                widget(ToplevelOsrsStretch.ICON7 + i, bottom, 33 * i + 3, 3, 27, 30);
             }
-            before.render(null);
-            menu.setRelativeX(400);
-            menu.setRelativeY(100);
-            assertEquals(new Point(435, 144), OrbLayout.origin(item));
-            after.render(null);
-            assertEquals(new Point(435, 144), OrbLayout.origin(item));
-            assertEquals(tabPosition, OrbLayout.origin(tab));
-            assertEquals(new Rectangle(400, 100, 241, 335), hud.menuTabs.vertical.classicPanel());
-            hud.suspend();
-            assertEquals(new Point(435, 144), OrbLayout.origin(item));
-            assertTrue(content.getNoClickThrough());
-        }
-    }
-
-    @Test
-    public void classicFallsBackIfClickProtectionChangesDuringOverlayLayout()
-    {
-        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabLayout tabLayout() { return TabLayout.FREE_MOVEMENT; }
-        });
-        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
-        Widget row = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
-        widget(ToplevelOsrsStretch.STONE0, row, 0, 0, 33, 36);
-        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
-        content.setNoClickThrough(true);
-        when(menu.getStaticChildren()).thenReturn(new Widget[]{row, content});
-        hud.update();
-        assertTrue(hud.menuTabs.vertical.active());
-        hud.menuTabs.vertical.overlayBounds(true);
-        menu.setNoClickThrough(true);
-        hud.menuTabs.vertical.overlayBounds(false);
-        assertFalse(hud.menuTabs.vertical.active());
-        assertEquals(241, menu.getWidth());
-        assertEquals(new Point(684, 302), OrbLayout.origin(content));
-        assertTrue(menu.getNoClickThrough());
-        menu.setNoClickThrough(false);
-        hud.update();
-        assertTrue(hud.menuTabs.vertical.active());
-    }
-
-    @Test
-    public void classicVerticalPreservesPanelAndFillerAndWrapsAboveChat()
-    {
-        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabLayout tabLayout() { return TabLayout.VERTICAL_LEFT; }
-        });
-        Widget menu = widget(ToplevelOsrsStretch.SIDE_MENU, null, 659, 265, 241, 335);
-        Widget top = widget(ToplevelOsrsStretch.SIDE_TOP, menu, 0, 0, 241, 37);
-        Widget bottom = widget(ToplevelOsrsStretch.SIDE_BOTTOM, menu, 0, 298, 241, 37);
-        Widget content = widget(ToplevelOsrsStretch.SIDE_CONTAINER, menu, 25, 37, 190, 261);
-        Widget filler = widget(ToplevelOsrsStretch.SIDE_MENU_GRAPHIC1, menu, 2, 37, 26, 261);
-        content.setNoClickThrough(true);
-        when(menu.getStaticChildren()).thenReturn(new Widget[]{top, bottom, content, filler});
-        Widget chat = widget(Chatbox.CHATAREA, null, 0, 435, 519, 165);
-        for (int i = 0; i < 7; i++)
-        {
-            widget(ToplevelOsrsStretch.STONE0 + i, top, 33 * i, 0, 33, 36);
-            widget(ToplevelOsrsStretch.STONE7 + i, bottom, 33 * i, 0, 33, 36);
-        }
-        for (int i = 0; i < 2; i++)
-        {
             hud.update();
-            assertEquals(new Point(0, 0), OrbLayout.origin(top));
-            assertEquals(new Point(33, 0), OrbLayout.origin(bottom));
-            assertEquals(new Point(684, 302), OrbLayout.origin(content));
-            assertTrue(content.getNoClickThrough());
-            verify(menu, never()).setNoClickThrough(anyBoolean());
-            assertEquals(new Point(661, 302), OrbLayout.origin(filler));
-            assertEquals(new Rectangle(659, 265, 241, 335), hud.menuTabs.vertical.classicPanel());
-            hud.menuTabs.vertical.overlayBounds(true);
+            assertFalse(hud.menuTabs.vertical.active());
+            assertFalse(hidden(top) || hidden(bottom) || hidden(strip));
             assertEquals(new Point(659, 265), OrbLayout.origin(menu));
-            hud.menuTabs.vertical.overlayBounds(false);
-            assertEquals(new Point(684, 302), OrbLayout.origin(content));
+            assertEquals(241, menu.getWidth());
+            for (int i = 0; i < 7; i++)
+            {
+                for (int id : new int[]{ToplevelOsrsStretch.STONE0, ToplevelOsrsStretch.ICON0, ToplevelOsrsStretch.STONE7, ToplevelOsrsStretch.ICON7})
+                    assertFalse(hidden(widgets.get(id + i)));
+                assertEquals(new Point(659 + 33 * i, 265), OrbLayout.origin(widgets.get(ToplevelOsrsStretch.STONE0 + i)));
+                assertEquals(new Point(659 + 33 * i, 563), OrbLayout.origin(widgets.get(ToplevelOsrsStretch.STONE7 + i)));
+            }
         }
-        chat.setHidden(true);
-        hud.update();
-        assertEquals(new Point(0, 252), OrbLayout.origin(bottom));
-        hud.suspend();
-        assertEquals(new Point(659, 265), OrbLayout.origin(menu));
-        assertEquals(241, menu.getWidth());
-        assertTrue(content.getNoClickThrough());
-        verify(content, never()).setNoClickThrough(false);
-        assertEquals(new Point(659, 563), OrbLayout.origin(bottom));
-        assertEquals(new Point(684, 302), OrbLayout.origin(content));
     }
 
     @Test
@@ -1622,43 +1508,6 @@ public class HudTest
         assertEquals(0, strip.getRelativeX());
         assertEquals(231, strip.getWidth());
         assertFalse(hidden(combat));
-    }
-
-    @Test
-    public void classicGroupAndIndividualRulesUseTheirOwnSlots()
-    {
-        TabPreset[] preset = {TabPreset.HIDE_COMBAT};
-        hud = new GameHud(client, new ImmersiveUIConfig()
-        {
-            public TabPreset tabPreset() { return preset[0]; }
-            public Visibility settingsTab() { return Visibility.HIDDEN; }
-            public Visibility logoutX() { return Visibility.HIDDEN; }
-        });
-        int[][] layouts = {
-            {InterfaceID.TOPLEVEL_OSRS_STRETCH, InterfaceID.ToplevelOsrsStretch.SIDE_TOP,
-                InterfaceID.ToplevelOsrsStretch.STONE10, InterfaceID.ToplevelOsrsStretch.ICON10,
-                InterfaceID.ToplevelOsrsStretch.STONE11, InterfaceID.ToplevelOsrsStretch.SIDE_BOTTOM}
-        };
-        for (int[] layout : layouts)
-        {
-            when(client.getTopLevelInterfaceId()).thenReturn(layout[0]);
-            Widget row = widget(layout[1], null, 0, 0, 210, 32);
-            Widget bottom = widget(layout[5], null, 0, 300, 210, 32);
-            Widget logout = widget(layout[2], bottom, 90, 0, 30, 32);
-            Widget icon = widget(layout[3], bottom, 95, 5, 20, 20);
-            Widget settings = widget(layout[4], bottom, 120, 0, 30, 32);
-            preset[0] = TabPreset.HIDE_COMBAT;
-            hud.update();
-            assertTrue(hidden(row) && hidden(settings));
-            assertFalse(hidden(logout) || hidden(icon));
-            preset[0] = TabPreset.HIDE_SOCIAL;
-            hud.update();
-            assertFalse(hidden(row));
-            assertTrue(hidden(bottom) && hidden(logout) && hidden(icon));
-            hud.suspend();
-            assertEquals(120, settings.getRelativeX());
-            assertFalse(hidden(row) || hidden(logout) || hidden(icon));
-        }
     }
 
     @Test
@@ -2200,7 +2049,9 @@ public class HudTest
             Widget chat = widget(Chatbox.CHATAREA, null, 0, 400, 500, 130);
             Widget tab = widget(modern ? ToplevelPreEoc.STONE5 : ToplevelOsrsStretch.STONE5, null, 600, 300, 33, 36);
             hud.update();
-            for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertTrue(hidden(w));
+            for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat}) assertTrue(hidden(w));
+            // Classic keeps its tabs.
+            assertEquals(modern, hidden(tab));
             assertFalse(hidden(xp));
             fight(10, true);
             for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertFalse(hidden(w));
@@ -2209,7 +2060,8 @@ public class HudTest
             fight(27, false);
             for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertFalse(hidden(w));
             fight(28, false);
-            for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat, tab}) assertTrue(hidden(w));
+            for (Widget w : new Widget[]{hp, prayer, run, spec, map, chat}) assertTrue(hidden(w));
+            assertEquals(modern, hidden(tab));
         }
     }
 

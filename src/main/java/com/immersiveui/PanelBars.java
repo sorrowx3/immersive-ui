@@ -292,7 +292,7 @@ final class PanelBars
         int width = font.stringWidth(text);
         int height = font.getAscent() + font.getDescent();
         int x = HudMath.fit(r.x + (r.width - width) / 2, width + 1, cw);
-        int y = HudMath.fit(r.y + (bar.vertical() ? 1 : (r.height - height) / 2), height + 1, ch) + font.getAscent();
+        int y = HudMath.fit(r.y + (r.height - height) / 2, height + 1, ch) + font.getAscent();
         g.setColor(Color.BLACK);
         g.drawString(text, x + 1, y + 1);
         g.setColor(Color.WHITE);
