@@ -53,6 +53,8 @@ The minimap, compass, chat box and each tab and button have their own visibility
 | With panel | While the Modern side panel is open. No effect in Classic. |
 | In combat | While you fight, in both resizable layouts. |
 
+In Resizable Classic, the tabs always show and these options have no effect on them.
+
 **In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
 <img src="media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
@@ -87,13 +89,13 @@ The minimap, compass, chat box and each tab and button have their own visibility
 
 <img src="media/tabs.jpg" width="642" alt="Side panel tabs in their original rows, in one column at the left edge, and split into two separate columns">
 
-*Illustration: the choices under **Side** in Resizable Classic. **Right** is the same column on the other side.*
+*Mock-up: the choices under **Side**, made from the game's tab artwork. **Right** is a column on the other side.*
 
-In **Side panel tabs**, choose what to hide under **Hide a group**. **None** uses only your individual choices. **All tabs**, **Combat to spellbook** and **Clan to music** also hide that group. In Resizable Classic, the logout tab follows the clan group. In Modern, use **Minimap & indicators → Logout X (Modern)** to control the X independently of hidden groups and idle hiding.
+These settings only work in **Resizable Modern**. **Resizable Classic** always shows the game's own tabs in their original rows. Your settings stay saved for when you switch back.
 
-**Side** starts on **Native**. Choose **Left** or **Right** to stack the buttons along the chosen side of the game view. The right column moves inward to clear the side panel, minimap and nearby orbs. If a single column is too tall or would overlap the open chat box on the left, the two groups sit side by side. Modern keeps its logout X beside the minimap.
+In **Side panel tabs**, choose what to hide under **Hide a group**. **None** uses only your individual choices. **All tabs**, **Combat to spellbook** and **Clan to music** also hide that group. Use **Minimap & indicators → Logout X (Modern)** to control the logout X independently of hidden groups and idle hiding.
 
-**Resizable Classic** keeps the native rows if the outer panel blocks clicks or the inventory cannot block clicks independently. This protects empty slots and gaps from clicks that could move your character. The plugin remembers your preferred side and still applies tab visibility settings. When you drag the Classic panel, the inventory and its side fillers follow the panel together.
+**Side** starts on **Native**. Choose **Left** or **Right** to stack the buttons along the chosen side of the game view. The right column moves inward to clear the side panel, minimap and nearby orbs. If a single column is too tall or would overlap the open chat box on the left, the two groups sit side by side. The logout X stays beside the minimap.
 
 Choose **Side panel tabs → Side → Free movement** for two movable vertical groups. **Combat to spellbook** and **Clan to music** start side by side at the top left. Alt-drag each group separately. RuneLite saves each position, and Alt-right-click resets just that group.
 
@@ -129,7 +131,7 @@ Vertical bars fill upwards and span the full height. Horizontal bars fill from l
 
 When upgrading from 1.3, the plugin imports the left and right meters with their colours. If both sides showed the same meter, the left one wins. The previous default **Strength** updates to the new default.
 
-**Visibility** starts on **Always**, which keeps the bars visible whenever the panel is open. **In combat** shows them only while you fight. A profile that used the earlier **Hide after combat delay** switches to **In combat**. **Numbers** starts off.
+**Visibility** starts on **Always**, which keeps the bars visible whenever the panel is open. **In combat** shows them only while you fight. A profile that used the earlier **Hide after combat delay** switches to **In combat**. **Numbers** starts off, and shows each value in the middle of its bar.
 
 ## Overhead bars
 
@@ -271,8 +273,8 @@ With **Show typing input** on, your draft appears next to a blinking `>` below t
 
 | Feature | Resizable Modern | Resizable Classic |
 | --- | --- | --- |
-| Orbs, chat and tab visibility | Yes | Yes |
-| Vertical and movable tabs | Yes | Requires independent inventory click protection |
+| Orb and chat visibility | Yes | Yes |
+| Hiding and moving tabs | Yes | No |
 | Overhead bars and debuff icons | Yes | Yes |
 | Side panel bars and effects | Panel edges | Vertical bars fit the side pillars |
 | **With panel** visibility and minimap logout X | Yes | No |
@@ -289,14 +291,14 @@ To try a different RuneLite version, pass `-PruneLiteVersion=<version>` to both 
 
 1. Resize both supported layouts. Check that the logout X setting only affects Modern. Switch to Fixed Classic and verify that the native interface returns and Immersive UI no longer responds to shortcuts.
 2. Try all three frame styles and check that Fixed Classic keeps its original frame. Drag the map and orbs separately and drop the orbs into a snap zone using **Free movement**. Reset the orbs, choose **Side panel**, try each **Side**, then move the panel. Check the orb menus, click targets and the space between the orbs and the minimap. Switch weapons and verify that the special attack orb never displays artwork the game has removed.
-3. Switch the tabs between **Left**, **Right** and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
+3. In Resizable Modern, switch the tabs between **Left**, **Right** and **Free movement**. Drag and reset each tab group separately. Hide an individual tab and confirm the remaining buttons open the expected panels.
 4. Check each bar edge in both resizable layouts. In Classic, make sure the vertical bars stay between the tab rows. Try a combat timeout and a breathing threshold.
 5. Hide chat, type a draft, then open a dialogue or amount prompt. Check that the game prompt takes priority. Then close chat by clicking its open tab. Check that the chat shortcut only hides and shows the tabs, and that clicking a tab opens chat again.
 6. Try each minimap inclusion switch separately. Hide the minimap and chat box with their shortcuts, with the panel open, then closed. Type a draft and receive a message, and check that both show while the chat box stays hidden. Check that inventory clicks still work, the panel stays where you left it and prompts remain usable. Suspend the plugin and check the original controls.
 7. With the minimap hidden by the plugin, enter an area where the game restricts the map. Toggle it back on and suspend the plugin. The game’s restriction should remain in effect.
-8. In Resizable Classic, try the tabs on both sides and with free movement. Drag the inventory panel, then check empty inventory slots, gaps and panel edges for unintended movement in the world. If the inventory needs its parent to block clicks, check that the tabs stay in their native rows. Otherwise, check that the gap between the detached column and the panel still accepts world clicks.
+8. In Resizable Classic, hide a group of tabs and try each **Side**. Check that the tabs stay as the game shows them, then switch to Modern and check that your settings apply. Drag the Classic panel and check that the bars and orbs beside it follow.
 9. Set an orb, the minimap and the chat box to **In combat**. Fight something, switch targets, then stop. Check that they stay visible while you switch and hide after the delay.
-10. Enable **Side panel tabs → Hide when idle**, set **Idle after** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
+10. In Resizable Modern, enable **Side panel tabs → Hide when idle**, set **Idle after** to 5 and wait. Check that the tabs hide, then move the mouse and check that they return.
 11. Hide chat and have someone send you a trade request. Check that it appears once, in purple. Then compare a coloured game message, such as a drop, with the chat box, and type drafts starting with `/`, `//` and `///` to check that the text changes colour.
 12. With a resource pack active, choose Black cells and check the icons and fills. Switch packs and check that they follow.
 13. Enable **Overhead bars → Show bars**, then **Debuff icons → Beside overhead bars** and **Around side panel**. Attack with a tall weapon and check that the bars and icons follow the model, then turn **Fixed position** on and check that they stay still. Turn on a protection prayer and check that its icon stays visible. Get poisoned and get frozen, and compare each icon and time with the game. Check that poison changes the hitpoints colour and that a freeze does not. Try each **Side** with the orbs on the same side, then close the side panel and check that the icons stay.
