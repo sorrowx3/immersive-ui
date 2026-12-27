@@ -55,7 +55,19 @@ The minimap, compass, chat box and each tab and button have their own visibility
 
 **In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** and **Show in combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
+<img src="media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
+
+*Illustration: overhead bars, orbs and side panel bars on **In combat**. The countdown is sped up.*
+
 ## A compact starting layout
+
+<img src="media/frames.jpg" width="636" alt="Three in-game screenshots of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
+
+*In game: the three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
+
+<img src="media/orb-cells.png" width="574" alt="Stone strip and Black cells above the side panel and on its left, each showing hitpoints, prayer, run energy and special attack">
+
+*Illustration: **Stone strip** and **Black cells** above the side panel and on its left.*
 
 - In either resizable layout, under **Minimap & indicators → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
@@ -72,6 +84,10 @@ The minimap, compass, chat box and each tab and button have their own visibility
 - Under **Minimap & indicators**, the multicombat icon and grave indicator stay visible by default. Hiding them removes useful warnings.
 
 ## Side panel tabs
+
+<img src="media/tabs.jpg" width="642" alt="Side panel tabs in their original rows, in one column at the left edge, and split into two separate columns">
+
+*Illustration: the choices under **Side** in Resizable Classic. **Right** is the same column on the other side.*
 
 In **Side panel tabs**, choose what to hide under **Hide a group**. **None** uses only your individual choices. **All tabs**, **Combat to spellbook** and **Clan to music** also hide that group. In Resizable Classic, the logout tab follows the clan group. In Modern, use **Minimap & indicators → Logout X (Modern)** to control the X independently of hidden groups and idle hiding.
 
@@ -94,6 +110,10 @@ Hiding a tab keeps its panel available through in-game shortcuts. Set those up f
 
 ## Side panel bars
 
+<img src="media/side-panel-bars.png" width="228" alt="Prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+
+*Illustration: the four-bar layout below with **Numbers** on, and Black cells above the panel.*
+
 In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → Show bars**. Both layouts use the same settings. Each meter has a choice of **Left**, **Right**, **Top**, **Bottom** or **Off**. To frame the panel with four bars, use these settings.
 
 | Meter | Default | Four-bar layout |
@@ -113,7 +133,11 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 ## Overhead bars
 
-Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 40 by 10 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. They turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
+<img src="media/overhead.png" width="412" alt="Four bars above a character, next to hitpoints bars over a monster, a large monster, a monster without a known maximum and another player">
+
+*Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
+
+Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 40 by 10 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
 
 The bars follow the height of your character's model, which changes with animations and tall weapons. Turn on **Fixed position** to keep them at one height above your tile. **Raise** moves the bars up or down in both modes, and starts at 5 pixels up. Overhead prayers and skulls stay visible, so fixed bars move up once if an icon would be underneath them.
 
@@ -137,6 +161,10 @@ If another plugin changes the same native bars, turn that off while you use this
 
 ## Orb & bar colours
 
+<img src="media/state-colours.png" width="471" alt="An orb and an overhead bar in the usual colour of each stat, with its state colours beside it: poison, venom and disease, an active prayer, run on and stamina, and special attack switched on or missing">
+
+*Illustration: the default colour of each stat on the left, and its **State colours** beside it.*
+
 Each stat has one colour, shared by its orb, side panel bar and overhead bar. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with muted versions of the game's orb colours, and you can pick any other colour and opacity. The hitpoints colour also applies to the bars over monsters and other players. **Native** orbs are drawn by the game and keep its colours.
 
 If your resource pack has its own orbs, a setting left on its default uses the pack's colour. To go back to the default, right-click the setting's name and choose **Reset**.
@@ -154,6 +182,10 @@ Profiles with the earlier, brighter defaults switch to the muted ones once. Colo
 
 ## Bar effects
 
+<img src="media/bar-effects.gif" width="342" alt="Animation of low hitpoints breathing on an overhead bar and a side panel bar, and a line sweeping across a prayer bar">
+
+*Illustration: **Breathing** on low hitpoints in both places, and the prayer bar tick.*
+
 Bars can warn you when a value passes its threshold. **Side panel bars** and **Overhead bars** each have their own choice:
 
 - **Breathing** slowly tints the whole bar in its own colour and lets it fade again. It also shows on a bar that is almost empty. The side panel bars start with this.
@@ -169,12 +201,20 @@ The overhead bars breathe for hitpoints and prayer only. Run energy and special 
 
 ## Debuff icons
 
+<img src="media/debuff-icons.gif" width="440" alt="Animation of teleblock, venom, freeze and burn icons appearing beside the overhead bars and above the side panel, counting down and leaving">
+
+*Illustration: icons appear as debuffs start, count down and leave.*
+
 An icon shows for each debuff on your own character. Choose where under **Debuff icons**. Both places start off, and you can use them together:
 
 - **Beside overhead bars** shows a row to the right of your own bars. It needs **Overhead bars → Show bars**, and hides whenever the bars do. The icons are as tall as two bars, up to 24 pixels, and the bars never move for them.
 - **Around side panel** shows the icons next to the side panel, with or without the status orbs. They stay while the panel is closed.
 
 **Side** chooses where they go around the side panel. **Above** and **Below** show a row that starts at the left edge, with each time under its icon. **Left** and **Right** show a column that starts level with the top, with the times on the outside. The space is the same as for the status orbs, set with **General → Side panel spacing**. The icons sit outside the orbs and menu tabs on the same side, and that space stays reserved while the orbs are hidden for a moment, such as outside combat. If the icons do not fit on screen, they use the opposite side. In the default layout the side panel touches the right edge of the screen, so **Right** shows on its left until you move the side panel.
+
+<img src="media/debuff-icons-panel.png" width="520" alt="Debuff icons as a row above the status orbs, and as a column to the left of the side panel">
+
+*Illustration: the icons on **Above** and **Left**.*
 
 **Timers** counts in seconds or game ticks, or shows only the icons. A time turns yellow for its last five seconds. A question mark means that the effect is active but its time is not known, which can happen when you log in part-way through. The space for a time has a fixed width, so the icons stay still while it counts down. When a debuff ends, the ones after it move up to close the gap.
 
@@ -195,7 +235,33 @@ If another plugin shows the same effects, turn them off in one place to avoid se
 
 ## Display and input
 
-**Chat** shows fading messages while the chat box is hidden. The defaults are ten wrapped lines, 20 seconds of visibility and a five-second fade. All five sources are enabled by default (**Game messages**, **Public chat**, **Friends & clan chat**, **Private chat** and **Trades & requests**). Game messages include those from other plugins, and private chat includes friend login notices. The feed can include messages that other filters would hide. Untick **Private chat** before streaming to keep incoming and outgoing private messages out of the feed. This doesn’t affect the game’s split private chat, which stays on screen when only the chat box is hidden. The feed stays in memory and clears on logout, suspension, settings changes or shutdown. With **Show typing input** enabled, your draft appears next to a blinking `>` below the feed, even when no messages are visible or **Show fading messages** is off. It clears when sent or erased. Drafts never enter the message history. Input prompts take priority. Turning off the option lets the plugin reveal the native chat box while you type.
+**Chat** shows fading messages while the chat box is hidden. Turn off **Only with chat hidden** to show them all the time.
+
+<img src="media/chat.gif" width="330" alt="Animation of chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
+
+*Illustration: example messages in the default colours, sped up.*
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Visible for | 20 seconds | How long each message stays before it fades |
+| Fade for | 5 seconds | How long the fade takes |
+| Maximum lines | 10 | Lines on screen, counting the extra lines of long messages |
+| Width | 450 | Where long messages wrap |
+| Left inset, Bottom inset | 14, 35 | Distance from the left and bottom edges of the game view |
+
+All five sources start on:
+
+- **Game messages**, which include those from other plugins
+- **Public chat**
+- **Friends & clan chat**
+- **Private chat**, which includes friend login notices
+- **Trades & requests**
+
+The feed can include messages that other filters would hide. It stays in memory and clears on logout, suspension, settings changes or shutdown.
+
+Untick **Private chat** before streaming to keep incoming and outgoing private messages out of the feed. This doesn’t affect the game’s split private chat, which stays on screen when only the chat box is hidden.
+
+With **Show typing input** on, your draft appears next to a blinking `>` below the feed, even when no messages are visible or **Show fading messages** is off. It clears when sent or erased, and never enters the message history. Input prompts take priority. If you turn it off, the plugin can show the native chat box while you type.
 
 **Chat colours** has its own section. Public chat, private chat, friend notices, friends chat, your clan, guest clans, Group Ironman, game messages, broadcasts, examine text and trade requests each have a colour, and player names are white. **Keep in-game colours** starts on, so any colour the game puts inside a message shows as it does in the chat box. Your draft takes the colour of the channel it will be sent to. Custom colours carry over when you upgrade.
 
