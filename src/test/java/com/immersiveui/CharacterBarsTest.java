@@ -91,7 +91,9 @@ public class CharacterBarsTest
         when(client.getEnergy()).thenReturn(10000);
         when(client.getVarpValue(VarPlayerID.SA_ENERGY)).thenReturn(1000);
         hud = new GameHud(client, config);
-        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, new GameSprites(client)));
+        GameSprites sprites = new GameSprites(client);
+        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, sprites),
+            new DebuffIcons(plugin, client, config, hud, effects, sprites));
     }
 
     /** Stand the player in the middle of an 800 by 600 view. */
@@ -514,12 +516,11 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void aSpentTeleblockIsImmunity()
+    public void aSpentTeleblockIsOver()
     {
         when(client.getVarbitValue(VarbitID.TELEBLOCK_CYCLES)).thenReturn(60);
         tick(1);
         assertFalse(effects.active(Effect.TELEBLOCK));
-        assertEquals(60, effects.remaining(Effect.TELEBLOCK_IMMUNITY));
     }
 
     @Test
@@ -625,7 +626,7 @@ public class CharacterBarsTest
     }
 
     @Test
-    public void corruptionLearnsItsDrainIntervalAndBurnKeepsItsDamage()
+    public void corruptionLearnsItsDrainIntervalAndBurnStartsUntimed()
     {
         when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(3);
         tick(1);
@@ -635,23 +636,19 @@ public class CharacterBarsTest
         assertFalse(effects.active(Effect.CORRUPTION));
 
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(0);
-        when(client.getVarbitValue(VarbitID.CORRUPTION_BASE_DAMAGE)).thenReturn(2);
         tick(10);
-        assertEquals(12, effects.amount(Effect.CORRUPTION));
         assertEquals(30, effects.remaining(Effect.CORRUPTION));
         tick(14);
         assertEquals(26, effects.remaining(Effect.CORRUPTION));
         when(client.getVarbitValue(VarbitID.CORRUPTION_CURRENT_ITERATIONS)).thenReturn(1);
         tick(15);
         assertEquals(10, effects.remaining(Effect.CORRUPTION));
-        assertEquals(10, effects.amount(Effect.CORRUPTION));
 
         when(client.getVarbitValue(VarbitID.CORRUPTION_TARGET_ITERATIONS)).thenReturn(0);
         when(client.getVarbitValue(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL)).thenReturn(8);
         tick(16);
         assertFalse(effects.active(Effect.CORRUPTION));
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
-        assertEquals(8, effects.amount(Effect.BURN));
     }
 
     private void burn(int tick, int total, int burns)
@@ -673,7 +670,6 @@ public class CharacterBarsTest
         // A second burn of ten joins the nine left of the first.
         burn(9, 19, 2);
         assertEquals(37, effects.remaining(Effect.BURN));
-        assertEquals(19, effects.amount(Effect.BURN));
         for (int hit = 1; hit <= 9; hit++) burn(6 + 4 * hit, 19 - 2 * hit, hit == 9 ? 1 : 2);
         assertEquals(4, effects.remaining(Effect.BURN));
         burn(46, 0, 0);
@@ -685,19 +681,6 @@ public class CharacterBarsTest
         assertEquals(StatusEffects.UNTIMED, effects.remaining(Effect.BURN));
         burn(54, 3, 1);
         assertEquals(12, effects.remaining(Effect.BURN));
-    }
-
-    @Test
-    public void poisonAndVenomKnowTheirNextHit()
-    {
-        int[][] hits = {{0, 0}, {-40, 0}, {1, 1}, {5, 1}, {6, 2}, {30, 6},
-            {1_000_000, 6}, {1_000_001, 8}, {1_000_007, 20}, {1_000_050, 20}};
-        for (int[] hit : hits)
-        {
-            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(hit[0]);
-            tick(1);
-            assertEquals(hit[1], effects.amount(hit[0] < 1_000_000 ? Effect.POISON : Effect.VENOM));
-        }
     }
 
     private void frozenMessage(ChatMessageType type)
@@ -722,10 +705,9 @@ public class CharacterBarsTest
         assertEquals(8, effects.remaining(Effect.FREEZE));
         tick(4);
         assertEquals(5, effects.remaining(Effect.FREEZE));
-        assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
         when(player.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
         tick(5);
-        assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
+        assertFalse(effects.active(Effect.FREEZE));
 
         when(player.hasSpotAnim(361)).thenReturn(false);
         when(client.getTickCount()).thenReturn(6);
@@ -736,14 +718,12 @@ public class CharacterBarsTest
         assertEquals(24, effects.remaining(Effect.FREEZE));
         tick(30);
         assertFalse(effects.active(Effect.FREEZE));
-        assertEquals(5, effects.remaining(Effect.FREEZE_IMMUNITY));
 
         when(player.hasSpotAnim(367)).thenReturn(false);
         when(player.hasSpotAnim(179)).thenReturn(true);
         effects.graphic(client, player);
         assertFalse(effects.active(Effect.FREEZE));
         tick(35);
-        assertFalse(effects.active(Effect.FREEZE_IMMUNITY));
         effects.graphic(client, player);
         tick(45);
         effects.graphic(client, player);
@@ -752,7 +732,7 @@ public class CharacterBarsTest
         assertEquals(14, effects.remaining(Effect.FREEZE));
         effects.death();
         tick(46);
-        assertFalse(effects.active(Effect.FREEZE) || effects.active(Effect.FREEZE_IMMUNITY));
+        assertFalse(effects.active(Effect.FREEZE));
     }
 
     @Test
@@ -770,8 +750,17 @@ public class CharacterBarsTest
             assertEquals(hit[1], effects.remaining(Effect.FREEZE));
             tick(now + hit[1]);
             assertFalse(effects.active(Effect.FREEZE));
-            assertEquals(hit[2], effects.remaining(Effect.FREEZE_IMMUNITY));
             when(player.hasSpotAnim(hit[0])).thenReturn(false);
+            // The next bind only works once the immunity is over.
+            when(player.hasSpotAnim(179)).thenReturn(true);
+            tick(now + hit[1] + hit[2] - 1);
+            effects.graphic(client, player);
+            assertFalse(effects.active(Effect.FREEZE));
+            tick(now + hit[1] + hit[2]);
+            effects.graphic(client, player);
+            assertTrue(effects.active(Effect.FREEZE));
+            when(player.hasSpotAnim(179)).thenReturn(false);
+            effects.death();
             now += 20;
         }
     }

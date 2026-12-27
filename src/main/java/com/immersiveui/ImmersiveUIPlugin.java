@@ -21,7 +21,6 @@ import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.ProfileChanged;
-import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.plugins.Plugin;
@@ -42,7 +41,6 @@ public class ImmersiveUIPlugin extends Plugin
     @Inject private KeyManager keys;
     @Inject private OverlayManager overlays;
     @Inject private ConfigManager settings;
-    @Inject private ItemManager items;
     @Inject private NPCManager npcs;
     @Inject private RenderCallbackManager visibility;
     @Inject private ImmersiveUIConfig config;
@@ -51,11 +49,10 @@ public class ImmersiveUIPlugin extends Plugin
     private ChatFeed feed;
     private HudOverlay overlay;
     private StatusEffects effects;
-    private BuffTracker buffs;
     private NativeHealthBar nativeBar;
     private CharacterBars characterBars;
     private HitpointsBars hitpointsBars;
-    private EffectPanels effectPanels;
+    private DebuffIcons debuffIcons;
     private OrbGroupOverlay orbGroup;
     private FreeGroupOverlay[] freeGroups;
     private MapBoundsPass beforeMap, afterMap;
@@ -76,20 +73,16 @@ public class ImmersiveUIPlugin extends Plugin
     protected void startUp()
     {
         upgradeSettings();
-        // The preview replaces your real effects, so it never outlasts a restart.
-        if ("true".equals(settings.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")))
-            settings.setConfiguration(ImmersiveUIConfig.GROUP, "panelPreview", false);
         hud = new GameHud(client, config);
         feed = new ChatFeed(config, client::macroExpand);
         effects = new StatusEffects();
-        buffs = new BuffTracker();
         nativeBar = new NativeHealthBar(client);
         GameSprites sprites = new GameSprites(client);
         MeterColours colours = new MeterColours(client, config, effects, sprites);
         overlay = new HudOverlay(this, client, config, hud, feed, colours);
-        characterBars = new CharacterBars(this, client, config, hud, colours);
+        debuffIcons = new DebuffIcons(this, client, config, hud, effects, sprites);
+        characterBars = new CharacterBars(this, client, config, hud, colours, debuffIcons);
         hitpointsBars = new HitpointsBars(this, client, config, characterBars, npcs, visibility);
-        effectPanels = new EffectPanels(this, client, config, hud, characterBars, effects, buffs, items, sprites);
         orbGroup = new OrbGroupOverlay(this, hud.orbs, settings);
         // Keep the original overlay IDs so existing profiles retain their saved positions.
         freeGroups = new FreeGroupOverlay[]{
@@ -121,7 +114,7 @@ public class ImmersiveUIPlugin extends Plugin
         overlays.add(overlay);
         overlays.add(hitpointsBars);
         overlays.add(characterBars);
-        overlays.add(effectPanels);
+        overlays.add(debuffIcons);
     }
 
     private HotkeyListener shortcut(Supplier<Keybind> binding, Runnable action, boolean always)
@@ -157,7 +150,7 @@ public class ImmersiveUIPlugin extends Plugin
         keys.unregisterKeyListener(pauseKey);
         keys.unregisterKeyListener(minimapKey);
         keys.unregisterKeyListener(chatKey);
-        overlays.remove(effectPanels);
+        overlays.remove(debuffIcons);
         overlays.remove(characterBars);
         overlays.remove(hitpointsBars);
         overlays.remove(overlay);
@@ -198,7 +191,6 @@ public class ImmersiveUIPlugin extends Plugin
             orbGroup.saveOffset();
             hud.combat.sample(client);
             effects.sample(client);
-            buffs.sample(client);
         }
     }
 
@@ -222,17 +214,12 @@ public class ImmersiveUIPlugin extends Plugin
     {
         if (!running || event.getActor() != client.getLocalPlayer()) return;
         effects.death();
-        buffs.death();
     }
 
     @Subscribe
     public void onChatMessage(ChatMessage event)
     {
-        if (running && resizable && !paused)
-        {
-            effects.message(client, event);
-            buffs.message(client, event);
-        }
+        if (running && resizable && !paused) effects.message(client, event);
         if (running && resizable && !paused && client.getGameState() == GameState.LOGGED_IN
             && MapWidgets.current(client) != null)
         {
@@ -249,7 +236,6 @@ public class ImmersiveUIPlugin extends Plugin
             nativeBar.sceneLoaded();
             return;
         }
-        if (event.getGameState() == GameState.HOPPING || event.getGameState() == GameState.LOGIN_SCREEN) buffs.hold();
         leaveLayout();
     }
 
@@ -260,7 +246,6 @@ public class ImmersiveUIPlugin extends Plugin
         nativeBar.show();
         feed.clear();
         effects.reset();
-        buffs.reset();
         paused = false;
     }
 

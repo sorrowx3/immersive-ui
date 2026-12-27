@@ -533,15 +533,15 @@ public class HudTest
     }
 
     @Test
-    public void orbsOfferTheSameSidesAsThePanels()
+    public void orbsOfferTheSameSidesAsTheDebuffIcons()
     {
-        // The orbs name the four sides like the panels do, in the same order.
+        // The orbs name the four sides like the debuff icons do, in the same order.
         List<String> sides = new java.util.ArrayList<>();
         for (ImmersiveUIConfig.OrbSide side : ImmersiveUIConfig.OrbSide.values())
             if (side.or(null) != null) sides.add(side.name());
-        List<String> panels = new java.util.ArrayList<>();
-        for (ImmersiveUIConfig.PanelSide side : ImmersiveUIConfig.PanelSide.values()) panels.add(side.name());
-        assertEquals(panels, sides);
+        List<String> icons = new java.util.ArrayList<>();
+        for (ImmersiveUIConfig.PanelSide side : ImmersiveUIConfig.PanelSide.values()) icons.add(side.name());
+        assertEquals(icons, sides);
 
         for (boolean modern : new boolean[]{true, false})
         {

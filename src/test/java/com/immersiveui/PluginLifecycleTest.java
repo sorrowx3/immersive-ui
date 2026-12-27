@@ -28,7 +28,6 @@ import net.runelite.client.config.ConfigSectionDescriptor;
 import net.runelite.client.config.Keybind;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.input.KeyListener;
-import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.NPCManager;
 import net.runelite.client.input.KeyManager;
 import net.runelite.client.ui.overlay.Overlay;
@@ -139,9 +138,9 @@ public class PluginLifecycleTest
         for (String key : new String[]{"mouseText", "actions", "combatSeconds"}) assertEquals("general", groups.get(key));
         for (String key : new String[]{"panelEffect", "overheadEffect", "glowStrength", "breathTicks"})
             assertEquals("effects", groups.get(key));
-        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "panels", "tracked", "chat", "chatColours"};
-        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 17, 13, 15, 14};
-        assertEquals(12, sections.size());
+        String[] order = {"general", "map", "tabs", "bars", "overhead", "colours", "effects", "debuffs", "chat", "chatColours"};
+        int[] sizes = {10, 12, 19, 10, 17, 6, 12, 4, 15, 14};
+        assertEquals(11, sections.size());
         for (int i = 0; i < order.length; i++)
         {
             String section = order[i];
@@ -149,19 +148,15 @@ public class PluginLifecycleTest
         }
         assertEquals("general", groups.get("includeOrbs"));
         assertEquals(ImmersiveUIConfig.MouseText.NATIVE, defaults.mouseText());
-        assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText() || defaults.panelBackground());
-        assertEquals(17, groups.values().stream().filter("panels"::equals).count());
-        assertFalse(defaults.characterBars() || defaults.buffPanel() || defaults.debuffPanel() || defaults.panelPreview());
+        assertFalse(defaults.characterRun() || defaults.characterSpecial() || defaults.playerText());
+        assertFalse(defaults.characterBars() || defaults.overheadIcons() || defaults.sideIcons());
         assertTrue(defaults.characterText());
         assertFalse(defaults.characterFixed());
         assertTrue(defaults.replaceBars());
         assertEquals(ImmersiveUIConfig.BarEffect.BREATHING, defaults.panelEffect());
         assertEquals(ImmersiveUIConfig.BarEffect.OFF, defaults.overheadEffect());
-        assertEquals(20, defaults.panelSize());
-        assertEquals(90, defaults.panelTransparency());
         assertEquals(40, defaults.characterWidth());
         assertEquals(10, defaults.characterBarHeight());
-        assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.panelVisibility());
         assertEquals(ImmersiveUIConfig.PanelVisibility.ALWAYS, defaults.characterVisibility());
         assertEquals(ImmersiveUIConfig.BarVisibility.ALWAYS, defaults.barsVisibility());
         assertEquals(40, defaults.characterTransparency());
@@ -391,15 +386,11 @@ public class PluginLifecycleTest
         when(settings.getConfiguration(group, "characterBarHeight")).thenReturn("14");
         when(settings.getConfiguration(group, "characterWidth")).thenReturn("54");
         when(settings.getConfiguration(group, "glowEnabled")).thenReturn("false");
-        when(settings.getConfiguration(group, "panelSize")).thenReturn("14");
         when(settings.getConfiguration(group, "characterFixed")).thenReturn("true");
-        when(settings.getConfiguration(group, "panelTransparency")).thenReturn("60");
-        when(settings.getConfiguration(group, "panelVisibility")).thenReturn("WITH_PANEL");
         LayoutSettings.upgrade(settings);
         when(settings.getConfiguration(group, "layoutImported")).thenReturn("true");
         when(settings.getConfiguration(group, "effectsImported")).thenReturn("true");
         when(settings.getConfiguration(group, "positionImported")).thenReturn("true");
-        when(settings.getConfiguration(group, "transparencyImported")).thenReturn("true");
         when(settings.getConfiguration(group, "overheadCompacted")).thenReturn("true");
         LayoutSettings.upgrade(settings);
         verify(settings, times(1)).setConfiguration(group, "barsVisibility", ImmersiveUIConfig.BarVisibility.IN_COMBAT);
@@ -408,21 +399,39 @@ public class PluginLifecycleTest
         verify(settings, times(1)).setConfiguration(group, "characterWidth", 40);
         verify(settings, times(1)).setConfiguration(group, "panelEffect", ImmersiveUIConfig.BarEffect.OFF);
         verify(settings, times(1)).unsetConfiguration(group, "characterGlow");
-        verify(settings, times(1)).setConfiguration(group, "panelSize", 20);
         verify(settings, times(1)).setConfiguration(group, "characterFixed", false);
-        verify(settings, times(1)).setConfiguration(group, "panelTransparency", 90);
-        verify(settings, times(1)).setConfiguration(group, "panelVisibility", ImmersiveUIConfig.PanelVisibility.ALWAYS);
 
         ConfigManager chosen = mock(ConfigManager.class);
         when(chosen.getConfiguration(group, "hideAfterCombatDelay")).thenReturn("0");
         when(chosen.getConfiguration(group, "characterBarHeight")).thenReturn("20");
         when(chosen.getConfiguration(group, "characterWidth")).thenReturn("60");
         when(chosen.getConfiguration(group, "glowEnabled")).thenReturn("true");
-        when(chosen.getConfiguration(group, "panelSize")).thenReturn("30");
-        when(chosen.getConfiguration(group, "panelVisibility")).thenReturn("IN_COMBAT");
         LayoutSettings.upgrade(chosen);
-        // Only the eleven markers.
-        verify(chosen, times(11)).setConfiguration(eq(group), anyString(), any(Object.class));
+        // Only the ten markers.
+        verify(chosen, times(10)).setConfiguration(eq(group), anyString(), any(Object.class));
+    }
+
+    @Test
+    public void theDebuffPanelBecomesIconsInTheSameArea()
+    {
+        String group = ImmersiveUIConfig.GROUP;
+        for (String[] old : new String[][]{{"true", "CHARACTER", "overheadIcons"}, {"true", "SIDE_PANEL", "sideIcons"},
+            {"true", null, "sideIcons"}, {"false", "CHARACTER", null}, {null, null, null}})
+        {
+            ConfigManager settings = mock(ConfigManager.class);
+            when(settings.getConfiguration(group, "debuffPanel")).thenReturn(old[0]);
+            when(settings.getConfiguration(group, "debuffAnchor")).thenReturn(old[1]);
+            when(settings.getConfiguration(group, "buffPanel")).thenReturn("true");
+            when(settings.getConfiguration(group, "panelTimer")).thenReturn("TICKS");
+            LayoutSettings.upgrade(settings);
+            for (String key : new String[]{"overheadIcons", "sideIcons"})
+                verify(settings, times(key.equals(old[2]) ? 1 : 0)).setConfiguration(group, key, true);
+            verify(settings).unsetConfiguration(group, "buffPanel");
+            verify(settings, times(old[0] == null ? 0 : 1)).unsetConfiguration(group, "debuffPanel");
+            verify(settings, times(old[1] == null ? 0 : 1)).unsetConfiguration(group, "debuffAnchor");
+            // Both used the same choice of timer.
+            verify(settings, never()).unsetConfiguration(group, "panelTimer");
+        }
     }
 
     @Test
@@ -527,7 +536,6 @@ public class PluginLifecycleTest
         KeyManager keys = mock(KeyManager.class);
         ConfigManager config = mock(ConfigManager.class);
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "frame")).thenReturn("WITH_PANEL");
-        when(config.getConfiguration(ImmersiveUIConfig.GROUP, "panelPreview")).thenReturn("true");
         when(config.getConfiguration(ImmersiveUIConfig.GROUP, "anchor")).thenReturn("TOP_CENTER");
         when(client.isResized()).thenReturn(true);
         when(config.getConfig(ImmersiveUIConfig.class)).thenReturn(new ImmersiveUIConfig()
@@ -546,7 +554,6 @@ public class PluginLifecycleTest
             binder.bind(ConfigManager.class).toInstance(config);
             binder.bind(NPCManager.class).toInstance(mock(NPCManager.class));
             binder.bind(RenderCallbackManager.class).toInstance(mock(RenderCallbackManager.class));
-            binder.bind(ItemManager.class).toInstance(mock(ItemManager.class));
             binder.bind(OverlayManager.class).toInstance(overlays);
             binder.bind(ImmersiveUIPlugin.class).toInstance(plugin);
             binder.install(plugin);
@@ -563,7 +570,7 @@ public class PluginLifecycleTest
         verify(overlays, times(3)).add(any(FreeGroupOverlay.class));
         verify(overlays).add(any(HudOverlay.class));
         verify(overlays).add(any(CharacterBars.class));
-        verify(overlays).add(any(EffectPanels.class));
+        verify(overlays).add(any(DebuffIcons.class));
         verify(overlays).add(any(HitpointsBars.class));
         assertTrue(overlay.getAllValues().stream().anyMatch(o -> o instanceof OrbGroupOverlay && o.isMovable()));
         verify(overlays, times(2)).add(any(MapBoundsPass.class));

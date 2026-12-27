@@ -1,6 +1,5 @@
 package com.immersiveui;
 
-import java.awt.Color;
 import java.util.Arrays;
 import java.util.function.LongSupplier;
 import net.runelite.api.ChatMessageType;
@@ -29,7 +28,7 @@ final class StatusEffects
     // Real time has to be this many ticks ahead to count as lag. A tick more or less is normal.
     private static final int LAG_TICKS = 2;
     private static final long TICK_NANOS = Constants.GAME_TICK_LENGTH * 1_000_000L;
-    private static final int VENOM = 1_000_000, MAX_VENOM_DAMAGE = 20;
+    private static final int VENOM = 1_000_000;
     // The game keeps counting for this long after a teleblock ends, while a new one cannot land.
     private static final int TELEBLOCK_COOLDOWN = 100;
 
@@ -41,40 +40,31 @@ final class StatusEffects
     // Every active burn deals one damage at this interval.
     private static final int BURN_TICKS = 4;
 
-    /** Effects that share a setting. */
-    enum Group { FREEZE, IMMUNITY, TELEBLOCK, CORRUPTION, POISON, BURN }
-
     // Restrictions come first, then damage. Damage uses the hitsplats, which are unnamed for disease and corruption.
     enum Effect
     {
-        FREEZE(Group.FREEZE, SpriteID.Magicon2.ICE_BARRAGE, 0x9ad4f0),
-        FREEZE_IMMUNITY(Group.IMMUNITY, SpriteID.Magicon2.ICE_BARRAGE, 0xd8dde2),
-        TELEBLOCK(Group.TELEBLOCK, SpriteID.PvpwIcons._3, 0xc58be0),
-        TELEBLOCK_IMMUNITY(Group.IMMUNITY, SpriteID.PvpwIcons._3, 0xa9a2b0),
-        CORRUPTION(Group.CORRUPTION, SpriteID.Hitmark._17, 0xc080d8),
-        POISON(Group.POISON, SpriteID.Hitmark.HITSPLAT_GREEN_POISON, 0x4fc04f),
-        VENOM(Group.POISON, SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, 0x3f9a78),
-        DISEASE(Group.POISON, SpriteID.Hitmark._3, 0xd0a53a),
-        BURN(Group.BURN, SpriteID.Hitmark.BURN_DAMAGE, 0xf08a3c);
+        FREEZE(SpriteID.Magicon2.ICE_BARRAGE),
+        TELEBLOCK(SpriteID.PvpwIcons._3),
+        CORRUPTION(SpriteID.Hitmark._17),
+        POISON(SpriteID.Hitmark.HITSPLAT_GREEN_POISON),
+        VENOM(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM),
+        DISEASE(SpriteID.Hitmark._3),
+        BURN(SpriteID.Hitmark.BURN_DAMAGE);
 
-        final Group group;
         final int icon;
-        final Color colour;
 
-        Effect(Group group, int icon, int colour)
+        Effect(int icon)
         {
-            this.group = group;
             this.icon = icon;
-            this.colour = new Color(colour);
         }
     }
 
-    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, DRAINS_DONE = 3, DRAINS = 4, BURNS = 5, DRAIN_BASE = 6;
+    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, DRAINS_DONE = 3, DRAINS = 4, BURNS = 5;
     // The varbit behind each counter above. Poison is a varp.
     private static final int[] VARBITS = {-1, VarbitID.TELEBLOCK_CYCLES,
         VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL,
         VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS,
-        VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE, VarbitID.CORRUPTION_BASE_DAMAGE};
+        VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE};
     private final int[] values = new int[VARBITS.length];
     private final int[] changed = new int[VARBITS.length];
     private boolean sampled, stamina, disease;
@@ -294,35 +284,6 @@ final class StatusEffects
             && (effect != Effect.POISON || values[POISON_VALUE] == 1 && steppedAt < 0);
     }
 
-    /** What the effect takes by the end of its time: hitpoints, or prayer points for corruption. Zero for other effects. */
-    int amount(Effect effect)
-    {
-        switch (effect)
-        {
-            case POISON:
-            case VENOM:
-                return poisonDamage();
-            case BURN:
-                return values[BURN_TOTAL];
-            case CORRUPTION:
-                // Each drain takes the base amount more than the one before.
-                int drains = 0;
-                for (int i = values[DRAINS_DONE] + 1; i <= values[DRAINS]; i++) drains += i;
-                return drains * values[DRAIN_BASE];
-            default:
-                return 0;
-        }
-    }
-
-    // Damage of the next hit.
-    private int poisonDamage()
-    {
-        int value = values[POISON_VALUE];
-        // Venom starts at 6 and rises by 2 with each hit. Poison falls by 1 after every fifth hit.
-        if (value >= VENOM) return Math.min(MAX_VENOM_DAMAGE, 6 + 2 * Math.min(MAX_VENOM_DAMAGE, value - VENOM));
-        return value > 0 ? (value + 4) / 5 : 0;
-    }
-
     private void update(int index, int value)
     {
         if (sampled && values[index] == value) return;
@@ -338,9 +299,6 @@ final class StatusEffects
         {
             case FREEZE:
                 return frozenUntil > tick ? frozenUntil - tick : INACTIVE;
-            case FREEZE_IMMUNITY:
-                int immune = frozenUntil + immunityTicks - tick;
-                return tick >= frozenUntil && immune > 0 ? immune : INACTIVE;
             case CORRUPTION:
                 if (!corrupted()) return INACTIVE;
                 return drainedAt < 0 ? UNTIMED
@@ -355,8 +313,6 @@ final class StatusEffects
                 return disease ? UNTIMED : INACTIVE;
             case TELEBLOCK:
                 return countdown(TELEBLOCK, values[TELEBLOCK] - TELEBLOCK_COOLDOWN);
-            case TELEBLOCK_IMMUNITY:
-                return values[TELEBLOCK] <= TELEBLOCK_COOLDOWN ? countdown(TELEBLOCK, values[TELEBLOCK]) : INACTIVE;
             default:
                 return INACTIVE;
         }

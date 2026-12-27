@@ -1,0 +1,465 @@
+package com.immersiveui;
+
+import com.immersiveui.ImmersiveUIConfig.EffectTimer;
+import com.immersiveui.ImmersiveUIConfig.PanelSide;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
+import net.runelite.api.Client;
+import net.runelite.api.Player;
+import net.runelite.api.Skill;
+import net.runelite.api.SpritePixels;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.VarClientID;
+import net.runelite.api.gameval.VarPlayerID;
+import net.runelite.api.gameval.VarbitID;
+import net.runelite.api.widgets.Widget;
+import net.runelite.client.ui.overlay.OverlayLayer;
+import org.junit.Before;
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+public class DebuffIconsTest
+{
+    private static final Color TIME = new Color(0xf2ece0), ENDING = new Color(0xffdd00);
+    private final Client client = mock(Client.class);
+    private final Player player = mock(Player.class);
+    private final Widget side = mock(Widget.class);
+    private final StatusEffects effects = new StatusEffects();
+    private final Settings config = new Settings();
+    private final ImmersiveUIPlugin plugin = new ImmersiveUIPlugin();
+    private GameHud hud;
+    private CharacterBars bars;
+    private DebuffIcons icons;
+    private BufferedImage image;
+
+    private static final class Settings implements ImmersiveUIConfig
+    {
+        boolean around = true, overhead = true, bars, prayer = true, orbs;
+        PanelSide place = PanelSide.ABOVE;
+        EffectTimer timer = EffectTimer.TICKS;
+        int tall = CharacterBars.HEIGHT, inset = 3;
+
+        @Override public boolean sideIcons() { return around; }
+        @Override public boolean overheadIcons() { return overhead; }
+        @Override public PanelSide iconSide() { return place; }
+        @Override public EffectTimer panelTimer() { return timer; }
+        @Override public boolean characterBars() { return bars; }
+        @Override public boolean characterPrayer() { return prayer; }
+        @Override public int characterBarHeight() { return tall; }
+        @Override public Anchor anchor() { return orbs ? Anchor.SIDE_PANEL : Anchor.NATIVE; }
+        @Override public int orbInset() { return inset; }
+    }
+
+    @Before
+    public void setup()
+    {
+        CharacterBarsTest.scene(client, player);
+        for (Skill skill : new Skill[]{Skill.HITPOINTS, Skill.PRAYER})
+        {
+            when(client.getRealSkillLevel(skill)).thenReturn(60);
+            when(client.getBoostedSkillLevel(skill)).thenReturn(60);
+        }
+        sprite(SpriteID.PvpwIcons._3, Color.BLUE);
+        sprite(SpriteID.Hitmark.BURN_DAMAGE, Color.ORANGE);
+        sprite(SpriteID.Hitmark.HITSPLAT_GREEN_POISON, Color.GREEN);
+        sprite(SpriteID.Hitmark.HITSPLAT_DARK_GREEN_VENOM, Color.CYAN);
+        sprite(SpriteID.Hitmark._3, Color.PINK);
+        when(side.getRelativeX()).thenReturn(300);
+        when(side.getRelativeY()).thenReturn(200);
+        when(side.getWidth()).thenReturn(204);
+        when(side.getHeight()).thenReturn(275);
+        when(client.getWidget(InterfaceID.ToplevelPreEoc.SIDE_BACKGROUND)).thenReturn(side);
+        hud = new GameHud(client, config);
+        GameSprites sprites = new GameSprites(client);
+        icons = new DebuffIcons(plugin, client, config, hud, effects, sprites);
+        bars = new CharacterBars(plugin, client, config, hud, new MeterColours(client, config, effects, sprites), icons);
+        tick(1);
+    }
+
+    private void sprite(int id, Color colour)
+    {
+        BufferedImage picture = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = picture.createGraphics();
+        g.setColor(colour);
+        g.fillRect(0, 0, 24, 24);
+        g.dispose();
+        SpritePixels pixels = mock(SpritePixels.class);
+        when(pixels.toBufferedImage()).thenReturn(picture);
+        when(client.getSprites(any(), eq(id), eq(0))).thenReturn(new SpritePixels[]{pixels});
+    }
+
+    private void bit(int varbit, int value)
+    {
+        when(client.getVarbitValue(varbit)).thenReturn(value);
+    }
+
+    private void tick(int tick)
+    {
+        when(client.getTickCount()).thenReturn(tick);
+        effects.sample(client);
+    }
+
+    // The icons around the side panel, or the bars with those beside them.
+    private Rectangle draw()
+    {
+        image = new BufferedImage(800, 600, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = image.createGraphics();
+        if (config.bars) bars.render(g);
+        else icons.render(g);
+        g.dispose();
+        return area(null);
+    }
+
+    private boolean contains(Color colour)
+    {
+        return area(colour) != null;
+    }
+
+    // Everything drawn, or only what has this colour.
+    private Rectangle area(Color colour)
+    {
+        Rectangle area = null;
+        for (int y = 0; y < image.getHeight(); y++)
+        {
+            for (int x = 0; x < image.getWidth(); x++)
+            {
+                if (colour == null ? image.getRGB(x, y) == 0 : image.getRGB(x, y) != colour.getRGB()) continue;
+                if (area == null) area = new Rectangle(x, y, 1, 1);
+                else area.add(new Rectangle(x, y, 1, 1));
+            }
+        }
+        return area;
+    }
+
+    private void teleblock(int left)
+    {
+        bit(VarbitID.TELEBLOCK_CYCLES, left == 0 ? 0 : 100 + left);
+    }
+
+    private void burn(int damage)
+    {
+        bit(VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL, damage);
+    }
+
+    @Test
+    public void everythingStartsOffAndAboveTheSidePanel()
+    {
+        ImmersiveUIConfig fresh = new ImmersiveUIConfig() {};
+        assertFalse(fresh.sideIcons() || fresh.overheadIcons());
+        assertEquals(PanelSide.ABOVE, fresh.iconSide());
+        assertEquals(EffectTimer.SECONDS, fresh.panelTimer());
+    }
+
+    @Test
+    public void rowsSitAboveAndBelowTheSidePanelWithTheTimesUnderneath()
+    {
+        assertNull(draw());
+        assertEquals(OverlayLayer.ABOVE_SCENE, icons.getLayer());
+        teleblock(120);
+        burn(8);
+        tick(2);
+        draw();
+        Rectangle first = area(Color.BLUE), second = area(Color.ORANGE);
+        assertEquals(new Dimension(19, 19), first.getSize());
+        assertEquals(first.y, second.y);
+        assertTrue(second.x > first.x + first.width);
+        assertTrue(first.x >= 300);
+        // The icons and their times end as far from the panel as the status orbs.
+        assertEquals(200 - 3 - 12, first.y + first.height);
+        Rectangle time = area(TIME);
+        assertTrue(time.y > first.y + first.height && time.y + time.height <= 197);
+        config.timer = EffectTimer.OFF;
+        draw();
+        assertEquals(197, area(Color.BLUE).y + 19);
+        assertFalse(contains(TIME));
+        config.place = PanelSide.BELOW;
+        draw();
+        assertEquals(478, area(Color.BLUE).y);
+        config.inset = 9;
+        draw();
+        assertEquals(484, area(Color.BLUE).y);
+    }
+
+    @Test
+    public void columnsSitOnTheLeftAndRightWithTheTimesOutside()
+    {
+        teleblock(120);
+        burn(8);
+        tick(2);
+        config.place = PanelSide.LEFT;
+        draw();
+        Rectangle first = area(Color.BLUE), second = area(Color.ORANGE);
+        assertEquals(297, first.x + first.width);
+        assertEquals(200, first.y);
+        assertEquals(first.x, second.x);
+        assertEquals(first.y + 22, second.y);
+        assertTrue(area(TIME).x + area(TIME).width <= first.x);
+        config.place = PanelSide.RIGHT;
+        draw();
+        first = area(Color.BLUE);
+        assertEquals(507, first.x);
+        assertTrue(area(TIME).x >= first.x + first.width);
+        // No room on the right.
+        when(side.getRelativeX()).thenReturn(596);
+        draw();
+        assertEquals(593, area(Color.BLUE).x + 19);
+        assertTrue(area(TIME).x < area(Color.BLUE).x);
+    }
+
+    @Test
+    public void iconsStayWhileThePanelIsClosedAndHideWhileSuspended()
+    {
+        teleblock(120);
+        tick(2);
+        Rectangle open = draw();
+        when(client.getVarcIntValue(VarClientID.TOPLEVEL_PANEL)).thenReturn(-1);
+        assertEquals(open, draw());
+        plugin.paused = true;
+        assertNull(draw());
+        plugin.paused = false;
+        config.around = false;
+        assertNull(draw());
+    }
+
+    @Test
+    public void iconsSitOutsideTheOrbsAndStayThereWhileTheOrbsAreHidden()
+    {
+        Widget orb = mock(Widget.class);
+        when(client.getWidget(InterfaceID.Orbs.ORB_HEALTH)).thenReturn(orb);
+        when(orb.getBounds()).thenReturn(new Rectangle(300, 161, 140, 36));
+        config.orbs = true;
+        config.timer = EffectTimer.OFF;
+        teleblock(120);
+        tick(2);
+        Rectangle outside = draw();
+        assertEquals(158, outside.y + outside.height);
+        when(orb.isHidden()).thenReturn(true);
+        assertEquals(outside, draw());
+        // Another setting can hide them for good.
+        hud.orbs.forgetOrbs();
+        Rectangle free = draw();
+        assertEquals(197, free.y + free.height);
+        // Below the first icon of the column, but still in its way.
+        when(orb.isHidden()).thenReturn(false);
+        when(orb.getBounds()).thenReturn(new Rectangle(261, 300, 36, 140));
+        config.place = PanelSide.LEFT;
+        Rectangle left = draw();
+        assertEquals(258, left.x + left.width);
+    }
+
+    @Test
+    public void iconsLineUpWithClassicsInventoryAndTabs()
+    {
+        Widget menu = mock(Widget.class);
+        when(menu.getRelativeX()).thenReturn(300);
+        when(menu.getRelativeY()).thenReturn(200);
+        when(menu.getWidth()).thenReturn(241);
+        when(menu.getHeight()).thenReturn(334);
+        when(client.getTopLevelInterfaceId()).thenReturn(InterfaceID.TOPLEVEL_OSRS_STRETCH);
+        when(client.getWidget(InterfaceID.ToplevelOsrsStretch.SIDE_MENU)).thenReturn(menu);
+        config.timer = EffectTimer.OFF;
+        teleblock(120);
+        tick(2);
+        config.place = PanelSide.RIGHT;
+        draw();
+        assertEquals(new Rectangle(541, 237, 19, 19), area(Color.BLUE));
+        config.place = PanelSide.LEFT;
+        draw();
+        assertEquals(new Rectangle(281, 237, 19, 19), area(Color.BLUE));
+        config.place = PanelSide.BELOW;
+        draw();
+        assertEquals(537, area(Color.BLUE).y);
+    }
+
+    @Test
+    public void nothingMovesWhileTheNumbersChangeOrAnotherDebuffStarts()
+    {
+        for (EffectTimer timer : new EffectTimer[]{EffectTimer.TICKS, EffectTimer.SECONDS})
+        {
+            config.timer = timer;
+            for (boolean overhead : new boolean[]{false, true})
+            {
+                config.bars = overhead;
+                for (PanelSide place : PanelSide.values())
+                {
+                    config.place = place;
+                    Rectangle first = null;
+                    for (int left : new int[]{500, 211, 120, 99, 20, 10, 9, 1})
+                    {
+                        for (int damage : new int[]{0, 8})
+                        {
+                            teleblock(left);
+                            burn(damage);
+                            tick(2);
+                            draw();
+                            Rectangle now = area(Color.BLUE);
+                            if (first == null) first = now;
+                            assertEquals(timer + " " + place + " " + left, first, now);
+                            assertEquals(damage > 0, contains(Color.ORANGE));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void iconsBesideTheOverheadBarsAreAsTallAsTwoBarsAndNeverMoveThem()
+    {
+        config.bars = true;
+        Rectangle alone = draw();
+        assertEquals(19, alone.height);
+        teleblock(120);
+        burn(8);
+        tick(2);
+        draw();
+        Rectangle first = area(Color.BLUE);
+        assertEquals(alone.y, first.y);
+        assertEquals(new Dimension(19, 19), first.getSize());
+        assertTrue(first.x >= alone.x + alone.width + 3);
+        assertEquals(first.y, area(Color.ORANGE).y);
+        assertTrue(area(TIME).y >= first.y + first.height);
+        BufferedImage with = image;
+        config.overhead = false;
+        assertEquals(alone, draw());
+        for (int y = alone.y; y < alone.y + alone.height; y++)
+            for (int x = alone.x; x < alone.x + alone.width; x++) assertEquals(image.getRGB(x, y), with.getRGB(x, y));
+        config.overhead = true;
+        // A single bar has the icons around its middle.
+        config.prayer = false;
+        draw();
+        assertEquals(19, area(Color.BLUE).height);
+        assertEquals(alone.y + 5, area(Color.BLUE).y);
+        // Tall bars stop at the size of the game's own icons.
+        config.prayer = true;
+        config.tall = 30;
+        draw();
+        assertEquals(24, area(Color.BLUE).height);
+        // Without bars there is nothing beside them.
+        config.bars = false;
+        Graphics2D g = image.createGraphics();
+        bars.render(g);
+        g.dispose();
+        config.around = false;
+        assertNull(draw());
+    }
+
+    @Test
+    public void onlyAnEffectAboutToEndTurnsYellow()
+    {
+        teleblock(10);
+        tick(2);
+        draw();
+        assertTrue(contains(TIME));
+        assertFalse(contains(ENDING));
+        tick(3);
+        draw();
+        assertTrue(contains(ENDING));
+        assertFalse(contains(TIME));
+        teleblock(0);
+        // Two hits of poison left, then one. Venom never ends by itself.
+        for (int[] poison : new int[][]{{2, 0}, {1, 1}, {1_000_003, 0}})
+        {
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(0);
+            tick(100);
+            when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(poison[0]);
+            tick(101);
+            draw();
+            assertTrue(contains(poison[0] < 1_000_000 ? Color.GREEN : Color.CYAN));
+            assertTrue(contains(TIME));
+            assertFalse(contains(ENDING));
+            tick(101 + 28);
+            draw();
+            assertEquals(poison[1] == 1, contains(ENDING));
+            assertEquals(poison[1] == 0, contains(TIME));
+        }
+    }
+
+    @Test
+    public void diseaseHasNoTimeAndImmunityAndStaminaHaveNoIcon()
+    {
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
+        tick(2);
+        assertEquals(new Dimension(19, 19), draw().getSize());
+        assertTrue(contains(Color.PINK));
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(0);
+        // Teleblock immunity, poison immunity and a stamina potion.
+        bit(VarbitID.TELEBLOCK_CYCLES, 80);
+        bit(VarbitID.STAMINA_ACTIVE, 1);
+        when(client.getVarpValue(VarPlayerID.POISON)).thenReturn(-40);
+        tick(3);
+        assertNull(draw());
+    }
+
+    @Test
+    public void placesStepOverObstaclesAndUseTheOtherSideWithoutRoom()
+    {
+        Rectangle side = new Rectangle(500, 300, 200, 250);
+        Dimension column = new Dimension(40, 100), row = new Dimension(100, 38);
+        List<Rectangle> none = new ArrayList<>();
+        assertEquals(new Rectangle(457, 300, 40, 100), beside(side, column, PanelSide.LEFT, none));
+        assertEquals(new Rectangle(703, 300, 40, 100), beside(side, column, PanelSide.RIGHT, none));
+        assertEquals(new Rectangle(500, 259, 100, 38), beside(side, row, PanelSide.ABOVE, none));
+        assertEquals(new Rectangle(500, 553, 100, 38), beside(side, row, PanelSide.BELOW, none));
+        // Orbs that only a longer column would reach still count.
+        Rectangle far = new Rectangle(450, 480, 50, 60);
+        assertEquals(new Rectangle(407, 300, 40, 100), beside(side, column, PanelSide.LEFT, List.of(far)));
+        // In either order, tabs next to the panel and orbs beyond them.
+        Rectangle tabs = new Rectangle(500, 264, 200, 36), orbs = new Rectangle(500, 221, 200, 40);
+        for (List<Rectangle> both : List.of(List.of(tabs, orbs), List.of(orbs, tabs)))
+            assertEquals(new Rectangle(500, 180, 100, 38), beside(side, row, PanelSide.ABOVE, both));
+        Rectangle corner = new Rectangle(600, 350, 200, 250);
+        assertEquals(new Rectangle(557, 350, 40, 100), beside(corner, column, PanelSide.RIGHT, none));
+        assertEquals(new Rectangle(600, 309, 100, 38), beside(corner, row, PanelSide.BELOW, none));
+        for (PanelSide position : PanelSide.values()) assertEquals(position, position.opposite().opposite());
+    }
+
+    private static Rectangle beside(Rectangle side, Dimension size, PanelSide position, List<Rectangle> obstacles)
+    {
+        return HudMath.beside(side, size, position, 3, obstacles, 800, 600);
+    }
+
+    @Test
+    public void timesStayShortAndIconsLoseTheirPadding()
+    {
+        assertEquals("1:12", DebuffIcons.time(120, EffectTimer.SECONDS));
+        assertEquals("6", DebuffIcons.time(10, EffectTimer.SECONDS));
+        assertEquals("10", DebuffIcons.time(10, EffectTimer.TICKS));
+        assertEquals("1:05", DebuffIcons.time(108, EffectTimer.SECONDS));
+        assertEquals("?", DebuffIcons.time(StatusEffects.UNTIMED, EffectTimer.SECONDS));
+        assertNull(DebuffIcons.time(10, EffectTimer.OFF));
+        BufferedImage padded = new BufferedImage(36, 32, BufferedImage.TYPE_INT_ARGB);
+        assertNull(DebuffIcons.trim(padded));
+        padded.setRGB(5, 6, 0xffffffff);
+        padded.setRGB(24, 26, 0xffffffff);
+        BufferedImage trimmed = DebuffIcons.trim(padded);
+        assertEquals(20, trimmed.getWidth());
+        assertEquals(21, trimmed.getHeight());
+    }
+
+    @Test
+    public void iconsShrinkWithoutDarkEdgesAndGrowInWholeSteps()
+    {
+        BufferedImage icon = new BufferedImage(24, 24, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 2; y < 22; y++) for (int x = 2; x < 22; x++) if (x + y < 24) icon.setRGB(x, y, 0xff40c080);
+        BufferedImage small = DebuffIcons.fit(icon, 14);
+        assertEquals(14, small.getWidth());
+        assertEquals(14, small.getHeight());
+        assertEquals(0xff40c080, small.getRGB(0, 0));
+        assertEquals(0, small.getRGB(13, 13));
+        for (int y = 0; y < 14; y++)
+            for (int x = 0; x < 14; x++) if (small.getRGB(x, y) != 0) assertEquals(0x40c080, small.getRGB(x, y) & 0xffffff);
+        assertEquals(20, DebuffIcons.fit(icon, 30).getWidth());
+        assertEquals(40, DebuffIcons.fit(icon, 45).getWidth());
+    }
+}
