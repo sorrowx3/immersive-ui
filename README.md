@@ -52,9 +52,9 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 ### Status orbs
 
-<img src="docs/media/orbs.jpg" width="647" alt="Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
+<img src="docs/media/orbs.jpg" width="820" alt="Native orbs beside the minimap, Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
 
-***Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
+***Native** orbs at the minimap, **Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
 
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - **Black cells** are four separate dark boxes that fill with a deep shade of each colour. **Stone strip** is one framed strip with thin meters.
@@ -68,12 +68,16 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 ### Side panel bars
 
-<img src="docs/media/side-panel-bars.gif" width="400" alt="Animation of the hitpoints bar on the left of the inventory and the prayer bar on the right falling and refilling with the Black cells above">
+<img src="docs/media/side-panel-bars.gif" width="640" alt="Animation of the hitpoints bar on the left of the side panel and the prayer bar on the right falling and refilling, at the panel edges in Resizable Modern and on the side pillars in Resizable Classic">
 
-*Hitpoints on the left and prayer on the right, with **Black cells** above.*
+*Hitpoints on the left and prayer on the right. The bars follow the panel edges in Resizable Modern and fill the side pillars in Resizable Classic.*
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
+
+<img src="docs/media/four-bars.jpg" width="579" alt="Hitpoints on the left, prayer on the right, run energy at the top and special attack at the bottom of the side panel, all with numbers, in Resizable Modern and Resizable Classic">
+
+*All four side panel bars with **Numbers** on, in Resizable Modern and Resizable Classic.*
 
 ### Overhead bars
 
@@ -152,6 +156,10 @@ If you changed RuneLite’s overlay movement hotkey, use that modifier in place 
 ## Layout compatibility
 
 Everything works in **Resizable Modern**. **Resizable Classic** has a few differences. It can't use **With panel** visibility, and it always keeps the game's own tabs. The settings under **Side panel tabs** have no effect there. **Fixed Classic** restores the native interface and keeps your settings saved.
+
+<img src="docs/media/classic.jpg" width="640" alt="A fight in Resizable Classic, with overhead bars over the character and a guard, Stone strip above the side panel, and hitpoints and prayer bars on its pillars">
+
+*Resizable Classic: overhead bars, **Stone strip** above the side panel, and side panel bars on the pillars. The prayer bar is empty because the character has no prayer points left.*
 
 See [Compatibility](docs/guide.md#compatibility) for the full table.
 

@@ -66,9 +66,9 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 
 *The three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
 
-<img src="media/orbs.jpg" width="647" alt="Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
+<img src="media/orbs.jpg" width="820" alt="Native orbs beside the minimap, Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
 
-***Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
+***Native** orbs at the minimap, **Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
 
 <img src="media/transparency.png" width="462" alt="Stone strip and Black cells at 0, 20, 60 and 100% background transparency. The fills, icons and numbers stay the same">
 
@@ -109,9 +109,9 @@ Earlier versions had a setting for each tab. When upgrading, a choice that every
 
 ## Side panel bars
 
-<img src="media/side-panel-bars.png" width="228" alt="Prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+<img src="media/four-bars.jpg" width="579" alt="Hitpoints on the left, prayer on the right, run energy at the top and special attack at the bottom of the side panel, all with numbers, in Resizable Modern and Resizable Classic">
 
-*The four-bar layout below with **Numbers** on, and Black cells above the panel.*
+*All four side panel bars with **Numbers** on, in Resizable Modern and Resizable Classic.*
 
 In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → Show bars**. Both layouts use the same settings. Each meter has a choice of **Left**, **Right**, **Top**, **Bottom** or **Off**. To frame the panel with four bars, use these settings.
 
@@ -123,6 +123,10 @@ In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → S
 | Special attack | Off | Bottom |
 
 At **Move inward** zero, Modern bars follow the outer panel frame. In Classic, vertical bars automatically fit the left and right pillars, leaving their caps uncovered. Bars on the same edge divide the width of the pillar. **Thickness** still applies to Modern bars, Classic top and bottom bars and any side where the pillar is unavailable. The bars follow the panel when you move it or resize the window. Positive inset moves the frame inward. Negative inset expands it, staying between the tab rows in Classic.
+
+<img src="media/side-panel-bars.gif" width="640" alt="Animation of the hitpoints bar on the left of the side panel and the prayer bar on the right falling and refilling, at the panel edges in Resizable Modern and on the side pillars in Resizable Classic">
+
+*Hitpoints on the left and prayer on the right. The bars follow the panel edges in Resizable Modern and fill the side pillars in Resizable Classic.*
 
 Vertical bars fill upwards and span the full height. Horizontal bars fill from left to right between the vertical bars. Meters on the same edge stack inward in the order above. **Hide full bars** frees the space for the remaining meters.
 
