@@ -52,9 +52,9 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 ### Status orbs
 
-<img src="docs/media/orbs.jpg" width="647" alt="Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
+<img src="docs/media/orbs.jpg" width="820" alt="Native orbs beside the minimap, Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
 
-***Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
+***Native** orbs at the minimap, **Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
 
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - **Black cells** are four separate dark boxes that fill with a deep shade of each colour. **Stone strip** is one framed strip with thin meters.
@@ -74,6 +74,10 @@ The bars and cells need a resizable layout and are off until you turn them on.
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
+
+<img src="docs/media/four-bars.jpg" width="579" alt="Hitpoints on the left, prayer on the right, run energy at the top and special attack at the bottom of the side panel, all with numbers, in Resizable Modern and Resizable Classic">
+
+*All four side panel bars with **Numbers** on, in Resizable Modern and Resizable Classic.*
 
 ### Overhead bars
 
