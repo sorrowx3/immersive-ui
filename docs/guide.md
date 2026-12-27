@@ -56,23 +56,23 @@ In Resizable Classic, the tabs always show and these options have no effect on t
 
 **In combat** means that you target an attackable NPC, or a player in a PvP area, or that you take damage of any kind, poison and blocked hits included. You don't have to fight back, and someone who only follows you doesn't count. The control stays for 20 seconds after that, so it doesn't flicker as you switch targets. Every **In combat** choice uses the same delay, under **General → Combat ends after**. Poison and venom hit about every 18 seconds, so with a shorter delay the controls hide and return between those hits. The shortest delay is 10 seconds. The minimap and chat shortcuts take priority, so a control you hid with a shortcut stays hidden during a fight.
 
-<img src="media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
+<img src="media/combat.gif" width="654" alt="Animation of overhead bars appearing over a character and a guard when a fight starts, dropping as both take damage, then hiding after a 20 second countdown">
 
-*Illustration: overhead bars, orbs and side panel bars on **In combat**. The countdown is sped up.*
+*Your overhead bars on **In combat**. The countdown is sped up.*
 
 ## A compact starting layout
 
-<img src="media/frames.jpg" width="636" alt="Three in-game screenshots of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
+<img src="media/frames.jpg" width="636" alt="Three views of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
 
-*In game: the three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
+*The three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
 
-<img src="media/orb-cells.png" width="574" alt="Stone strip and Black cells above the side panel and on its left, each showing hitpoints, prayer, run energy and special attack">
+<img src="media/orbs.jpg" width="647" alt="Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
 
-*Illustration: **Stone strip** and **Black cells** above the side panel and on its left.*
+***Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
 
 <img src="media/transparency.png" width="462" alt="Stone strip and Black cells at 0, 20, 60 and 100% background transparency. The fills, icons and numbers stay the same">
 
-*Illustration: **Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
+***Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
 
 - In either resizable layout, under **Minimap & indicators → Map & compass frame**, choose **Native** for the original artwork, **Minimal** for a two-pixel black rim around each visible control, or **Hidden** for no frame. The map and compass remain usable. Profiles that used **With panel** for the frame switch to **Native**.
 - Choose **With panel** for the XP button, world map, store, activity adviser, Wiki banner, grave indicator or logout X. Each follows the in-game inventory panel independently. **Native** leaves the game's choice intact. **Hidden** suppresses that element. The RuneLite plugin sidebar is separate.
@@ -97,9 +97,9 @@ The tabs hide in two groups, each with the usual [visibility options](#visibilit
 - **Combat to spellbook** covers combat options, skills, quests, inventory, equipment, prayer and spellbook.
 - **Clan to music** covers clan, account management, friends, settings, emotes and music.
 
-<img src="media/tab-groups.png" width="494" alt="Four views of the bottom of the side panel: both rows of tabs, only Clan to music, only Combat to spellbook, and no tabs">
+<img src="media/tab-groups.jpg" width="656" alt="The bottom right of the screen in Resizable Modern: all 13 tabs in one row, then without Combat to spellbook, without Clan to music, and with no tabs">
 
-*Illustration: each group of tabs hidden on its own, then both.*
+*Resizable Modern: each group of tabs hidden on its own, then both.*
 
 Use **Minimap & indicators → Logout X (Modern)** to control the logout X, which stays beside the minimap.
 
@@ -111,7 +111,7 @@ Earlier versions had a setting for each tab. When upgrading, a choice that every
 
 <img src="media/side-panel-bars.png" width="228" alt="Prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
 
-*Illustration: the four-bar layout below with **Numbers** on, and Black cells above the panel.*
+*The four-bar layout below with **Numbers** on, and Black cells above the panel.*
 
 In **Resizable Classic** or **Resizable Modern**, enable **Side panel bars → Show bars**. Both layouts use the same settings. Each meter has a choice of **Left**, **Right**, **Top**, **Bottom** or **Off**. To frame the panel with four bars, use these settings.
 
@@ -134,7 +134,7 @@ When upgrading from 1.3, the plugin imports the left and right meters with their
 
 <img src="media/overhead.png" width="412" alt="Four bars above a character, next to hitpoints bars over a monster, a large monster, a monster without a known maximum and another player">
 
-*Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
+*All four of your own bars, and the hitpoints bars over everyone else.*
 
 Enable **Overhead bars → Show bars** to stack cells above your own character, with a see-through black background. Set their size with **Width** and **Height**, 50 by 12 by default. **Background transparency** starts at 40%. 0% is solid black and 100% has no background. Numbers need a height of at least 10 and get larger from 18. Hitpoints and prayer start on. Run energy and special attack start off, and each bar has its own switch. **Numbers** starts on. The numbers turn orange at 25% or lower for hitpoints and prayer. **Gap** sets the space between the bars, and at zero they share a border.
 
@@ -162,7 +162,7 @@ If another plugin changes the same native bars, turn that off while you use this
 
 <img src="media/state-colours.png" width="471" alt="An orb and an overhead bar in the usual colour of each stat, with its state colours beside it: poison, venom and disease, an active prayer, run on and stamina, and special attack switched on or missing">
 
-*Illustration: the default colour of each stat on the left, and its **State colours** beside it.*
+*The default colour of each stat on the left, and its **State colours** beside it.*
 
 Each stat has one colour, shared by its orb, side panel bar and overhead bar. **Black cells** fill with a deeper shade of it. **Hitpoints**, **Prayer**, **Run energy** and **Special attack** start with muted versions of the game's orb colours, and you can pick any other colour and opacity. The hitpoints colour also applies to the bars over monsters and other players. **Native** orbs are drawn by the game and keep its colours.
 
@@ -183,7 +183,7 @@ Profiles with the earlier, brighter defaults switch to the muted ones once. Colo
 
 <img src="media/bar-effects.gif" width="342" alt="Animation of low hitpoints breathing on an overhead bar and a side panel bar, and a line sweeping across a prayer bar">
 
-*Illustration: **Breathing** on low hitpoints in both places, and the prayer bar tick.*
+***Breathing** on low hitpoints in both places, and the prayer bar tick.*
 
 Bars can warn you when a value passes its threshold. **Side panel bars** and **Overhead bars** each have their own choice:
 
@@ -204,7 +204,7 @@ The overhead bars breathe for hitpoints and prayer only. Run energy and special 
 
 <img src="media/chat.gif" width="330" alt="Animation of chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
 
-*Illustration: example messages in the default colours, sped up.*
+*Example messages in the default colours, sped up.*
 
 | Setting | Default | What it does |
 | --- | --- | --- |

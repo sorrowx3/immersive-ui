@@ -6,9 +6,7 @@
 
 It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** keeps the native interface.
 
-<img src="docs/media/in-game.png" width="700" alt="Illustration of a character with overhead bars, next to a side panel with Black cells above it">
-
-*Illustration: overhead bars, and Black cells above a side panel with two bars. The character is venomed, which turns hitpoints dark green.*
+<img src="docs/media/in-game.jpg" width="700" alt="A character with overhead bars, next to an open inventory with Black cells above it, bars on both sides and a frameless minimap in the corner">
 
 [Shortcuts](#shortcuts) · [Features](#features) · [Getting started](#getting-started) · [Moving controls](#moving-controls) · [Compatibility](#layout-compatibility) · [Settings guide](docs/guide.md) · [Build and run](#build-and-run)
 
@@ -20,9 +18,9 @@ It works in **Resizable Modern** and **Resizable Classic**. **Fixed Classic** ke
 | **Ctrl + Shift + C** | Toggle the chat box and its tabs. If you closed it with a chat tab, click a tab to open it. Game prompts take priority. |
 | **Ctrl + Shift + R** | Return to the native interface. Press it again to resume with your saved settings. |
 
-<img src="docs/media/shortcuts.gif" width="620" alt="Animation of the minimap hiding with Ctrl + Shift + M, then the side panel closing with the orbs and bars around it, while the overhead bars stay above the character. Then everything comes back">
+<img src="docs/media/shortcuts.gif" width="700" alt="Animation of the minimap hiding with Ctrl + Shift + M, the chat box hiding with Ctrl + Shift + C, then the side panel closing with the orbs above it. The overhead bars, the bar over a guard and a new message stay">
 
-*Illustration: hiding the minimap with its shortcut, then closing the side panel. The orbs are on **With panel**, so they hide with it. The overhead bars stay.*
+*The orbs are on **With panel**, so they hide when you close the side panel. New messages show in place of the chat box and fade out.*
 
 Change or clear any binding under **General**. Logging out or hopping worlds clears temporary visibility changes.
 
@@ -30,7 +28,7 @@ Change or clear any binding under **General**. Logging out or hopping worlds cle
 
 ## Features
 
-Pictures marked *In game* are screenshots. Those marked *Illustration* are put together from screenshots and game artwork, with the plugin's own code drawing the bars, orbs and messages. The bars and cells need a resizable layout and are off until you turn them on.
+The bars and cells need a resizable layout and are off until you turn them on.
 
 ### Hide, show and move the interface
 
@@ -40,23 +38,23 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 - **Map and compass frame** can keep the game's artwork, change to thin black rims or disappear.
 - **Mouseover text** in the top left can hide the actions you list, such as `Walk here`, or all of them.
 
-<img src="docs/media/frames.jpg" width="636" alt="Three in-game screenshots of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
+<img src="docs/media/frames.jpg" width="636" alt="Three views of the minimap and compass: the original stone frame with buttons around it, thin black rims, and no frame">
 
-*In game: the three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
+*The three choices under **Map & compass frame**. The buttons around the map are hidden in the last two.*
 
-<img src="docs/media/tab-groups.png" width="494" alt="Four views of the bottom of the side panel: both rows of tabs, only Clan to music, only Combat to spellbook, and no tabs">
+<img src="docs/media/tab-groups.jpg" width="656" alt="The bottom right of the screen in Resizable Modern: all 13 tabs in one row, then without Combat to spellbook, without Clan to music, and with no tabs">
 
-*Illustration: each group of tabs hidden on its own, then both.*
+*Resizable Modern: each group of tabs hidden on its own, then both.*
 
-<img src="docs/media/combat.gif" width="700" alt="Animation of overhead bars, status orbs and side panel bars appearing when a fight starts and hiding after a 20 second countdown">
+<img src="docs/media/combat.gif" width="654" alt="Animation of overhead bars appearing over a character and a guard when a fight starts, dropping as both take damage, then hiding after a 20 second countdown">
 
-*Illustration: overhead bars, orbs and side panel bars on **In combat**. The countdown is sped up.*
+*Your overhead bars on **In combat**. The countdown is sped up.*
 
 ### Status orbs
 
-<img src="docs/media/orb-cells.png" width="574" alt="Stone strip and Black cells above the side panel and on its left, each showing hitpoints, prayer, run energy and special attack">
+<img src="docs/media/orbs.jpg" width="647" alt="Black cells above the inventory, Stone strip above the inventory, and Stone strip in a column to the right of the Classic side panel">
 
-*Illustration: both styles above the side panel and on its left.*
+***Black cells** and **Stone strip** above the side panel in Resizable Modern, and **Stone strip** on the right in Resizable Classic.*
 
 - Keep the game's orbs, or replace them with **Stone strip** or **Black cells** under **Status orbs → Style**. The cells keep the game's own buttons and menus.
 - **Black cells** are four separate dark boxes that fill with a deep shade of each colour. **Stone strip** is one framed strip with thin meters.
@@ -66,22 +64,22 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 <img src="docs/media/transparency.png" width="462" alt="Stone strip and Black cells at 0, 20, 60 and 100% background transparency. The fills, icons and numbers stay the same">
 
-*Illustration: **Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
+***Background transparency** at 0, 20, 60 and 100%. It starts at 20%.*
 
 ### Side panel bars
 
-<img src="docs/media/side-panel-bars.png" width="228" alt="Prayer tab with hitpoints on the left, prayer on the right, run energy at the top, special attack at the bottom and Black cells above">
+<img src="docs/media/side-panel-bars.gif" width="400" alt="Animation of the hitpoints bar on the left of the inventory and the prayer bar on the right falling and refilling with the Black cells above">
 
-*Illustration: all four bars with **Numbers** on, and Black cells above the panel.*
+*Hitpoints on the left and prayer on the right, with **Black cells** above.*
 
 - Show hitpoints, prayer, run energy and special attack on any edge of the side panel. Turn on **Side panel bars → Show bars** to start with hitpoints on the left and prayer on the right.
 - Show them always or only in combat, add numbers, or hide the bars that are full.
 
 ### Overhead bars
 
-<img src="docs/media/overhead.png" width="412" alt="Four bars above a character, next to hitpoints bars over a monster, a large monster, a monster without a known maximum and another player">
+<img src="docs/media/overhead-bars.jpg" width="642" alt="Hitpoints and prayer bars above a character, over a fight with a guard who has a matching bar, and above an overhead prayer icon">
 
-*Illustration: all four of your own bars, and the hitpoints bars over everyone else.*
+*Your own bars, the matching bar over a guard, and the bars above an overhead prayer.*
 
 - Stack your own bars above your character with **Overhead bars → Show bars**. Hitpoints and prayer start on. Run energy and special attack are optional.
 - The hitpoints bars over monsters and other players change to the same style. Turn off **Replace everyone's bars** to keep the native ones.
@@ -93,7 +91,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 <img src="docs/media/state-colours.png" width="471" alt="An orb and an overhead bar in the usual colour of each stat, with its state colours beside it: poison, venom and disease, an active prayer, run on and stamina, and special attack switched on or missing">
 
-*Illustration: the default colour of each stat on the left, and its **State colours** beside it, on Black cells and overhead bars.*
+*The default colour of each stat on the left, and its **State colours** beside it, on Black cells and overhead bars.*
 
 - Pick one colour and opacity for each stat. Its bars use it, and so does its orb in **Stone strip**. **Black cells** fill with a deeper shade of it. **Native** orbs keep the game's colours.
 - The defaults are muted versions of the game's orb colours. If your resource pack has its own orbs, a setting left on its default uses the pack's colour.
@@ -110,7 +108,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 <img src="docs/media/bar-effects.gif" width="342" alt="Animation of low hitpoints breathing on an overhead bar and a side panel bar, and a line sweeping across a prayer bar">
 
-*Illustration: **Breathing** on low hitpoints in both places, and the prayer bar tick.*
+***Breathing** on low hitpoints in both places, and the prayer bar tick.*
 
 - **Breathing** warns you when a value passes its threshold. Set one for each stat, above or below a percentage or a number of points. The side panel bars start with it below 10%, and the overhead bars start with no effect.
 - **Overhead bars → Prayer bar tick** sweeps a line across your prayer bar once per game tick, to help you time prayer flicks. It never shows which prayer to use.
@@ -119,7 +117,7 @@ Pictures marked *In game* are screenshots. Those marked *Illustration* are put t
 
 <img src="docs/media/chat.gif" width="330" alt="Animation of chat messages in different colours arriving, a reply being typed below them, and the messages fading out one by one">
 
-*Illustration: example messages in the default colours, sped up.*
+*Example messages in the default colours, sped up.*
 
 - With the chat box hidden, new messages stay for 20 seconds and fade over five. Change both times, the number of lines, their width and their position under **Chat**.
 - Choose which channels show, and give each kind of message its own colour. Colours that the game puts inside a message are kept.
@@ -178,4 +176,4 @@ Keep the terminal open while the developer client is running. For Jagex accounts
 
 Copyright © 2026 [@sorrowx3](https://github.com/sorrowx3). Released under the [BSD 2-Clause licence](LICENSE).
 
-The pictures show Old School RuneScape artwork © Jagex. See [third-party notices](THIRD_PARTY_NOTICES.md) for details about the artwork, dependencies and Gradle wrapper.
+Some pictures in this README and the settings guide are illustrated or animated. They show Old School RuneScape artwork © Jagex. See [third-party notices](THIRD_PARTY_NOTICES.md) for details about the artwork, dependencies and Gradle wrapper.
