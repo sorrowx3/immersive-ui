@@ -660,7 +660,7 @@ public interface ImmersiveUIConfig extends Config
     default PanelSide iconSide() { return PanelSide.ABOVE; }
 
     @ConfigItem(keyName = "panelTimer", name = "Timers", section = debuffs, position = 3,
-        description = "Count in seconds or game ticks, or show only the icons. Poison and venom count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in. Disease has no timer.")
+        description = "Count in seconds or game ticks, or show only the icons. Poison, venom and disease count down to the next hit. A timer turns yellow for the last five seconds. Venom never does, because it does not wear off. A question mark means the time is not known, such as after logging in.")
     default EffectTimer panelTimer() { return EffectTimer.SECONDS; }
 
     @ConfigSection(name = "Chat", description = "Choose when the chat box shows, then what fades in while it is hidden.",

@@ -227,8 +227,7 @@ The icons always keep the same order: venom, teleblock, disease, poison, burn, C
 | Freezes and binds | The Ice Barrage icon for any freeze or bind, and the time until you can move. The time is the standard length for the spell that hit you. Clears if you move sooner or die. |
 | Teleblock | Time left |
 | Corruption on you | How long an opponent's Corruption keeps draining your prayer |
-| Poison and venom | Time until the next hit. If you log in while poisoned, the time appears after the first hit. Poison turns yellow only before its last hit. Venom never does, because it does not wear off by itself. |
-| Disease | An icon without a time |
+| Poison, venom and disease | Time until the next hit. If you log in with one of them, the time appears after the first hit. Poison and disease turn yellow only before their last hit. Venom never does, because it does not wear off by itself. |
 | Burn | Time until the last burn ends |
 
 Poison, venom and disease also change the colour of the hitpoints orb and bars, under [Orb & bar colours](#orb--bar-colours). The other debuffs only have an icon, and the icons do not depend on **State colours**.

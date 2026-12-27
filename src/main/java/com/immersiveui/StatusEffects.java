@@ -19,11 +19,11 @@ import net.runelite.client.util.Text;
 final class StatusEffects
 {
     static final int INACTIVE = -2, UNTIMED = -1;
-    // Poison and venom hit at this interval.
+    // Poison, venom and disease hit at this interval.
     private static final int POISON_TICKS = 30;
-    // The value of poison and venom moves a tick before its hit shows, which makes the first hit a tick later too.
+    // Their value moves a tick before its hit shows, which makes the first hit a tick later too.
     private static final int HIT_DELAY = 1;
-    // A poison or venom hit this soon after the value moved belongs to it. Others come from attacks that share the hitsplat.
+    // A hit this soon after the value moved belongs to it. Others come from attacks that share the hitsplat.
     private static final int MAX_HIT_DELAY = 2;
     // Real time has to be this many ticks ahead to count as lag. A tick more or less is normal.
     private static final int LAG_TICKS = 2;
@@ -67,22 +67,19 @@ final class StatusEffects
         }
     }
 
-    private static final int POISON_VALUE = 0, TELEBLOCK = 1, BURN_TOTAL = 2, DRAINS_DONE = 3, DRAINS = 4, BURNS = 5;
-    // The varbit behind each counter above. Poison is a varp.
-    private static final int[] VARBITS = {-1, VarbitID.TELEBLOCK_CYCLES,
+    private static final int TELEBLOCK = 0, BURN_TOTAL = 1, DRAINS_DONE = 2, DRAINS = 3, BURNS = 4;
+    // The varbit behind each counter above.
+    private static final int[] VARBITS = {VarbitID.TELEBLOCK_CYCLES,
         VarbitID.PLAYER_OWN_BURN_DAMAGE_TOTAL,
         VarbitID.CORRUPTION_CURRENT_ITERATIONS, VarbitID.CORRUPTION_TARGET_ITERATIONS,
         VarbitID.PLAYER_OWN_BURN_DAMAGE_HITSPLAT_SIZE};
     private final int[] values = new int[VARBITS.length];
     private final int[] changed = new int[VARBITS.length];
-    private boolean sampled, stamina, disease;
+    private boolean sampled, stamina;
     private int tick;
-    // The tick of the next poison or venom hit, or -1 when unknown, and the same moment in real time.
-    private int nextHit = -1;
-    private long nextHitTime, now;
-    // The tick at which the value last moved for a hit, or -1 once the hit has shown.
-    private int steppedAt = -1;
-    private boolean poisonHit;
+    // Venom shares its value and timer with poison.
+    private final RepeatingHit poison = new RepeatingHit(), disease = new RepeatingHit();
+    private long now;
     LongSupplier time = System::nanoTime;
     private int frozenAt = -1, frozenUntil = -FREEZE_IMMUNITY_TICKS;
     private int immunityTicks = FREEZE_IMMUNITY_TICKS, hitAt = -1, hitTicks, hitImmunity;
@@ -93,8 +90,9 @@ final class StatusEffects
 
     void reset()
     {
-        sampled = stamina = disease = poisonHit = false;
-        nextHit = steppedAt = -1;
+        sampled = stamina = false;
+        poison.reset();
+        disease.reset();
         Arrays.fill(values, 0);
         drainedAt = -1;
         burnHits = 0;
@@ -166,7 +164,8 @@ final class StatusEffects
     void hit(Hitsplat hitsplat)
     {
         int type = hitsplat.getHitsplatType();
-        if (type == HitsplatID.POISON || type == HitsplatID.VENOM) poisonHit = true;
+        if (type == HitsplatID.POISON || type == HitsplatID.VENOM) poison.shown = true;
+        else if (type == HitsplatID.DISEASE || type == HitsplatID.DISEASE_BLOCKED) disease.shown = true;
     }
 
     void sample(Client client)
@@ -179,50 +178,16 @@ final class StatusEffects
         if (tick != frozenAt && tick < frozenUntil && current != null && !current.equals(location))
             frozenUntil = -FREEZE_IMMUNITY_TICKS;
         location = current;
-        int before = values[POISON_VALUE];
-        update(POISON_VALUE, client.getVarpValue(VarPlayerID.POISON));
-        trackPoison(before);
+        poison.track(client.getVarpValue(VarPlayerID.POISON));
+        disease.track(client.getVarpValue(VarPlayerID.DISEASE));
         int done = values[DRAINS_DONE];
         int burn = values[BURN_TOTAL];
         boolean corrupted = corrupted();
-        for (int i = TELEBLOCK; i < VARBITS.length; i++) update(i, client.getVarbitValue(VARBITS[i]));
+        for (int i = 0; i < VARBITS.length; i++) update(i, client.getVarbitValue(VARBITS[i]));
         trackDrains(corrupted, done);
         trackBurn(burn);
         stamina = client.getVarbitValue(VarbitID.STAMINA_ACTIVE) == 1;
-        disease = client.getVarpValue(VarPlayerID.DISEASE) > 0;
         sampled = true;
-    }
-
-    /**
-     * Only a real hit restarts the countdown. A stronger poison, or an antipoison that turns venom into poison, changes the
-     * value but not the time of the next hit. That time is unknown when logging in while poisoned.
-     */
-    private void trackPoison(int before)
-    {
-        int poison = values[POISON_VALUE];
-        if (poison <= 0) nextHit = steppedAt = -1;
-        else if (sampled && before <= 0) hitIn(POISON_TICKS + HIT_DELAY);
-        // Each hit takes one off the value of poison, and adds one to venom.
-        else if (sampled && poison == (before < VENOM ? before - 1 : before + 1))
-        {
-            steppedAt = tick;
-            hitIn(HIT_DELAY);
-        }
-        if (steppedAt >= 0)
-        {
-            int since = tick - steppedAt;
-            // Without a hitsplat, assume the usual delay.
-            if (poisonHit) hitIn(POISON_TICKS);
-            else if (since >= MAX_HIT_DELAY) hitIn(POISON_TICKS + HIT_DELAY - since);
-            if (poisonHit || since >= MAX_HIT_DELAY) steppedAt = -1;
-        }
-        poisonHit = false;
-    }
-
-    private void hitIn(int ticks)
-    {
-        nextHit = tick + ticks;
-        nextHitTime = now + ticks * TICK_NANOS;
     }
 
     // The time of the last drain is unknown when logging in while corrupted.
@@ -283,13 +248,12 @@ final class StatusEffects
         return Math.max(0, drainedAt + drainInterval - tick);
     }
 
-    /** Whether the effect ends within this many ticks. Venom lasts until cured, and poison until its last hit.
-     * The value of poison drops just before each hit shows, so the hit before the last does not count. */
+    /** Whether the effect ends within this many ticks. Venom lasts until cured, and poison and disease until their last hit. */
     boolean ending(Effect effect, int warningTicks)
     {
         int left = remaining(effect);
         return left >= 0 && left <= warningTicks && effect != Effect.VENOM
-            && (effect != Effect.POISON || values[POISON_VALUE] == 1 && steppedAt < 0);
+            && (effect != Effect.POISON || poison.last()) && (effect != Effect.DISEASE || disease.last());
     }
 
     private void update(int index, int value)
@@ -302,7 +266,6 @@ final class StatusEffects
     /** Game ticks left, UNTIMED for an active effect without a known end, or INACTIVE. */
     int remaining(Effect effect)
     {
-        int poison = values[POISON_VALUE];
         switch (effect)
         {
             case FREEZE:
@@ -314,11 +277,11 @@ final class StatusEffects
             case BURN:
                 return burnTime();
             case POISON:
-                return poison > 0 && poison < VENOM ? nextHit() : INACTIVE;
+                return poison.value < VENOM ? poison.remaining() : INACTIVE;
             case VENOM:
-                return poison >= VENOM ? nextHit() : INACTIVE;
+                return poison.value >= VENOM ? poison.remaining() : INACTIVE;
             case DISEASE:
-                return disease ? UNTIMED : INACTIVE;
+                return disease.remaining();
             case TELEBLOCK:
                 return countdown(TELEBLOCK, values[TELEBLOCK] - TELEBLOCK_COOLDOWN);
             default:
@@ -337,16 +300,6 @@ final class StatusEffects
         return stamina;
     }
 
-    // A late hit waits on the last tick.
-    private int nextHit()
-    {
-        if (nextHit < 0) return UNTIMED;
-        int left = nextHit - tick;
-        // The game carries on while a lagging client misses ticks.
-        int real = (int) Math.round((nextHitTime - now) / (double) TICK_NANOS);
-        return Math.max(1, left - real >= LAG_TICKS ? real : left);
-    }
-
     // Fill in the ticks since the counter last changed.
     private int countdown(int index, int ticks)
     {
@@ -356,5 +309,74 @@ final class StatusEffects
     private int elapsed(int index)
     {
         return Math.max(0, tick - changed[index]);
+    }
+
+    /** Damage that repeats at a fixed interval, while its value counts the hits. */
+    private final class RepeatingHit
+    {
+        private int value;
+        // The tick of the next hit, or -1 when unknown, and the same moment in real time.
+        private int next = -1;
+        private long nextTime;
+        // The tick at which the value last moved for a hit, or -1 once the hit has shown.
+        private int steppedAt = -1;
+        private boolean shown;
+
+        private void reset()
+        {
+            value = 0;
+            next = steppedAt = -1;
+            shown = false;
+        }
+
+        /**
+         * Only a real hit restarts the countdown. A stronger poison, or an antipoison that turns venom into poison, changes
+         * the value but not the time of the next hit. That time is unknown when logging in while poisoned or diseased.
+         */
+        private void track(int current)
+        {
+            int before = value;
+            value = current;
+            if (value <= 0) next = steppedAt = -1;
+            else if (sampled && before <= 0) hitIn(POISON_TICKS + HIT_DELAY);
+            // Each hit takes one off the value of poison and disease, and adds one to venom.
+            else if (sampled && value == (before < VENOM ? before - 1 : before + 1))
+            {
+                steppedAt = tick;
+                hitIn(HIT_DELAY);
+            }
+            if (steppedAt >= 0)
+            {
+                int since = tick - steppedAt;
+                // Without a hitsplat, assume the usual delay.
+                if (shown) hitIn(POISON_TICKS);
+                else if (since >= MAX_HIT_DELAY) hitIn(POISON_TICKS + HIT_DELAY - since);
+                if (shown || since >= MAX_HIT_DELAY) steppedAt = -1;
+            }
+            shown = false;
+        }
+
+        private void hitIn(int ticks)
+        {
+            next = tick + ticks;
+            nextTime = now + ticks * TICK_NANOS;
+        }
+
+        // A late hit waits on the last tick.
+        private int remaining()
+        {
+            if (value <= 0) return INACTIVE;
+            if (next < 0) return UNTIMED;
+            int left = next - tick;
+            // The game carries on while a lagging client misses ticks.
+            int real = (int) Math.round((nextTime - now) / (double) TICK_NANOS);
+            return Math.max(1, left - real >= LAG_TICKS ? real : left);
+        }
+
+        // The value drops just before each hit shows, so the hit before the last does not count.
+        private boolean last()
+        {
+            return value == 1 && steppedAt < 0;
+        }
     }
 }

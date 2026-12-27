@@ -569,6 +569,41 @@ public class CharacterBarsTest
     }
 
     @Test
+    public void diseaseCountsDownToItsNextHit()
+    {
+        tick(1);
+        disease(2, 50, -1);
+        assertEquals(31, effects.remaining(Effect.DISEASE));
+        // Poison has its own timer.
+        poison(12, 20, true);
+        assertEquals(21, effects.remaining(Effect.DISEASE));
+        assertEquals(31, effects.remaining(Effect.POISON));
+        disease(32, 49, -1);
+        assertEquals(1, effects.remaining(Effect.DISEASE));
+        disease(33, 49, HitsplatID.DISEASE);
+        assertEquals(30, effects.remaining(Effect.DISEASE));
+        assertEquals(10, effects.remaining(Effect.POISON));
+        // An inoculation bracelet blocks the hit but not the disease.
+        disease(62, 48, -1);
+        disease(63, 48, HitsplatID.DISEASE_BLOCKED);
+        assertEquals(30, effects.remaining(Effect.DISEASE));
+        disease(70, 0, -1);
+        assertFalse(effects.active(Effect.DISEASE));
+    }
+
+    private void disease(int tick, int value, int hitsplat)
+    {
+        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(value);
+        if (hitsplat >= 0)
+        {
+            Hitsplat hit = mock(Hitsplat.class);
+            when(hit.getHitsplatType()).thenReturn(hitsplat);
+            effects.hit(hit);
+        }
+        tick(tick);
+    }
+
+    @Test
     public void onlyRealHitsRestartThePoisonTimer()
     {
         poison(1, 0, false);

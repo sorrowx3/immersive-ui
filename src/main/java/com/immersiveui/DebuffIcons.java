@@ -199,10 +199,9 @@ final class DebuffIcons extends Overlay
         return effects.ending(effect, WARNING_TICKS) ? ENDING : TIME;
     }
 
-    // Disease has nothing to count.
     private String time(Effect effect)
     {
-        return effect == Effect.DISEASE ? null : time(effects.remaining(effect), config.panelTimer());
+        return time(effects.remaining(effect), config.panelTimer());
     }
 
     static String time(int ticks, EffectTimer unit)

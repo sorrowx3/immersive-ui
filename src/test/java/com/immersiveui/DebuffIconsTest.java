@@ -440,13 +440,26 @@ public class DebuffIconsTest
     }
 
     @Test
-    public void diseaseHasNoTimeAndImmunityAndStaminaHaveNoIcon()
+    public void diseaseHasATime()
     {
-        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(5);
-        tick(2);
-        assertEquals(new Dimension(19, 19), draw().getSize());
-        assertTrue(contains(Color.PINK));
-        when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(0);
+        tick(1);
+        for (int[] disease : new int[][]{{2, 0}, {1, 1}})
+        {
+            when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(0);
+            tick(100 * disease[0]);
+            when(client.getVarpValue(VarPlayerID.DISEASE)).thenReturn(disease[0]);
+            tick(100 * disease[0] + 1);
+            draw();
+            assertTrue(contains(Color.PINK) && contains(TIME));
+            tick(100 * disease[0] + 28);
+            draw();
+            assertEquals(disease[1] == 1, contains(ENDING));
+        }
+    }
+
+    @Test
+    public void immunityAndStaminaHaveNoIcon()
+    {
         // Teleblock immunity, poison immunity and a stamina potion.
         bit(VarbitID.TELEBLOCK_CYCLES, 80);
         bit(VarbitID.STAMINA_ACTIVE, 1);
